@@ -10,11 +10,23 @@ export const OUTBOX_POLL_MS = 1_000;
 /** The first wait after a lost answer, and the longest one; every resend uses the same key. */
 export const RETRY_MIN_MS = 1_000;
 export const RETRY_MAX_MS = 60_000;
+/** The longest the send-once arm waits for an answer before it fails the command. */
+export const SEND_ONCE_WAIT_MS = 20_000;
 
 /** 1s, 2s, 4s, ... capped at 60s: `attempts` is the send count after the last try. */
 export function retryDelayMs(attempts: number): number {
   const exponent = Math.max(1, attempts) - 1;
   return Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** exponent);
+}
+
+/**
+ * The "send once" arm of the Q3 measurement plan (section 2). It exists only
+ * in code, because the option is for a measurement, not for an operator: no
+ * environment variable, rule file or console page selects it.
+ */
+export interface SendOnceOptions {
+  /** Longest wait for an answer; defaults to {@link SEND_ONCE_WAIT_MS}. */
+  readonly waitMs?: number;
 }
 
 export interface OutboxOptions {
@@ -26,6 +38,13 @@ export interface OutboxOptions {
   readonly now?: () => Date;
   readonly pollMs?: number;
   readonly log?: (line: string) => void;
+  /**
+   * Send each command once and never resend it. A lost answer fails the
+   * command after the wait, and a command a crash left in `sent_unknown` is
+   * failed without being sent again, because a second send could duplicate the
+   * write. Absent means the retrying outbox every gateway has today.
+   */
+  readonly sendOnce?: SendOnceOptions;
 }
 
 type SendOutcome =
@@ -38,7 +57,14 @@ type SendOutcome =
     }
   | { readonly kind: 'target_changed'; readonly status: number; readonly currentVersion: number | null }
   | { readonly kind: 'content_changed'; readonly status: number; readonly error: string }
-  | { readonly kind: 'rejected'; readonly status: number; readonly error: string };
+  | { readonly kind: 'rejected'; readonly status: number; readonly error: string }
+  | {
+      readonly kind: 'send_once_unknown';
+      readonly detail: string;
+      /** The wait the arm allowed, and what the gateway actually waited. */
+      readonly limitMs: number;
+      readonly waitedMs: number;
+    };
 
 interface Settled {
   readonly status: 'done' | 'failed';
@@ -93,7 +119,41 @@ function settledOf(outcome: SendOutcome): Settled {
         reasonCode: 'GATEWAY_UNAVAILABLE',
         result: JSON.stringify({ kind: 'rejected', status: outcome.status, error: outcome.error }),
       };
+    case 'send_once_unknown':
+      // The command may have landed; only a resend could settle it, and this arm never resends.
+      return {
+        status: 'failed',
+        outcome: 'error',
+        reasonCode: 'GATEWAY_UNAVAILABLE',
+        result: JSON.stringify({
+          kind: 'send_once_unknown',
+          limit_ms: outcome.limitMs,
+          waited_ms: outcome.waitedMs,
+          detail: outcome.detail,
+        }),
+      };
   }
+}
+
+/** Wait for an answer, but no longer than `ms`; the work may still finish after the timeout. */
+function withDeadline<T>(
+  work: Promise<T>,
+  ms: number,
+): Promise<{ readonly timedOut: false; readonly value: T } | { readonly timedOut: true }> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve({ timedOut: true }), ms);
+    timer.unref();
+    void work.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve({ timedOut: false, value });
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
 }
 
 /**
@@ -112,6 +172,7 @@ export class Outbox implements ProposalExecutor {
   private readonly now: () => Date;
   private readonly pollMs: number;
   private readonly log: (line: string) => void;
+  private readonly sendOnce: SendOnceOptions | undefined;
   private timer: NodeJS.Timeout | undefined;
   private wakeHandle: NodeJS.Immediate | undefined;
   private current: Promise<void> | undefined;
@@ -127,6 +188,7 @@ export class Outbox implements ProposalExecutor {
     this.now = options.now ?? ((): Date => new Date());
     this.pollMs = options.pollMs ?? OUTBOX_POLL_MS;
     this.log = options.log ?? ((line) => console.error(line));
+    this.sendOnce = options.sendOnce;
   }
 
   /**
@@ -217,7 +279,10 @@ export class Outbox implements ProposalExecutor {
 
     const now = this.now().getTime();
     const due = [...firstOfProposal.values()].filter(
-      (command) => command.nextAttemptAt === null || Date.parse(command.nextAttemptAt) <= now,
+      (command) =>
+        this.sendOnce !== undefined ||
+        command.nextAttemptAt === null ||
+        Date.parse(command.nextAttemptAt) <= now,
     );
     due.sort((left, right) => left.updatedAt.localeCompare(right.updatedAt) || left.proposalId.localeCompare(right.proposalId));
     return due[0];
@@ -227,6 +292,24 @@ export class Outbox implements ProposalExecutor {
     if (command.status === 'done' || command.status === 'failed') return;
     const ruleId = command.attempts === 0 ? 'WRITE.SEND' : 'WRITE.RETRY';
     const started = performance.now();
+
+    // A crash or a lost answer left this command sent, and this arm never sends
+    // a command twice: the only safe answer is to stop and tell a person.
+    if (this.sendOnce !== undefined && command.attempts > 0) {
+      const waitMs = this.sendOnce.waitMs ?? SEND_ONCE_WAIT_MS;
+      this.settle(
+        command,
+        {
+          kind: 'send_once_unknown',
+          detail: 'sent before the gateway could record an answer',
+          limitMs: waitMs,
+          waitedMs: 0,
+        },
+        ruleId,
+        started,
+      );
+      return;
+    }
 
     let current: WriteCommand;
     try {
@@ -249,21 +332,29 @@ export class Outbox implements ProposalExecutor {
       return;
     }
 
+    const waitMs = this.sendOnce === undefined ? null : (this.sendOnce.waitMs ?? SEND_ONCE_WAIT_MS);
     let result: ApplyResult;
     try {
       const adapter = adapterOf(this.adapters, item.recordType);
-      if (item.kind === 'create') {
-        result =
-          adapter.create === undefined
+      const apply = async (): Promise<ApplyResult> =>
+        item.kind === 'create'
+          ? adapter.create === undefined
             ? { kind: 'rejected', status: 501, error: 'create_not_supported' }
-            : await adapter.create({ idempotencyKey: current.idempotencyKey, changes: item.changes });
+            : adapter.create({ idempotencyKey: current.idempotencyKey, changes: item.changes })
+          : adapter.apply({
+              id: current.recordId,
+              idempotencyKey: current.idempotencyKey,
+              expectedVersion: current.expectedVersion,
+              changes: item.changes,
+            });
+
+      if (waitMs === null) {
+        result = await apply();
       } else {
-        result = await adapter.apply({
-          id: current.recordId,
-          idempotencyKey: current.idempotencyKey,
-          expectedVersion: current.expectedVersion,
-          changes: item.changes,
-        });
+        const answer = await withDeadline(apply(), waitMs);
+        result = answer.timedOut
+          ? { kind: 'unavailable', detail: `send-once wait expired after ${waitMs} ms` }
+          : answer.value;
       }
     } catch (error) {
       result = { kind: 'unavailable', detail: error instanceof Error ? error.message : String(error) };
@@ -298,6 +389,21 @@ export class Outbox implements ProposalExecutor {
         );
         return;
       case 'unavailable': {
+        if (waitMs !== null) {
+          // The send-once arm does not resend: stop, keep what happened and let a person inspect the target.
+          this.settle(
+            current,
+            {
+              kind: 'send_once_unknown',
+              detail: result.detail,
+              limitMs: waitMs,
+              waitedMs: Math.round(performance.now() - started),
+            },
+            ruleId,
+            started,
+          );
+          return;
+        }
         // The write may or may not have landed. Keep the command and send it again with the same key, after a growing wait.
         const retryAt = new Date(this.now().getTime() + retryDelayMs(current.attempts));
         try {

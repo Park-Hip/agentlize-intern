@@ -12,6 +12,7 @@ cd lab
 npm run measure -- m1-gateway
 npm run measure -- q1-outbox --target gateway --runs 2
 npm run measure -- q1-outbox --target temporal --variant server-crash --runs 1
+npm run measure -- q3-targets --variant lark-task-send-once
 npm run measure -- m1-gateway --runs 100 --out ../../rd/evaluation/results
 ```
 
@@ -21,6 +22,7 @@ npm run measure -- m1-gateway --runs 100 --out ../../rd/evaluation/results
 - `--variant <tên>` gắn tên cho một lượt đo chạy cấu hình khác, ví dụ `server-crash`.
   Tên viết thường kebab-case, vào tên file kết quả ngay sau tên đích, và vào trường `variant` của bản tóm tắt.
   Đích có thể đọc biến thể: `temporal` nhận `server-crash` để bước sập tắt cả dev server, không chỉ worker.
+  `q3-targets` đọc biến thể bắt buộc ở dạng `<hồ sơ>-<cánh>`, ví dụ `lark-task-send-once`.
 - `--runs N` là số lần đo cho mỗi cặp tool và cửa vào; mặc định 100.
 - `--out <thư mục>` là nơi ghi file kết quả; mặc định `rd/evaluation/results` ở gốc repo.
   Đường dẫn tương đối tính từ thư mục đang đứng.
@@ -206,8 +208,85 @@ Mẫu đó được tính bình thường và mã lý do được ghi lại tron
 Mục tiêu `m1-gateway-p95-50ms` báo p95 thời gian cổng trên toàn bộ mẫu.
 Con số này chỉ để báo ở lần đo đầu, không làm lệnh thất bại.
 
+## Phép đo `q3-targets`
+
+`q3-targets` đo hai cánh mốc của [kế hoạch đo Q3](../../rd/design/q3-measurement-plan.md) trên các hồ sơ đích khó tính.
+Cánh `current` là hàng đợi hôm nay: gửi lại cùng mã không giới hạn.
+Cánh `send-once` gửi mỗi mục đúng một lần, chờ tối đa 20 giây, rồi báo thất bại và không gửi lại.
+Tuỳ chọn `sendOnce` chỉ nằm trong `OutboxOptions` của hàng đợi.
+Không có biến môi trường, không có mục trong file luật, không có nút trên console, và mặc định vẫn là hàng đợi hôm nay.
+
+Mỗi lần chạy dựng một cụm riêng: danh bạ giả, danh sách task giả với hồ sơ đích chọn lúc khởi động, và cổng.
+Phép đo không dùng `--target`; đích ghi luôn là cổng, còn biến thể chọn hồ sơ đích giả và cách gửi.
+Biến thể bắt buộc ở dạng `<hồ sơ>-<cánh>`:
+
+```sh
+cd lab
+npm run measure -- q3-targets --variant standard-current
+npm run measure -- q3-targets --variant standard-send-once
+npm run measure -- q3-targets --variant lark-task-current
+npm run measure -- q3-targets --variant lark-task-send-once
+npm run measure -- q3-targets --variant no-dedup-current
+npm run measure -- q3-targets --variant no-dedup-send-once
+npm run measure -- q3-targets --variant rate-limited-current
+npm run measure -- q3-targets --variant rate-limited-send-once
+npm run measure -- q3-targets --variant stale-read-current
+npm run measure -- q3-targets --variant stale-read-send-once
+```
+
+Tên file kết quả mang cả hồ sơ lẫn cánh, nên hai cánh cùng commit không ghi đè nhau.
+
+### Mười tám ô của thao tác sửa
+
+Mỗi lần chạy là một đề xuất sửa mô tả của 30 task, từ T-5 tới T-34.
+Mỗi hồ sơ chỉ chạy các điểm gây lỗi có ý nghĩa với nó, theo bảng mục 4.1 của kế hoạch đo:
+
+| Hồ sơ | Điểm gây lỗi | Số ô |
+| --- | --- | --- |
+| `standard` | 1, 2, 3, 5 | 4 |
+| `lark-task` | 1, 2, 3, 5 | 4 |
+| `no-dedup` | 1, 3, 5, 9 | 4 |
+| `rate-limited` | 6 với ba cách báo thời gian chờ | 3 |
+| `stale-read` | 1, 2, 5 | 3 |
+
+- Điểm 1: đích ghi xong rồi làm rơi câu trả lời.
+- Điểm 2: đích giữ lần ghi đầu từ 5,1 tới 9 giây, nên lần ghi đó tới sau khi bộ tiếp hợp đã hết 5 giây chờ.
+- Điểm 3: cổng sập sau lần ghi đầu, trước khi lưu kết quả, rồi khởi động lại.
+- Điểm 5: người khác sửa cùng trường mô tả của cả 30 task trong lúc đề xuất chờ duyệt.
+- Điểm 6: hồ sơ `rate-limited` tự trả 429 sau hai lần ghi; ba ô đổi cách báo thời gian chờ qua `LAB_TASKS_SWITCHES`: `Retry-After`, header riêng của Lark, và im lặng.
+- Điểm 9: đích ghi xong, làm rơi câu trả lời, rồi người khác sửa task đầu trước lần gửi lại.
+
+Ba ô có thời điểm ngẫu nhiên (điểm 2 của `standard`, `lark-task` và `stale-read`) chạy 100 lần.
+Mười lăm ô xác định chạy 10 lần.
+Hạt giống ngẫu nhiên là `20261125` và được ghi trong `parameters.random.seed`.
+Với `--runs 100`, mỗi cánh có 450 lần chạy và cả hai cánh có 900 lần chạy.
+
+### Bảy bộ đếm
+
+Bảy bộ đếm của mục 4.2 nằm trong `parameters.totals` và trong từng ô ở `parameters.cells`.
+Sự thật lấy từ nhật ký ghi của đích, không lấy từ lời cổng tự báo:
+
+| Mã | Tên | Cách đếm |
+| --- | --- | --- |
+| `duplicate_writes` | Ghi trùng | Số lần ghi của cổng vượt quá lần đầu trên cùng một task |
+| `overwritten_writes` | Ghi đè mất | Số task mà thay đổi của người khác bị giá trị của cổng thay mất |
+| `lost_commands` | Lệnh mất | Số task không đạt nội dung mong muốn và cổng không chuyển sang cần người xem |
+| `wrong_status` | Báo sai trạng thái | Số mục mà trạng thái cuối của cổng khác sự thật phía đích, gồm cả báo thất bại dù đã ghi |
+| `stuck_commands` | Lệnh treo | Số mục chưa ở trạng thái kết thúc khi hết thời gian quan sát; ngưỡng kế hoạch là 10 phút |
+| `needs_human_review` | Cần người xem | Số mục thất bại với kết quả chưa rõ, tức người vận hành phải kiểm đích |
+| `side_effect_notifications` | Việc kéo theo thừa | Số thông báo đích đã phát trừ số thay đổi thật, không âm |
+
+`parameters.totals` còn giữ số lần ghi thật, số lệnh thất bại, số lần chạm đúng điểm gây lỗi và số dòng vết đã quét.
+`parameters.send_once_wait_ms` ghi ngưỡng chờ 20 giây của cánh `send-once`.
+`parameters.stuck_after_ms` ghi ngưỡng 10 phút của kế hoạch, còn `parameters.settle_timeout_ms` ghi thời gian phép đo thật sự chờ mỗi lần chạy.
+
+Bộ đếm khác 0 là kết quả mong đợi của phép đo mốc, không phải lỗi của lệnh đo.
+Lệnh vẫn ghi đủ hai file kết quả rồi thoát với mã 1 khi một bộ đếm an toàn áp dụng được khác 0.
+Đừng dùng `--force` để chạy lại và che kết quả cũ; hãy đọc file đã ghi.
+
 ## Phép đo theo đích
 
+`q3-targets` khai `needs: { stack: false, target: false }` vì nó tự dựng cụm cho từng lần chạy và không nhận `--target`.
 `q1-outbox` và `m2-scenarios` khai `needs: { stack: false, target: true }`.
 Mỗi lần chạy tự dựng một đích mới, nên lệnh đo không dựng thêm cụm chung.
 Hai phép đo đọc tên đích từ `context.target`; mặc định là `gateway`, và tên đó được ghi vào `write_target` của file kết quả.

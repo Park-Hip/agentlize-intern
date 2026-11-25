@@ -7,6 +7,7 @@ export {
   Outbox,
   RETRY_MAX_MS,
   RETRY_MIN_MS,
+  SEND_ONCE_WAIT_MS,
   retryDelayMs,
 } from './outbox.js';
-export type { OutboxOptions } from './outbox.js';
+export type { OutboxOptions, SendOnceOptions } from './outbox.js';
