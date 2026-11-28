@@ -63,6 +63,12 @@ export interface StartStackOptions {
   readonly onUnexpectedExit?: (name: ServiceName, code: number | null, signal: NodeJS.Signals | null) => void;
   /** Start the operator console too. `npm run tunnel` leaves it out because it never goes through the tunnel. */
   readonly includeConsole?: boolean;
+  /**
+   * Start the gateway process too. The OAuth demo starts only the fake systems
+   * here, because it runs the gateway in its own process so that it can put it
+   * behind the one HTTPS front the demo publishes (issue #183).
+   */
+  readonly includeGateway?: boolean;
 }
 
 export interface LabStack {
@@ -164,9 +170,12 @@ export async function startStack(options: StartStackOptions = {}): Promise<LabSt
   const error = options.error ?? ((line: string) => console.error(line));
   const dataDir = resolve(env[DATA_DIR_ENV] ?? join(labRoot, '.data'));
   const includeConsole = options.includeConsole ?? true;
-  const startedServices: readonly ServiceName[] = includeConsole
-    ? SERVICES
-    : ['gateway', 'directory', 'tasks', 'leave'];
+  const includeGateway = options.includeGateway ?? true;
+  const startedServices: readonly ServiceName[] = includeGateway
+    ? includeConsole
+      ? SERVICES
+      : ['gateway', 'directory', 'tasks', 'leave']
+    : ['directory', 'tasks', 'leave'];
 
   const ports: Record<ServiceName, number> = {
     gateway: resolvePort('gateway', env),
@@ -230,9 +239,11 @@ export async function startStack(options: StartStackOptions = {}): Promise<LabSt
       log(`[start] ${name} ready at http://${LOOPBACK_HOST}:${ports[name]}`);
     }
 
-    const gateway = spawnService('gateway', serviceEnv, children, options, error, () => stopping, () => ready, failStartup);
-    await waitForHealth('gateway', ports.gateway, gateway, serviceKey);
-    log(`[start] gateway ready at http://${LOOPBACK_HOST}:${ports.gateway}`);
+    if (includeGateway) {
+      const gateway = spawnService('gateway', serviceEnv, children, options, error, () => stopping, () => ready, failStartup);
+      await waitForHealth('gateway', ports.gateway, gateway, serviceKey);
+      log(`[start] gateway ready at http://${LOOPBACK_HOST}:${ports.gateway}`);
+    }
 
     // ADR-0006: the console opens only after the gateway answers, because its pages read the gateway.
     if (includeConsole) {

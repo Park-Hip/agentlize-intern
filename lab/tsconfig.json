@@ -6,6 +6,7 @@
     "paths": {
       "@lab/gateway": ["./gateway/src/lib.ts"],
       "@lab/shared": ["./shared/src/index.ts"],
+      "@lab/oauth-demo": ["./oauth-demo/src/index.ts"],
       "@lab/tests/doors": ["./tests/src/doors.ts"],
       "@lab/tests/process": ["./tests/src/process.ts"]
     }
@@ -16,6 +17,7 @@
     "fake-directory/src/**/*.ts",
     "fake-tasks/src/**/*.ts",
     "console/src/**/*.ts",
+    "oauth-demo/src/**/*.ts",
     "tests/src/**/*.ts",
     "measure/src/**/*.ts",
     "scripts/**/*.ts"

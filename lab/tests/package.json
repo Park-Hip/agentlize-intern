@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@lab/gateway": "*",
+    "@lab/oauth-demo": "*",
     "@lab/shared": "*"
   }
 }
