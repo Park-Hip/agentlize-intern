@@ -349,6 +349,7 @@ Lab sẵn cho việc chuyển khi đủ các bằng chứng:
 - Bộ nghiệm thu ứng dụng thử và kiểm hồi quy của Lab đạt.
 - Client thật hoàn tất một cách đăng ký ở mục 9.1; cả hai metadata chỉ đúng issuer và endpoint.
 - Container client và trình duyệt đều gọi HTTPS, tin CA và nhận đúng địa chỉ tài nguyên.
+  Ngày 29/11/2026, fixture Docker ở `lab/oauth-demo/docker/` đã chứng minh phần container: client trong container gọi được HTTPS tới `lab-gateway:8443`, tin CA lúc chạy, và sai chứng chỉ hay sai issuer đều bị chặn; 27/27 mục kiểm đạt, xem [tương thích client, mục 9](../research/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
 - Một client giữ riêng token Hoa và Nam; gọi xen kẽ, đồng thời và thu hồi Nam không ảnh hưởng Hoa.
 - Các công cụ và nguồn giả của Lab đáp ứng hành vi phép thử; nếu khác tên hoặc cấu trúc thì chốt ánh xạ trước khi chấm.
 
