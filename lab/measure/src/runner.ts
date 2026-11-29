@@ -10,6 +10,7 @@ import {
   openGatewayDatabaseReadOnly,
   TraceReader,
 } from '@lab/gateway';
+import { dilatedClock, realClock, type Clock, type DilatedClockConfig } from '@lab/shared';
 import { readEnvironment } from './environment.js';
 import { allApplicableZero, assertSafetyCounters } from './safety.js';
 import { buildSummary, roundMs } from './stats.js';
@@ -40,6 +41,10 @@ export interface MeasureOptions {
   readonly outDir: string;
   readonly repoRoot: string;
   readonly command: string;
+  readonly clockKind: 'real' | 'dilated';
+  readonly clockFactor: number;
+  readonly clockSeed: string;
+  readonly cellTimeoutMs?: number | null;
   /**
    * The stack builder. Tests replace it to prove that a scenario without
    * `needs.stack` starts no process and opens no port.
@@ -110,6 +115,10 @@ function createContext(
   target: TargetName | null,
   runs: number,
   log: (line: string) => void,
+  clock: Clock,
+  clockConfig: DilatedClockConfig | null,
+  clockSeed: string,
+  cellTimeoutMs: number | null,
 ): MeasureContext {
   const stackOrThrow = (): MeasureStack => {
     if (stack === null) {
@@ -123,6 +132,11 @@ function createContext(
   return {
     runs,
     target,
+    clock,
+    clockConfig,
+    clockSeed,
+    cellTimeoutMs,
+    random: randomFromSeed(clockSeed),
     get services() {
       return stackOrThrow().services;
     },
@@ -178,7 +192,7 @@ function assertSamples(result: ScenarioResult): void {
     if (!Number.isInteger(sample.run) || sample.run < 1) {
       throw new Error(`sample ${sample.door}/${sample.tool} has an invalid run number ${sample.run}`);
     }
-    if (!Number.isFinite(sample.client_ms) || sample.client_ms < 0) {
+    if (sample.client_ms !== null && (!Number.isFinite(sample.client_ms) || sample.client_ms < 0)) {
       throw new Error(`sample ${sample.door}/${sample.tool}#${sample.run} has an invalid client time`);
     }
     const key = `${sample.door}\u0000${sample.tool}\u0000${sample.run}`;
@@ -234,6 +248,18 @@ function errorMessage(cause: unknown): string {
   return cause instanceof Error ? (cause.stack ?? cause.message) : String(cause);
 }
 
+export function randomFromSeed(seed: string): () => number {
+  let state = 2_166_136_261;
+  for (const character of seed) state = Math.imul(state ^ character.charCodeAt(0), 16_777_619) >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
+
 /**
  * Build the private stack, run one scenario, stop everything and write one
  * result file. The runner owns provenance, statistics and the file; a scenario
@@ -243,6 +269,7 @@ export async function measureScenario(scenario: Scenario, options: MeasureOption
   const log = options.log ?? ((line: string) => console.log(line));
   const environment = readEnvironment(options.repoRoot, options.outDir);
   setMeasurementVariant(options.variant);
+  const clockSeed = options.clockSeed;
   const prefix = resultPrefix({
     date: localDate(),
     scenario: scenario.name,
@@ -256,20 +283,28 @@ export async function measureScenario(scenario: Scenario, options: MeasureOption
   const shownSamplesFile = relative(options.repoRoot, samplesFile) || samplesFile;
   // The check runs before the stack is built, so a collision costs no run at all.
   assertWritable({ file, samplesFile, shownFile, shownSamplesFile, force: options.force });
+  const clockConfig = options.clockKind === 'dilated'
+    ? { epoch: Date.now(), factor: options.clockFactor }
+    : null;
+  const clock = clockConfig === null
+    ? realClock()
+    : dilatedClock(clockConfig.epoch, clockConfig.factor);
   const startedAt = performance.now();
-  const buildStack = options.startStack ?? startMeasureStack;
-  const stack = scenario.needs.stack ? await buildStack() : null;
+  const buildStack = options.startStack ?? (() => startMeasureStack(clockConfig));
+  let stack: MeasureStack | null = null;
   let outcome: ScenarioResult;
 
-  if (stack !== null) {
-    log(`[measure] ${scenario.name}: stack on ${stack.services.gateway}, data ${stack.dataDir}`);
-  } else {
-    const variant = options.variant === null ? '' : `, variant ${options.variant}`;
-    log(`[measure] ${scenario.name}: no shared stack, write target ${options.target ?? 'none'}${variant}`);
-  }
-
   try {
-    outcome = await scenario.run(createContext(stack, options.target, options.runs, log));
+    stack = scenario.needs.stack ? await buildStack() : null;
+    if (stack !== null) {
+      log(`[measure] ${scenario.name}: stack on ${stack.services.gateway}, data ${stack.dataDir}`);
+    } else {
+      const variant = options.variant === null ? '' : `, variant ${options.variant}`;
+      log(`[measure] ${scenario.name}: no shared stack, write target ${options.target ?? 'none'}${variant}`);
+    }
+    outcome = await scenario.run(
+      createContext(stack, options.target, options.runs, log, clock, clockConfig, clockSeed, options.cellTimeoutMs ?? null),
+    );
   } catch (cause) {
     const logs = stack === null ? '' : stack.output().slice(-4_000);
     throw new Error(`${scenario.name} failed: ${errorMessage(cause)}\n${logs}`, { cause });
@@ -299,6 +334,7 @@ export async function measureScenario(scenario: Scenario, options: MeasureOption
     command: options.command,
     runs: options.runs,
     elapsed_seconds: elapsedSeconds,
+    clock: { kind: options.clockKind, factor: clockConfig?.factor ?? null, seed: clockSeed },
     write_target: options.target,
     variant: options.variant,
     parameters: outcome.parameters ?? {},

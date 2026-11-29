@@ -1,4 +1,4 @@
-import { readPublicBaseUrl, readServiceKey, startService, type RunningService } from '@lab/shared';
+import { clockFromEnv, readPublicBaseUrl, readServiceKey, startService, type RunningService } from '@lab/shared';
 import { createHttpAdapters, systemUrl, type ResourceAdapter } from './adapters/index.js';
 import { createGatewayHandler } from './app.js';
 import { createAuthorizationRegistry, type AuthorizationRegistry } from './authorization/index.js';
@@ -85,7 +85,8 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
   let started: RunningService | undefined;
   try {
     const keys = new KeyStore(db);
-    const now = options.now ?? ((): Date => new Date());
+    const clock = clockFromEnv(env);
+    const now = options.now ?? (() => clock.now());
     // The registry shares the app clock, so a grant deadline is judged at the same moment as the rest of a step.
     const authorization = createAuthorizationRegistry(keys, now);
     const pagePasswords = new PagePasswordStore(db);
@@ -120,7 +121,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
     let outbox: Outbox | undefined;
     let executor: ProposalExecutor;
     if (options.executor === undefined) {
-      outbox = new Outbox({ commands, proposals, adapters, trace, authorization, now });
+      outbox = new Outbox({ commands, proposals, adapters, trace, authorization, now, clock });
       executor = outbox;
     } else {
       executor = options.executor;

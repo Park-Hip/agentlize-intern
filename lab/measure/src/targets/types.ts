@@ -1,4 +1,5 @@
 import type { TraceRow } from '@lab/gateway';
+import type { Clock } from '@lab/shared';
 
 /** One task as the fake task list holds it, with the number of committed writes. */
 export interface TaskSnapshot {
@@ -96,7 +97,7 @@ export interface WriteTarget {
   /** Start the target again on the same data folder, the way a person starts it after a crash. */
   restart(): Promise<void>;
   /** Take the task list down for `ms`, then bring it back; the target itself keeps running. */
-  outageTasks(ms: number): Promise<void>;
+  outageTasks(ms: number, clock?: Clock): Promise<void>;
   /** Read the committed write count and the stored body of each task. */
   history(taskIds: readonly string[]): Promise<readonly TaskSnapshot[]>;
   /** Read one proposal's status through the requester's tool key. */

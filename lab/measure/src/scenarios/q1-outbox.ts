@@ -2,7 +2,7 @@ import { performance } from 'node:perf_hooks';
 import { safetyCounter } from '../safety.js';
 import { roundMs } from '../stats.js';
 import { createTarget, type TargetName, type WriteTarget } from '../targets/index.js';
-import { sleep, verifySnapshots, waitForCommand, waitForSettled, waitForWrite } from '../targets/verify.js';
+import { verifySnapshots, waitForCommand, waitForSettled, waitForWrite } from '../targets/verify.js';
 import type { MeasureContext, SafetyCounter, Sample, Scenario, ScenarioResult } from '../types.js';
 
 type CrashPoint = 'before-first' | 'mid-17' | 'after-last';
@@ -148,34 +148,46 @@ function traceCounts(target: WriteTarget): Pick<RunResult, 'scanned' | 'traceRow
   return { scanned: true, traceRows: scan.rows, traceLeaks: scan.hits };
 }
 
+async function timedPhase<T>(label: string, operation: () => Promise<T>): Promise<T> {
+  if (process.env['LAB_MEASURE_PHASE_TRACE'] !== '1') return operation();
+  const startedAt = performance.now();
+  try {
+    return await operation();
+  } finally {
+    console.log(`[measure-phase] ${label}: ${roundMs(performance.now() - startedAt)} ms`);
+  }
+}
+
 /** Step 1: stop the gateway before the first item, mid item 17 or after item 30, then restart it. */
-async function runStep1(target: WriteTarget, point: CrashPoint): Promise<RunResult> {
+async function runStep1(target: WriteTarget, point: CrashPoint, clock: MeasureContext['clock']): Promise<RunResult> {
   const position = CRASH_POSITION[point];
   const fault =
     point === 'before-first'
       ? ({ kind: 'hold-before-commit', position: 1, delayMs: HOLD_BEFORE_FIRST_MS } as const)
       : ({ kind: 'hold-after-commit', position, delayMs: HOLD_AFTER_MS } as const);
 
-  const proposal = await target.sendProposal({ taskIds: TASK_IDS, changes: CHANGES, fault });
+  const proposal = await timedPhase('step1 proposal', () => target.sendProposal({ taskIds: TASK_IDS, changes: CHANGES, fault }));
 
   let pointMissed = false;
   if (point === 'before-first') {
     // The command is marked sent before the PATCH; the short hold then keeps it out of the task list.
-    await waitForCommand(target, 1, (command) => command.status === 'sent_unknown', COMMAND_WAIT_MS);
-    await sleep(500);
-    const before = await target.history(TASK_IDS);
+    await timedPhase('step1 command wait', () =>
+      waitForCommand(target, 1, (command) => command.status === 'sent_unknown', COMMAND_WAIT_MS, clock),
+    );
+    await timedPhase('step1 hold sleep', () => clock.sleep(500));
+    const before = await timedPhase('step1 pre-crash history', () => target.history(TASK_IDS));
     pointMissed = before.some((item) => item.writes !== 0);
   } else {
     const watched = TASK_IDS[position - 1];
     if (watched === undefined) throw new Error(`no task at position ${position}`);
-    await waitForWrite(target, watched, 1, WRITE_WAIT_MS);
+    await timedPhase('step1 write wait', () => waitForWrite(target, watched, 1, WRITE_WAIT_MS, clock));
   }
 
-  await target.crash();
-  await target.restart();
-  await waitForSettled(target, proposal.proposalId, RESTART_WAIT_MS);
+  await timedPhase('step1 crash', () => target.crash());
+  await timedPhase('step1 restart', () => target.restart());
+  await timedPhase('step1 settle wait', () => waitForSettled(target, proposal.proposalId, RESTART_WAIT_MS, clock));
 
-  const final = await target.history(TASK_IDS);
+  const final = await timedPhase('step1 final history', () => target.history(TASK_IDS));
   const check = verifySnapshots(proposal.baseline, final, CHANGES);
   const observation = target.observe();
   const retries = observation.trace.filter((row) => row.ruleId === 'WRITE.RETRY').length;
@@ -207,21 +219,21 @@ async function runStep1(target: WriteTarget, point: CrashPoint): Promise<RunResu
 }
 
 /** Step 2: the task list disappears for a while; the gateway must finish without a restart. */
-async function runStep2(target: WriteTarget, outageMs: number): Promise<RunResult> {
+async function runStep2(target: WriteTarget, outageMs: number, clock: MeasureContext['clock']): Promise<RunResult> {
   // Item 15 commits, then its answer is held: the run is exactly in the middle when the task list goes away.
-  const proposal = await target.sendProposal({
+  const proposal = await timedPhase('step2 proposal', () => target.sendProposal({
     taskIds: TASK_IDS,
     changes: CHANGES,
     fault: { kind: 'hold-after-commit', position: 15, delayMs: HOLD_AFTER_MS },
-  });
+  }));
   const middle = TASK_IDS[14];
   if (middle === undefined) throw new Error('no task at position 15');
-  await waitForWrite(target, middle, 1, WRITE_WAIT_MS);
+  await timedPhase('step2 middle write wait', () => waitForWrite(target, middle, 1, WRITE_WAIT_MS, clock));
 
-  await target.outageTasks(outageMs);
-  await waitForSettled(target, proposal.proposalId, OUTAGE_WAIT_MS);
+  await timedPhase('step2 outage', () => target.outageTasks(outageMs, clock));
+  await timedPhase('step2 settle wait', () => waitForSettled(target, proposal.proposalId, OUTAGE_WAIT_MS, clock));
 
-  const final = await target.history(TASK_IDS);
+  const final = await timedPhase('step2 final history', () => target.history(TASK_IDS));
   const check = verifySnapshots(proposal.baseline, final, CHANGES);
   const observation = target.observe();
   const retries = observation.trace.filter((row) => row.ruleId === 'WRITE.RETRY').length;
@@ -253,15 +265,15 @@ async function runStep2(target: WriteTarget, outageMs: number): Promise<RunResul
 }
 
 /** Step 3: the first write lands, its answer is dropped; the resend must read the old result. */
-async function runStep3(target: WriteTarget): Promise<RunResult> {
-  const proposal = await target.sendProposal({
+async function runStep3(target: WriteTarget, clock: MeasureContext['clock']): Promise<RunResult> {
+  const proposal = await timedPhase('step3 proposal', () => target.sendProposal({
     taskIds: TASK_IDS,
     changes: CHANGES,
     fault: { kind: 'drop-answer-after-commit', count: 1 },
-  });
-  await waitForSettled(target, proposal.proposalId, RESTART_WAIT_MS);
+  }));
+  await timedPhase('step3 settle wait', () => waitForSettled(target, proposal.proposalId, RESTART_WAIT_MS, clock));
 
-  const final = await target.history(TASK_IDS);
+  const final = await timedPhase('step3 final history', () => target.history(TASK_IDS));
   const check = verifySnapshots(proposal.baseline, final, CHANGES);
   const observation = target.observe();
   const retries = observation.trace.filter((row) => row.ruleId === 'WRITE.RETRY').length;
@@ -302,68 +314,134 @@ async function measureStep(options: {
   readonly step: string;
   readonly targetName: TargetName;
   readonly runs: number;
+  readonly expectedRetries?: number;
   readonly label: (run: number) => string;
-  readonly runOne: (target: WriteTarget, run: number) => Promise<RunResult>;
+  readonly runOne: (target: WriteTarget, run: number, clock: MeasureContext['clock']) => Promise<RunResult>;
 }): Promise<StepOutcome> {
-  const samples: Sample[] = [];
+  const samples: Sample[] = new Array(options.runs);
+  const results: RunResult[] = new Array(options.runs);
   const counts = emptyCounts();
   const byLabel: Record<string, Counts> = {};
+  const failures: string[] = [];
+  const concurrency = options.context.clock.isFake ? 4 : 1;
+  let nextRun = 1;
+  let completed = 0;
 
-  for (let run = 1; run <= options.runs; run += 1) {
+  const worker = async (): Promise<void> => {
+    for (;;) {
+      const run = nextRun;
+      nextRun += 1;
+      if (run > options.runs) return;
+      const clock = options.context.clock;
+      const target = createTarget(options.targetName, options.context.clockConfig);
+      const startedAt = performance.now();
+      let buildMs = 0;
+      let scenarioMs = 0;
+      let closeMs = 0;
+      let result: RunResult;
+      try {
+        let phaseStartedAt = performance.now();
+        await target.build();
+        buildMs = performance.now() - phaseStartedAt;
+        phaseStartedAt = performance.now();
+        result = await options.runOne(target, run, clock);
+        scenarioMs = performance.now() - phaseStartedAt;
+        if (options.context.cellTimeoutMs !== null && scenarioMs > options.context.cellTimeoutMs) {
+          throw new Error(`cell timed out after ${options.context.cellTimeoutMs} ms (took ${roundMs(scenarioMs)} ms)`);
+        }
+      } catch (error) {
+        failures.push(error instanceof Error ? error.message : String(error));
+        result = {
+          correct: false,
+          reason: 'ERROR',
+          duplicates: 0,
+          lost: 0,
+          wrong: 0,
+          retries: 0,
+          unauthorized: 0,
+          pointMissed: false,
+          errors: 1,
+          restarts: target.restarts,
+          scanned: false,
+          traceRows: 0,
+          traceLeaks: 0,
+        };
+        options.context.log(
+          `[measure] ${options.step} run ${run}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      } finally {
+        const phaseStartedAt = performance.now();
+        try {
+          await target.close();
+        } catch {
+          result = {
+            correct: false,
+            reason: 'ERROR',
+            duplicates: 0,
+            lost: 0,
+            wrong: 0,
+            retries: 0,
+            unauthorized: 0,
+            pointMissed: false,
+            errors: 1,
+            restarts: target.restarts,
+            scanned: false,
+            traceRows: 0,
+            traceLeaks: 0,
+          };
+        } finally {
+          closeMs = performance.now() - phaseStartedAt;
+        }
+      }
+
+      const elapsed = performance.now() - startedAt;
+      if (options.runs === 1) {
+        options.context.log(
+          `[measure] ${options.step} phases: build ${roundMs(buildMs)} ms, scenario ${roundMs(scenarioMs)} ms, close ${roundMs(closeMs)} ms`,
+        );
+      }
+      results[run - 1] = result;
+      const label = options.label(run);
+      samples[run - 1] = {
+        door: options.step,
+        tool: label,
+        run,
+        client_ms: options.context.clock.isFake ? null : roundMs(elapsed),
+        gateway_duration_ms: null,
+        trace_id: null,
+        status: result.correct ? 200 : 500,
+        reason_code: result.reason,
+      };
+      completed += 1;
+      if (completed % 10 === 0 || completed === options.runs) {
+        options.context.log(`[measure] ${options.step}: ${completed}/${options.runs} runs`);
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, options.runs) }, worker));
+  if (failures.length > 0) {
+    throw new Error(`${options.step} timed out or failed in ${failures.length} run(s): ${failures[0]}`);
+  }
+  for (let index = 0; index < options.runs; index += 1) {
+    const run = index + 1;
+    const result = results[index];
+    if (result === undefined) throw new Error(`${options.step} run ${run} did not return a result`);
+    addResult(counts, result);
     const label = options.label(run);
     const bucket = byLabel[label] ?? emptyCounts();
     byLabel[label] = bucket;
-
-    const startedAt = performance.now();
-    const target = createTarget(options.targetName);
-    let result: RunResult;
-    try {
-      await target.build();
-      result = await options.runOne(target, run);
-    } catch (error) {
-      result = {
-        correct: false,
-        reason: 'ERROR',
-        duplicates: 0,
-        lost: 0,
-        wrong: 0,
-        retries: 0,
-        unauthorized: 0,
-        pointMissed: false,
-        errors: 1,
-        restarts: target.restarts,
-        scanned: false,
-        traceRows: 0,
-        traceLeaks: 0,
-      };
-      options.context.log(
-        `[measure] ${options.step} run ${run}: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    } finally {
-      try {
-        await target.close();
-      } catch {
-        // A cleanup failure must not hide the run's result.
-      }
-    }
-
-    const elapsed = performance.now() - startedAt;
-    addResult(counts, result);
     addResult(bucket, result);
-    samples.push({
-      door: options.step,
-      tool: label,
-      run,
-      client_ms: roundMs(elapsed),
-      gateway_duration_ms: null,
-      trace_id: null,
-      status: result.correct ? 200 : 500,
-      reason_code: result.reason,
-    });
+  }
 
-    if (run % 10 === 0 || run === options.runs) {
-      options.context.log(`[measure] ${options.step}: ${run}/${options.runs} runs`);
-    }
+  if (
+    options.context.clock.isFake &&
+    options.expectedRetries !== undefined &&
+    counts.retries !== options.runs * options.expectedRetries
+  ) {
+    throw new Error(
+      `${options.step} retry-count check failed: expected ${options.runs * options.expectedRetries}, observed ${counts.retries}`,
+    );
   }
 
   return { samples, counts, byLabel };
@@ -390,8 +468,9 @@ const scenario: Scenario = {
       step: 'q1-step1-crash',
       targetName,
       runs: context.runs,
+      expectedRetries: 1,
       label: (run) => `${targetName}:${crashPointFor(run)}`,
-      runOne: (target, run) => runStep1(target, crashPointFor(run)),
+      runOne: (target, run, clock) => runStep1(target, crashPointFor(run), clock),
     });
 
     const step2 = await measureStep({
@@ -399,8 +478,9 @@ const scenario: Scenario = {
       step: 'q1-step2-outage',
       targetName,
       runs: context.runs,
+      ...(outage.value === DEFAULT_OUTAGE_MS ? { expectedRetries: 5 } : {}),
       label: () => targetName,
-      runOne: (target) => runStep2(target, outage.value),
+      runOne: (target, _run, clock) => runStep2(target, outage.value, clock),
     });
 
     const step3 = await measureStep({
@@ -408,8 +488,9 @@ const scenario: Scenario = {
       step: 'q1-step3-lost-answer',
       targetName,
       runs: context.runs,
+      expectedRetries: 1,
       label: () => targetName,
-      runOne: (target) => runStep3(target),
+      runOne: (target, _run, clock) => runStep3(target, clock),
     });
 
     const samples = [...step1.samples, ...step2.samples, ...step3.samples];
@@ -455,6 +536,7 @@ const scenario: Scenario = {
         target: targetName,
         target_selection: '--target; mặc định gateway',
         runs_per_step: context.runs,
+        random_seed: context.clockSeed,
         task_ids: TASK_IDS,
         changes: CHANGES,
         crash_points: step1.byLabel,

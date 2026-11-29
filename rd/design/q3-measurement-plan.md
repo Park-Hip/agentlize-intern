@@ -191,7 +191,13 @@ Mỗi hồ sơ chỉ chạy các điểm gây lỗi có ý nghĩa với nó:
 Tổng 36 ô cho mỗi cánh, 108 ô cho ba cánh.
 Ô có thời điểm ngẫu nhiên (điểm gây lỗi 2 và 8, và hồ sơ `late-result`) chạy 100 lần; ô xác định chạy 10 lần, vì kết quả lặp lại y hệt.
 Như vậy có 27 ô ngẫu nhiên và 81 ô xác định, tổng khoảng 3.500 lần chạy.
-Phép đo `q1-outbox` cần khoảng 13 giây cho một lần chạy 30 mục ([giải thích số đo](../evaluation/measurements-explained.md)), nên toàn bộ cần khoảng 13 giờ máy, chạy qua hai đêm theo nhóm hồ sơ, không tốn tiền mô hình.
+Phép đo dùng đồng hồ dilated với hệ số 20 để rút ngắn các lần chờ mà vẫn giữ cùng một mốc thời gian qua lần khởi động lại.
+Mỗi tiến trình tính giờ từ cùng hai biến môi trường, còn vòng kiểm tra của bộ đo không tự đẩy thời gian.
+Một lượt `q1-outbox` xác định mất 9.1 giây theo kết quả đo và 9.98 giây ngoài tiến trình với đồng hồ dilated.
+Đối chứng cùng hạt giống mất 40.5 giây theo kết quả đo và 41.36 giây ngoài tiến trình với đồng hồ thật.
+Ba ô lần lượt gửi lại 1, 5 và 1 lần trên cả hai đồng hồ, với 3/3 kết quả đúng và mọi bộ đếm an toàn bằng 0.
+Lệnh `q1-outbox --runs 100 --clock dilated --clock-factor 20` hoàn thành trong 255.37 giây ngoài tiến trình.
+Lượt 100 lần có 300/300 kết quả đúng, 700 lần gửi lại, không có ghi trùng, lệnh mất, nội dung sai, điểm dừng bị trượt hay ghi vượt quyền.
 
 Tên kết quả ghi cả hồ sơ và cánh trong `--variant`, ví dụ `lark-task-new`, để hai cánh chạy cùng một commit không ghi đè file của nhau.
 
@@ -246,7 +252,7 @@ Không thêm yêu cầu mới vào SR1-SR8; phép thử mới gắn vào `lab/sc
 | Rủi ro | Cách giảm |
 | --- | --- |
 | Hồ sơ đích giả khác hệ thống thật | Lấy hành vi từ tài liệu công khai; điền ô "Chưa kiểm" bằng một lần thử trên Lark trước khi nối |
-| Phép đo dài khoảng 13 giờ | Chạy qua hai đêm theo nhóm hồ sơ; ô xác định chỉ chạy 10 lần |
+| Đồng hồ giả không đại diện cho độ trễ thật | So sánh ba ô xác định bằng cả đồng hồ thật và giả; chỉ dùng kết quả giả để kiểm hành vi ghi và thời gian chờ |
 | Phương án thiết kế đổi sau khi đọc thêm | Đo cánh gửi một lần và cách cũ trước; hai cánh này không phụ thuộc phương án |
 | Phần có mô hình bị khoá giờ cao điểm | Xếp lượt chạy ngoài 08:00-11:00 và 13:00-17:00 |
 

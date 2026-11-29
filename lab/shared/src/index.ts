@@ -1,4 +1,5 @@
 export * from './bearer.js';
+export * from './clock.js';
 export * from './env.js';
 export * from './http.js';
 export * from './personas.js';

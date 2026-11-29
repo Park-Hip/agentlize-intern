@@ -1,5 +1,6 @@
-import { setTimeout as sleep } from 'node:timers/promises';
+import type { Clock } from '@lab/shared';
 import type { ProposalStatus, TargetCommand, TaskSnapshot, WriteTarget } from './types.js';
+import { realClock } from '@lab/shared';
 
 const POLL_MS = 100;
 
@@ -19,16 +20,18 @@ export async function waitForWrite(
   taskId: string,
   atLeast: number,
   timeoutMs = 30_000,
+  clock?: Clock,
 ): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
+  const activeClock = clock ?? realClock();
+  const deadline = activeClock.now().getTime() + timeoutMs;
+  while (activeClock.now().getTime() < deadline) {
     try {
       const [snapshot] = await target.history([taskId]);
       if ((snapshot?.writes ?? 0) >= atLeast) return;
     } catch {
       // The task list can be between two processes during an outage; keep waiting.
     }
-    await sleep(POLL_MS);
+    await activeClock.sleep(POLL_MS);
   }
   throw new Error(`timed out waiting for ${taskId} to reach ${atLeast} committed writes`);
 }
@@ -39,16 +42,18 @@ export async function waitForCommand(
   position: number,
   read: (command: TargetCommand) => boolean,
   timeoutMs = 10_000,
+  clock?: Clock,
 ): Promise<void> {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
+  const activeClock = clock ?? realClock();
+  const deadline = activeClock.now().getTime() + timeoutMs;
+  while (activeClock.now().getTime() < deadline) {
     try {
       const command = target.observe().commands.find((candidate) => candidate.position === position);
       if (command !== undefined && read(command)) return;
     } catch {
       // The database can be locked for a moment by the gateway's own write; keep waiting.
     }
-    await sleep(POLL_MS);
+    await activeClock.sleep(POLL_MS);
   }
   throw new Error(`timed out waiting for write command ${position}`);
 }
@@ -78,13 +83,15 @@ export async function waitForSettled(
   target: WriteTarget,
   proposalId: string,
   timeoutMs = 60_000,
+  clock?: Clock,
 ): Promise<ProposalStatus> {
-  const deadline = Date.now() + timeoutMs;
+  const activeClock = clock ?? realClock();
+  const deadline = activeClock.now().getTime() + timeoutMs;
   let last: ProposalStatus | undefined;
-  while (Date.now() < deadline) {
+  while (activeClock.now().getTime() < deadline) {
     last = await target.status(proposalId);
     if (isSettled(last)) return last;
-    await sleep(POLL_MS);
+    await activeClock.sleep(POLL_MS);
   }
   throw new Error(`timed out waiting for ${proposalId} to settle`);
 }
@@ -129,5 +136,3 @@ export function verifySnapshots(
 
   return { duplicates, lost, wrong };
 }
-
-export { sleep };

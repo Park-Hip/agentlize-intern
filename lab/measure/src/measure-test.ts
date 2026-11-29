@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFile, readdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { discoverScenarios } from './discovery.js';
 import { readMeasurement } from './result.js';
-import { measureScenario } from './runner.js';
+import { measureScenario, randomFromSeed } from './runner.js';
 import { safetyCounter } from './safety.js';
 import { percentile, summarize } from './stats.js';
 import { SAFETY_COUNTER_IDS, type Scenario } from './types.js';
@@ -56,6 +56,37 @@ test('measure: --target is parsed and an unknown name stops the command before a
   const missing = runCli(['q1-outbox', '--target']);
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /--target needs a value/);
+});
+
+test('measure: fake time is restricted to q1 gateway runs and replay seeds use safe characters', () => {
+  const temporal = runCli(['q1-outbox', '--target', 'temporal', '--clock', 'dilated']);
+  assert.equal(temporal.status, 1);
+  assert.match(temporal.stderr, /requires q1-outbox with the gateway target/);
+  const unsafeSeed = runCli(['q1-outbox', '--seed', '$(echo unsafe)']);
+  assert.equal(unsafeSeed.status, 1);
+  assert.match(unsafeSeed.stderr, /--seed must use 1 to 128 letters/);
+});
+
+test('measure: a factor above the measured safe maximum is a validation error', () => {
+  const result = runCli(['q1-outbox', '--target', 'gateway', '--clock', 'dilated', '--clock-factor', '41']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /--clock-factor 41 exceeds measured safe maximum 40/);
+});
+
+test('measure: an unsafe factor times out its cell and writes no result', async () => {
+  const outDir = await mkdtemp(join(tmpdir(), 'agentlize-unsafe-clock-'));
+  try {
+    const result = runCli([
+      'q1-outbox', '--target', 'gateway', '--clock', 'dilated', '--clock-factor', '200',
+      '--allow-unsafe-clock-factor', '--seed', randomUUID(), '--runs', '1', '--out', outDir,
+      '--cell-timeout-ms', '1',
+    ]);
+    assert.equal(result.status, 1);
+    assert.match(`${result.stdout}\n${result.stderr}`, /q1-step1-crash.*cell timed out after 1 ms/s);
+    assert.deepEqual(await readdir(outDir), []);
+  } finally {
+    await rm(outDir, { recursive: true, force: true });
+  }
 });
 
 test('measure: a scenario without a target rejects --target', () => {
@@ -132,6 +163,9 @@ test('measure: a target-only scenario builds no shared stack and records the tar
       outDir,
       repoRoot: join(MEASURE_DIR, '..', '..'),
       command: 'npm run measure -- probe-target-only --target gateway --runs 1',
+      clockKind: 'real',
+      clockFactor: 20,
+      clockSeed: randomUUID(),
       startStack: async () => {
         stackBuilds += 1;
         throw new Error('a target-only scenario must not build the shared stack');
@@ -140,7 +174,9 @@ test('measure: a target-only scenario builds no shared stack and records the tar
     });
 
     assert.equal(stackBuilds, 0);
-    assert.equal(outcome.result.schema, 4);
+    assert.equal(outcome.result.schema, 6);
+    assert.equal(outcome.result.clock?.kind, 'real');
+    assert.equal(outcome.result.clock?.factor, null);
     assert.equal(outcome.result.write_target, 'gateway');
     assert.equal(outcome.result.variant, null);
     assert.deepEqual(outcome.result.parameters, { probe: true });
@@ -199,6 +235,9 @@ test('measure: a variant gets its own file name and no run writes over an existi
       outDir,
       repoRoot: join(MEASURE_DIR, '..', '..'),
       command: 'npm run measure -- probe-variant --target gateway --runs 1',
+      clockKind: 'real' as const,
+      clockFactor: 20,
+      clockSeed: randomUUID(),
       log: () => {},
     });
 
@@ -263,6 +302,14 @@ test('measure: percentiles use the nearest rank stated in the README', () => {
   });
 });
 
+test('measure: a recorded seed produces the same random sequence when replayed', () => {
+  const seed = randomUUID();
+  const expected = randomFromSeed(seed)();
+  assert.equal(randomFromSeed(seed)(), expected);
+  const generated = randomFromSeed(randomUUID())();
+  assert.ok(generated >= 0 && generated < 1);
+});
+
 test('measure: m1-gateway writes a result for 2 runs of every tool and door', async () => {
   const outDir = await mkdtemp(join(tmpdir(), 'agentlize-measure-smoke-'));
   try {
@@ -283,7 +330,7 @@ test('measure: m1-gateway writes a result for 2 runs of every tool and door', as
     const loaded = await readMeasurement(join(outDir, summaryName));
     const result = loaded.summary;
     const samples = loaded.samples;
-    assert.equal(result.schema, 4);
+    assert.equal(result.schema, 6);
     assert.equal(result.write_target, null);
     assert.equal(result.variant, null);
     assert.equal('samples' in result, false);
@@ -295,14 +342,15 @@ test('measure: m1-gateway writes a result for 2 runs of every tool and door', as
     );
     assert.equal(result.scenario.name, 'm1-gateway');
     assert.equal(result.runs, 2);
-    assert.match(result.command, /^npm run measure -- m1-gateway --runs 2 --out /);
+    assert.match(result.command, /^npm run measure -- m1-gateway --seed [0-9a-f-]+ --runs 2 --out /);
     assert.ok(result.elapsed_seconds > 0);
 
     assert.equal(samples.length, 2 * 6 * 3);
     const groups = new Map<string, number>();
     for (const sample of samples) {
       groups.set(`${sample.door}/${sample.tool}`, (groups.get(`${sample.door}/${sample.tool}`) ?? 0) + 1);
-      assert.ok(sample.client_ms >= 0);
+      assert.equal(typeof sample.client_ms, 'number');
+      assert.ok((sample.client_ms ?? -1) >= 0);
       assert.equal(typeof sample.gateway_duration_ms, 'number');
       assert.match(sample.trace_id ?? '', /^tr-[0-9a-f]+$/);
       assert.equal(sample.status, 200);
@@ -311,7 +359,7 @@ test('measure: m1-gateway writes a result for 2 runs of every tool and door', as
     assert.equal(groups.size, 18);
     assert.ok([...groups.values()].every((count) => count === 2));
 
-    const client = summarize(samples.map((sample) => sample.client_ms));
+    const client = summarize(samples.map((sample) => sample.client_ms).filter((value): value is number => value !== null));
     const gateway = summarize(
       samples
         .map((sample) => sample.gateway_duration_ms)
