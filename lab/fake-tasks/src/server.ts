@@ -265,6 +265,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
   let heldPosition: number | null = null;
   let heldMs = 0;
   let heldBeforeCommit = false;
+  let holdFired = false;
 
   /** Access tokens for the `token` idempotency scope. Never written to the database. */
   const tokens = new Map<string, { readonly id: string; readonly expiresAt: number }>();
@@ -401,6 +402,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
     if (!heldBeforeCommit || heldPosition === null || positionOfKey(key) !== heldPosition) return;
     const afterMs = heldMs;
     heldPosition = null;
+    holdFired = true;
     // The caller can be stopped before the write; nothing is committed yet.
     await new Promise<void>((resolveWait) => {
       const timer = setTimeout(resolveWait, afterMs);
@@ -418,6 +420,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
     if (!heldBeforeCommit && heldPosition !== null && positionOfKey(key) === heldPosition) {
       const afterMs = heldMs;
       heldPosition = null;
+      holdFired = true;
       answerLater(res, response, afterMs);
       return;
     }
@@ -676,7 +679,17 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
         heldPosition = null;
         heldMs = 0;
         heldBeforeCommit = false;
+        holdFired = false;
         sendJson(res, 200, { status: 'reset' });
+        return;
+      }
+      if (path === '/admin/faults' && method === 'GET') {
+        sendJson(res, 200, {
+          held_position: heldPosition,
+          held_before_commit: heldBeforeCommit,
+          held_ms: heldMs,
+          hold_fired: holdFired,
+        });
         return;
       }
       if (path === '/admin/faults' && method === 'POST') {
@@ -689,12 +702,14 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
           heldPosition = fault.position;
           heldMs = fault.delay_ms;
           heldBeforeCommit = fault.mode === 'hold_item_before_commit';
+          holdFired = false;
           sendJson(res, 200, { mode: fault.mode, position: heldPosition, delay_ms: heldMs });
           return;
         }
         heldPosition = null;
         heldMs = 0;
         heldBeforeCommit = false;
+        holdFired = false;
         if (fault.mode === 'delay_response_after_commit') {
           dropsLeft = 0;
           dropCall = 'any';

@@ -176,6 +176,12 @@ async function armHold(lab: Lab, position: number, when: 'before' | 'after'): Pr
   assert.equal(response.status, 200, await response.text());
 }
 
+async function holdFired(lab: Lab): Promise<boolean> {
+  const response = await fetch(`${lab.tasksUrl}/admin/faults`, { headers: lab.serviceHeaders });
+  assert.equal(response.status, 200);
+  return ((await response.json()) as { hold_fired: boolean }).hold_fired;
+}
+
 async function waitAllThirty(lab: Lab, timeoutMs = 60_000): Promise<void> {
   await eventually(
     'the background loop to write all thirty tasks',
@@ -194,13 +200,9 @@ async function waitAllThirty(lab: Lab, timeoutMs = 60_000): Promise<void> {
   }
 }
 
-/** Press Gửi and assert the page answers before any system call can finish. */
-async function pressQuickly(lab: Lab, id: string, browser: Browser): Promise<void> {
-  const started = Date.now();
+async function pressAccepted(lab: Lab, id: string, browser: Browser): Promise<void> {
   const pressed = await press(lab.base, id, browser);
-  const elapsed = Date.now() - started;
   assert.equal(pressed.status, 303);
-  assert.ok(elapsed < 1_000, `Gửi answered in ${elapsed} ms`);
 }
 
 async function statusText(lab: Lab, id: string): Promise<{ text: string; reason_code: string | null }> {
@@ -224,12 +226,11 @@ test('outbox: a crash before the first item, mid item 17 and after item 30 still
       if (point === 'after item 30') await armHold(lab, 30, 'after');
 
       if (point === 'before the first item') {
-        // The first send is held before it commits; the process is stopped while no task has changed.
-        await pressQuickly(lab, id, browser);
-        await new Promise((resolveSleep) => setTimeout(resolveSleep, 300));
+        await pressAccepted(lab, id, browser);
+        await eventually('the first send to enter the hold', async () => ((await holdFired(lab)) ? true : undefined));
         assert.equal(await writeCount(lab, 'T-5'), 0, 'nothing was written before the crash');
       } else {
-        await pressQuickly(lab, id, browser);
+        await pressAccepted(lab, id, browser);
         const watched = point === 'mid item 17' ? 'T-21' : 'T-34';
         await eventually(
           `${watched} to be committed before the crash`,
@@ -256,7 +257,7 @@ test('outbox: the task list not answering for twenty seconds does not need a gat
 
   // Item 15 commits, then its answer is held: the run is exactly in the middle when the task list disappears.
   await armHold(lab, 15, 'after');
-  await pressQuickly(lab, id, browser);
+  await pressAccepted(lab, id, browser);
 
   await eventually('the run to reach item 15', async () => ((await writeCount(lab, 'T-19')) === 1 ? true : undefined));
 

@@ -45,7 +45,6 @@ function ephemeralPort(): number {
   return 20000 + (randomBytes(2).readUInt16BE(0) % 20000);
 }
 
-/** The public external client plus the two demo clients, wired through the real gateway. */
 function externalClients(): readonly OAuthClientRegistration[] {
   const external = externalClientFromEnv({ [EXTERNAL_CLIENT_CALLBACKS_ENV]: String(ephemeralPort()) });
   assert.ok(external !== undefined);
@@ -66,7 +65,6 @@ async function startLab(
   });
   const config = loadOAuthRuntimeConfig({
     dataDir: dir,
-    // Only a confidential client stores a secret; a public client has none to read.
     clientIds: clients.filter((client) => client.tokenEndpointAuthMethod !== 'none').map((client) => client.clientId),
   });
   return {
@@ -205,7 +203,6 @@ async function exchange(
   return { status: response.status, body: text === '' ? {} : (JSON.parse(text) as Record<string, unknown>) };
 }
 
-/** A full public-client journey: authorize, exchange with no secret, read a tool. */
 async function publicToken(lab: Lab): Promise<{ token: string; codeVerifier: string; client: OAuthClientRegistration }> {
   const client = externalOf(lab);
   const verifier = pkce();
@@ -302,7 +299,6 @@ test('oauth external: the wrong token auth method is refused and no grant is mad
     const code = await authorize(lab, client, { challenge: verifier.challenge });
     assert.ok(code.code !== undefined, JSON.stringify(code));
 
-    // A public client cannot prove a secret it does not have.
     const withSecret = await exchange(lab, {
       code: code.code,
       clientId: client.clientId,
@@ -316,7 +312,6 @@ test('oauth external: the wrong token auth method is refused and no grant is mad
       JSON.stringify(withSecret.body),
     );
 
-    // No client id at all is also refused.
     const anonymous = await exchange(lab, {
       code: code.code,
       clientId: client.clientId,
@@ -325,7 +320,6 @@ test('oauth external: the wrong token auth method is refused and no grant is mad
     });
     assert.ok(anonymous.status >= 400, JSON.stringify(anonymous.body));
 
-    // The consent step records a stable grant, but neither refusal issues a token.
     assert.equal(withSecret.body['access_token'], undefined);
     assert.equal(anonymous.body['access_token'], undefined);
   });
@@ -371,13 +365,11 @@ test('oauth external: a public client may not declare a ceiling above the allowe
     'a public id may not reach personal data',
   );
 
-  // A public id may not borrow a higher-ceiling profile either.
   assert.throws(
     () => checkClientRegistrations([{ ...base, caller: 'tho-than-desktop' }]),
     OAuthConfigError,
   );
 
-  // A confidential client at a higher ceiling is still allowed.
   assert.doesNotThrow(() =>
     checkClientRegistrations([
       {

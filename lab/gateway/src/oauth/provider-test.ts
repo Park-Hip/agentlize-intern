@@ -29,7 +29,6 @@ interface FixtureOptions {
   readonly now?: () => Date;
   /** `null` starts the gateway with no page at all, like production today. */
   readonly interaction?: OAuthInteractionHandler | null | undefined;
-  /** Replaces the default client set, for a test that registers an external client. */
   readonly clients?: readonly OAuthClientRegistration[] | undefined;
 }
 
@@ -234,7 +233,6 @@ async function exchange(
   if (secret !== null) {
     headers['authorization'] = `Basic ${Buffer.from(`${clientId}:${secret}`).toString('base64')}`;
   } else {
-    // A public client proves itself with its client id in the body and PKCE, never a secret.
     form.set('client_id', clientId);
   }
   const response = await fetch(`${oauth.issuer}/oauth/token`, { method: 'POST', headers, body: form.toString() });
@@ -295,7 +293,6 @@ test('oauth discovery: both documents publish one issuer, one endpoint set and o
     assert.deepEqual(authServer['grant_types_supported'], ['authorization_code']);
     assert.deepEqual(authServer['response_types_supported'], ['code']);
     assert.deepEqual(authServer['code_challenge_methods_supported'], ['S256']);
-    // Two demo clients register as confidential, so discovery advertises only Basic.
     assert.deepEqual(authServer['token_endpoint_auth_methods_supported'], ['client_secret_basic']);
     assert.deepEqual(authServer['scopes_supported'], ['openid', 'mcp:read', 'mcp:propose']);
 
