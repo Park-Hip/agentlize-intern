@@ -218,7 +218,7 @@ Cột "Đã kiểm" nói lần này kiểm được tới đâu trên bản cài
 | Token theo người | Hoa và Nam đăng nhập | Đã kiểm trên client, thấy chặn | Trên bản nhóm: hai token riêng, thu hồi Nam không ảnh hưởng Hoa |
 | Mạng từ máy client | Gọi từ chính máy hoặc container chạy MausBot | Đã kiểm: MausBot gọi HTTPS tới cổng Docker, mục 9.1 | Tới được HTTPS của Lab, tin đúng CA thử |
 | Tin CA thử | Đặt `NODE_EXTRA_CA_CERTS` cho tiến trình | Đạt: `NODE_EXTRA_CA_CERTS`, không tắt TLS, mục 9.1 | Không tắt kiểm TLS mà vẫn đăng nhập được |
-| Thu hồi | Ngắt kết nối trong MausBot | Đã kiểm: lượt sau bị 401, mục 9.1 | Token bị thu hồi ở Lab, gọi công cụ bị chặn |
+| Thu hồi | Ngắt kết nối trên trang `/ket-noi` của Lab; chưa thử ngắt từ trong MausBot | Đã kiểm: ngắt trên `/ket-noi`, lượt sau bị 401, mục 9.1 | Token bị thu hồi ở Lab, gọi công cụ bị chặn |
 
 Ba điều chưa kiểm được trong 4 giờ, ghi lại thành rào cản cụ thể:
 
@@ -277,12 +277,12 @@ Dữ liệu thô (kết quả, vết cổng, danh sách grant, ảnh màn hình)
 
 | Bước | Kết quả | Bằng chứng |
 | --- | --- | --- |
-| Cấu hình callback | Cổng callback đã đăng ký trước, CA đặt qua `NODE_EXTRA_CA_CERTS`, không tắt kiểm TLS | ảnh cấu hình trong `scratch/mausbot-manual/` |
+| Cấu hình callback | Cổng callback đã đăng ký trước, CA đặt qua `NODE_EXTRA_CA_CERTS`, không tắt kiểm TLS | `compose.override.json`, `launch-mausbot.cmd` (CA chỉ nêu tên `ca.crt`, không chép nội dung) |
 | Đăng nhập Hoa | Đạt; Hoa (NV-02) gọi `find_employee` và nhận kết quả | `hoa-directory.png`, `hoa-trace.txt` |
 | Đăng nhập Nam | Nam (NV-05) đăng nhập được nhưng thay chỗ Hoa; bản để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ | `nam-task.png` |
 | Hỏi xen kẽ | Chưa tương thích; đổi từ Hoa sang Nam phải đăng xuất Hoa trên kết nối này | `results.json` |
 | Nam hỏi ngoài quyền | Nam hỏi task T-61 ngoài phòng Vận hành và nhận câu "không tìm thấy task"; vết ghi `NOT_PERMITTED` `out_of_scope`; không lộ dữ liệu của task đó | `nam-denied.png`, `gateway-trace.txt` |
-| Thu hồi Nam | Ngắt kết nối lúc 07:09:47Z; lượt gọi MCP kế tiếp lúc 07:10:06Z bị `401 KEY_INVALID` | `nam-revoked.png`, `gateway-trace.txt`, `grants.json` |
+| Thu hồi Nam | Ngắt Nam trên trang `/ket-noi` của Lab lúc 07:09:47Z; lượt gọi MCP kế tiếp lúc 07:10:06Z bị `401 KEY_INVALID` | `nam-revoked.png`, `gateway-trace.txt`, `grants.json` |
 | Hoa sau thu hồi | Chưa tương thích trong MausBot vì bản để bàn không còn giữ token của Hoa; phía cổng đã đạt 27/27 qua `npm run test:oauth-docker` | `results.json` |
 | Vết gateway | Lượt được phép ghi đúng người và đúng client, hai grant khác nhau cho Hoa và Nam; không thấy mẫu bí mật rõ ràng; nhưng lượt bị từ chối sau thu hồi không có người yêu cầu và không có grant | `gateway-trace.txt`, `grants.json` |
 
