@@ -284,7 +284,7 @@ Dữ liệu thô (kết quả, vết cổng, danh sách grant, ảnh màn hình)
 | Nam hỏi ngoài quyền | Nam hỏi task T-61 ngoài phòng Vận hành và nhận câu "không tìm thấy task"; vết ghi `NOT_PERMITTED` `out_of_scope`; không lộ dữ liệu của task đó | `nam-denied.png`, `gateway-trace.txt` |
 | Thu hồi Nam | Lần chạy này ghi nhận `401 KEY_INVALID`; PR #207 đã sửa: lượt bị từ chối nay ghi `KEY_REVOKED`, người yêu cầu, ứng dụng và grant đã thu hồi, không ghi token ([PR #207](https://github.com/Park-Hip/agentlize-intern/pull/207)) | `nam-revoked.png`, `gateway-trace.txt`, `grants.json` |
 | Hoa sau thu hồi | Chưa tương thích trong MausBot vì bản để bàn không còn giữ token của Hoa; phía cổng đã đạt 27/27 qua `npm run test:oauth-docker` | `results.json` |
-| Vết gateway | Lượt được phép ghi đúng người và đúng client; lỗi lượt sau thu hồi đã được sửa qua PR #207: từ chối ghi `KEY_REVOKED` cùng người yêu cầu, ứng dụng và grant đã thu hồi, không ghi token | `gateway-trace.txt`, `grants.json`, [PR #207](https://github.com/Park-Hip/agentlize-intern/pull/207) |
+| Vết gateway | Lượt được phép ghi đúng người và đúng client, với hai grant khác nhau cho Hoa và Nam; không thấy mẫu bí mật rõ ràng; lỗi lượt sau thu hồi đã được sửa qua PR #207: từ chối ghi `KEY_REVOKED` cùng người yêu cầu, ứng dụng và grant đã thu hồi, không ghi token | `gateway-trace.txt`, `grants.json`, [PR #207](https://github.com/Park-Hip/agentlize-intern/pull/207) |
 
 Lỗi vết sau thu hồi của #200 đã được sửa trong [PR #207](https://github.com/Park-Hip/agentlize-intern/pull/207): lượt bị từ chối ghi `KEY_REVOKED`, người yêu cầu, ứng dụng và grant đã thu hồi, không ghi token.
 
