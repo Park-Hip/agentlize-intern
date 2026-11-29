@@ -14,6 +14,7 @@ h2{font-size:1.05rem;line-height:1.3;margin:0 0 .5rem}
 .sub{color:var(--muted);margin:0 0 1.25rem}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.1rem;margin:0 0 1rem}
 .banner{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:.6rem;padding:.6rem .9rem;margin:0 0 1rem;font-size:.95rem}
+.banner.info{border-color:var(--line);background:var(--bg)}
 .banner.ok{border-color:var(--ok-line);background:var(--ok-bg)}
 .banner.bad{border-color:var(--bad-line);background:var(--bad-bg)}
 .nowrap{white-space:nowrap}
@@ -64,7 +65,7 @@ export { PAGE_SECURITY_HEADERS };
 export type Tone = 'info' | 'ok' | 'bad';
 
 export function banner(text: string, tone: Tone): string {
-  return `<div class="banner${tone === 'info' ? '' : ` ${tone}`}" role="${tone === 'bad' ? 'alert' : 'status'}">${esc(text)}</div>`;
+  return `<div class="banner ${tone}" role="${tone === 'bad' ? 'alert' : 'status'}">${esc(text)}</div>`;
 }
 
 export function messagePage(

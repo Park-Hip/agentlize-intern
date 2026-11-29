@@ -46,7 +46,7 @@ function connectionCard(connection: Connection): string {
 <dd><code>${esc(connection.scopes.join(' '))}</code></dd>
 <dt>Kết nối lúc</dt>
 <dd>${esc(momentLabel(connection.connectedAt))}</dd>
-<dt>Grant</dt>
+<dt>Mã kết nối</dt>
 <dd><code class="nowrap">${esc(connection.grantId.slice(0, 8))}…</code></dd>
 </dl>
 <div class="actions">
@@ -115,7 +115,8 @@ export interface ScriptView {
 }
 
 export function scriptPage(view: ScriptView): string {
-  const tone: Tone = view.isError ? 'bad' : 'ok';
+  const tone: Tone = view.isError ? 'bad' : 'info';
+  const meta = `Công cụ ${view.tool}${view.reasonCode === null ? '' : `, mã ${view.reasonCode}`}${view.traceId === null ? '' : `, vết ${view.traceId}`}`;
   const link =
     view.proposalLink === null
       ? ''
@@ -124,7 +125,7 @@ export function scriptPage(view: ScriptView): string {
     view.client,
     `<h1>Kết quả kịch bản cố định</h1>
 <p class="sub">Máy chủ ứng dụng gọi công cụ bằng thẻ của <strong>${personHtml(view.employeeId)}</strong>; không gọi mô hình và không tự bấm nghiệp vụ.</p>
-<div class="banner${tone === 'bad' ? ' bad' : ''}" role="${tone === 'bad' ? 'alert' : 'status'}">Công cụ <code>${esc(view.tool)}</code>${view.reasonCode === null ? '' : ` · mã ${esc(view.reasonCode)}`}${view.traceId === null ? '' : ` · vết ${esc(view.traceId)}`}</div>
+${banner(meta, tone)}
 <section class="panel">
 <h2>${esc(view.jobLabel)}</h2>
 <pre>${esc(view.replyText)}</pre>
