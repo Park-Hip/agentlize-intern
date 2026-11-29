@@ -33,7 +33,8 @@
     "build:assistants": "npm run build -w @lab/assistants",
     "build:scripts": "tsc -p tsconfig-scripts.json",
     "lint": "tsc -p tsconfig.json --noEmit && tsc -p assistants/tsconfig-lint.json",
-    "test": "npm run build && node --test \"shared/dist/**/*-test.js\" \"gateway/dist/**/*-test.js\" \"fake-directory/dist/**/*-test.js\" \"fake-tasks/dist/**/*-test.js\" \"fake-leave/dist/**/*-test.js\" \"console/dist/**/*-test.js\" \"oauth-demo/dist/**/*-test.js\" \"tests/dist/**/*-test.js\" \"measure/dist/**/*-test.js\" \"assistants/dist/**/*-test.js\" \"dist/scripts/**/*-test.js\"",
+    "test": "npm run build && node --test \"shared/dist/**/*-test.js\" \"gateway/dist/**/*-test.js\" \"fake-directory/dist/**/*-test.js\" \"fake-tasks/dist/**/*-test.js\" \"fake-leave/dist/**/*-test.js\" \"console/dist/**/*-test.js\" \"oauth-demo/dist/**/*-test.js\" \"tests/dist/*-test.js\" \"measure/dist/**/*-test.js\" \"assistants/dist/**/*-test.js\" \"dist/scripts/**/*-test.js\"",
+    "test:oauth-browser": "npm run build && node --test \"tests/dist/browser/browser-test.js\"",
     "sr": "npm run build && node dist/scripts/sr.js",
     "start": "npm run build && node dist/scripts/start.js",
     "oauth-demo": "npm run build && node dist/scripts/oauth-demo.js",
@@ -55,6 +56,7 @@
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.5",
     "@types/oidc-provider": "9.15.0",
+    "playwright-core": "^1.56.1",
     "typescript": "^5.9.3"
   }
 }

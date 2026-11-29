@@ -26,7 +26,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px 
 .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 0}
 .actions form{margin:0}
 button{font:inherit;font-weight:600;padding:.6rem 1.2rem;border-radius:.45rem;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);cursor:pointer}
-button.secondary{background:transparent;color:var(--accent)}
+a.button{display:inline-block;font:inherit;font-weight:600;padding:.6rem 1.2rem;border-radius:.45rem;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);cursor:pointer;text-decoration:none}
+a.button:hover,a.button:focus-visible{text-decoration:none;filter:brightness(1.05)}
+button.secondary,a.button.secondary{background:transparent;color:var(--accent)}
 button.danger{border-color:var(--bad-line);background:transparent;color:var(--bad-line)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}

@@ -29,7 +29,7 @@ interface RequirementRow {
   readonly failed: number;
 }
 
-const SKIP_DIRS = new Set(['node_modules', '.data', '.git']);
+const SKIP_DIRS = new Set(['node_modules', '.data', '.git', 'browser']);
 
 export const labRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
