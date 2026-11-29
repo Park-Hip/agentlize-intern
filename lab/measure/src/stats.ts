@@ -34,7 +34,7 @@ export function summarize(values: readonly number[]): MetricSummary | null {
 
 function groupSummary(samples: readonly Sample[]): GroupSummary {
   return {
-    client_ms: summarize(samples.map((sample) => sample.client_ms)),
+    client_ms: summarize(samples.map((sample) => sample.client_ms).filter((value): value is number => value !== null)),
     gateway_duration_ms: summarize(
       samples
         .map((sample) => sample.gateway_duration_ms)

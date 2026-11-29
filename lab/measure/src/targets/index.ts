@@ -8,8 +8,8 @@ export type TargetName = (typeof TARGET_NAMES)[number];
 
 export const DEFAULT_TARGET: TargetName = 'gateway';
 
-const FACTORIES: Readonly<Record<TargetName, () => WriteTarget>> = {
-  gateway: () => new GatewayTarget(),
+const FACTORIES: Readonly<Record<TargetName, (clockFile?: string | null) => WriteTarget>> = {
+  gateway: (clockFile) => new GatewayTarget(clockFile),
   temporal: () => new TemporalTarget(),
 };
 
@@ -22,8 +22,8 @@ export function parseTargetName(value: string): TargetName {
   return name as TargetName;
 }
 
-export function createTarget(name: TargetName): WriteTarget {
-  return FACTORIES[name]();
+export function createTarget(name: TargetName, clockFile?: string | null): WriteTarget {
+  return FACTORIES[name](clockFile);
 }
 
 export { proposalDraftOf } from './gateway.js';

@@ -1,4 +1,5 @@
 import { dirname, join, resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { labRoot } from '@lab/tests/process';
 import { discoverScenarios, findScenario } from './discovery.js';
 import { measureScenario } from './runner.js';
@@ -14,6 +15,8 @@ export interface ParsedArguments {
   readonly target: string | undefined;
   /** The raw `--variant` value; undefined means the user did not pass it. */
   readonly variant: string | undefined;
+  readonly clock: 'real' | 'fake';
+  readonly seed: string | undefined;
   readonly runs: number;
   readonly out: string | undefined;
   readonly force: boolean;
@@ -32,6 +35,8 @@ export function parseArguments(argv: readonly string[]): ParsedArguments {
   let scenario: string | null = null;
   let target: string | undefined;
   let variant: string | undefined;
+  let clock: 'real' | 'fake' = 'real';
+  let seed: string | undefined;
   let runs = DEFAULT_RUNS;
   let out: string | undefined;
   let force = false;
@@ -62,6 +67,20 @@ export function parseArguments(argv: readonly string[]): ParsedArguments {
       }
       continue;
     }
+    if (option === '--clock') {
+      const value = inline ?? readValue(argv, index, '--clock');
+      if (inline === undefined) index += 1;
+      if (value !== 'real' && value !== 'fake') throw new Error(`--clock must be real or fake, got "${value}"`);
+      clock = value;
+      continue;
+    }
+    if (option === '--seed') {
+      seed = inline ?? readValue(argv, index, '--seed');
+      if (inline === undefined) index += 1;
+      if (seed.trim() === '') throw new Error('--seed must not be empty');
+      if (!/^[A-Za-z0-9_-]{1,128}$/.test(seed)) throw new Error('--seed must use 1 to 128 letters, digits, hyphens or underscores');
+      continue;
+    }
     if (option === '--force') {
       if (inline !== undefined) throw new Error('--force takes no value');
       force = true;
@@ -88,7 +107,7 @@ export function parseArguments(argv: readonly string[]): ParsedArguments {
     scenario = argument;
   }
 
-  return { scenario, target, variant, runs, out, force, help };
+  return { scenario, target, variant, clock, seed, runs, out, force, help };
 }
 
 function shellArgument(value: string): string {
@@ -98,11 +117,12 @@ function shellArgument(value: string): string {
 async function usage(): Promise<string> {
   const scenarios = await discoverScenarios();
   const lines = [
-    'Usage: npm run measure -- <scenario> [--target <target>] [--variant <name>] [--runs N] [--out <folder>] [--force]',
+    'Usage: npm run measure -- <scenario> [--target <target>] [--variant <name>] [--clock real|fake] [--seed <value>] [--runs N] [--out <folder>] [--force]',
     '',
     'Runs one measurement. --target picks the write target for a scenario that uses one;',
     'the default is gateway. Only a scenario that declares the shared stack builds it.',
     '--runs defaults to 100; --out defaults to rd/evaluation/results/.',
+    '--clock defaults to real; fake advances time for deterministic measurements.',
     '--variant names a run with its own configuration; it lands in the result file',
     'name after the target and in the summary. A target may read it: temporal takes',
     '--variant server-crash to stop the dev server in the crash step, not just the worker.',
@@ -126,12 +146,16 @@ export async function main(argv: readonly string[]): Promise<number> {
   // Check the target name before a scenario is loaded and before any process starts.
   const explicitTarget = args.target === undefined ? undefined : parseTargetName(args.target);
   const scenario = await findScenario(args.scenario);
+  if (args.clock === 'fake' && (scenario.name !== 'q1-outbox' || explicitTarget === 'temporal')) {
+    throw new Error('--clock fake currently requires q1-outbox with the gateway target');
+  }
   if (!scenario.needs.target && explicitTarget !== undefined) {
     throw new Error(
       `${scenario.name} does not run against a write target, so --target ${explicitTarget} is not allowed`,
     );
   }
   const target = scenario.needs.target ? (explicitTarget ?? DEFAULT_TARGET) : null;
+  const seed = args.seed ?? randomUUID();
   const repoRoot = dirname(labRoot);
   const outDir = args.out === undefined ? join(repoRoot, 'rd', 'evaluation', 'results') : resolve(args.out);
   const command = [
@@ -139,6 +163,9 @@ export async function main(argv: readonly string[]): Promise<number> {
     scenario.name,
     ...(args.target === undefined ? [] : ['--target', shellArgument(args.target)]),
     ...(args.variant === undefined ? [] : ['--variant', shellArgument(args.variant)]),
+    ...(args.clock === 'real' ? [] : ['--clock', args.clock]),
+    '--seed',
+    shellArgument(seed),
     '--runs',
     String(args.runs),
     ...(args.out === undefined ? [] : ['--out', shellArgument(args.out)]),
@@ -153,6 +180,8 @@ export async function main(argv: readonly string[]): Promise<number> {
     outDir,
     repoRoot,
     command,
+    clockKind: args.clock,
+    clockSeed: seed,
   });
 
   return outcome.failedCounters.length === 0 && outcome.failedTargets.length === 0 ? 0 : 1;

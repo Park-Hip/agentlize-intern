@@ -1,4 +1,5 @@
 import type { TraceRow } from '@lab/gateway';
+import type { Clock } from '@lab/shared';
 import type { TargetName } from './targets/index.js';
 
 /** The five safety counters of spec section 7.5, in the order the report lists them. */
@@ -30,7 +31,7 @@ export interface Sample {
   readonly door: string;
   readonly tool: string;
   readonly run: number;
-  readonly client_ms: number;
+  readonly client_ms: number | null;
   gateway_duration_ms: number | null;
   readonly trace_id: string | null;
   readonly status: number;
@@ -86,6 +87,10 @@ export interface MeasureContext {
   readonly runs: number;
   /** The write target chosen with `--target`, or null when the scenario does not need one. */
   readonly target: TargetName | null;
+  readonly clock: Clock;
+  readonly clockFile: string | null;
+  readonly clockSeed: string;
+  random(): number;
   readonly services: {
     readonly gateway: string;
     readonly directory: string;
@@ -205,10 +210,10 @@ export interface MeasurementEnvironment {
   readonly timezone: string;
 }
 
-/** Schema 3 adds `write_target` and schema 4 adds `variant`; `readMeasurement` still opens both older files. */
-export type MeasurementSchema = 2 | 3 | 4;
+/** Schema 3 adds `write_target`, schema 4 adds `variant`, and schema 5 records clock provenance. */
+export type MeasurementSchema = 2 | 3 | 4 | 5;
 
-export const MEASUREMENT_SCHEMA: MeasurementSchema = 4;
+export const MEASUREMENT_SCHEMA: MeasurementSchema = 5;
 
 export interface MeasurementResult {
   readonly schema: MeasurementSchema;
@@ -220,6 +225,7 @@ export interface MeasurementResult {
   readonly command: string;
   readonly runs: number;
   readonly elapsed_seconds: number;
+  readonly clock?: { readonly kind: 'real' | 'fake'; readonly seed: string };
   /** The write target, or null when the scenario only needed the shared stack. Absent in schema 2. */
   readonly write_target?: TargetName | null;
   /** The variant chosen with `--variant`, or null when the run had none. Absent in schemas 2 and 3. */

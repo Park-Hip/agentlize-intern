@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import Database from 'better-sqlite3';
 import type { TargetConfig, IdempotencySwitch } from './config.js';
+import { realClock, type Clock } from '@lab/shared';
 import { seedTasks } from './seed.js';
 import type { Department, Task, TaskChanges, TaskStatus } from './types.js';
 
@@ -323,15 +324,17 @@ function processingResponse(task: Task, finalAt: number): StoredResponse {
 export class TaskStore {
   readonly #db: Database.Database;
   readonly #config: TargetConfig;
+  readonly #clock: Clock;
   readonly #patch: (input: PatchInput) => PatchOutcome;
   readonly #other: (input: OtherWriteInput) => OtherWriteOutcome;
   readonly #finish: (job: LateJob) => void;
   #nextSeq = 1;
   #lateSequence = 0;
 
-  constructor(path: string, config: TargetConfig) {
+  constructor(path: string, config: TargetConfig, clock: Clock = realClock()) {
     this.#db = new Database(path);
     this.#config = config;
+    this.#clock = clock;
     this.#db.pragma('journal_mode = WAL');
     this.#db.pragma('synchronous = FULL');
     this.#db.exec(SCHEMA);
@@ -353,7 +356,7 @@ export class TaskStore {
 
   get(id: string): Task | undefined {
     if (this.#config.readDelayMs === 0) return this.#currentTask(id);
-    const visibleAt = Date.now();
+    const visibleAt = this.#clock.now().getTime();
     const row = this.#db
       .prepare(
         'SELECT body FROM task_versions WHERE task_id = ? AND visible_at <= ? ORDER BY version DESC LIMIT 1',
@@ -384,7 +387,7 @@ export class TaskStore {
     }
 
     const ids = this.#db.prepare('SELECT id FROM tasks ORDER BY seq').all() as { id: string }[];
-    const visibleAt = Date.now();
+    const visibleAt = this.#clock.now().getTime();
     const pick = this.#db.prepare(
       'SELECT body FROM task_versions WHERE task_id = ? AND visible_at <= ? ORDER BY version DESC LIMIT 1',
     );
@@ -1024,7 +1027,7 @@ export class TaskStore {
         });
         return;
       }
-      const now = Date.now();
+      const now = this.#clock.now().getTime();
       const { task, notifications } = this.#applyPatch(
         current,
         job.changes,
@@ -1050,7 +1053,7 @@ export class TaskStore {
       fail({ status: 409, body: `${JSON.stringify({ error: 'task_already_exists' })}\n` });
       return;
     }
-    const now = Date.now();
+    const now = this.#clock.now().getTime();
     const notifications = this.#insertTask(intended, job.key, 'gateway', now, false);
     this.#db
       .prepare('UPDATE write_log SET state = ?, notifications = ?, applied_at = ? WHERE id = ?')

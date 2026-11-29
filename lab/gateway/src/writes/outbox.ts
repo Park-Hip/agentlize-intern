@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import type { ReasonCode } from '@lab/shared';
+import { realClock, type Clock, type ReasonCode } from '@lab/shared';
 import { adapterOf, type ApplyResult, type ResourceAdapter } from '../adapters/index.js';
 import { OUTBOX_DOOR, type AuthorizationRegistry } from '../authorization/index.js';
 import type { ExecutionReceipt, Proposal, ProposalExecutor, ProposalStore } from '../proposals/index.js';
@@ -27,6 +27,7 @@ export interface OutboxOptions {
   readonly authorization: AuthorizationRegistry;
   /** Replaced in tests that move time by hand. */
   readonly now?: () => Date;
+  readonly clock?: Clock;
   readonly pollMs?: number;
   readonly log?: (line: string) => void;
 }
@@ -114,6 +115,7 @@ export class Outbox implements ProposalExecutor {
   private readonly trace: TraceStore;
   private readonly authorization: AuthorizationRegistry;
   private readonly now: () => Date;
+  private readonly clock: Clock;
   private readonly pollMs: number;
   private readonly log: (line: string) => void;
   private timer: NodeJS.Timeout | undefined;
@@ -131,7 +133,8 @@ export class Outbox implements ProposalExecutor {
     this.adapters = options.adapters;
     this.trace = options.trace;
     this.authorization = options.authorization;
-    this.now = options.now ?? ((): Date => new Date());
+    this.clock = options.clock ?? realClock();
+    this.now = options.now ?? (() => this.clock.now());
     this.pollMs = options.pollMs ?? OUTBOX_POLL_MS;
     this.log = options.log ?? ((line) => console.error(line));
   }
@@ -144,7 +147,7 @@ export class Outbox implements ProposalExecutor {
     if (this.started) return;
     this.started = true;
     this.stopped = false;
-    this.timer = setInterval(() => this.wake(), this.pollMs);
+    this.timer = this.clock.setInterval(() => this.wake(), this.pollMs);
     this.timer.unref();
     this.wake();
   }
@@ -170,7 +173,7 @@ export class Outbox implements ProposalExecutor {
   async close(): Promise<void> {
     this.stopped = true;
     if (this.timer !== undefined) {
-      clearInterval(this.timer);
+      this.clock.clearInterval(this.timer);
       this.timer = undefined;
     }
     if (this.wakeHandle !== undefined) {

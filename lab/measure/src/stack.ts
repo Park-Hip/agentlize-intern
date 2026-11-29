@@ -10,6 +10,7 @@ import {
   RULES_PATH_ENV,
   SERVICE_KEY_ENV,
   TEST_HOOKS_ENV,
+  CLOCK_FILE_ENV,
 } from '@lab/shared';
 import {
   freePorts,
@@ -35,7 +36,7 @@ export interface MeasureStack {
  * service key from the caller's environment, so a measurement cannot touch
  * `lab/.data` or a stack the person already runs.
  */
-export async function startMeasureStack(): Promise<MeasureStack> {
+export async function startMeasureStack(clockFile: string | null = null): Promise<MeasureStack> {
   const dataDir = await mkdtemp(join(tmpdir(), 'agentlize-measure-'));
   const ports = await freePorts(4);
   const directoryPort = ports[0];
@@ -60,6 +61,7 @@ export async function startMeasureStack(): Promise<MeasureStack> {
     [PORT_ENV.leave]: String(leavePort),
     [PORT_ENV.gateway]: String(gatewayPort),
   };
+  if (clockFile !== null) env[CLOCK_FILE_ENV] = clockFile;
 
   // A measurement on the lark-task profile must reassign the way Lark does.
   if (env['LAB_TASKS_PROFILE'] === 'lark-task') {

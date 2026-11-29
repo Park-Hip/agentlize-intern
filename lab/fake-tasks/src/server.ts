@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import {
   LOOPBACK_HOST,
+  clockFromEnv,
   PERSONAS,
   hasValidServiceKey,
   readServiceKey,
@@ -244,6 +245,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
   const hooks = testHooksEnabled(env);
   const port = options.port ?? resolvePort('tasks', env);
   const { profile, config } = readTargetConfig(env);
+  const clock = clockFromEnv(env);
 
   let dbPath = options.dbPath;
   if (dbPath === undefined) {
@@ -251,7 +253,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
     mkdirSync(dataDir, { recursive: true });
     dbPath = join(dataDir, 'tasks.sqlite');
   }
-  const store = new TaskStore(dbPath, config);
+  const store = new TaskStore(dbPath, config, clock);
   const bodySchema = patchBodySchema(config.versionCheck);
 
   /** Committed writes whose response is still to be dropped (test hook). */
@@ -367,7 +369,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
 
   function scheduleLate(job: LateJob): void {
     const startedAt = generation;
-    const timer = setTimeout(() => {
+    const timer = clock.setTimeout(() => {
       pendingTimers.delete(timer);
       if (closed || startedAt !== generation) return;
       try {
@@ -388,7 +390,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
 
   /** Commit, then answer late; the caller being gone is fine, the committed write is what matters. */
   function answerLater(res: ServerResponse, response: StoredResponse, afterMs: number): void {
-    const timer = setTimeout(() => {
+    const timer = clock.setTimeout(() => {
       try {
         if (!res.writableEnded && !res.destroyed) sendRaw(res, response);
       } catch {
@@ -405,7 +407,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
     holdFired = true;
     // The caller can be stopped before the write; nothing is committed yet.
     await new Promise<void>((resolveWait) => {
-      const timer = setTimeout(resolveWait, afterMs);
+      const timer = clock.setTimeout(resolveWait, afterMs);
       timer.unref();
     });
   }
@@ -450,7 +452,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
       throw new HttpError(400, 'assignee_not_patchable', 'Change task members through add_members and remove_members');
     }
     const sw = config.idempotency.update;
-    const now = Date.now();
+    const now = clock.now().getTime();
     const scope = scopeOf(sw, req, now);
     const storedKey = scopedKey(scope, key);
     const actor = actorOf(req);
@@ -501,7 +503,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
     }
     const parsed = parseBody(createBodySchema, body);
     const sw = config.idempotency.create;
-    const now = Date.now();
+    const now = clock.now().getTime();
     const scope = scopeOf(sw, req, now);
     const storedKey = scopedKey(scope, key);
     const actor = actorOf(req);
@@ -549,7 +551,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
     }
     const parsed = parseBody(memberBodySchema, body);
     const actor = actorOf(req);
-    const now = Date.now();
+    const now = clock.now().getTime();
     limiter.enforce(now);
 
     const input: AddMemberInput = {
@@ -585,7 +587,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
   ): Promise<void> {
     const parsed = parseBody(memberBodySchema, body);
     const actor = actorOf(req);
-    const now = Date.now();
+    const now = clock.now().getTime();
     limiter.enforce(now);
 
     const input: MemberInput = {
@@ -667,7 +669,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
     if (hooks) {
       if (path === '/admin/reset' && method === 'POST') {
         generation += 1;
-        for (const timer of pendingTimers) clearTimeout(timer);
+        for (const timer of pendingTimers) clock.clearTimeout(timer);
         pendingTimers.clear();
         tokens.clear();
         limiter.reset();
@@ -775,7 +777,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
         const body = parseBody(tokenBodySchema, await readJson(req));
         const ttlMs = body.ttl_ms ?? tokenSeconds() * 1_000;
         const token = randomBytes(24).toString('base64url');
-        const expiresAt = Date.now() + ttlMs;
+        const expiresAt = clock.now().getTime() + ttlMs;
         tokens.set(token, { id: randomBytes(8).toString('hex'), expiresAt });
         sendJson(res, 200, { token, expires_at: new Date(expiresAt).toISOString(), expires_in_ms: ttlMs });
         return;
@@ -787,7 +789,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
           changes: definedOnly(body.changes),
           expectedVersion: body.expected_version ?? null,
           actor: PERSONAS.quang.employeeId,
-          now: Date.now(),
+          now: clock.now().getTime(),
         });
         if (outcome.kind === 'not_found') throw new HttpError(404, 'task_not_found');
         if (outcome.kind === 'conflict') {
@@ -856,7 +858,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
       if (closedOnce) return;
       closedOnce = true;
       closed = true;
-      for (const timer of pendingTimers) clearTimeout(timer);
+      for (const timer of pendingTimers) clock.clearTimeout(timer);
       pendingTimers.clear();
       server.closeAllConnections();
       await new Promise<void>((resolve, reject) => {
