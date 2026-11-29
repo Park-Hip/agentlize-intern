@@ -29,6 +29,8 @@ interface FixtureOptions {
   readonly now?: () => Date;
   /** `null` starts the gateway with no page at all, like production today. */
   readonly interaction?: OAuthInteractionHandler | null | undefined;
+  /** Replaces the default client set, for a test that registers an external client. */
+  readonly clients?: readonly OAuthClientRegistration[] | undefined;
 }
 
 /**
@@ -59,10 +61,12 @@ async function startOAuthFixture(options: FixtureOptions = {}): Promise<OAuthFix
   const systems = new StubSystems();
   // `null` asks for no page at all; the default (no `interaction` key) would
   // register the shipped login and consent pages of issue #181.
-  const oauthOptions =
-    options.interaction === null
+  const oauthOptions = {
+    ...(options.interaction === null
       ? { interaction: null }
-      : { interaction: options.interaction ?? AUTO_INTERACTION };
+      : { interaction: options.interaction ?? AUTO_INTERACTION }),
+    ...(options.clients === undefined ? {} : { clients: options.clients }),
+  };
   const gateway = await startGateway({
     port: 0,
     env: { ...process.env, [SERVICE_KEY_ENV]: SERVICE_KEY, [DATA_DIR_ENV]: dir },
@@ -227,7 +231,12 @@ async function exchange(
   });
   if (options.resource !== null) form.set('resource', options.resource ?? oauth.resource);
   const headers: Record<string, string> = { 'content-type': 'application/x-www-form-urlencoded' };
-  if (secret !== null) headers['authorization'] = `Basic ${Buffer.from(`${clientId}:${secret}`).toString('base64')}`;
+  if (secret !== null) {
+    headers['authorization'] = `Basic ${Buffer.from(`${clientId}:${secret}`).toString('base64')}`;
+  } else {
+    // A public client proves itself with its client id in the body and PKCE, never a secret.
+    form.set('client_id', clientId);
+  }
   const response = await fetch(`${oauth.issuer}/oauth/token`, { method: 'POST', headers, body: form.toString() });
   const text = await response.text();
   return { status: response.status, body: text === '' ? {} : (JSON.parse(text) as Record<string, unknown>) };
@@ -286,6 +295,7 @@ test('oauth discovery: both documents publish one issuer, one endpoint set and o
     assert.deepEqual(authServer['grant_types_supported'], ['authorization_code']);
     assert.deepEqual(authServer['response_types_supported'], ['code']);
     assert.deepEqual(authServer['code_challenge_methods_supported'], ['S256']);
+    // Two demo clients register as confidential, so discovery advertises only Basic.
     assert.deepEqual(authServer['token_endpoint_auth_methods_supported'], ['client_secret_basic']);
     assert.deepEqual(authServer['scopes_supported'], ['openid', 'mcp:read', 'mcp:propose']);
 

@@ -1,14 +1,14 @@
 # Tương thích client MCP bên ngoài: MausBot đăng ký thế nào
 
-Ngày: 2026-11-28. Trạng thái: đã kiểm trên bản MausBot cài thật 0.1.184; đề xuất đăng ký trước, có một rào cản ở giữ đúng người.
+Ngày: 2026-11-29. Trạng thái: đã kiểm trên bản MausBot cài thật 0.1.184 và đã dựng nhánh đăng ký trước trong Lab; một giới hạn ở giữ đúng người vẫn còn.
 
 ## Đọc nhanh
 
 - Câu hỏi: ứng dụng bên ngoài như MausBot có nối được vào cổng Lab không, và nối bằng cách nào.
 - Đã kiểm bản MausBot cài trên máy, không chỉ đọc nhãn hỗ trợ công cụ.
 - Bản này đăng ký động được, hoặc dùng mã ứng dụng đăng ký trước; nó không dùng được tài liệu định danh ứng dụng.
+- Lab đã dựng nhánh đăng ký trước: một ứng dụng công khai, không bí mật, callback và phạm vi khai lúc chạy, mức trần thấp nhất.
 - Một điểm chặn thật: trên máy để bàn, một máy chủ chỉ giữ một lần đăng nhập, nên người thứ hai đăng nhập sẽ thay chỗ người thứ nhất.
-- Việc tiếp theo: Lab thêm một ứng dụng đăng ký trước, và ghi rõ giới hạn một người trên mỗi máy cho tới khi kiểm lại.
 
 ## 1. Câu hỏi, phạm vi và cách kiểm
 
@@ -170,7 +170,39 @@ Muốn chứng minh hai người, phải dùng bản nhóm hoặc hai máy, và 
 
 **Kết luận:** chọn đăng ký trước, ứng dụng công khai, mức trần thấp nhất; đây là đường duy nhất vừa có bằng chứng chạy thật vừa nằm trong phạm vi.
 
-## 7. Ma trận kiểm và điều còn thiếu
+## 7. Nhánh đã dựng trong Lab (issue #186)
+
+Lab đã thêm đúng một nhánh: ứng dụng đăng ký trước, công khai, không bí mật.
+Không bật tài liệu định danh và không bật đăng ký động, đúng kết luận mục 2.
+
+| Điều | Cách dựng trong Lab |
+| --- | --- |
+| Mã ứng dụng | `mausbot-desktop`, đổi được bằng `LAB_OAUTH_EXTERNAL_CLIENT_ID` |
+| Callback | `LAB_OAUTH_EXTERNAL_CALLBACKS`, mỗi mục là một cổng hoặc một địa chỉ đầy đủ; cổng trần thành `http://127.0.0.1:<cổng>/mcp-oauth/callback` |
+| Cách xác thực | `none`, ứng dụng công khai; bí mật không nằm trong tệp khóa cho ứng dụng này |
+| PKCE | Bắt buộc S256; thiếu `code_challenge` hoặc `code_challenge_method` khác `S256` thì không cấp mã |
+| Phạm vi | `mcp:read` và `mcp:propose`, không có `openid` và không có ghi trực tiếp |
+| Hồ sơ | `user_device`, mức trần `internal_general`; ids công khai không nhận mức trần cao hơn |
+| Discovery | Hai tài liệu cùng liệt kê `client_secret_basic` và `none`, vẫn không có `registration_endpoint` và `client_id_metadata_document_supported` |
+
+Ứng dụng đăng ký trước được thêm vào danh sách client chỉ khi có callback khai trong biến môi trường; không khai thì cổng giữ đúng hai ứng dụng thử như trước.
+Mã ứng dụng công khai không tự nhận mức trần cao: bộ kiểm từ chối một ứng dụng công khai khai trần trên `internal_general`, hoặc mượn hồ sơ `tho-than-desktop`.
+
+Thay đổi nằm ở `lab/gateway/src/oauth/clients/` và các điểm nối `provider.ts`, `runtime-config.ts`, `discovery.ts`, `server.ts`.
+Bộ kiểm của nhánh nằm cùng thư mục, gồm cả case âm: sai callback, sai cách xác thực, thiếu PKCE, trần quá cao, một grant đã thu hồi vẫn bị chặn, và hai tài liệu discovery khớp nhau.
+
+Chạy lại:
+
+```bash
+cd lab
+npm run lint
+npm test
+npm run sr
+```
+
+**Kết luận:** nhánh đăng ký trước đã chạy và có case âm; đây là bằng chứng của Lab, không phải một lần đăng nhập từ MausBot thật, mà việc đó thuộc #187 và một lần chạy thật.
+
+## 8. Ma trận kiểm và điều còn thiếu
 
 Ma trận dưới đây là phần Lab cần chạy ở issue #186 và #187.
 Cột "Đã kiểm" nói lần này kiểm được tới đâu trên bản cài, không phải Lab đã đạt.
@@ -197,7 +229,7 @@ Những điều này không làm H1 trượt: chúng là việc của issue sau,
 
 **Kết luận:** phần đã có bằng chứng là đăng ký, callback và giới hạn một người; phần còn thiếu là lượt chạy thật với Lab và cấu hình CA.
 
-## 8. Kiểm lại bằng chứng
+## 9. Kiểm lại bằng chứng
 
 Các trích dẫn nguồn ngoài được kiểm lại bằng một lệnh:
 

@@ -1,6 +1,7 @@
 import Provider, { errors, type ClientMetadata, type Configuration, type JWK } from 'oidc-provider';
 import type { GatewayDatabase } from '../database.js';
 import { isCaller, type Caller } from '../identity/types.js';
+import { dataClassRank, type DataClass } from '../policy/data-classes.js';
 import {
   OAUTH_AUTHORIZATION_PATH,
   OAUTH_JWKS_PATH,
@@ -8,6 +9,7 @@ import {
   OAUTH_SCOPES,
   OAUTH_SCOPE_PROPOSE,
   OAUTH_SCOPE_READ,
+  OAUTH_TOKEN_ENDPOINT_AUTH_METHODS,
   OAUTH_TOKEN_PATH,
   OAUTH_INTERACTION_PREFIX,
   oauthEndpoints,
@@ -27,9 +29,24 @@ export const OAUTH_SESSION_TTL_SECONDS = 60 * 60;
 export const OAUTH_INTERACTION_TTL_SECONDS = 60 * 60;
 
 /**
- * One pre-registered confidential client. The Lab accepts no other client:
- * `caller` is the client profile the rule file gives its data ceiling, and a
- * request can never name or change it (ADR-0010 section 3.4).
+ * How a client proves itself at the token endpoint. A case decision from the
+ * client survey: a confidential client keeps a backend secret and proves it
+ * with Basic, while a public client installed on a person's device sends no
+ * secret and relies on PKCE (rd/research/oauth-client-compatibility.md).
+ */
+export type TokenEndpointAuthMethod = 'client_secret_basic' | 'none';
+
+/**
+ * The highest data class a public client may reach. An application that runs
+ * on a person's device and holds no secret is not trusted with personal data,
+ * so it stops at the lowest class that still carries a record (ADR-0010 3.2).
+ */
+export const PUBLIC_CLIENT_MAX_CEILING: DataClass = 'internal_general';
+
+/**
+ * One pre-registered client. The Lab accepts no other client: `caller` is the
+ * client profile the rule file gives its data ceiling, and a request can never
+ * name or change it (ADR-0010 section 3.4).
  */
 export interface OAuthClientRegistration {
   readonly clientId: string;
@@ -40,12 +57,30 @@ export interface OAuthClientRegistration {
   readonly caller: Caller;
   /** The scopes this client may ask for, a subset of `OAUTH_SCOPES`. */
   readonly scopes: readonly string[];
+  /** Absent means a confidential client that proves a backend secret with Basic. */
+  readonly tokenEndpointAuthMethod?: TokenEndpointAuthMethod | undefined;
+  /** The highest class the operator allows this client; a public client may not declare more than `PUBLIC_CLIENT_MAX_CEILING`. */
+  readonly maxDataCeiling?: DataClass | undefined;
+}
+
+/** The auth method of a registration, defaulting to a confidential client. */
+export function clientAuthMethod(client: OAuthClientRegistration): TokenEndpointAuthMethod {
+  return client.tokenEndpointAuthMethod ?? 'client_secret_basic';
+}
+
+/** True when the client holds no secret and relies on PKCE. */
+export function isPublicClient(client: OAuthClientRegistration): boolean {
+  return clientAuthMethod(client) === 'none';
 }
 
 /**
- * The two clients the first milestone registers. Both are confidential and
+ * The clients the gateway registers. The two demo clients are confidential and
  * both map to `user_device`, so they share one data ceiling and prove that two
- * independent clients reuse the same tools (SR8).
+ * independent clients reuse the same tools (SR8). The external client is a
+ * public client that runs on a person's device: it holds no secret, proves
+ * itself with PKCE, and is capped at the lowest class that carries a record.
+ * Its callback is registered per machine by the operator, because the desktop
+ * client listens on a port computed from the gateway address (survey section 3).
  */
 export const DEFAULT_OAUTH_CLIENTS: readonly OAuthClientRegistration[] = [
   {
@@ -81,6 +116,29 @@ function checkRedirectUri(uri: string, clientId: string): void {
   }
 }
 
+/**
+ * A public client holds no secret, so a public `client_id` must not buy a
+ * higher data ceiling. The only profile at the lab's lowest ceiling that still
+ * carries a record is `user_device`; a public client must map to it, and a
+ * declared ceiling may not sit above `PUBLIC_CLIENT_MAX_CEILING` (issue #186).
+ */
+function checkPublicClientCeiling(client: OAuthClientRegistration): void {
+  if (!isPublicClient(client)) return;
+  if (client.caller !== 'user_device') {
+    throw new OAuthConfigError(
+      `OAuth client ${client.clientId} is public and must use the user_device profile, not ${client.caller}`,
+    );
+  }
+  if (client.maxDataCeiling !== undefined) {
+    const rank = dataClassRank(client.maxDataCeiling);
+    if (rank === null || rank > (dataClassRank(PUBLIC_CLIENT_MAX_CEILING) ?? Infinity)) {
+      throw new OAuthConfigError(
+        `OAuth client ${client.clientId} is public and may not declare a ceiling higher than ${PUBLIC_CLIENT_MAX_CEILING}`,
+      );
+    }
+  }
+}
+
 /** Reject a registration set the gateway cannot publish honestly, before a request ever arrives. */
 export function checkClientRegistrations(clients: readonly OAuthClientRegistration[]): readonly OAuthClientRegistration[] {
   if (clients.length === 0) throw new OAuthConfigError('OAuth needs at least one registered client');
@@ -104,26 +162,40 @@ export function checkClientRegistrations(clients: readonly OAuthClientRegistrati
         throw new OAuthConfigError(`OAuth client ${client.clientId} asks for a scope the Lab does not issue`);
       }
     }
+    const method = clientAuthMethod(client);
+    if (!(OAUTH_TOKEN_ENDPOINT_AUTH_METHODS as readonly string[]).includes(method)) {
+      throw new OAuthConfigError(`OAuth client ${client.clientId} names a token auth method the Lab does not support`);
+    }
+    if (client.maxDataCeiling !== undefined && dataClassRank(client.maxDataCeiling) === null) {
+      throw new OAuthConfigError(`OAuth client ${client.clientId} declares a data ceiling the Lab does not know`);
+    }
+    checkPublicClientCeiling(client);
   }
   return clients;
 }
 
-/** The client metadata `oidc-provider` validates at startup. The secret never leaves the runtime key file. */
+/**
+ * The client metadata `oidc-provider` validates at startup. A confidential
+ * client's secret never leaves the runtime key file; a public client declares
+ * no secret at all and the provider requires PKCE for it.
+ */
 function clientMetadata(client: OAuthClientRegistration, config: OAuthRuntimeConfig): ClientMetadata {
+  const method = clientAuthMethod(client);
+  const base = {
+    client_id: client.clientId,
+    client_name: client.clientName,
+    redirect_uris: [...client.redirectUris],
+    grant_types: ['authorization_code'],
+    response_types: ['code'],
+    token_endpoint_auth_method: method,
+    scope: client.scopes.join(' '),
+  } satisfies ClientMetadata;
+  if (method === 'none') return base;
   const secret = config.clientSecrets[client.clientId];
   if (secret === undefined || secret === '') {
     throw new OAuthConfigError(`OAuth key file has no client secret for ${client.clientId}`);
   }
-  return {
-    client_id: client.clientId,
-    client_name: client.clientName,
-    client_secret: secret,
-    redirect_uris: [...client.redirectUris],
-    grant_types: ['authorization_code'],
-    response_types: ['code'],
-    token_endpoint_auth_method: 'client_secret_basic',
-    scope: client.scopes.join(' '),
-  };
+  return { ...base, client_secret: secret };
 }
 
 export interface OAuthProviderOptions {
@@ -179,7 +251,9 @@ export function createOAuthProvider(options: OAuthProviderOptions): OAuthProvide
       jwks: OAUTH_JWKS_PATH,
     },
     responseTypes: ['code'],
-    clientAuthMethods: ['client_secret_basic'],
+    // Publish only the auth methods the registered clients actually use, so
+    // discovery never advertises a method the Lab would refuse (issue #186).
+    clientAuthMethods: [...new Set(clients.map((client) => clientAuthMethod(client)))],
     pkce: { required: () => true },
     scopes: [...OAUTH_SCOPES],
     ttl: {
@@ -243,12 +317,16 @@ export interface LoadOAuthKeysOptions {
   readonly now?: (() => Date) | undefined;
 }
 
-/** Read or create the runtime secrets for exactly these clients. */
+/**
+ * Read or create the runtime secrets for exactly these clients. A secret is
+ * required only for a client that proves itself with one; a public client has
+ * no secret to store, so the key file never carries one for it.
+ */
 export function loadOAuthKeys(options: LoadOAuthKeysOptions): OAuthRuntimeConfig {
   const clients = options.clients ?? DEFAULT_OAUTH_CLIENTS;
   return loadOAuthRuntimeConfig({
     dataDir: options.dataDir,
-    clientIds: clients.map((client) => client.clientId),
+    clientIds: clients.filter((client) => !isPublicClient(client)).map((client) => client.clientId),
     ...(options.env === undefined ? {} : { env: options.env }),
     ...(options.hasStoredState === undefined ? {} : { hasStoredState: options.hasStoredState }),
     ...(options.now === undefined ? {} : { now: options.now }),

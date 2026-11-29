@@ -180,6 +180,25 @@ Hai ứng dụng đăng ký trước là `lab-demo-a` và `lab-demo-b`, đều l
 Bí mật của từng ứng dụng nằm trong tệp khóa lúc chạy; cổng không nhận ứng dụng khác và không có đăng ký động.
 Tên ứng dụng và người dùng lấy từ đăng ký và từ lần cấp quyền, không lấy từ tham số của request.
 
+### Ứng dụng ngoài đăng ký trước
+
+Cổng nhận thêm một ứng dụng công khai cho client ngoài như MausBot, đăng ký trước và chỉ bật khi có callback khai trong biến môi trường (issue #186, [nghiên cứu](../../rd/research/oauth-client-compatibility.md)).
+
+| Biến | Mặc định | Việc |
+| --- | --- | --- |
+| `LAB_OAUTH_EXTERNAL_CALLBACKS` | không đặt | Danh sách callback cách nhau bằng dấu phẩy; mỗi mục là một cổng (ví dụ `31472`) hoặc một địa chỉ đầy đủ. Không đặt thì cổng giữ đúng hai ứng dụng thử |
+| `LAB_OAUTH_EXTERNAL_CLIENT_ID` | `mausbot-desktop` | Mã ứng dụng của client ngoài, nếu cần đổi tên |
+
+- Một cổng trần thành `http://127.0.0.1:<cổng>/mcp-oauth/callback`, đúng đường client để bàn mở.
+  Đăng ký sai cổng thì lượt đăng nhập dừng, đúng lý do cổng phải khớp chính xác.
+- Ứng dụng này công khai: xác thực `none`, bắt buộc PKCE S256, và tệp khóa không giữ bí mật cho nó.
+  Không gửi được bí mật và không có PKCE đúng thì không đổi được mã lấy thẻ.
+- Phạm vi cố định `mcp:read` và `mcp:propose`, hồ sơ `user_device`, mức trần `internal_general`.
+  Một ứng dụng công khai khai trần trên `internal_general` hoặc mượn hồ sơ cao hơn bị từ chối lúc khởi động, nên mã ứng dụng công khai không mua được dữ liệu cá nhân.
+- Hai tài liệu discovery liệt kê cả `client_secret_basic` lẫn `none`, nhưng vẫn không có `registration_endpoint` và không có `client_id_metadata_document_supported`.
+- Giới hạn phải ghi rõ: bản để bàn của client ngoài chỉ giữ một lần đăng nhập cho mỗi tên máy chủ, nên người thứ hai đăng nhập sẽ thay chỗ người thứ nhất.
+  Đây là giới hạn của client, không phải lỗi của cổng; muốn hai người cùng dùng phải dùng bản nhóm hoặc hai máy.
+
 Mỗi lượt `/mcp` kiểm thẻ, lần cấp quyền, ứng dụng, nhân viên, tài nguyên và phạm vi.
 Thẻ thiếu, sai, hết hạn hoặc đã thu hồi trả 401 với `WWW-Authenticate` trỏ tới thông tin tài nguyên; gọi một tool ngoài phạm vi trả 403 với `error="insufficient_scope"`.
 `mcp:read` chỉ đọc; `mcp:read` cùng `mcp:propose` mới soạn được đề xuất, và quyền nghiệp vụ vẫn do bộ luật quyết.
