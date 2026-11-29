@@ -23,7 +23,7 @@ The two research questions of the first prototype spec are answered; the baselin
 The next direction is the write-safety spec `rd/design/write-safety-spec.md`: writing safely into target systems less reliable than the fake ones, pending ADR-0009.
 The open work of the current phase is the last section of `docs/milestones.md`.
 
-Stack and architecture are recorded in ADR-0001 to ADR-0010 in `docs/adr/` (ADR-0009 is still pending), and the lab implements all of them.
+Stack and architecture are recorded in ADR-0001 to ADR-0011 in `docs/adr/` (ADR-0009 is still pending), and the lab implements all of them.
 Read the ADRs that touch an area before changing its business logic.
 
 The company ecosystem the lab plugs into is recorded in `docs/context/appota-ai-ecosystem.md` (AgentLize control plane, Thổ Thần AI execution plane, Kdata infrastructure, business data owners).
