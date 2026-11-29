@@ -1,6 +1,6 @@
 # Kế hoạch cấp quyền truy cập công cụ cho Lab
 
-Ngày: 2026-11-28. Trạng thái: đề xuất triển khai trên dữ liệu giả; phép thử thư viện đạt, chưa sửa mã chạy.
+Ngày: 2026-11-29. Trạng thái: kế hoạch đã triển khai; nghiệm thu client ngoài có kết quả, còn một điểm chặn nhiều người trên một máy.
 
 ## Đọc nhanh
 
@@ -353,4 +353,9 @@ Lab sẵn cho việc chuyển khi đủ các bằng chứng:
 - Một client giữ riêng token Hoa và Nam; gọi xen kẽ, đồng thời và thu hồi Nam không ảnh hưởng Hoa.
 - Các công cụ và nguồn giả của Lab đáp ứng hành vi phép thử; nếu khác tên hoặc cấu trúc thì chốt ánh xạ trước khi chấm.
 
-**Kết luận:** chuyển theo bằng chứng tương thích, không chuyển theo một ngày lịch hoặc chỉ vì Lab đổi được token.
+Ngày 29/11/2026, một lần chạy MausBot thật (bản 0.1.186 trên Windows) vào cổng Lab trong Docker đã chứng minh phần một người: đăng nhập bằng ứng dụng công khai đăng ký trước, đọc dữ liệu đúng người, hỏi dữ liệu ngoài quyền thì nhận câu "không tìm thấy", và sau khi thu hồi thì lượt gọi sau bị chặn.
+Nhưng bản để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ, nên chưa chứng minh được Hoa và Nam cùng lúc trên một máy, cũng chưa chứng minh Hoa vẫn đọc được sau khi thu hồi Nam ở phía client.
+Phía cổng của hai điều đó đã có bằng chứng riêng: `npm run test:oauth-docker` đạt 27/27, gồm hai grant riêng và thu hồi Nam không ảnh hưởng Hoa.
+Điều kiện "một client giữ riêng token Hoa và Nam" vì vậy còn mở ở phía client để bàn; xem [tương thích client, mục 9](../research/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
+
+**Kết luận:** chuyển theo bằng chứng tương thích, không chuyển theo một ngày lịch hoặc chỉ vì Lab đổi được token; một người trên mỗi bản để bàn đã chạy, nhiều người trên một máy chưa.

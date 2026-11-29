@@ -1,6 +1,6 @@
 # Các giai đoạn của bản thử
 
-Ngày: 2026-11-27. Trạng thái: hai giai đoạn đã đóng; giai đoạn ghi an toàn đang làm.
+Ngày: 2026-11-29. Trạng thái: hai giai đoạn đã đóng; giai đoạn ghi an toàn đang làm.
 
 ## Đọc nhanh
 
@@ -113,7 +113,10 @@ Phần OAuth của ứng dụng thử đã đạt ngày 2026-11-29 (#184): 713 p
 Số đo và giới hạn ở [nghiên cứu cấp quyền, mục 8](../rd/research/oauth-authorization.md#8-nghiệm-thu-mốc-ứng-dụng-thử-issue-184).
 Kết quả này chỉ chứng minh phía ứng dụng thử của Lab, chưa chứng minh client bên ngoài nối được.
 Khảo sát cách client bên ngoài đăng ký (#185) đã xong, ở [tương thích client MCP bên ngoài](../rd/research/oauth-client-compatibility.md).
-Việc tiếp theo là #186 (triển khai cách đăng ký đã chọn) rồi #187 (nghiệm thu qua Docker HTTPS).
+Cách đăng ký đã chọn đã dựng (#186) và nghiệm thu qua Docker HTTPS (#187).
+Ngày 2026-11-29, MausBot thật (bản 0.1.186 trên Windows) nối cổng Lab trong Docker: mỗi người đọc đúng quyền, người ngoài quyền nhận câu "không tìm thấy", và thu hồi một người thì lượt sau bị chặn.
+Bản để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ, nên nhiều người trên một máy vẫn là điểm chặn từ #185, ghi riêng chứ không tính là đạt.
+Kết quả ở [tương thích client, mục 9](../rd/research/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
 Việc này không đóng #146 và không thay ADR-0009.
 
 Giai đoạn đóng khi ADR-0009 được chấp nhận và số đo Q3 nằm trong [kết quả đo](../rd/evaluation/results); lúc đó gắn nhãn `write-safety`.
