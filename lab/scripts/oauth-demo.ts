@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { resolveDataDir } from '@lab/shared';
 import { startDemo } from '@lab/oauth-demo';
 
@@ -19,7 +20,7 @@ process.once('SIGINT', () => void shutdown(0));
 process.once('SIGTERM', () => void shutdown(0));
 
 try {
-  const demo = await startDemo({ dataDir: resolveDataDir(process.env) });
+  const demo = await startDemo({ dataDir: join(resolveDataDir(process.env), 'oauth-demo') });
   stop = demo.stop;
   console.log('[oauth-demo] đang chạy, bấm Ctrl+C để dừng');
 } catch (error) {

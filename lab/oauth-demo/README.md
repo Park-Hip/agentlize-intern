@@ -19,6 +19,7 @@ npm run oauth-demo
 ```
 
 Lệnh dựng mã, chạy ba hệ thống giả trên cổng nội bộ, chạy cổng Lab trong tiến trình này, mở một lớp HTTPS công khai cho cổng, rồi mở hai ứng dụng thử. Tất cả chỉ nghe trên máy, không mở ra mạng ngoài.
+Dữ liệu chạy nằm trong `lab/.data/oauth-demo`, dưới thư mục `lab/.data` đã bị bỏ qua trong git.
 
 | Địa chỉ | Việc |
 | --- | --- |

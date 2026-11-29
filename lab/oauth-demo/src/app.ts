@@ -6,7 +6,7 @@ import { scopedCaFetch } from './ca-fetch.js';
 import { verifyIdToken } from './id-token.js';
 import { callToolWithToken, type McpReply } from './mcp-client.js';
 import { authorizeUrl, discover, exchangeCode, newState, type AuthServerMetadata } from './oauth-client.js';
-import { PAGE_SECURITY_HEADERS, personaOf } from './pages.js';
+import { PAGE_SECURITY_HEADERS, personaOf, personText } from './pages.js';
 import { appErrorPage, homePage, scriptPage, SCRIPT_JOBS, type ScriptJobId } from './render.js';
 import { DemoStore, pkcePair, type BrowserSession } from './store.js';
 
@@ -298,7 +298,7 @@ export async function startDemoApp(options: DemoAppOptions): Promise<RunningDemo
           res,
           client,
           undefined,
-          `Cổng đăng nhập nhân vật ${employeeId}, không phải ${link.employeeId} mà bạn chọn. Hãy ngắt phiên cổng trong trình duyệt rồi kết nối lại đúng nhân vật.`,
+          `Cổng đăng nhập nhân vật ${personText(employeeId)}, không phải ${personText(link.employeeId)} mà bạn chọn. Hãy ngắt phiên cổng trong trình duyệt rồi kết nối lại đúng nhân vật.`,
           'bad',
         );
         return;
@@ -321,7 +321,7 @@ export async function startDemoApp(options: DemoAppOptions): Promise<RunningDemo
         },
         connectedAt: grant?.createdAt ?? now().toISOString(),
       });
-      home(res, client, undefined, `${link.employeeId} đã kết nối. Thẻ của người này nằm ở máy chủ ứng dụng.`, 'ok');
+      home(res, client, undefined, `${personText(link.employeeId)} đã kết nối. Thẻ của người này nằm ở máy chủ ứng dụng.`, 'ok');
       return;
     }
 
@@ -377,7 +377,7 @@ export async function startDemoApp(options: DemoAppOptions): Promise<RunningDemo
         client,
         rawToken,
         removed
-          ? `${employeeId} đã ngắt trên ứng dụng này. Thẻ của người đó đã bị xoá khỏi bộ nhớ ứng dụng.`
+          ? `${personText(employeeId)} đã ngắt trên ứng dụng này. Thẻ của người đó đã bị xoá khỏi bộ nhớ ứng dụng.`
           : 'Không tìm thấy kết nối của người này trên ứng dụng.',
         removed ? 'ok' : 'bad',
       );
