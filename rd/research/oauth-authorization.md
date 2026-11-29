@@ -375,4 +375,5 @@ Chưa chứng minh:
 - Chưa thử từ container hay máy khác; chứng chỉ thử chỉ hợp các tên `*.localhost`.
 - Chưa đo trên mạng thật, chưa đo nhiều người gọi cùng lúc qua OAuth như phép đo M4.
 
-**Kết luận:** mốc ứng dụng thử đạt trên mã đã merge với 713 phép thử đạt và 0 hỏng; đây là bằng chứng phía Lab, không phải bằng chứng client bên ngoài. Việc tiếp theo là [#185](https://github.com/Park-Hip/agentlize-intern/issues/185) rồi [#186](https://github.com/Park-Hip/agentlize-intern/issues/186), đúng thứ tự trong [kế hoạch mục 7.1](../design/oauth-plan.md#71-giao-việc-cho-coding-agent).
+**Kết luận:** mốc ứng dụng thử đạt trên mã đã merge với 713 phép thử đạt và 0 hỏng; đây là bằng chứng phía Lab, không phải bằng chứng client bên ngoài.
+Khảo sát cách client bên ngoài đăng ký (#185) đã xong ở [tương thích client MCP bên ngoài](oauth-client-compatibility.md); việc tiếp theo là [#186](https://github.com/Park-Hip/agentlize-intern/issues/186) (triển khai cách đăng ký đã chọn) rồi [#187](https://github.com/Park-Hip/agentlize-intern/issues/187) (nghiệm thu qua Docker HTTPS), đúng thứ tự trong [kế hoạch mục 7.1](../design/oauth-plan.md#71-giao-việc-cho-coding-agent).

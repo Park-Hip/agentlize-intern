@@ -109,8 +109,11 @@ Còn lại:
 - Ghi vào hệ thống giả bằng quyền của chính người yêu cầu (#146).
 - Chọn phương án, rồi ghi ADR-0009.
 
-Mốc OAuth của mốc ứng dụng thử đã đạt ngày 2026-11-29 (#184): 713 phép thử đạt, 0 hỏng, gồm 7 hành trình trong Chrome thật; chi phí mô hình 0; số đo và giới hạn ở [nghiên cứu cấp quyền, mục 8](../rd/research/oauth-authorization.md#8-nghiệm-thu-mốc-ứng-dụng-thử-issue-184).
-Mốc này chỉ chứng minh phía ứng dụng thử của Lab, chưa chứng minh client bên ngoài nối được; việc của #185 và #186 vẫn còn.
+Phần OAuth của ứng dụng thử đã đạt ngày 2026-11-29 (#184): 713 phép thử đạt, 0 hỏng, gồm 7 hành trình trong Chrome thật; chi phí mô hình 0.
+Số đo và giới hạn ở [nghiên cứu cấp quyền, mục 8](../rd/research/oauth-authorization.md#8-nghiệm-thu-mốc-ứng-dụng-thử-issue-184).
+Kết quả này chỉ chứng minh phía ứng dụng thử của Lab, chưa chứng minh client bên ngoài nối được.
+Khảo sát cách client bên ngoài đăng ký (#185) đã xong, ở [tương thích client MCP bên ngoài](../rd/research/oauth-client-compatibility.md).
+Việc tiếp theo là #186 (triển khai cách đăng ký đã chọn) rồi #187 (nghiệm thu qua Docker HTTPS).
 Việc này không đóng #146 và không thay ADR-0009.
 
 Giai đoạn đóng khi ADR-0009 được chấp nhận và số đo Q3 nằm trong [kết quả đo](../rd/evaluation/results); lúc đó gắn nhãn `write-safety`.
