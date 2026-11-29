@@ -120,6 +120,27 @@ export class EncryptedAdapter implements Adapter {
     return this.open(row);
   }
 
+  async findRevoked(id: string): Promise<AdapterPayload | undefined> {
+    const row = this.db
+      .prepare(
+        `SELECT ${COLUMNS} FROM ${OAUTH_STATE_TABLE}
+         WHERE model = @model AND id_hash = @id_hash AND revoked_at IS NOT NULL`,
+      )
+      .get({ model: this.model, id_hash: hashLookup(id) }) as StateRow | undefined;
+    if (row === undefined || row.consumed_at !== null) return undefined;
+    if (row.expires_at !== null) {
+      const expiresAt = Date.parse(row.expires_at);
+      if (Number.isNaN(expiresAt) || expiresAt <= this.now().getTime()) return undefined;
+    }
+    try {
+      const payload = decryptState(this.key, this.model, row.id_hash, row.payload);
+      return isRecord(payload) ? (payload as AdapterPayload) : undefined;
+    } catch (error) {
+      this.log(`oauth-state ${this.model} refused: ${error instanceof Error ? error.message : 'unreadable record'}`);
+      return undefined;
+    }
+  }
+
   async findByUid(uid: string): Promise<AdapterPayload | undefined> {
     return this.findLive('uid_hash', uid);
   }
@@ -223,20 +244,36 @@ export interface OAuthAdapterFactoryOptions {
   readonly log?: (line: string) => void;
 }
 
+export interface OAuthAdapterFactory extends AdapterFactory {
+  findRevokedAccessToken(id: string): Promise<AdapterPayload | undefined>;
+}
+
 /**
  * The factory `oidc-provider` asks for: `adapter(modelName)`. All models share
  * one database and one encryption key, so a grant revocation reaches each of
  * them through the same hashed grant id.
  */
-export function createOAuthAdapterFactory(options: OAuthAdapterFactoryOptions): AdapterFactory {
+export function createOAuthAdapterFactory(options: OAuthAdapterFactoryOptions): OAuthAdapterFactory {
   ensureOAuthSchema(options.db);
   const key: StateEncryptionKey = { keyId: options.config.keyId, key: options.config.encryptionKey };
-  return (model: string) =>
-    new EncryptedAdapter({
-      db: options.db,
-      model,
-      key,
-      ...(options.now === undefined ? {} : { now: options.now }),
-      ...(options.log === undefined ? {} : { log: options.log }),
-    });
+  const adapters = new Map<string, EncryptedAdapter>();
+  const factory = ((model: string) => {
+    let adapter = adapters.get(model);
+    if (adapter === undefined) {
+      adapter = new EncryptedAdapter({
+        db: options.db,
+        model,
+        key,
+        ...(options.now === undefined ? {} : { now: options.now }),
+        ...(options.log === undefined ? {} : { log: options.log }),
+      });
+      adapters.set(model, adapter);
+    }
+    return adapter;
+  }) as unknown as OAuthAdapterFactory;
+  factory.findRevokedAccessToken = async (id) => {
+    factory('AccessToken');
+    return adapters.get('AccessToken')?.findRevoked(id);
+  };
+  return factory;
 }

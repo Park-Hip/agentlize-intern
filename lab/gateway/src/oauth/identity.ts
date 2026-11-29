@@ -24,6 +24,7 @@ export interface OAuthAccessToken {
 export interface OAuthTokenLookup {
   readonly resource: string;
   findToken(rawToken: string): Promise<OAuthAccessToken | undefined>;
+  findRevokedToken?(rawToken: string): Promise<Pick<OAuthAccessToken, 'grantId' | 'clientId' | 'accountId'> | undefined>;
   findGrant(grantId: string): LabGrant | undefined;
   findClient(clientId: string): OAuthClientRegistration | undefined;
   /** True when the client was switched off; its tokens stop at the same boundary as a revoked grant. */
@@ -72,7 +73,24 @@ export class OAuthTokenIdentity implements IdentityProvider {
     if (lookup === undefined) return INVALID;
 
     const token = await lookup.findToken(rawToken);
-    if (token === undefined) return INVALID;
+    if (token === undefined) {
+      const revoked = await lookup.findRevokedToken?.(rawToken);
+      if (revoked === undefined || revoked.grantId === '' || revoked.clientId === '' || !hasEmployeeCode(revoked.accountId)) return INVALID;
+      const grant = lookup.findGrant(revoked.grantId);
+      const client = lookup.findClient(revoked.clientId);
+      if (
+        grant === undefined ||
+        grant.revokedAt === null ||
+        grant.clientId !== revoked.clientId ||
+        grant.employeeId !== revoked.accountId ||
+        client === undefined
+      ) return INVALID;
+      return {
+        ok: false,
+        reason: 'KEY_REVOKED',
+        trace: { employeeId: grant.employeeId, caller: client.caller, grantId: grant.grantId },
+      };
+    }
     if (token.grantId === '' || token.clientId === '' || !hasEmployeeCode(token.accountId)) return INVALID;
 
     const grant = lookup.findGrant(token.grantId);

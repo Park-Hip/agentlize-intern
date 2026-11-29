@@ -18,7 +18,7 @@ import {
 } from './discovery.js';
 import { GrantStore } from './grants/index.js';
 import { loadOAuthRuntimeConfig, OAuthConfigError, type OAuthRuntimeConfig } from './runtime-config.js';
-import { createOAuthAdapterFactory } from './storage/index.js';
+import { createOAuthAdapterFactory, type OAuthAdapterFactory } from './storage/index.js';
 
 /** The authorization code lives five minutes; the access token one hour (oauth-plan section 3). */
 export const OAUTH_CODE_TTL_SECONDS = 5 * 60;
@@ -185,6 +185,7 @@ export interface OAuthProviderResult {
   readonly endpoints: OAuthEndpoints;
   readonly clients: readonly OAuthClientRegistration[];
   readonly grants: GrantStore;
+  readonly findRevokedAccessToken: OAuthAdapterFactory['findRevokedAccessToken'];
 }
 
 /**
@@ -201,13 +202,14 @@ export function createOAuthProvider(options: OAuthProviderOptions): OAuthProvide
   const grants = new GrantStore(options.db, now);
   const secureCookies = endpoints.issuer.startsWith('https:');
 
+  const adapter = createOAuthAdapterFactory({
+    db: options.db,
+    config: options.config,
+    now,
+    ...(options.log === undefined ? {} : { log: options.log }),
+  });
   const configuration: Configuration = {
-    adapter: createOAuthAdapterFactory({
-      db: options.db,
-      config: options.config,
-      now,
-      ...(options.log === undefined ? {} : { log: options.log }),
-    }),
+    adapter,
     clients: clients.map((client) => clientMetadata(client, options.config)),
     jwks: { keys: [options.config.signingKey as JWK] },
     cookies: {
@@ -275,7 +277,13 @@ export function createOAuthProvider(options: OAuthProviderOptions): OAuthProvide
     }),
   };
 
-  return { provider: new Provider(endpoints.issuer, configuration), endpoints, clients, grants };
+  return {
+    provider: new Provider(endpoints.issuer, configuration),
+    endpoints,
+    clients,
+    grants,
+    findRevokedAccessToken: adapter.findRevokedAccessToken,
+  };
 }
 
 export interface LoadOAuthKeysOptions {
