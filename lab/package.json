@@ -16,24 +16,27 @@
     "console",
     "tests",
     "measure",
-    "assistants"
+    "assistants",
+    "oauth-demo"
   ],
   "scripts": {
-    "build": "npm run build:shared && npm run build:fake-directory && npm run build:fake-tasks && npm run build:fake-leave && npm run build:gateway && npm run build:console && npm run build:tests && npm run build:measure && npm run build:assistants && npm run build:scripts",
+    "build": "npm run build:shared && npm run build:fake-directory && npm run build:fake-tasks && npm run build:fake-leave && npm run build:gateway && npm run build:console && npm run build:oauth-demo && npm run build:tests && npm run build:measure && npm run build:assistants && npm run build:scripts",
     "build:shared": "npm run build -w @lab/shared",
     "build:gateway": "npm run build -w @lab/gateway",
     "build:fake-directory": "npm run build -w @lab/fake-directory",
     "build:fake-tasks": "npm run build -w @lab/fake-tasks",
     "build:fake-leave": "npm run build -w @lab/fake-leave",
     "build:console": "npm run build -w @lab/console",
+    "build:oauth-demo": "npm run build -w @lab/oauth-demo",
     "build:tests": "npm run build -w @lab/tests",
     "build:measure": "npm run build -w @lab/measure",
     "build:assistants": "npm run build -w @lab/assistants",
     "build:scripts": "tsc -p tsconfig-scripts.json",
     "lint": "tsc -p tsconfig.json --noEmit && tsc -p assistants/tsconfig-lint.json",
-    "test": "npm run build && node --test \"shared/dist/**/*-test.js\" \"gateway/dist/**/*-test.js\" \"fake-directory/dist/**/*-test.js\" \"fake-tasks/dist/**/*-test.js\" \"fake-leave/dist/**/*-test.js\" \"console/dist/**/*-test.js\" \"tests/dist/**/*-test.js\" \"measure/dist/**/*-test.js\" \"assistants/dist/**/*-test.js\" \"dist/scripts/**/*-test.js\"",
+    "test": "npm run build && node --test \"shared/dist/**/*-test.js\" \"gateway/dist/**/*-test.js\" \"fake-directory/dist/**/*-test.js\" \"fake-tasks/dist/**/*-test.js\" \"fake-leave/dist/**/*-test.js\" \"console/dist/**/*-test.js\" \"oauth-demo/dist/**/*-test.js\" \"tests/dist/**/*-test.js\" \"measure/dist/**/*-test.js\" \"assistants/dist/**/*-test.js\" \"dist/scripts/**/*-test.js\"",
     "sr": "npm run build && node dist/scripts/sr.js",
     "start": "npm run build && node dist/scripts/start.js",
+    "oauth-demo": "npm run build && node dist/scripts/oauth-demo.js",
     "tunnel": "npm run build && node dist/scripts/tunnel.js",
     "keys": "npm run build:shared && npm run build:gateway && node gateway/dist/cli/keys-main.js",
     "seed-keys": "npm run build:shared && npm run build:gateway && node gateway/dist/cli/seed-keys-main.js",
@@ -45,6 +48,7 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "better-sqlite3": "^13.2.0",
     "oidc-provider": "9.15.1",
+    "undici": "^7.16.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

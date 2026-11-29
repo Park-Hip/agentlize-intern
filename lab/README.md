@@ -49,7 +49,8 @@ Mở `http://127.0.0.1:8793` để xem trang điều khiển; sân chơi ở đ�
 | `tests` | Phép thử nhiều dịch vụ: phép thử khói, nghiệm thu đọc và ghi, client giả Thổ Thần | `tests/src/` |
 | `measure` | Lệnh đo chạy lại được: dựng cụm riêng, ghi mẫu thô và tóm tắt vào `rd/evaluation/results/` | [measure/README.md](measure/README.md) |
 | `assistants` | Hai trợ lý của Q2: bộ việc, câu lệnh hệ thống, vòng hội thoại, mô hình giả và lệnh chạy | [assistants/README.md](assistants/README.md) |
-| `scripts` | Lệnh `start`, `tunnel` và `sr` | `scripts/` |
+| `oauth-demo` | Ứng dụng thử hai client trên HTTPS thật: hai người trong cùng một client, mỗi người một thẻ | [oauth-demo/README.md](oauth-demo/README.md) |
+| `scripts` | Lệnh `start`, `tunnel`, `oauth-demo` và `sr` | `scripts/` |
 
 Thư viện nằm ở `package.json` gốc, để mọi gói dùng chung một lần cài và một phiên bản.
 
@@ -66,6 +67,7 @@ Thư viện nằm ở `package.json` gốc, để mọi gói dùng chung một l
 | `npm run keys -- <lệnh con>` | Quản lý khoá từng người, xem [khoá và mật khẩu trang](gateway/README.md#khoá-và-mật-khẩu-trang) |
 | `npm run trace -- --task T-12` | Đọc bảng vết, xem [bảng vết](gateway/README.md#bảng-vết) |
 | `npm run sr` | Dựng mã, chạy toàn bộ phép thử và in bảng tám yêu cầu SR1-SR8 |
+| `npm run oauth-demo` | Ứng dụng thử OAuth trên HTTPS thật với hai client và hai người, xem [oauth-demo/README.md](oauth-demo/README.md) |
 | `npm run tunnel` | Mở cổng ra Internet cho một phiên nghiệm thu, xem mục dưới |
 
 ## Báo cáo tám yêu cầu

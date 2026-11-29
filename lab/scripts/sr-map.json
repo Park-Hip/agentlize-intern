@@ -13,7 +13,10 @@
       "page password: a tool key is refused at login, and a page password is refused at both tool doors",
       "oauth pages: a lab_ tool key is refused at the login page exactly like a wrong page password",
       "oauth pages: allowing the connection returns a working code that exchanges for a token of that person",
-      "oauth pages: the consent page shows the person who signed in, not one the form names"
+      "oauth pages: the consent page shows the person who signed in, not one the form names",
+      "demo run: one person connects over real HTTPS, and the browser never receives an access token",
+      "demo run: Hoa connects first, Nam second, and each asks with their own token, never the last linked",
+      "demo run: asking as the other connected person uses that person token, not the page owner"
     ]
   },
   "SR2": {
@@ -58,7 +61,9 @@
       "oauth pages: the consent form cannot swap the client, callback, scope, resource or employee it was drawn for",
       "oauth connections page: only the signed-in person grants are read, and the client is named by its registration",
       "oauth connections page: a button shows only for a live grant, and the page never carries an OAuth token or secret",
-      "oauth revocation: a disabled client is refused at the write boundary, like a revoked grant"
+      "oauth revocation: a disabled client is refused at the write boundary, like a revoked grant",
+      "demo run: two clients hold the same tools independently, and one client connection is not the other",
+      "demo run: a revoked grant is refused at the tool door, and the app page never carries a secret"
     ]
   },
   "SR4": {
@@ -86,7 +91,8 @@
       "oauth pages: consent never writes a business change and never opens the approval pages",
       "oauth revocation: a revoked grant blocks Gửi before it and the lead approval after it, and a fresh grant does not revive the proposal",
       "oauth revocation: revoking after Gửi blocks the lead approval and creates no command",
-      "oauth revocation: an expired token is refused while the grant it came from still stands"
+      "oauth revocation: an expired token is refused while the grant it came from still stands",
+      "demo run: refusing consent returns to the app with an error, and the app stores no token"
     ]
   },
   "SR5": {
@@ -110,7 +116,12 @@
       "oauth pages: a second consent press with a spent token is refused, so one interaction issues one code",
       "oauth pages: refusing the connection returns access_denied with the state and the issuer, and makes no grant",
       "oauth connections: another person cannot disconnect a grant they do not hold",
-      "oauth revocation journey: the connections page needs a session, and a press from another origin is refused"
+      "oauth revocation journey: the connections page needs a session, and a press from another origin is refused",
+      "demo run: an unknown state is refused, so a forged callback never gets a token",
+      "demo run: a callback with a foreign iss is refused even when the state is real",
+      "demo run: a replayed callback never issues a second token for the same state",
+      "demo run: asking as a person the client never connected is refused before any tool call",
+      "demo store: a pending link is single use, expires on the injected clock, and finds only its own session"
     ]
   },
   "SR6": {
@@ -159,7 +170,10 @@
       "write: Gửi answers at once, then writes once, and the command keeps its key, version, count and result",
       "send: when the trace line cannot be written the press is rolled back",
       "oauth revocation: revoking Nam leaves Hoa in the same client working, and the trail names no secret",
-      "oauth revocation journey: the connections page is scoped to its person, and says so when the list is empty"
+      "oauth revocation journey: the connections page is scoped to its person, and says so when the list is empty",
+      "demo run: the home page names each connected person as Full Name \\(NV-xx\\) and offers no token",
+      "demo run: disconnecting one person leaves the other person on the same client working",
+      "demo store: a session expires on the injected clock and two clients keep separate people side by side"
     ]
   },
   "SR8": {
@@ -191,7 +205,12 @@
       "oauth connections: disconnect revokes the grant and every token, while a token revocation leaves the grant",
       "oauth revocation: a proposal drafted with a valid token is pressed after the token is revoked but before the grant",
       "oauth pages: the ceiling sentence reads naturally for every data class the rule file can name",
-      "oauth pages: the login page offers the shared persona options and a stacked scope row labels both cells"
+      "oauth pages: the login page offers the shared persona options and a stacked scope row labels both cells",
+      "demo config: the app client id comes from the Host header, and any other host is refused",
+      "demo config: each client has its own hostname and its own registered callback, not only a different port",
+      "demo certificate: a fresh self-signed certificate covers every demo hostname and is generated per call",
+      "oauth client: the authorize URL names the resource and PKCE, and never a client secret or verifier",
+      "demo run: discovery over HTTPS agrees on one issuer, and both documents name the HTTPS endpoints"
     ]
   }
 }
