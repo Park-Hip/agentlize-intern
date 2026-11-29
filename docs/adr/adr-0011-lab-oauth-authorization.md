@@ -121,7 +121,19 @@ bash rd/checks/oauth-authorization.sh
 Script có 16 mục, gồm mục mới về việc ghi đè `issueRefreshToken` làm công bố `refresh_token`.
 Hai loại kiểm này độc lập: script nguồn không chạy máy chủ, phép thử hành vi không thay thế kiểm nguồn.
 
-**Kết luận:** mỗi lời hứa của ADR có một lệnh chạy lại được; kết quả nằm ngoài repo và không chứa bí mật.
+Hợp đồng ở mục 3 đã được dựng trong `lab/` và nghiệm thu ngày 2026-11-29.
+Bộ kiểm của mã đã merge, không phải phép thử `scratch/`:
+
+```
+cd lab
+npm test                      # 706 phép thử, gồm 9 mục nghiệm thu ở gateway/src/oauth/acceptance-test.ts
+npm run test:oauth-browser    # 7 hành trình trong Chrome thật
+```
+
+Số đo và giới hạn ở [nghiên cứu cấp quyền, mục 8](../../rd/research/oauth-authorization.md#8-nghiệm-thu-mốc-ứng-dụng-thử-issue-184).
+Bộ kiểm chứng minh hợp đồng chạy đúng trong ứng dụng thử của Lab; nó không chứng minh một client bên ngoài nối được, và không thay đổi mục 6.
+
+**Kết luận:** mỗi lời hứa của ADR có một lệnh chạy lại được; kết quả ngoài repo hoặc trong phép thử của Lab, không chứa bí mật.
 
 ## 6. Xem lại khi
 

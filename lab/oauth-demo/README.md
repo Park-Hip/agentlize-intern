@@ -34,7 +34,7 @@ Các cổng `8795` và `8796` là cố định vì cổng Lab đăng ký đúng 
 ## 2. Đi một vòng
 
 1. Mở `https://app-a.localhost:8795`.
-2. Bấm **Kết nối Nguyễn Thị Hoa (NV-02)**.
+2. Bấm liên kết **Kết nối Nguyễn Thị Hoa (NV-02)**.
 3. Cổng Lab hiện trang đăng nhập giả lập; chọn nhân vật, dán mật khẩu trang của Hoa.
 4. Cổng hiện trang đồng ý: tên ứng dụng, nhân vật, phạm vi và trần dữ liệu. Bấm **Cho phép**.
 5. Ứng dụng nhận mã ở địa chỉ callback đã đăng ký, đổi mã lấy thẻ ở máy chủ, đọc `id_token` đã ký để biết là ai, rồi lưu thẻ theo mã nhân viên.
@@ -70,6 +70,14 @@ Phép thử chạy cổng Lab thật và hai ứng dụng thật trên chứng c
 - State sai, state dùng lại, `iss` lạ và từ chối đồng ý đều bị chặn và không để lại thẻ.
 - Thu hồi một lần cấp quyền làm hỏng thẻ đó ngay lần gọi sau.
 - Ngắt kết nối một người không đụng tới người còn lại trên cùng client.
+
+Bộ kiểm trình duyệt thật chạy riêng, vì nó mở Chrome trên các cổng cố định của ứng dụng thử:
+
+```
+npm run test:oauth-browser
+```
+
+Lệnh này mở Chrome thật trên macOS, Linux hoặc Windows, tin đúng chứng chỉ sinh lúc chạy qua `--ignore-certificate-errors-spki-list`, và đi hết hành trình người dùng: Hoa kết nối, đọc danh bạ, soạn đề xuất T-12 rồi tự bấm Gửi; 30 task của chị Lan chờ Quang duyệt; Nam kết nối cùng client nhưng không đổi được người phụ trách; thẻ chỉ đọc không soạn được; callback sai `iss` và từ chối đồng ý đều bị chặn; trang và cookie không mang thẻ. Nó cần Chrome cài sẵn; đặt `LAB_CHROME_PATH` để chỉ đúng tệp chạy.
 
 ## 5. Giới hạn
 

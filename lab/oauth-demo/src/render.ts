@@ -75,10 +75,8 @@ function connectCards(connections: readonly Connection[]): string {
 <div class="actions">
 ${missing
   .map(
-    (persona) => `<form method="get" action="/connect">
-<input type="hidden" name="as" value="${esc(persona.employeeId)}">
-<button type="submit" class="secondary">Kết nối ${esc(persona.fullName)} (${esc(persona.employeeId)})</button>
-</form>`,
+    (persona) =>
+      `<a class="button secondary" href="/connect?as=${encodeURIComponent(persona.employeeId)}">Kết nối ${esc(persona.fullName)} (${esc(persona.employeeId)})</a>`,
   )
   .join('\n')}
 </div>

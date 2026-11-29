@@ -90,6 +90,7 @@ npm start
 ```
 
 `npm run lint` type-checks the workspace; `npm test` builds, then runs every `*-test.js` file, including a smoke test of the five services.
+`npm run test:oauth-browser` builds, then drives a real Chrome over the demo's HTTPS on its fixed ports; it is separate from `npm test` because it needs a browser and cannot share those ports with another test file.
 `npm run sr` runs the same tests once and prints one row per requirement SR1-SR8 from `lab/scripts/sr-map.json`; it exits 1 when a requirement has no test or a failing test.
 `npm start` opens the gateway on 127.0.0.1:8790, the fake directory on 8791, the fake task list on 8792, the fake leave system on 8794 and the console on 8793.
 Run one package's tests with `npm test -w <folder>` (for example `npm test -w console`), or a subset with `npm test -w gateway -- --test-name-pattern policy`.

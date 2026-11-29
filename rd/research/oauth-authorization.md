@@ -1,6 +1,6 @@
 # Cấp quyền truy cập công cụ trên dữ liệu giả
 
-Ngày: 2026-11-28. Trạng thái: đã khảo sát chuẩn và ba thư viện; phép thử `oidc-provider` 9.15.1 đạt 47/47 mục kiểm, chốt thư viện và ghi ADR-0011.
+Ngày: 2026-11-29. Trạng thái: đã chốt thư viện và dựng xong máy cấp quyền trong `lab/`; nghiệm thu mốc ứng dụng thử đạt, mốc client bên ngoài chưa đạt.
 
 ## Đọc nhanh
 
@@ -8,7 +8,8 @@ Ngày: 2026-11-28. Trạng thái: đã khảo sát chuẩn và ba thư viện; p
 - Lab có thể tự cấp quyền sau khi người dùng đăng nhập bằng nhân vật giả và bấm đồng ý.
 - Nên dùng thư viện chuyên xử lý cấp quyền, giữ dữ liệu giả và bước người thật xác nhận từng thay đổi.
 - Bản đầu chưa cần tự gia hạn quyền truy cập hay nối tài khoản công ty.
-- Phép thử thư viện đã chạy trên trình duyệt thật và đạt toàn bộ mục kiểm; việc tiếp theo là dựng mã chính theo [kế hoạch](../design/oauth-plan.md).
+- Nghiệm thu mốc ứng dụng thử đã đạt: 713 phép thử đạt, 0 hỏng (706 trong `npm test` cộng 7 trong bộ kiểm trình duyệt); mục 8 ghi số đo.
+- Ứng dụng thử của Lab chưa chứng minh một client bên ngoài như MausBot nối được; mốc đó chưa đạt.
 
 ## 1. Câu hỏi, phạm vi và cách nghiên cứu
 
@@ -289,3 +290,89 @@ Hợp đồng HTTPS:
 Quyết định dùng thư viện này được ghi ở [ADR-0011](../../docs/adr/adr-0011-lab-oauth-authorization.md).
 Issue sau dùng đúng hợp đồng ở mục 7.4, không tạo một biến thể cấu hình thứ hai.
 Phép thử không chứng minh tương thích client bên ngoài hay Thổ Thần; hai mốc đó vẫn cần bằng chứng riêng.
+
+## 8. Nghiệm thu mốc ứng dụng thử (issue #184)
+
+Mốc này chạy trên mã đã merge của chuỗi OAuth, không phải phép thử `scratch/` ở mục 7.
+Đo ở commit `1ec8aa5`, một laptop Windows 11, Node 22.21.0, `oidc-provider` 9.15.1, Chrome 158.
+
+### 8.1. Cách chạy lại
+
+```
+cd lab
+npm run lint
+npm test
+npm run sr
+npm run test:oauth-browser
+```
+
+`npm test` chạy 706 phép thử, gồm bộ nghiệm thu mới `lab/gateway/src/oauth/acceptance-test.ts` với 9 mục.
+`npm run test:oauth-browser` chạy riêng 7 hành trình trong Chrome thật, vì nó mở cổng cố định của ứng dụng thử và không dùng chung cổng với file khác.
+Bộ kiểm trình duyệt cần Chrome cài sẵn; đặt `LAB_CHROME_PATH` nếu Chrome không ở đường dẫn mặc định.
+
+### 8.2. Phiên bản và môi trường
+
+| Thành phần | Giá trị |
+| --- | --- |
+| Node | 22.21.0 |
+| `oidc-provider` | 9.15.1 |
+| `better-sqlite3` | 13.2.0 |
+| `playwright-core` (mới) | 1.56.1 |
+| Trình duyệt | Chrome 158 cài trên máy, chạy headless |
+| Máy chủ | Chỉ nghe `127.0.0.1`; ứng dụng thử dùng tên `*.localhost` qua HTTPS thật |
+
+### 8.3. Số lần chạy và kết quả
+
+| Lệnh | Số phép thử | Đạt | Hỏng |
+| --- | --- | --- | --- |
+| `npm run lint` | kiểu toàn workspace | đạt | 0 |
+| `npm test` | 706 | 706 | 0 |
+| `npm run sr` | 706 | 706 | 0, mọi dòng SR1 tới SR8 đều đạt |
+| `npm run test:oauth-browser` | 7 | 7 | 0 |
+
+`npm test` và `npm run sr` chạy cùng bộ phép thử; `npm run sr` xếp chúng theo SR1 tới SR8 và trả mã lỗi nếu một yêu cầu không có phép thử hay có phép thử hỏng.
+Bộ kiểm trình duyệt nằm ngoài `npm test` (nên `npm test` là 706, không phải 713), vì nó cần Chrome và giữ cổng 8790, 8795, 8796.
+
+### 8.4. Độ trễ
+
+Đo 12 lần chạy trên máy Lab, mỗi lần một phiên Chrome mới kết nối Hoa rồi bấm một kịch bản đọc.
+Hai loại thời gian tách riêng, theo [cách giải thích phép đo](../evaluation/measurements-explained.md#32-hai-loại-thời-gian):
+
+| Việc | p50 | p95 | Lớn nhất | Số mẫu |
+| --- | --- | --- | --- | --- |
+| Người dùng chờ trọn một lượt kết nối trên trình duyệt (mở trang, đăng nhập, đồng ý, callback) | 380 ms | 438 ms | 512 ms | 12 |
+| Người dùng chờ một lần bấm kịch bản đọc trọn vòng | 380 ms | 438 ms | 512 ms | 12 |
+| Cổng tự xử lý một lời gọi công cụ | 7 ms | 9 ms | không đo riêng | 78 |
+
+Con số người dùng chờ gồm cả vòng Chrome và hai chuyển hướng HTTPS, nên lớn hơn nhiều lần con số cổng tự xử lý.
+Đây là số đo trên một laptop, không phải cam kết độ trễ và không suy rộng cho máy hay mạng khác.
+
+### 8.5. Tài nguyên và chi phí
+
+- Số tiến trình thêm khi chạy bộ nghiệm thu: không thêm dịch vụ nào cố định.
+  `npm test` dựng dịch vụ trên cổng tạm rồi tắt; `npm run test:oauth-browser` dựng cổng Lab, ba hệ thống giả và hai ứng dụng thử trong cùng tiến trình, dùng cổng cố định 8790, 8795, 8796, rồi tắt hết.
+- Cấu hình thêm: `playwright-core` 1.56.1 làm phụ thuộc phát triển, `LAB_CHROME_PATH` tùy chọn để chỉ tệp Chrome. Không cần biến môi trường nào khác ngoài bộ Lab đã có.
+- Chi phí mô hình: 0. Bộ nghiệm thu không gọi mô hình; nó chỉ dùng kịch bản cố định và bảng vết cổng, và một mục kiểm đọc bảng vết để xác nhận không có lượt `usage` nào.
+
+### 8.6. Điều bộ nghiệm thu chứng minh và điều chưa
+
+Đã có bằng chứng, mỗi mục trỏ về một phép thử chạy lại được:
+
+- Hoa kết nối trên Chrome thật, đọc danh bạ, soạn T-12 rồi tự bấm Gửi; ghi xong thì task đổi và mỗi task ghi đúng một lần.
+- 30 task của chị Lan chờ Quang duyệt; trước khi Quang bấm Duyệt thì chưa có lệnh ghi nào.
+- Nam kết nối cùng một client nhưng không đổi được người phụ trách; T-12 vẫn của người cũ.
+- Thẻ chỉ đọc (`mcp:read`) không soạn được; cùng người đó xin thêm `mcp:propose` thì soạn được.
+- Callback sai `iss` và từ chối đồng ý đều bị chặn và không để lại thẻ; trang và cookie không mang thẻ, khoá hay mật khẩu trang.
+- Mã đổi hai lần đồng thời cho đúng một thẻ; mã bị tiêu thụ trước khi sập không hồi sinh sau khởi động lại.
+- Sai bí mật PKCE, khoá mã hóa sai hay một byte mã hóa bị lật đều bị từ chối.
+- Thẻ hết hạn sau 60 phút trong khi lần cấp quyền 4 giờ vẫn còn; thu hồi trước khi bấm Gửi thì Gửi bị chặn và không ghi gì; thu hồi sau khi đã gửi thì lệnh chưa rõ kết quả giữ nguyên bằng chứng và không gửi thêm.
+- Hai client cùng trần nhận đúng cùng các trường; thu hồi Nam không ảnh hưởng Hoa trên cùng client.
+- Thẻ OAuth bị từ chối ở `/v1/tools` và `/v1/usage`, còn khoá `lab_` vẫn chạy ở cửa MCP.
+
+Chưa chứng minh:
+
+- Ứng dụng thử của Lab không chứng minh một client bên ngoài như MausBot nối được; nó chỉ là ứng dụng do Lab tự viết, chạy trên tên `*.localhost` mà Lab kiểm soát.
+- Chưa thử từ container hay máy khác; chứng chỉ thử chỉ hợp các tên `*.localhost`.
+- Chưa đo trên mạng thật, chưa đo nhiều người gọi cùng lúc qua OAuth như phép đo M4.
+
+**Kết luận:** mốc ứng dụng thử đạt trên mã đã merge với 713 phép thử đạt và 0 hỏng; đây là bằng chứng phía Lab, không phải bằng chứng client bên ngoài. Việc tiếp theo là [#185](https://github.com/Park-Hip/agentlize-intern/issues/185) rồi [#186](https://github.com/Park-Hip/agentlize-intern/issues/186), đúng thứ tự trong [kế hoạch mục 7.1](../design/oauth-plan.md#71-giao-việc-cho-coding-agent).
