@@ -35,6 +35,7 @@ It is context for where the work lands, not a decision on stack or architecture,
 - **Evidence before claims.** A baseline and a test suite exist before any claim of success.
 - **Research on demand.** Read an outside system only to answer a question the prototype raises, with a time box, and record what was learned in the document it changes.
 - **Package at the end.** Docs, test suite, demo, follow up backlog.
+- No comments in code
 
 ## 4. Definition of done for Track 01
 
