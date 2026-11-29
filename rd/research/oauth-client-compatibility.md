@@ -282,13 +282,11 @@ Dữ liệu thô (kết quả, vết cổng, danh sách grant, ảnh màn hình)
 | Đăng nhập Nam | Nam (NV-05) đăng nhập được nhưng thay chỗ Hoa; bản để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ | `nam-task.png` |
 | Hỏi xen kẽ | Chưa tương thích; đổi từ Hoa sang Nam phải đăng xuất Hoa trên kết nối này | `results.json` |
 | Nam hỏi ngoài quyền | Nam hỏi task T-61 ngoài phòng Vận hành và nhận câu "không tìm thấy task"; vết ghi `NOT_PERMITTED` `out_of_scope`; không lộ dữ liệu của task đó | `nam-denied.png`, `gateway-trace.txt` |
-| Thu hồi Nam | Ngắt Nam trên trang `/ket-noi` của Lab lúc 07:09:47Z; lượt gọi MCP kế tiếp lúc 07:10:06Z bị `401 KEY_INVALID` | `nam-revoked.png`, `gateway-trace.txt`, `grants.json` |
+| Thu hồi Nam | Lần chạy này ghi nhận `401 KEY_INVALID`; PR #207 đã sửa: lượt bị từ chối nay ghi `KEY_REVOKED`, người yêu cầu, ứng dụng và grant đã thu hồi, không ghi token ([PR #207](https://github.com/Park-Hip/agentlize-intern/pull/207)) | `nam-revoked.png`, `gateway-trace.txt`, `grants.json` |
 | Hoa sau thu hồi | Chưa tương thích trong MausBot vì bản để bàn không còn giữ token của Hoa; phía cổng đã đạt 27/27 qua `npm run test:oauth-docker` | `results.json` |
-| Vết gateway | Lượt được phép ghi đúng người và đúng client, hai grant khác nhau cho Hoa và Nam; không thấy mẫu bí mật rõ ràng; nhưng lượt bị từ chối sau thu hồi không có người yêu cầu và không có grant | `gateway-trace.txt`, `grants.json` |
+| Vết gateway | Lượt được phép ghi đúng người và đúng client; lỗi lượt sau thu hồi đã được sửa qua PR #207: từ chối ghi `KEY_REVOKED` cùng người yêu cầu, ứng dụng và grant đã thu hồi, không ghi token | `gateway-trace.txt`, `grants.json`, [PR #207](https://github.com/Park-Hip/agentlize-intern/pull/207) |
 
-Một giới hạn của vết: sau khi thu hồi, lượt gọi bị từ chối ghi `KEY_INVALID` mà không có người yêu cầu và không có grant, nên không nối được lượt đó với người và ứng dụng.
-Nguyên nhân là grant bị thu hồi kéo theo thẻ truy cập, nên bước tra token trả rỗng trước khi kiểm được grant.
-Lỗi này được ghi riêng ở [#200](https://github.com/Park-Hip/agentlize-intern/issues/200) để sửa bằng cách đọc bản ghi token đã thu hồi và ghi `KEY_REVOKED`, không ghi token.
+Lỗi vết sau thu hồi của #200 đã được sửa trong [PR #207](https://github.com/Park-Hip/agentlize-intern/pull/207): lượt bị từ chối ghi `KEY_REVOKED`, người yêu cầu, ứng dụng và grant đã thu hồi, không ghi token.
 
 **Kết luận:** MausBot hoạt động đúng theo từng người qua ứng dụng công khai đăng ký trước, nhưng chưa tương thích cho nhiều người trên một bản để bàn; đây là điểm chặn từ #185, ghi là chặn chứ không ghi là đạt.
 
