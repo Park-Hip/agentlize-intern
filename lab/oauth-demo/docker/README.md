@@ -65,12 +65,16 @@ npm run test:oauth-docker
 
 Lệnh dựng ảnh (hai tầng: tầng dựng có trình biên dịch cho `better-sqlite3`, tầng chạy chỉ có phần đã dựng), mở mạng `testnet`, chạy container `gateway`, đợi tệp `ready`, rồi chạy container `client`.
 Mã thoát là mã của container `client`; đạt là `0`.
-Lệnh tự dọn container, mạng và volume khi xong.
+Lệnh luôn dọn dẹp sau khi chạy, dù đạt hay hỏng: nó gọi `docker compose down --volumes --remove-orphans` ở đầu và ở cuối, nên không còn container, mạng hay volume nào mang tên `lab-oauth-docker`.
+Phần chạy và phần dọn nằm trong `scripts/oauth-docker.ts`, và mã thoát của `client` được giữ làm mã thoát của cả lệnh.
 
-Dọn tay nếu cần:
+Mỗi lần chạy bắt đầu từ volume rỗng: `gateway-entry` xoá `ready`, `ca.crt`, `pages.json`, `fixture.json` và thư mục dữ liệu ngay lúc khởi động, trước khi ghi bản mới.
+Nhờ vậy một lần chạy bị ngắt giữa đường không để lại tệp cũ làm client thấy `ready` trước khi cổng mới sẵn sàng.
+
+Dọn tay nếu cần, ví dụ sau khi ngắt bằng Ctrl+C giữa lúc dựng:
 
 ```
-docker compose -f oauth-demo/docker/compose.yaml down --volumes
+docker compose -f oauth-demo/docker/compose.yaml down --volumes --remove-orphans
 ```
 
 ### 4.1. Bộ kiểm kiểm gì
@@ -214,4 +218,5 @@ Không dùng kết quả hai ứng dụng thử để thay cho kết quả MausB
 | `src/docker/probe.ts` | Chạy từ container client: discovery, cấp quyền, đổi mã, MCP, thu hồi, kiểm vết, và các trường hợp sai |
 | `docker/image.dockerfile` | Hai tầng: tầng dựng có trình biên dịch, tầng chạy chỉ có phần đã dựng |
 | `docker/compose.yaml` | Mạng `testnet`, hai dịch vụ, volume dùng chung cho CA và dữ liệu |
+| `../scripts/oauth-docker.ts` | Chạy `compose up` rồi luôn `compose down --volumes`, giữ mã thoát của `client` |
 | `../.dockerignore` | Bỏ `node_modules`, `dist`, dữ liệu chạy khỏi ngữ cảnh dựng |

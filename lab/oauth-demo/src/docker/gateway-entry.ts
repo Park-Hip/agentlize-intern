@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { startGateway, type RunningGateway } from '@lab/gateway';
 import { createDemoCertificate } from '../https/cert.js';
@@ -24,6 +24,14 @@ const MAX_MINUTES = Number(env('LAB_DOCKER_MAX_MINUTES', '15'));
 const ISSUER = `https://${PUBLIC_HOST}:${HTTPS_PORT}`;
 const ISSUER_ALT = `https://${PUBLIC_HOST_ALT}:${HTTPS_PORT}`;
 const RESOURCE = `${ISSUER}/mcp`;
+
+function clearRunDir(): void {
+  rmSync(join(RUN_DIR, 'ready'), { force: true });
+  rmSync(join(RUN_DIR, 'ca.crt'), { force: true });
+  rmSync(join(RUN_DIR, 'pages.json'), { force: true });
+  rmSync(join(RUN_DIR, 'fixture.json'), { force: true });
+  rmSync(DATA_DIR, { recursive: true, force: true });
+}
 
 function log(line: string): void {
   process.stdout.write(`[docker-gateway] ${line}\n`);
@@ -50,6 +58,8 @@ process.once('SIGTERM', () => void stop(0));
 process.once('SIGINT', () => void stop(0));
 
 try {
+  mkdirSync(RUN_DIR, { recursive: true });
+  clearRunDir();
   mkdirSync(DATA_DIR, { recursive: true });
   const serviceKey = process.env['LAB_SERVICE_KEY'] ?? randomBytes(32).toString('base64url');
   const baseEnv: NodeJS.ProcessEnv = {
