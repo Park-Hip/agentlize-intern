@@ -69,7 +69,8 @@
       "demo run: a revoked grant is refused at the tool door, and the app page never carries a secret",
       "oauth browser: a read-only scope cannot draft, though the same person can with propose",
       "oauth browser: the app page and its cookies never carry a token, key or page password",
-      "oauth acceptance: two clients under one ceiling get the same fields, and revoking Nam leaves Hoa working"
+      "oauth acceptance: two clients under one ceiling get the same fields, and revoking Nam leaves Hoa working",
+      "oauth external: a public client may not declare a ceiling above the allowed one"
     ]
   },
   "SR4": {
@@ -132,7 +133,12 @@
       "oauth browser: a forged callback with a foreign iss is refused in Chrome and no token is stored",
       "oauth browser: refusing consent returns access_denied and leaves no connection",
       "oauth acceptance: a flipped ciphertext byte or a different key reads no token",
-      "oauth acceptance: a wrong verifier or a wrong client is refused and makes no grant"
+      "oauth acceptance: a wrong verifier or a wrong client is refused and makes no grant",
+      "oauth external: a wrong callback is refused before any code is issued",
+      "oauth external: the wrong token auth method is refused and no grant is made",
+      "oauth external: a missing PKCE challenge on a public client is refused",
+      "oauth external: a public client may not declare a ceiling above the allowed one",
+      "oauth external: a revoked grant still blocks the public client token"
     ]
   },
   "SR6": {
@@ -228,7 +234,10 @@
       "demo run: discovery over HTTPS agrees on one issuer, and both documents name the HTTPS endpoints",
       "oauth browser: Hoa connects in Chrome over HTTPS, reads, drafts T-12 and sends it herself",
       "oauth browser: Nam connects in the same client yet cannot move T-12",
-      "oauth acceptance: two clients under one ceiling get the same fields, and revoking Nam leaves Hoa working"
+      "oauth acceptance: two clients under one ceiling get the same fields, and revoking Nam leaves Hoa working",
+      "oauth external: a public client proves itself with no secret and PKCE, then reads a tool",
+      "oauth external: the client is registered only when a callback is configured",
+      "oauth external: both discovery documents agree and publish the public method"
     ]
   }
 }

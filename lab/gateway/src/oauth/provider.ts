@@ -1,6 +1,7 @@
 import Provider, { errors, type ClientMetadata, type Configuration, type JWK } from 'oidc-provider';
 import type { GatewayDatabase } from '../database.js';
 import { isCaller, type Caller } from '../identity/types.js';
+import { dataClassRank, type DataClass } from '../policy/data-classes.js';
 import {
   OAUTH_AUTHORIZATION_PATH,
   OAUTH_JWKS_PATH,
@@ -8,6 +9,7 @@ import {
   OAUTH_SCOPES,
   OAUTH_SCOPE_PROPOSE,
   OAUTH_SCOPE_READ,
+  OAUTH_TOKEN_ENDPOINT_AUTH_METHODS,
   OAUTH_TOKEN_PATH,
   OAUTH_INTERACTION_PREFIX,
   oauthEndpoints,
@@ -26,6 +28,10 @@ export const OAUTH_GRANT_TTL_SECONDS = 4 * 60 * 60;
 export const OAUTH_SESSION_TTL_SECONDS = 60 * 60;
 export const OAUTH_INTERACTION_TTL_SECONDS = 60 * 60;
 
+export type TokenEndpointAuthMethod = 'client_secret_basic' | 'none';
+
+export const PUBLIC_CLIENT_MAX_CEILING: DataClass = 'internal_general';
+
 /**
  * One pre-registered confidential client. The Lab accepts no other client:
  * `caller` is the client profile the rule file gives its data ceiling, and a
@@ -40,6 +46,16 @@ export interface OAuthClientRegistration {
   readonly caller: Caller;
   /** The scopes this client may ask for, a subset of `OAUTH_SCOPES`. */
   readonly scopes: readonly string[];
+  readonly tokenEndpointAuthMethod?: TokenEndpointAuthMethod | undefined;
+  readonly maxDataCeiling?: DataClass | undefined;
+}
+
+export function clientAuthMethod(client: OAuthClientRegistration): TokenEndpointAuthMethod {
+  return client.tokenEndpointAuthMethod ?? 'client_secret_basic';
+}
+
+export function isPublicClient(client: OAuthClientRegistration): boolean {
+  return clientAuthMethod(client) === 'none';
 }
 
 /**
@@ -81,6 +97,23 @@ function checkRedirectUri(uri: string, clientId: string): void {
   }
 }
 
+function checkPublicClientCeiling(client: OAuthClientRegistration): void {
+  if (!isPublicClient(client)) return;
+  if (client.caller !== 'user_device') {
+    throw new OAuthConfigError(
+      `OAuth client ${client.clientId} is public and must use the user_device profile, not ${client.caller}`,
+    );
+  }
+  if (client.maxDataCeiling !== undefined) {
+    const rank = dataClassRank(client.maxDataCeiling);
+    if (rank === null || rank > (dataClassRank(PUBLIC_CLIENT_MAX_CEILING) ?? Infinity)) {
+      throw new OAuthConfigError(
+        `OAuth client ${client.clientId} is public and may not declare a ceiling higher than ${PUBLIC_CLIENT_MAX_CEILING}`,
+      );
+    }
+  }
+}
+
 /** Reject a registration set the gateway cannot publish honestly, before a request ever arrives. */
 export function checkClientRegistrations(clients: readonly OAuthClientRegistration[]): readonly OAuthClientRegistration[] {
   if (clients.length === 0) throw new OAuthConfigError('OAuth needs at least one registered client');
@@ -104,26 +137,36 @@ export function checkClientRegistrations(clients: readonly OAuthClientRegistrati
         throw new OAuthConfigError(`OAuth client ${client.clientId} asks for a scope the Lab does not issue`);
       }
     }
+    const method = clientAuthMethod(client);
+    if (!(OAUTH_TOKEN_ENDPOINT_AUTH_METHODS as readonly string[]).includes(method)) {
+      throw new OAuthConfigError(`OAuth client ${client.clientId} names a token auth method the Lab does not support`);
+    }
+    if (client.maxDataCeiling !== undefined && dataClassRank(client.maxDataCeiling) === null) {
+      throw new OAuthConfigError(`OAuth client ${client.clientId} declares a data ceiling the Lab does not know`);
+    }
+    checkPublicClientCeiling(client);
   }
   return clients;
 }
 
 /** The client metadata `oidc-provider` validates at startup. The secret never leaves the runtime key file. */
 function clientMetadata(client: OAuthClientRegistration, config: OAuthRuntimeConfig): ClientMetadata {
+  const method = clientAuthMethod(client);
+  const base = {
+    client_id: client.clientId,
+    client_name: client.clientName,
+    redirect_uris: [...client.redirectUris],
+    grant_types: ['authorization_code'],
+    response_types: ['code'],
+    token_endpoint_auth_method: method,
+    scope: client.scopes.join(' '),
+  } satisfies ClientMetadata;
+  if (method === 'none') return base;
   const secret = config.clientSecrets[client.clientId];
   if (secret === undefined || secret === '') {
     throw new OAuthConfigError(`OAuth key file has no client secret for ${client.clientId}`);
   }
-  return {
-    client_id: client.clientId,
-    client_name: client.clientName,
-    client_secret: secret,
-    redirect_uris: [...client.redirectUris],
-    grant_types: ['authorization_code'],
-    response_types: ['code'],
-    token_endpoint_auth_method: 'client_secret_basic',
-    scope: client.scopes.join(' '),
-  };
+  return { ...base, client_secret: secret };
 }
 
 export interface OAuthProviderOptions {
@@ -179,7 +222,7 @@ export function createOAuthProvider(options: OAuthProviderOptions): OAuthProvide
       jwks: OAUTH_JWKS_PATH,
     },
     responseTypes: ['code'],
-    clientAuthMethods: ['client_secret_basic'],
+    clientAuthMethods: [...new Set(clients.map((client) => clientAuthMethod(client)))],
     pkce: { required: () => true },
     scopes: [...OAUTH_SCOPES],
     ttl: {
@@ -248,7 +291,7 @@ export function loadOAuthKeys(options: LoadOAuthKeysOptions): OAuthRuntimeConfig
   const clients = options.clients ?? DEFAULT_OAUTH_CLIENTS;
   return loadOAuthRuntimeConfig({
     dataDir: options.dataDir,
-    clientIds: clients.map((client) => client.clientId),
+    clientIds: clients.filter((client) => !isPublicClient(client)).map((client) => client.clientId),
     ...(options.env === undefined ? {} : { env: options.env }),
     ...(options.hasStoredState === undefined ? {} : { hasStoredState: options.hasStoredState }),
     ...(options.now === undefined ? {} : { now: options.now }),

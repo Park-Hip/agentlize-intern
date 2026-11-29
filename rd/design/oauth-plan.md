@@ -331,7 +331,13 @@ Chưa công bố `client_id_metadata_document_supported` cho tới khi nhánh t�
 Đây là giới hạn tương thích được ghi rõ, không phải kết luận rằng đăng ký trước đáp ứng mọi client MCP.
 Thêm client đăng ký trước là thay đổi cấu hình chỉ khi client thực sự hỗ trợ cách đó; hai cách còn lại phải cập nhật phạm vi và ước lượng.
 
-**Kết luận:** chốt cách đăng ký bằng bằng chứng từ client cụ thể trước khi nhận việc tích hợp.
+Ngày 29/11/2026, sau khảo sát client thật ở [tương thích client](../research/oauth-client-compatibility.md), Lab dựng đúng nhánh đăng ký trước.
+Ứng dụng công khai `mausbot-desktop` khai callback qua `LAB_OAUTH_EXTERNAL_CALLBACKS`, xác thực `none`, bắt buộc PKCE S256, phạm vi `mcp:read` và `mcp:propose`, hồ sơ `user_device` và mức trần `internal_general`.
+Không bật CIMD hay DCR; hai tài liệu discovery chỉ liệt kê `client_secret_basic` và `none`, vẫn không có `registration_endpoint` và `client_id_metadata_document_supported`.
+Một ứng dụng công khai bị từ chối nếu khai trần trên `internal_general` hoặc mượn hồ sơ cao hơn, nên một mã ứng dụng công khai không mua được dữ liệu cá nhân.
+Đây là thay đổi cấu hình, không thêm endpoint mới; bộ kiểm nằm ở `lab/gateway/src/oauth/clients/`.
+
+**Kết luận:** chốt cách đăng ký bằng bằng chứng từ client cụ thể trước khi nhận việc tích hợp; nhánh đã chọn là đăng ký trước, và nó đã được dựng và kiểm.
 
 ### 9.2. Mốc chuyển sang dùng Lab từ một gateway giả
 

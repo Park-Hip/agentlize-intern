@@ -5,13 +5,13 @@ import { createAuthorizationRegistry, type AuthorizationRegistry } from './autho
 import { openGatewayDatabase, resolveDataDir } from './database.js';
 import { KeyStore, PagePasswordStore } from './identity/index.js';
 import { createOAuthSurface, type OAuthSurface } from './oauth/http.js';
+import { oauthClientsFromEnv } from './oauth/clients/external.js';
 import { GrantAuthorizationResolver } from './oauth/grants/index.js';
 import { createGatewayIdentity } from './oauth/identity.js';
 import type { OAuthInteractionHandler } from './oauth/interaction-types.js';
 import { createOAuthInteractionPages } from './oauth/web/handler.js';
 import {
   configuredIssuer,
-  DEFAULT_OAUTH_CLIENTS,
   loadOAuthKeys,
   type OAuthClientRegistration,
 } from './oauth/provider.js';
@@ -105,7 +105,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
         serviceKey,
       });
 
-    const oauthClients = options.oauth?.clients ?? DEFAULT_OAUTH_CLIENTS;
+    const oauthClients = options.oauth?.clients ?? oauthClientsFromEnv(env);
     const oauthConfig = loadOAuthKeys({
       env,
       dataDir,
