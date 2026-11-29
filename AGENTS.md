@@ -95,7 +95,7 @@ npm start
 Run one package's tests with `npm test -w <folder>` (for example `npm test -w console`), or a subset with `npm test -w gateway -- --test-name-pattern policy`.
 Runtime data lives in `lab/.data` (git-ignored); the gateway reads its live rules from `rules.json` there, so `lab/gateway/policy/rules.json` is only the base copy.
 
-The other commands (keys and page passwords, trace, measure, assistant, tunnel) are listed in `lab/README.md`, and each package's own README explains its command.
+The other commands (keys and page passwords, trace, measure, assistant, oauth-demo, tunnel) are listed in `lab/README.md`, and each package's own README explains its command.
 Read them before changing the lab.
 `npm run assistant` spends real model credit: it needs `LAB_MODEL_API_KEY`, refuses to run in Vietnamese peak hours without `--allow-peak`, and stops when the balance falls under 0.20 USD.
 `npm run tunnel` exposes the gateway's `/mcp` for at most 45 minutes; the latest acceptance script that uses it is `archive/baseline/milestone-3-tho-than.md`.
