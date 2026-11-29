@@ -36,6 +36,11 @@ export interface DemoCertificate {
   readonly hostnames: readonly string[];
 }
 
+export interface DemoCertificateOptions {
+  readonly hostnames?: readonly string[];
+  readonly ipAddresses?: readonly string[];
+}
+
 function subjectName(commonName: string): Buffer {
   return sequence(
     setOf(sequence(oid(OID_ORGANIZATION), utf8String('Lab'))),
@@ -56,7 +61,14 @@ function extension(id: string, critical: boolean, value: Buffer): Buffer {
 
 const KEY_USAGE = tlv(0x03, Buffer.from([1, 0x86]));
 
-export function createDemoCertificate(now: Date = new Date(), validDays = 30): DemoCertificate {
+export function createDemoCertificate(
+  now: Date = new Date(),
+  validDays = 30,
+  options: DemoCertificateOptions = {},
+): DemoCertificate {
+  const hostnames = options.hostnames ?? DEMO_HOSTNAMES;
+  const ipAddresses = options.ipAddresses ?? DEMO_IP_ADDRESSES;
+  const commonName = hostnames[0] ?? 'Lab OAuth demo';
   const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
   const spki = publicKey.export({ type: 'spki', format: 'der' });
   const serial = randomBytes(16);
@@ -68,11 +80,11 @@ export function createDemoCertificate(now: Date = new Date(), validDays = 30): D
   const extensions = sequence(
     extension(OID_BASIC_CONSTRAINTS, true, sequence(boolean(true))),
     extension(OID_KEY_USAGE, true, KEY_USAGE),
-    extension(OID_SUBJECT_ALT_NAME, false, sanValue([...DEMO_HOSTNAMES], [...DEMO_IP_ADDRESSES])),
+    extension(OID_SUBJECT_ALT_NAME, false, sanValue(hostnames, ipAddresses)),
     extension(OID_EXTENDED_KEY_USAGE, false, sequence(oid(OID_SERVER_AUTH))),
   );
 
-  const subject = subjectName('Lab OAuth demo');
+  const subject = subjectName(commonName);
   const tbs = sequence(
     explicit(0, smallInteger(2)),
     integer(serial),
@@ -92,7 +104,7 @@ export function createDemoCertificate(now: Date = new Date(), validDays = 30): D
     key: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
     ca: toPem('CERTIFICATE', certificate),
     spkiSha256: createHash('sha256').update(spki).digest('base64'),
-    hostnames: DEMO_HOSTNAMES,
+    hostnames,
   };
 }
 

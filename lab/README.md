@@ -69,6 +69,7 @@ Thư viện nằm ở `package.json` gốc, để mọi gói dùng chung một l
 | `npm run sr` | Dựng mã, chạy toàn bộ phép thử và in bảng tám yêu cầu SR1-SR8 |
 | `npm run oauth-demo` | Ứng dụng thử OAuth trên HTTPS thật với hai client và hai người, xem [oauth-demo/README.md](oauth-demo/README.md) |
 | `npm run test:oauth-browser` | Mở Chrome thật và đi hết hành trình OAuth của ứng dụng thử; chạy riêng vì dùng cổng cố định, xem [oauth-demo/README.md](oauth-demo/README.md#4-phép-thử) |
+| `npm run test:oauth-docker` | Dựng cổng Lab sau lớp HTTPS trong Docker rồi gọi từ một container client trên mạng thử; cần Docker, xem [oauth-demo/docker/README.md](oauth-demo/docker/README.md) |
 | `npm run tunnel` | Mở cổng ra Internet cho một phiên nghiệm thu, xem mục dưới |
 
 ## Báo cáo tám yêu cầu

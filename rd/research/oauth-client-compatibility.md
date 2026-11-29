@@ -1,13 +1,13 @@
 # Tương thích client MCP bên ngoài: MausBot đăng ký thế nào
 
-Ngày: 2026-11-29. Trạng thái: đã kiểm trên bản MausBot cài thật 0.1.184 và đã dựng nhánh đăng ký trước trong Lab; một giới hạn ở giữ đúng người vẫn còn.
+Ngày: 2026-11-29. Trạng thái: đã kiểm trên bản MausBot cài thật 0.1.184, đã dựng nhánh đăng ký trước trong Lab và đã chứng minh HTTPS từ trong container; một giới hạn ở giữ đúng người vẫn còn.
 
 ## Đọc nhanh
 
 - Câu hỏi: ứng dụng bên ngoài như MausBot có nối được vào cổng Lab không, và nối bằng cách nào.
 - Đã kiểm bản MausBot cài trên máy, không chỉ đọc nhãn hỗ trợ công cụ.
-- Bản này đăng ký động được, hoặc dùng mã ứng dụng đăng ký trước; nó không dùng được tài liệu định danh ứng dụng.
-- Lab đã dựng nhánh đăng ký trước: một ứng dụng công khai, không bí mật, callback và phạm vi khai lúc chạy, mức trần thấp nhất.
+- Bản này đăng ký động được hoặc dùng mã ứng dụng đăng ký trước, không dùng được tài liệu định danh ứng dụng.
+- Lab đã dựng nhánh đăng ký trước và đã chứng minh HTTPS từ trong container Docker, 27/27 mục kiểm đạt.
 - Một điểm chặn thật: trên máy để bàn, một máy chủ chỉ giữ một lần đăng nhập, nên người thứ hai đăng nhập sẽ thay chỗ người thứ nhất.
 
 ## 1. Câu hỏi, phạm vi và cách kiểm
@@ -227,9 +227,50 @@ Ba điều chưa kiểm được trong 4 giờ, ghi lại thành rào cản cụ
 
 Những điều này không làm H1 trượt: chúng là việc của issue sau, không phải kết quả lần kiểm này.
 
-**Kết luận:** phần đã có bằng chứng là đăng ký, callback và giới hạn một người; phần còn thiếu là lượt chạy thật với Lab và cấu hình CA.
+**Kết luận:** phần đã có bằng chứng là đăng ký, callback, giới hạn một người và HTTPS từ trong container; phần còn thiếu là một lượt đăng nhập MausBot thật, xem mục 9.
 
-## 9. Kiểm lại bằng chứng
+## 9. Nghiệm thu HTTPS từ trong container (issue #187)
+
+Cổng Lab đã dựng một fixture Docker để chứng minh điều mục 5 để ngỏ: một client gọi được HTTPS từ chính nơi nó chạy, không phải từ máy chủ Lab.
+Fixture nằm ở `lab/oauth-demo/docker/`, dùng lại chứng chỉ và lớp HTTPS của #183; hướng dẫn chạy và checklist tay ở `lab/oauth-demo/docker/README.md`.
+
+Cách dựng:
+
+- Tên DNS trong mạng thử là `lab-gateway`, không phải `*.localhost`; chứng chỉ sinh lúc chạy có SAN đúng tên này.
+- Chỉ lớp HTTPS ra tới mạng `testnet`; cổng Lab và ba hệ thống giả vẫn chỉ nghe `127.0.0.1`.
+- Client tin CA lúc chạy qua `NODE_EXTRA_CA_CERTS` và qua bộ `fetch` tin đúng CA; không tắt kiểm TLS.
+- Cổng tự tắt sau 15 phút; không mở đường hầm và không mở cổng ra máy chủ.
+
+Kết quả ngày 2026-11-29, Docker Desktop 28.3.0 (nhân Linux), Node 22 trong ảnh:
+
+| Điều được kiểm | Kết quả |
+| --- | --- |
+| Hai tài liệu discovery khai cùng issuer và endpoint; không có `registration_endpoint`; có `none` và S256 | đạt |
+| Metadata tài nguyên khai đúng `https://lab-gateway:8443/mcp` | đạt |
+| Sai chứng chỉ bị từ chối | đạt |
+| Sai issuer bị từ chối | đạt |
+| `authorize` và `token` từ chối `resource` khác | đạt |
+| Hoa đăng nhập, callback loopback nhận mã, đổi mã được, không có refresh token | đạt |
+| Hoa và Nam cùng đọc; Hoa đọc lại sau khi Nam kết nối | đạt |
+| Nam bị từ chối task ngoài phòng | đạt |
+| Thu hồi Nam thì Nam bị chặn, Hoa vẫn đọc được | đạt |
+| Vết ghi đúng người, đúng client, hai grant khác nhau, không có token thô | đạt |
+
+Tổng cộng 27/27 mục đạt, mã thoát 0.
+Lệnh chạy lại: `cd lab && npm run test:oauth-docker`.
+
+Điều đã đạt và điều chưa đạt:
+
+- Đã đạt: đường HTTPS từ trong container, tin CA theo cấu hình, các trường hợp sai bị chặn, một client giữ hai grant và thu hồi một người không ảnh hưởng người kia.
+- Chưa đạt: một lần đăng nhập MausBot thật vào cổng Lab, vì cần người chạy.
+- Giới hạn một người trên mỗi bản để bàn ở mục 4 vẫn còn; bộ kiểm chứng minh phía cổng giữ được hai grant, không chứng minh MausBot giữ được hai người.
+
+Phần còn lại là checklist tay ở mục 6 của `lab/oauth-demo/docker/README.md`: cấu hình callback, đăng nhập Hoa, đăng nhập Nam, hỏi xen kẽ, Nam hỏi dữ liệu ngoài quyền, thu hồi Nam, Hoa vẫn làm việc, kiểm vết.
+Mỗi bước ghi vào bảng kết quả của mục đó; nếu MausBot không hỗ trợ thì ghi "chưa tương thích" thay vì đạt.
+
+**Kết luận:** HTTPS từ trong container đã có bằng chứng; tương thích MausBot thật vẫn chờ checklist tay và chưa được ghi là đạt.
+
+## 10. Kiểm lại bằng chứng
 
 Các trích dẫn nguồn ngoài được kiểm lại bằng một lệnh:
 

@@ -14,6 +14,7 @@ export interface HttpsFrontOptions {
   readonly upstream: string;
   readonly publicHost: string;
   readonly port: number;
+  readonly bindHost?: string | undefined;
 }
 
 function forward(req: IncomingMessage, res: ServerResponse, options: HttpsFrontOptions): void {
@@ -59,7 +60,7 @@ export async function startHttpsFront(options: HttpsFrontOptions): Promise<Https
   });
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
-    server.listen(options.port, '127.0.0.1', () => resolve());
+    server.listen(options.port, options.bindHost ?? '127.0.0.1', () => resolve());
   });
   const address = server.address() as AddressInfo | null;
   const port = address?.port ?? options.port;

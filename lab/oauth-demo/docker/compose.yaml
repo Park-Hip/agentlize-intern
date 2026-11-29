@@ -1,0 +1,55 @@
+name: lab-oauth-docker
+
+services:
+  gateway:
+    build:
+      context: ../..
+      dockerfile: oauth-demo/docker/image.dockerfile
+    image: lab-oauth-docker:local
+    command: ["node", "oauth-demo/dist/docker/gateway-entry.js"]
+    environment:
+      LAB_DOCKER_RUN_DIR: /run/lab
+      LAB_DOCKER_PUBLIC_HOST: lab-gateway
+      LAB_DOCKER_PUBLIC_HOST_ALT: lab-gateway-alt
+      LAB_DOCKER_HTTPS_PORT: "8443"
+      LAB_DOCKER_GATEWAY_PORT: "8790"
+      LAB_OAUTH_EXTERNAL_CALLBACKS: "35582"
+      LAB_DOCKER_MAX_MINUTES: "15"
+    volumes:
+      - run-data:/run/lab
+    networks:
+      testnet:
+        aliases:
+          - lab-gateway
+          - lab-gateway-alt
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /run/lab/ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+    restart: "no"
+
+  client:
+    build:
+      context: ../..
+      dockerfile: oauth-demo/docker/image.dockerfile
+    image: lab-oauth-docker:local
+    command: ["node", "oauth-demo/dist/docker/probe.js"]
+    environment:
+      LAB_DOCKER_RUN_DIR: /run/lab
+      NODE_EXTRA_CA_CERTS: /run/lab/ca.crt
+    volumes:
+      - run-data:/run/lab
+    networks:
+      - testnet
+    depends_on:
+      gateway:
+        condition: service_healthy
+    restart: "no"
+
+networks:
+  testnet:
+    driver: bridge
+
+volumes:
+  run-data:
