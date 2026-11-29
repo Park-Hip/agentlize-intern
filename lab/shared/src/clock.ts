@@ -4,7 +4,6 @@ import { setTimeout as realSleep } from 'node:timers/promises';
 
 export const CLOCK_EPOCH_ENV = 'LAB_MEASURE_CLOCK_EPOCH';
 export const CLOCK_FACTOR_ENV = 'LAB_MEASURE_CLOCK_FACTOR';
-export const MAX_CLOCK_FACTOR = 50;
 
 export interface Clock {
   readonly isFake: boolean;
@@ -42,9 +41,6 @@ export function realClock(): Clock {
 export function dilatedClock(epoch: number, factor: number, options: DilatedClockOptions = {}): Clock {
   if (!Number.isFinite(epoch)) throw new Error('clock epoch must be a finite number');
   if (!Number.isFinite(factor) || factor < 1) throw new Error('clock factor must be a finite number of at least 1');
-  if (factor > MAX_CLOCK_FACTOR) {
-    throw new Error(`clock timer timed out: factor ${factor} exceeds the safe maximum ${MAX_CLOCK_FACTOR}`);
-  }
   const readRealNow = options.realNow ?? realElapsedNow;
   const now = (): number => epoch + (readRealNow() - epoch) * factor;
   const realDelay = (delayMs: number): number => Math.max(1, delayMs / factor);

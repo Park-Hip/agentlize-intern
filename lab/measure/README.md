@@ -26,7 +26,10 @@ npm run measure -- m1-gateway --runs 100 --out ../../rd/evaluation/results
 - `--clock <loại>` chọn `real` hoặc `dilated`; mặc định là `real`.
   Đồng hồ dilated hiện dùng cho `q1-outbox` với đích `gateway`.
   Đồng hồ đọc cùng mốc bắt đầu và hệ số từ hai biến môi trường, nên thời gian vẫn liên tục khi cổng khởi động lại.
-  `--clock-factor <hệ số>` đặt tốc độ, mặc định là 20; hệ số trên 50 dừng phép đo với lỗi timeout do giới hạn độ phân giải của bộ hẹn giờ.
+  `--clock-factor <hệ số>` đặt tốc độ, mặc định là 20; phép đo từ chối hệ số trên giới hạn an toàn đã đo là 40.
+  Lỗi nêu hệ số yêu cầu và giới hạn đo được, không gọi lỗi kiểm tra này là timeout.
+  Giới hạn 40 thấp hơn 20% so với hệ số 50 cuối cùng còn khớp đồng hồ thật trong phép so sánh cùng hạt giống.
+  `--allow-unsafe-clock-factor` chỉ mở phép đo kiểm tra hệ số cao; Q1 dừng và không ghi kết quả nếu số lần gửi lại lệch mốc xác định.
   Bộ đo không tự tăng thời gian trong các vòng kiểm tra.
   Mẫu độ trễ theo mili giây để `null` khi dùng đồng hồ dilated vì đó không còn là thời gian thực.
 - `--seed <giá trị>` chọn hạt giống cho phần ngẫu nhiên; mặc định lệnh tự tạo hạt giống.
@@ -39,6 +42,34 @@ npm run measure -- m1-gateway --runs 100 --out ../../rd/evaluation/results
 - Chạy không có tên phép đo hoặc với `--help` để xem danh sách phép đo và đích đang có.
 
 Sau `npm install`, `npm run measure` dựng mã trước khi chạy, nên một lệnh là đủ.
+
+## Kiểm tra hệ số đồng hồ
+
+Chạy cùng một hạt giống qua đồng hồ thật và các hệ số dilated để kiểm tra số lần gửi lại của ba ô Q1.
+
+```sh
+npm run build
+seed="$(node -p "require('node:crypto').randomUUID()")"
+out="$(mktemp -d)"
+node measure/dist/cli.js q1-outbox --target gateway --runs 1 --seed "$seed" --variant factor-real --out "$out"
+node measure/dist/cli.js q1-outbox --target gateway --runs 1 --seed "$seed" --variant factor-20 --clock dilated --clock-factor 20 --out "$out"
+node measure/dist/cli.js q1-outbox --target gateway --runs 1 --seed "$seed" --variant factor-50 --clock dilated --clock-factor 50 --allow-unsafe-clock-factor --out "$out"
+node measure/dist/cli.js q1-outbox --target gateway --runs 1 --seed "$seed" --variant factor-100 --clock dilated --clock-factor 100 --allow-unsafe-clock-factor --out "$out"
+node measure/dist/cli.js q1-outbox --target gateway --runs 1 --seed "$seed" --variant factor-200 --clock dilated --clock-factor 200 --allow-unsafe-clock-factor --out "$out"
+```
+
+| Hệ số | Gửi lại ở ba ô | Đúng | Lỗi | Ghi trùng | Mất | Sai nội dung | Trượt điểm lỗi | Ghi vượt quyền | Khởi động lại | Khớp đồng hồ thật | Thời gian tường |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| Thật | 1 / 5 / 1 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | Mốc gốc | 41.48 giây |
+| 20 | 1 / 5 / 1 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | Có | 9.29 giây |
+| 50 | 1 / 5 / 1 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | Có | 8.03 giây |
+| 100 | 1 / 6 / 1 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | Không, thêm 1 lần gửi lại ở ô ngừng task | 8.13 giây |
+| 200 | 1 / 6 / 1 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | Không, thêm 1 lần gửi lại ở ô ngừng task | 8.00 giây |
+
+Số liệu cùng hạt giống cho thấy các bộ đếm khác số lần gửi lại khớp ở mọi hệ số.
+Một lượt bổ sung ở hệ số 40 gửi lại 1 / 5 / 1 lần và mất 8.46 giây tường.
+Giới hạn 40 thấp hơn 20% so với hệ số cao nhất còn khớp, để chừa khoảng an toàn cho bộ hẹn giờ của hệ thống.
+Hệ số cao chỉ chạy qua `--allow-unsafe-clock-factor`; Q1 dừng ô có số lần gửi lại lệch và không ghi file kết quả.
 
 ## File kết quả
 

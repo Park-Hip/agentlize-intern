@@ -67,12 +67,26 @@ test('measure: fake time is restricted to q1 gateway runs and replay seeds use s
   assert.match(unsafeSeed.stderr, /--seed must use 1 to 128 letters/);
 });
 
-test('measure: an excessive dilated factor fails with a visible timeout', () => {
-  const result = runCli([
-    'q1-outbox', '--target', 'gateway', '--clock', 'dilated', '--clock-factor', '1000000', '--seed', randomUUID(), '--runs', '1',
-  ]);
+test('measure: a factor above the measured safe maximum is a validation error', () => {
+  const result = runCli(['q1-outbox', '--target', 'gateway', '--clock', 'dilated', '--clock-factor', '41']);
   assert.equal(result.status, 1);
-  assert.match(`${result.stdout}\n${result.stderr}`, /timed out/i);
+  assert.match(result.stderr, /--clock-factor 41 exceeds measured safe maximum 40/);
+});
+
+test('measure: an unsafe factor times out its cell and writes no result', async () => {
+  const outDir = await mkdtemp(join(tmpdir(), 'agentlize-unsafe-clock-'));
+  try {
+    const result = runCli([
+      'q1-outbox', '--target', 'gateway', '--clock', 'dilated', '--clock-factor', '200',
+      '--allow-unsafe-clock-factor', '--seed', randomUUID(), '--runs', '1', '--out', outDir,
+      '--cell-timeout-ms', '1',
+    ]);
+    assert.equal(result.status, 1);
+    assert.match(`${result.stdout}\n${result.stderr}`, /q1-step1-crash.*cell timed out after 1 ms/s);
+    assert.deepEqual(await readdir(outDir), []);
+  } finally {
+    await rm(outDir, { recursive: true, force: true });
+  }
 });
 
 test('measure: a scenario without a target rejects --target', () => {

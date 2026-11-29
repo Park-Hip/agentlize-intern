@@ -21,7 +21,6 @@ test('dilated clock scales time and timer delays from an injected fixed source',
   assert.equal(restarted.now().getTime(), first.now().getTime());
   assert.equal(clockFromEnv({}).isFake, false);
   assert.throws(() => clockFromEnv({ [CLOCK_EPOCH_ENV]: '1000' }), /requires both epoch and factor/);
-  assert.throws(() => dilatedClock(1_000, 1_000_000), /clock timer timed out/);
 });
 
 test('dilated timers handle many scheduled advances quickly', async () => {

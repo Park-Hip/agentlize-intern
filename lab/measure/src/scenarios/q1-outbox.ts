@@ -314,6 +314,7 @@ async function measureStep(options: {
   readonly step: string;
   readonly targetName: TargetName;
   readonly runs: number;
+  readonly expectedRetries?: number;
   readonly label: (run: number) => string;
   readonly runOne: (target: WriteTarget, run: number, clock: MeasureContext['clock']) => Promise<RunResult>;
 }): Promise<StepOutcome> {
@@ -345,6 +346,9 @@ async function measureStep(options: {
         phaseStartedAt = performance.now();
         result = await options.runOne(target, run, clock);
         scenarioMs = performance.now() - phaseStartedAt;
+        if (options.context.cellTimeoutMs !== null && scenarioMs > options.context.cellTimeoutMs) {
+          throw new Error(`cell timed out after ${options.context.cellTimeoutMs} ms (took ${roundMs(scenarioMs)} ms)`);
+        }
       } catch (error) {
         failures.push(error instanceof Error ? error.message : String(error));
         result = {
@@ -430,6 +434,16 @@ async function measureStep(options: {
     addResult(bucket, result);
   }
 
+  if (
+    options.context.clock.isFake &&
+    options.expectedRetries !== undefined &&
+    counts.retries !== options.runs * options.expectedRetries
+  ) {
+    throw new Error(
+      `${options.step} retry-count check failed: expected ${options.runs * options.expectedRetries}, observed ${counts.retries}`,
+    );
+  }
+
   return { samples, counts, byLabel };
 }
 
@@ -454,6 +468,7 @@ const scenario: Scenario = {
       step: 'q1-step1-crash',
       targetName,
       runs: context.runs,
+      expectedRetries: 1,
       label: (run) => `${targetName}:${crashPointFor(run)}`,
       runOne: (target, run, clock) => runStep1(target, crashPointFor(run), clock),
     });
@@ -463,6 +478,7 @@ const scenario: Scenario = {
       step: 'q1-step2-outage',
       targetName,
       runs: context.runs,
+      ...(outage.value === DEFAULT_OUTAGE_MS ? { expectedRetries: 5 } : {}),
       label: () => targetName,
       runOne: (target, _run, clock) => runStep2(target, outage.value, clock),
     });
@@ -472,6 +488,7 @@ const scenario: Scenario = {
       step: 'q1-step3-lost-answer',
       targetName,
       runs: context.runs,
+      expectedRetries: 1,
       label: () => targetName,
       runOne: (target, _run, clock) => runStep3(target, clock),
     });

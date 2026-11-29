@@ -7,6 +7,7 @@ import { DEFAULT_TARGET, TARGET_NAMES, parseTargetName } from './targets/index.j
 
 const DEFAULT_RUNS = 100;
 const MAX_RUNS = 100_000;
+export const MAX_CLOCK_FACTOR = 40;
 const KEBAB_OK = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export interface ParsedArguments {
@@ -17,6 +18,8 @@ export interface ParsedArguments {
   readonly variant: string | undefined;
   readonly clock: 'real' | 'dilated';
   readonly clockFactor: number;
+  readonly allowUnsafeClockFactor: boolean;
+  readonly cellTimeoutMs: number | null;
   readonly seed: string | undefined;
   readonly runs: number;
   readonly out: string | undefined;
@@ -38,6 +41,8 @@ export function parseArguments(argv: readonly string[]): ParsedArguments {
   let variant: string | undefined;
   let clock: 'real' | 'dilated' = 'real';
   let clockFactor = 20;
+  let allowUnsafeClockFactor = false;
+  let cellTimeoutMs: number | null = null;
   let seed: string | undefined;
   let runs = DEFAULT_RUNS;
   let out: string | undefined;
@@ -84,6 +89,21 @@ export function parseArguments(argv: readonly string[]): ParsedArguments {
       clockFactor = parsed;
       continue;
     }
+    if (option === '--allow-unsafe-clock-factor') {
+      if (inline !== undefined) throw new Error('--allow-unsafe-clock-factor takes no value');
+      allowUnsafeClockFactor = true;
+      continue;
+    }
+    if (option === '--cell-timeout-ms') {
+      const value = inline ?? readValue(argv, index, '--cell-timeout-ms');
+      if (inline === undefined) index += 1;
+      const parsed = Number(value);
+      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 120_000) {
+        throw new Error('--cell-timeout-ms must be a whole number from 1 to 120000');
+      }
+      cellTimeoutMs = parsed;
+      continue;
+    }
     if (option === '--seed') {
       seed = inline ?? readValue(argv, index, '--seed');
       if (inline === undefined) index += 1;
@@ -117,7 +137,13 @@ export function parseArguments(argv: readonly string[]): ParsedArguments {
     scenario = argument;
   }
 
-  return { scenario, target, variant, clock, clockFactor, seed, runs, out, force, help };
+  if (allowUnsafeClockFactor && clock !== 'dilated') {
+    throw new Error('--allow-unsafe-clock-factor requires --clock dilated');
+  }
+  if (clock === 'dilated' && clockFactor > MAX_CLOCK_FACTOR && !allowUnsafeClockFactor) {
+    throw new Error(`--clock-factor ${clockFactor} exceeds measured safe maximum ${MAX_CLOCK_FACTOR}; use a lower factor`);
+  }
+  return { scenario, target, variant, clock, clockFactor, allowUnsafeClockFactor, cellTimeoutMs, seed, runs, out, force, help };
 }
 
 function shellArgument(value: string): string {
@@ -127,13 +153,15 @@ function shellArgument(value: string): string {
 async function usage(): Promise<string> {
   const scenarios = await discoverScenarios();
   const lines = [
-    'Usage: npm run measure -- <scenario> [--target <target>] [--variant <name>] [--clock real|dilated] [--clock-factor N] [--seed <value>] [--runs N] [--out <folder>] [--force]',
+    'Usage: npm run measure -- <scenario> [--target <target>] [--variant <name>] [--clock real|dilated] [--clock-factor N] [--cell-timeout-ms N] [--seed <value>] [--runs N] [--out <folder>] [--force]',
     '',
     'Runs one measurement. --target picks the write target for a scenario that uses one;',
     'the default is gateway. Only a scenario that declares the shared stack builds it.',
     '--runs defaults to 100; --out defaults to rd/evaluation/results/.',
     '--clock defaults to real; dilated scales timers for faster measurements.',
     '--clock-factor defaults to 20 and is used by the dilated clock.',
+    `--clock-factor above ${MAX_CLOCK_FACTOR} is refused unless --allow-unsafe-clock-factor is passed to test factor behavior.`,
+    '--cell-timeout-ms sets an optional wall-clock deadline for each Q1 cell.',
     '--variant names a run with its own configuration; it lands in the result file',
     'name after the target and in the summary. A target may read it: temporal takes',
     '--variant server-crash to stop the dev server in the crash step, not just the worker.',
@@ -176,6 +204,8 @@ export async function main(argv: readonly string[]): Promise<number> {
     ...(args.variant === undefined ? [] : ['--variant', shellArgument(args.variant)]),
     ...(args.clock === 'real' ? [] : ['--clock', args.clock]),
     ...(args.clock === 'dilated' ? ['--clock-factor', String(args.clockFactor)] : []),
+    ...(args.allowUnsafeClockFactor ? ['--allow-unsafe-clock-factor'] : []),
+    ...(args.cellTimeoutMs === null ? [] : ['--cell-timeout-ms', String(args.cellTimeoutMs)]),
     '--seed',
     shellArgument(seed),
     '--runs',
@@ -195,6 +225,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     clockKind: args.clock,
     clockFactor: args.clockFactor,
     clockSeed: seed,
+    cellTimeoutMs: args.cellTimeoutMs,
   });
 
   return outcome.failedCounters.length === 0 && outcome.failedTargets.length === 0 ? 0 : 1;

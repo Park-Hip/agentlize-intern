@@ -90,6 +90,7 @@ export interface MeasureContext {
   readonly clock: Clock;
   readonly clockConfig: DilatedClockConfig | null;
   readonly clockSeed: string;
+  readonly cellTimeoutMs: number | null;
   random(): number;
   readonly services: {
     readonly gateway: string;

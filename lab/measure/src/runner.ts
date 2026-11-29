@@ -44,6 +44,7 @@ export interface MeasureOptions {
   readonly clockKind: 'real' | 'dilated';
   readonly clockFactor: number;
   readonly clockSeed: string;
+  readonly cellTimeoutMs?: number | null;
   /**
    * The stack builder. Tests replace it to prove that a scenario without
    * `needs.stack` starts no process and opens no port.
@@ -117,6 +118,7 @@ function createContext(
   clock: Clock,
   clockConfig: DilatedClockConfig | null,
   clockSeed: string,
+  cellTimeoutMs: number | null,
 ): MeasureContext {
   const stackOrThrow = (): MeasureStack => {
     if (stack === null) {
@@ -133,6 +135,7 @@ function createContext(
     clock,
     clockConfig,
     clockSeed,
+    cellTimeoutMs,
     random: randomFromSeed(clockSeed),
     get services() {
       return stackOrThrow().services;
@@ -299,7 +302,9 @@ export async function measureScenario(scenario: Scenario, options: MeasureOption
       const variant = options.variant === null ? '' : `, variant ${options.variant}`;
       log(`[measure] ${scenario.name}: no shared stack, write target ${options.target ?? 'none'}${variant}`);
     }
-    outcome = await scenario.run(createContext(stack, options.target, options.runs, log, clock, clockConfig, clockSeed));
+    outcome = await scenario.run(
+      createContext(stack, options.target, options.runs, log, clock, clockConfig, clockSeed, options.cellTimeoutMs ?? null),
+    );
   } catch (cause) {
     const logs = stack === null ? '' : stack.output().slice(-4_000);
     throw new Error(`${scenario.name} failed: ${errorMessage(cause)}\n${logs}`, { cause });
