@@ -59,12 +59,20 @@ test('measure: --target is parsed and an unknown name stops the command before a
 });
 
 test('measure: fake time is restricted to q1 gateway runs and replay seeds use safe characters', () => {
-  const temporal = runCli(['q1-outbox', '--target', 'temporal', '--clock', 'fake']);
+  const temporal = runCli(['q1-outbox', '--target', 'temporal', '--clock', 'dilated']);
   assert.equal(temporal.status, 1);
   assert.match(temporal.stderr, /requires q1-outbox with the gateway target/);
   const unsafeSeed = runCli(['q1-outbox', '--seed', '$(echo unsafe)']);
   assert.equal(unsafeSeed.status, 1);
   assert.match(unsafeSeed.stderr, /--seed must use 1 to 128 letters/);
+});
+
+test('measure: an excessive dilated factor fails with a visible timeout', () => {
+  const result = runCli([
+    'q1-outbox', '--target', 'gateway', '--clock', 'dilated', '--clock-factor', '1000000', '--seed', randomUUID(), '--runs', '1',
+  ]);
+  assert.equal(result.status, 1);
+  assert.match(`${result.stdout}\n${result.stderr}`, /timed out/i);
 });
 
 test('measure: a scenario without a target rejects --target', () => {
@@ -142,6 +150,7 @@ test('measure: a target-only scenario builds no shared stack and records the tar
       repoRoot: join(MEASURE_DIR, '..', '..'),
       command: 'npm run measure -- probe-target-only --target gateway --runs 1',
       clockKind: 'real',
+      clockFactor: 20,
       clockSeed: randomUUID(),
       startStack: async () => {
         stackBuilds += 1;
@@ -151,8 +160,9 @@ test('measure: a target-only scenario builds no shared stack and records the tar
     });
 
     assert.equal(stackBuilds, 0);
-    assert.equal(outcome.result.schema, 5);
+    assert.equal(outcome.result.schema, 6);
     assert.equal(outcome.result.clock?.kind, 'real');
+    assert.equal(outcome.result.clock?.factor, null);
     assert.equal(outcome.result.write_target, 'gateway');
     assert.equal(outcome.result.variant, null);
     assert.deepEqual(outcome.result.parameters, { probe: true });
@@ -212,6 +222,7 @@ test('measure: a variant gets its own file name and no run writes over an existi
       repoRoot: join(MEASURE_DIR, '..', '..'),
       command: 'npm run measure -- probe-variant --target gateway --runs 1',
       clockKind: 'real' as const,
+      clockFactor: 20,
       clockSeed: randomUUID(),
       log: () => {},
     });
@@ -305,7 +316,7 @@ test('measure: m1-gateway writes a result for 2 runs of every tool and door', as
     const loaded = await readMeasurement(join(outDir, summaryName));
     const result = loaded.summary;
     const samples = loaded.samples;
-    assert.equal(result.schema, 5);
+    assert.equal(result.schema, 6);
     assert.equal(result.write_target, null);
     assert.equal(result.variant, null);
     assert.equal('samples' in result, false);

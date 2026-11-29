@@ -1,5 +1,6 @@
 import { GatewayTarget } from './gateway.js';
 import { TemporalTarget } from './temporal.js';
+import type { DilatedClockConfig } from '@lab/shared';
 import type { WriteTarget } from './types.js';
 
 /** The targets a scenario may name. A new target adds one name and one factory. */
@@ -8,8 +9,8 @@ export type TargetName = (typeof TARGET_NAMES)[number];
 
 export const DEFAULT_TARGET: TargetName = 'gateway';
 
-const FACTORIES: Readonly<Record<TargetName, (clockFile?: string | null) => WriteTarget>> = {
-  gateway: (clockFile) => new GatewayTarget(clockFile),
+const FACTORIES: Readonly<Record<TargetName, (clockConfig?: DilatedClockConfig | null) => WriteTarget>> = {
+  gateway: (clockConfig) => new GatewayTarget(clockConfig),
   temporal: () => new TemporalTarget(),
 };
 
@@ -22,8 +23,8 @@ export function parseTargetName(value: string): TargetName {
   return name as TargetName;
 }
 
-export function createTarget(name: TargetName, clockFile?: string | null): WriteTarget {
-  return FACTORIES[name](clockFile);
+export function createTarget(name: TargetName, clockConfig?: DilatedClockConfig | null): WriteTarget {
+  return FACTORIES[name](clockConfig);
 }
 
 export { proposalDraftOf } from './gateway.js';

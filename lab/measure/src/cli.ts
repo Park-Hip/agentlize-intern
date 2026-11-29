@@ -15,7 +15,8 @@ export interface ParsedArguments {
   readonly target: string | undefined;
   /** The raw `--variant` value; undefined means the user did not pass it. */
   readonly variant: string | undefined;
-  readonly clock: 'real' | 'fake';
+  readonly clock: 'real' | 'dilated';
+  readonly clockFactor: number;
   readonly seed: string | undefined;
   readonly runs: number;
   readonly out: string | undefined;
@@ -35,7 +36,8 @@ export function parseArguments(argv: readonly string[]): ParsedArguments {
   let scenario: string | null = null;
   let target: string | undefined;
   let variant: string | undefined;
-  let clock: 'real' | 'fake' = 'real';
+  let clock: 'real' | 'dilated' = 'real';
+  let clockFactor = 20;
   let seed: string | undefined;
   let runs = DEFAULT_RUNS;
   let out: string | undefined;
@@ -70,8 +72,16 @@ export function parseArguments(argv: readonly string[]): ParsedArguments {
     if (option === '--clock') {
       const value = inline ?? readValue(argv, index, '--clock');
       if (inline === undefined) index += 1;
-      if (value !== 'real' && value !== 'fake') throw new Error(`--clock must be real or fake, got "${value}"`);
+      if (value !== 'real' && value !== 'dilated') throw new Error(`--clock must be real or dilated, got "${value}"`);
       clock = value;
+      continue;
+    }
+    if (option === '--clock-factor') {
+      const value = inline ?? readValue(argv, index, '--clock-factor');
+      if (inline === undefined) index += 1;
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed) || parsed < 1) throw new Error('--clock-factor must be a finite number of at least 1');
+      clockFactor = parsed;
       continue;
     }
     if (option === '--seed') {
@@ -107,7 +117,7 @@ export function parseArguments(argv: readonly string[]): ParsedArguments {
     scenario = argument;
   }
 
-  return { scenario, target, variant, clock, seed, runs, out, force, help };
+  return { scenario, target, variant, clock, clockFactor, seed, runs, out, force, help };
 }
 
 function shellArgument(value: string): string {
@@ -117,12 +127,13 @@ function shellArgument(value: string): string {
 async function usage(): Promise<string> {
   const scenarios = await discoverScenarios();
   const lines = [
-    'Usage: npm run measure -- <scenario> [--target <target>] [--variant <name>] [--clock real|fake] [--seed <value>] [--runs N] [--out <folder>] [--force]',
+    'Usage: npm run measure -- <scenario> [--target <target>] [--variant <name>] [--clock real|dilated] [--clock-factor N] [--seed <value>] [--runs N] [--out <folder>] [--force]',
     '',
     'Runs one measurement. --target picks the write target for a scenario that uses one;',
     'the default is gateway. Only a scenario that declares the shared stack builds it.',
     '--runs defaults to 100; --out defaults to rd/evaluation/results/.',
-    '--clock defaults to real; fake advances time for deterministic measurements.',
+    '--clock defaults to real; dilated scales timers for faster measurements.',
+    '--clock-factor defaults to 20 and is used by the dilated clock.',
     '--variant names a run with its own configuration; it lands in the result file',
     'name after the target and in the summary. A target may read it: temporal takes',
     '--variant server-crash to stop the dev server in the crash step, not just the worker.',
@@ -146,8 +157,8 @@ export async function main(argv: readonly string[]): Promise<number> {
   // Check the target name before a scenario is loaded and before any process starts.
   const explicitTarget = args.target === undefined ? undefined : parseTargetName(args.target);
   const scenario = await findScenario(args.scenario);
-  if (args.clock === 'fake' && (scenario.name !== 'q1-outbox' || explicitTarget === 'temporal')) {
-    throw new Error('--clock fake currently requires q1-outbox with the gateway target');
+  if (args.clock === 'dilated' && (scenario.name !== 'q1-outbox' || explicitTarget === 'temporal')) {
+    throw new Error('--clock dilated currently requires q1-outbox with the gateway target');
   }
   if (!scenario.needs.target && explicitTarget !== undefined) {
     throw new Error(
@@ -164,6 +175,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     ...(args.target === undefined ? [] : ['--target', shellArgument(args.target)]),
     ...(args.variant === undefined ? [] : ['--variant', shellArgument(args.variant)]),
     ...(args.clock === 'real' ? [] : ['--clock', args.clock]),
+    ...(args.clock === 'dilated' ? ['--clock-factor', String(args.clockFactor)] : []),
     '--seed',
     shellArgument(seed),
     '--runs',
@@ -181,6 +193,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     repoRoot,
     command,
     clockKind: args.clock,
+    clockFactor: args.clockFactor,
     clockSeed: seed,
   });
 

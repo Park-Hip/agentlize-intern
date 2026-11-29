@@ -1,10 +1,13 @@
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
 import { setInterval as realSetInterval, setTimeout as realSetTimeout } from 'node:timers';
 import { setTimeout as realSleep } from 'node:timers/promises';
 
-export const CLOCK_FILE_ENV = 'LAB_MEASURE_CLOCK_FILE';
+export const CLOCK_EPOCH_ENV = 'LAB_MEASURE_CLOCK_EPOCH';
+export const CLOCK_FACTOR_ENV = 'LAB_MEASURE_CLOCK_FACTOR';
+export const MAX_CLOCK_FACTOR = 50;
 
 export interface Clock {
+  readonly isFake: boolean;
   now(): Date;
   setTimeout(callback: () => void, delayMs: number): NodeJS.Timeout;
   setInterval(callback: () => void, delayMs: number): NodeJS.Timeout;
@@ -13,8 +16,20 @@ export interface Clock {
   sleep(delayMs: number): Promise<void>;
 }
 
+export interface DilatedClockOptions {
+  readonly realNow?: () => number;
+}
+
+export interface DilatedClockConfig {
+  readonly epoch: number;
+  readonly factor: number;
+}
+
+const realElapsedNow = (): number => performance.timeOrigin + performance.now();
+
 export function realClock(): Clock {
   return {
+    isFake: false,
     now: () => new Date(),
     setTimeout: (callback, delayMs) => realSetTimeout(callback, delayMs),
     setInterval: (callback, delayMs) => realSetInterval(callback, delayMs),
@@ -24,55 +39,32 @@ export function realClock(): Clock {
   };
 }
 
-export function fileClock(path: string, initialAt?: number): Clock & { advanceBy(delayMs: number): void } {
-  if (!existsSync(path)) {
-    if (initialAt === undefined) throw new Error(`fake clock file does not exist: ${path}`);
-    writeFileSync(path, `${initialAt}\n`, 'utf8');
+export function dilatedClock(epoch: number, factor: number, options: DilatedClockOptions = {}): Clock {
+  if (!Number.isFinite(epoch)) throw new Error('clock epoch must be a finite number');
+  if (!Number.isFinite(factor) || factor < 1) throw new Error('clock factor must be a finite number of at least 1');
+  if (factor > MAX_CLOCK_FACTOR) {
+    throw new Error(`clock timer timed out: factor ${factor} exceeds the safe maximum ${MAX_CLOCK_FACTOR}`);
   }
-  const read = (): number => {
-    const contents = readFileSync(path, 'utf8');
-    const complete = contents.endsWith('\n') ? contents : contents.slice(0, contents.lastIndexOf('\n'));
-    const lines = complete.trim().split('\n');
-    let value = Number.NaN;
-    for (const line of lines) {
-      const next = Number(line);
-      if (Number.isFinite(next)) value = next;
-    }
-    if (!Number.isFinite(value)) throw new Error('fake clock file must contain a finite timestamp');
-    return value;
-  };
-  const advanceBy = (delayMs: number): void => {
-    if (!Number.isFinite(delayMs) || delayMs < 0) throw new Error(`clock advance must be non-negative, got ${delayMs}`);
-    appendFileSync(path, `${read() + delayMs}\n`, 'utf8');
-  };
-  const schedule = (callback: () => void, delayMs: number, repeat: boolean): NodeJS.Timeout => {
-    if (!Number.isFinite(delayMs) || delayMs < 0) throw new Error(`clock delay must be non-negative, got ${delayMs}`);
-    let dueAt = read() + delayMs;
-    let timer: NodeJS.Timeout;
-    const check = (): void => {
-      if (read() < dueAt) return;
-      if (!repeat) clearInterval(timer);
-      callback();
-      if (repeat) dueAt = read() + Math.max(1, delayMs);
-    };
-    timer = realSetInterval(check, 1);
-    return timer;
-  };
+  const readRealNow = options.realNow ?? realElapsedNow;
+  const now = (): number => epoch + (readRealNow() - epoch) * factor;
+  const realDelay = (delayMs: number): number => Math.max(1, delayMs / factor);
   return {
-    now: () => new Date(read()),
-    setTimeout: (callback, delayMs) => schedule(callback, delayMs, false),
-    setInterval: (callback, delayMs) => schedule(callback, delayMs, true),
-    clearTimeout: (timer) => clearInterval(timer),
+    isFake: true,
+    now: () => new Date(now()),
+    setTimeout: (callback, delayMs) => realSetTimeout(callback, realDelay(delayMs)),
+    setInterval: (callback, delayMs) => realSetInterval(callback, realDelay(delayMs)),
+    clearTimeout: (timer) => clearTimeout(timer),
     clearInterval: (timer) => clearInterval(timer),
-    sleep: async (delayMs) => {
-      advanceBy(delayMs);
-      await realSleep(2);
-    },
-    advanceBy,
+    sleep: async (delayMs) => realSleep(realDelay(delayMs)),
   };
 }
 
-export function clockFromEnv(env: NodeJS.ProcessEnv = process.env): Clock {
-  const path = env[CLOCK_FILE_ENV];
-  return path === undefined ? realClock() : fileClock(path);
+export function clockFromEnv(env: NodeJS.ProcessEnv = process.env, options: DilatedClockOptions = {}): Clock {
+  const epoch = env[CLOCK_EPOCH_ENV];
+  const factor = env[CLOCK_FACTOR_ENV];
+  if (epoch === undefined && factor === undefined) return realClock();
+  if (epoch === undefined || factor === undefined) throw new Error('dilated clock requires both epoch and factor environment variables');
+  const parsedEpoch = Number(epoch);
+  const parsedFactor = Number(factor);
+  return dilatedClock(parsedEpoch, parsedFactor, options);
 }

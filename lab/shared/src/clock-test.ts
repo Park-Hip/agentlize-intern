@@ -1,25 +1,39 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import test from 'node:test';
-import { fileClock, realClock } from './clock.js';
+import { CLOCK_EPOCH_ENV, CLOCK_FACTOR_ENV, clockFromEnv, dilatedClock, realClock } from './clock.js';
 
-test('clock: the real clock is the default and the file clock shares time across instances', async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), 'lab-clock-'));
-  t.after(async () => rm(directory, { recursive: true, force: true }));
-  const path = join(directory, 'time');
-  const first = fileClock(path, Date.parse('2026-11-01T00:00:00.000Z'));
-  const restarted = fileClock(path);
-  let fired = false;
-  restarted.setTimeout(() => {
-    fired = true;
-  }, 5_000);
+test('shared clock defaults to real time and timers', async () => {
+  const clock = realClock();
+  assert.equal(clock.isFake, false);
+  assert.equal(typeof clock.setTimeout, 'function');
+});
 
-  assert.equal(typeof realClock().sleep, 'function');
-  assert.equal(first.now().toISOString(), '2026-11-01T00:00:00.000Z');
-  await first.sleep(5_000);
-  await new Promise<void>((resolve) => setTimeout(resolve, 5));
-  assert.equal(restarted.now().toISOString(), '2026-11-01T00:00:05.000Z');
-  assert.equal(fired, true);
+test('dilated clock scales time and timer delays from an injected fixed source', async () => {
+  let elapsed = 0;
+  const clock = dilatedClock(1_000, 20, { realNow: () => 1_000 + elapsed });
+  assert.equal(clock.now().getTime(), 1_000);
+  elapsed = 25;
+  assert.equal(clock.now().getTime(), 1_500);
+  const env = { [CLOCK_EPOCH_ENV]: '1000', [CLOCK_FACTOR_ENV]: '20' };
+  const first = clockFromEnv(env, { realNow: () => 1_000 + elapsed });
+  assert.equal(first.isFake, true);
+  const restarted = clockFromEnv(env, { realNow: () => 1_000 + elapsed });
+  assert.equal(restarted.now().getTime(), first.now().getTime());
+  assert.equal(clockFromEnv({}).isFake, false);
+  assert.throws(() => clockFromEnv({ [CLOCK_EPOCH_ENV]: '1000' }), /requires both epoch and factor/);
+  assert.throws(() => dilatedClock(1_000, 1_000_000), /clock timer timed out/);
+});
+
+test('dilated timers handle many scheduled advances quickly', async () => {
+  const clock = dilatedClock(1_000, 50, { realNow: () => 1_000 });
+  const startedAt = performance.now();
+  let fired = 0;
+  await Promise.all(Array.from({ length: 200 }, () => new Promise<void>((resolve) => {
+    clock.setTimeout(() => {
+      fired += 1;
+      resolve();
+    }, 20);
+  })));
+  assert.equal(fired, 200);
+  assert.ok(performance.now() - startedAt < 2_000);
 });

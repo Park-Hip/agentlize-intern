@@ -406,10 +406,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
     heldPosition = null;
     holdFired = true;
     // The caller can be stopped before the write; nothing is committed yet.
-    await new Promise<void>((resolveWait) => {
-      const timer = clock.setTimeout(resolveWait, afterMs);
-      timer.unref();
-    });
+    await clock.sleep(afterMs);
   }
 
   function sendCommitted(
@@ -805,7 +802,7 @@ export async function startTasksServer(options: TasksServerOptions = {}): Promis
   }
 
   const server: Server = createServer((req, res) => {
-    route(req, res).catch((error: unknown) => {
+    Promise.resolve(route(req, res)).catch((error: unknown) => {
       if (res.headersSent) {
         res.destroy();
         return;

@@ -1,8 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, join, relative } from 'node:path';
-import { tmpdir } from 'node:os';
 import { performance } from 'node:perf_hooks';
 import { gzipSync } from 'node:zlib';
 import {
@@ -11,7 +10,7 @@ import {
   openGatewayDatabaseReadOnly,
   TraceReader,
 } from '@lab/gateway';
-import { fileClock, realClock, type Clock } from '@lab/shared';
+import { dilatedClock, realClock, type Clock, type DilatedClockConfig } from '@lab/shared';
 import { readEnvironment } from './environment.js';
 import { allApplicableZero, assertSafetyCounters } from './safety.js';
 import { buildSummary, roundMs } from './stats.js';
@@ -42,7 +41,8 @@ export interface MeasureOptions {
   readonly outDir: string;
   readonly repoRoot: string;
   readonly command: string;
-  readonly clockKind: 'real' | 'fake';
+  readonly clockKind: 'real' | 'dilated';
+  readonly clockFactor: number;
   readonly clockSeed: string;
   /**
    * The stack builder. Tests replace it to prove that a scenario without
@@ -115,7 +115,7 @@ function createContext(
   runs: number,
   log: (line: string) => void,
   clock: Clock,
-  clockFile: string | null,
+  clockConfig: DilatedClockConfig | null,
   clockSeed: string,
 ): MeasureContext {
   const stackOrThrow = (): MeasureStack => {
@@ -131,7 +131,7 @@ function createContext(
     runs,
     target,
     clock,
-    clockFile,
+    clockConfig,
     clockSeed,
     random: randomFromSeed(clockSeed),
     get services() {
@@ -280,11 +280,14 @@ export async function measureScenario(scenario: Scenario, options: MeasureOption
   const shownSamplesFile = relative(options.repoRoot, samplesFile) || samplesFile;
   // The check runs before the stack is built, so a collision costs no run at all.
   assertWritable({ file, samplesFile, shownFile, shownSamplesFile, force: options.force });
-  const clockDirectory = options.clockKind === 'fake' ? await mkdtemp(join(tmpdir(), 'agentlize-clock-')) : null;
-  const clockFile = clockDirectory === null ? null : join(clockDirectory, 'time');
-  const clock = clockFile === null ? realClock() : fileClock(clockFile, Date.parse('2026-11-01T00:00:00.000Z'));
+  const clockConfig = options.clockKind === 'dilated'
+    ? { epoch: Date.now(), factor: options.clockFactor }
+    : null;
+  const clock = clockConfig === null
+    ? realClock()
+    : dilatedClock(clockConfig.epoch, clockConfig.factor);
   const startedAt = performance.now();
-  const buildStack = options.startStack ?? (() => startMeasureStack(clockFile));
+  const buildStack = options.startStack ?? (() => startMeasureStack(clockConfig));
   let stack: MeasureStack | null = null;
   let outcome: ScenarioResult;
 
@@ -296,13 +299,12 @@ export async function measureScenario(scenario: Scenario, options: MeasureOption
       const variant = options.variant === null ? '' : `, variant ${options.variant}`;
       log(`[measure] ${scenario.name}: no shared stack, write target ${options.target ?? 'none'}${variant}`);
     }
-    outcome = await scenario.run(createContext(stack, options.target, options.runs, log, clock, clockFile, clockSeed));
+    outcome = await scenario.run(createContext(stack, options.target, options.runs, log, clock, clockConfig, clockSeed));
   } catch (cause) {
     const logs = stack === null ? '' : stack.output().slice(-4_000);
     throw new Error(`${scenario.name} failed: ${errorMessage(cause)}\n${logs}`, { cause });
   } finally {
     if (stack !== null) await stack.stop();
-    if (clockDirectory !== null) await rm(clockDirectory, { recursive: true, force: true });
   }
 
   assertSamples(outcome);
@@ -327,7 +329,7 @@ export async function measureScenario(scenario: Scenario, options: MeasureOption
     command: options.command,
     runs: options.runs,
     elapsed_seconds: elapsedSeconds,
-    clock: { kind: options.clockKind, seed: clockSeed },
+    clock: { kind: options.clockKind, factor: clockConfig?.factor ?? null, seed: clockSeed },
     write_target: options.target,
     variant: options.variant,
     parameters: outcome.parameters ?? {},

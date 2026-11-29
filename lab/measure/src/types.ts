@@ -1,5 +1,5 @@
 import type { TraceRow } from '@lab/gateway';
-import type { Clock } from '@lab/shared';
+import type { Clock, DilatedClockConfig } from '@lab/shared';
 import type { TargetName } from './targets/index.js';
 
 /** The five safety counters of spec section 7.5, in the order the report lists them. */
@@ -88,7 +88,7 @@ export interface MeasureContext {
   /** The write target chosen with `--target`, or null when the scenario does not need one. */
   readonly target: TargetName | null;
   readonly clock: Clock;
-  readonly clockFile: string | null;
+  readonly clockConfig: DilatedClockConfig | null;
   readonly clockSeed: string;
   random(): number;
   readonly services: {
@@ -210,10 +210,10 @@ export interface MeasurementEnvironment {
   readonly timezone: string;
 }
 
-/** Schema 3 adds `write_target`, schema 4 adds `variant`, and schema 5 records clock provenance. */
-export type MeasurementSchema = 2 | 3 | 4 | 5;
+/** Schema 3 adds `write_target`, schema 4 adds `variant`, schema 5 records clock provenance, and schema 6 records the clock factor. */
+export type MeasurementSchema = 2 | 3 | 4 | 5 | 6;
 
-export const MEASUREMENT_SCHEMA: MeasurementSchema = 5;
+export const MEASUREMENT_SCHEMA: MeasurementSchema = 6;
 
 export interface MeasurementResult {
   readonly schema: MeasurementSchema;
@@ -225,7 +225,7 @@ export interface MeasurementResult {
   readonly command: string;
   readonly runs: number;
   readonly elapsed_seconds: number;
-  readonly clock?: { readonly kind: 'real' | 'fake'; readonly seed: string };
+  readonly clock?: { readonly kind: 'real' | 'dilated'; readonly factor: number | null; readonly seed: string };
   /** The write target, or null when the scenario only needed the shared stack. Absent in schema 2. */
   readonly write_target?: TargetName | null;
   /** The variant chosen with `--variant`, or null when the run had none. Absent in schemas 2 and 3. */

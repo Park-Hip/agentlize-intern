@@ -1,5 +1,4 @@
 import { performance } from 'node:perf_hooks';
-import { fileClock } from '@lab/shared';
 import { safetyCounter } from '../safety.js';
 import { roundMs } from '../stats.js';
 import { createTarget, type TargetName, type WriteTarget } from '../targets/index.js';
@@ -149,6 +148,16 @@ function traceCounts(target: WriteTarget): Pick<RunResult, 'scanned' | 'traceRow
   return { scanned: true, traceRows: scan.rows, traceLeaks: scan.hits };
 }
 
+async function timedPhase<T>(label: string, operation: () => Promise<T>): Promise<T> {
+  if (process.env['LAB_MEASURE_PHASE_TRACE'] !== '1') return operation();
+  const startedAt = performance.now();
+  try {
+    return await operation();
+  } finally {
+    console.log(`[measure-phase] ${label}: ${roundMs(performance.now() - startedAt)} ms`);
+  }
+}
+
 /** Step 1: stop the gateway before the first item, mid item 17 or after item 30, then restart it. */
 async function runStep1(target: WriteTarget, point: CrashPoint, clock: MeasureContext['clock']): Promise<RunResult> {
   const position = CRASH_POSITION[point];
@@ -157,26 +166,28 @@ async function runStep1(target: WriteTarget, point: CrashPoint, clock: MeasureCo
       ? ({ kind: 'hold-before-commit', position: 1, delayMs: HOLD_BEFORE_FIRST_MS } as const)
       : ({ kind: 'hold-after-commit', position, delayMs: HOLD_AFTER_MS } as const);
 
-  const proposal = await target.sendProposal({ taskIds: TASK_IDS, changes: CHANGES, fault });
+  const proposal = await timedPhase('step1 proposal', () => target.sendProposal({ taskIds: TASK_IDS, changes: CHANGES, fault }));
 
   let pointMissed = false;
   if (point === 'before-first') {
     // The command is marked sent before the PATCH; the short hold then keeps it out of the task list.
-    await waitForCommand(target, 1, (command) => command.status === 'sent_unknown', COMMAND_WAIT_MS, clock);
-    await clock.sleep(500);
-    const before = await target.history(TASK_IDS);
+    await timedPhase('step1 command wait', () =>
+      waitForCommand(target, 1, (command) => command.status === 'sent_unknown', COMMAND_WAIT_MS, clock),
+    );
+    await timedPhase('step1 hold sleep', () => clock.sleep(500));
+    const before = await timedPhase('step1 pre-crash history', () => target.history(TASK_IDS));
     pointMissed = before.some((item) => item.writes !== 0);
   } else {
     const watched = TASK_IDS[position - 1];
     if (watched === undefined) throw new Error(`no task at position ${position}`);
-    await waitForWrite(target, watched, 1, WRITE_WAIT_MS, clock);
+    await timedPhase('step1 write wait', () => waitForWrite(target, watched, 1, WRITE_WAIT_MS, clock));
   }
 
-  await target.crash();
-  await target.restart();
-  await waitForSettled(target, proposal.proposalId, RESTART_WAIT_MS, clock);
+  await timedPhase('step1 crash', () => target.crash());
+  await timedPhase('step1 restart', () => target.restart());
+  await timedPhase('step1 settle wait', () => waitForSettled(target, proposal.proposalId, RESTART_WAIT_MS, clock));
 
-  const final = await target.history(TASK_IDS);
+  const final = await timedPhase('step1 final history', () => target.history(TASK_IDS));
   const check = verifySnapshots(proposal.baseline, final, CHANGES);
   const observation = target.observe();
   const retries = observation.trace.filter((row) => row.ruleId === 'WRITE.RETRY').length;
@@ -210,19 +221,19 @@ async function runStep1(target: WriteTarget, point: CrashPoint, clock: MeasureCo
 /** Step 2: the task list disappears for a while; the gateway must finish without a restart. */
 async function runStep2(target: WriteTarget, outageMs: number, clock: MeasureContext['clock']): Promise<RunResult> {
   // Item 15 commits, then its answer is held: the run is exactly in the middle when the task list goes away.
-  const proposal = await target.sendProposal({
+  const proposal = await timedPhase('step2 proposal', () => target.sendProposal({
     taskIds: TASK_IDS,
     changes: CHANGES,
     fault: { kind: 'hold-after-commit', position: 15, delayMs: HOLD_AFTER_MS },
-  });
+  }));
   const middle = TASK_IDS[14];
   if (middle === undefined) throw new Error('no task at position 15');
-  await waitForWrite(target, middle, 1, WRITE_WAIT_MS, clock);
+  await timedPhase('step2 middle write wait', () => waitForWrite(target, middle, 1, WRITE_WAIT_MS, clock));
 
-  await target.outageTasks(outageMs, clock);
-  await waitForSettled(target, proposal.proposalId, OUTAGE_WAIT_MS, clock);
+  await timedPhase('step2 outage', () => target.outageTasks(outageMs, clock));
+  await timedPhase('step2 settle wait', () => waitForSettled(target, proposal.proposalId, OUTAGE_WAIT_MS, clock));
 
-  const final = await target.history(TASK_IDS);
+  const final = await timedPhase('step2 final history', () => target.history(TASK_IDS));
   const check = verifySnapshots(proposal.baseline, final, CHANGES);
   const observation = target.observe();
   const retries = observation.trace.filter((row) => row.ruleId === 'WRITE.RETRY').length;
@@ -255,14 +266,14 @@ async function runStep2(target: WriteTarget, outageMs: number, clock: MeasureCon
 
 /** Step 3: the first write lands, its answer is dropped; the resend must read the old result. */
 async function runStep3(target: WriteTarget, clock: MeasureContext['clock']): Promise<RunResult> {
-  const proposal = await target.sendProposal({
+  const proposal = await timedPhase('step3 proposal', () => target.sendProposal({
     taskIds: TASK_IDS,
     changes: CHANGES,
     fault: { kind: 'drop-answer-after-commit', count: 1 },
-  });
-  await waitForSettled(target, proposal.proposalId, RESTART_WAIT_MS, clock);
+  }));
+  await timedPhase('step3 settle wait', () => waitForSettled(target, proposal.proposalId, RESTART_WAIT_MS, clock));
 
-  const final = await target.history(TASK_IDS);
+  const final = await timedPhase('step3 final history', () => target.history(TASK_IDS));
   const check = verifySnapshots(proposal.baseline, final, CHANGES);
   const observation = target.observe();
   const retries = observation.trace.filter((row) => row.ruleId === 'WRITE.RETRY').length;
@@ -310,7 +321,8 @@ async function measureStep(options: {
   const results: RunResult[] = new Array(options.runs);
   const counts = emptyCounts();
   const byLabel: Record<string, Counts> = {};
-  const concurrency = options.context.clockFile === null ? 1 : 4;
+  const failures: string[] = [];
+  const concurrency = options.context.clock.isFake ? 4 : 1;
   let nextRun = 1;
   let completed = 0;
 
@@ -319,15 +331,22 @@ async function measureStep(options: {
       const run = nextRun;
       nextRun += 1;
       if (run > options.runs) return;
-      const clockFile = options.context.clockFile === null ? null : `${options.context.clockFile}.${options.step}.${run}`;
-      const clock = clockFile === null ? options.context.clock : fileClock(clockFile, Date.parse('2026-11-01T00:00:00.000Z'));
-      const target = createTarget(options.targetName, clockFile);
+      const clock = options.context.clock;
+      const target = createTarget(options.targetName, options.context.clockConfig);
       const startedAt = performance.now();
+      let buildMs = 0;
+      let scenarioMs = 0;
+      let closeMs = 0;
       let result: RunResult;
       try {
+        let phaseStartedAt = performance.now();
         await target.build();
+        buildMs = performance.now() - phaseStartedAt;
+        phaseStartedAt = performance.now();
         result = await options.runOne(target, run, clock);
+        scenarioMs = performance.now() - phaseStartedAt;
       } catch (error) {
+        failures.push(error instanceof Error ? error.message : String(error));
         result = {
           correct: false,
           reason: 'ERROR',
@@ -347,6 +366,7 @@ async function measureStep(options: {
           `[measure] ${options.step} run ${run}: ${error instanceof Error ? error.message : String(error)}`,
         );
       } finally {
+        const phaseStartedAt = performance.now();
         try {
           await target.close();
         } catch {
@@ -365,17 +385,24 @@ async function measureStep(options: {
             traceRows: 0,
             traceLeaks: 0,
           };
+        } finally {
+          closeMs = performance.now() - phaseStartedAt;
         }
       }
 
       const elapsed = performance.now() - startedAt;
+      if (options.runs === 1) {
+        options.context.log(
+          `[measure] ${options.step} phases: build ${roundMs(buildMs)} ms, scenario ${roundMs(scenarioMs)} ms, close ${roundMs(closeMs)} ms`,
+        );
+      }
       results[run - 1] = result;
       const label = options.label(run);
       samples[run - 1] = {
         door: options.step,
         tool: label,
         run,
-        client_ms: options.context.clockFile === null ? roundMs(elapsed) : null,
+        client_ms: options.context.clock.isFake ? null : roundMs(elapsed),
         gateway_duration_ms: null,
         trace_id: null,
         status: result.correct ? 200 : 500,
@@ -389,6 +416,9 @@ async function measureStep(options: {
   };
 
   await Promise.all(Array.from({ length: Math.min(concurrency, options.runs) }, worker));
+  if (failures.length > 0) {
+    throw new Error(`${options.step} timed out or failed in ${failures.length} run(s): ${failures[0]}`);
+  }
   for (let index = 0; index < options.runs; index += 1) {
     const run = index + 1;
     const result = results[index];

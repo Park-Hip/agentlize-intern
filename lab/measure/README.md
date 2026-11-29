@@ -11,8 +11,8 @@ Lệnh đo chỉ dựng cụm đó khi phép đo khai cần; cụm bị dừng v
 cd lab
 npm run measure -- m1-gateway
 npm run measure -- q1-outbox --target gateway --runs 2
-npm run measure -- q1-outbox --target gateway --clock fake --runs 1
-npm run measure -- q1-outbox --target gateway --clock fake --seed rerun-seed --runs 1
+npm run measure -- q1-outbox --target gateway --clock dilated --clock-factor 20 --runs 1
+npm run measure -- q1-outbox --target gateway --clock dilated --clock-factor 20 --seed rerun-seed --runs 1
 npm run measure -- q1-outbox --target temporal --variant server-crash --runs 1
 npm run measure -- m1-gateway --runs 100 --out ../../rd/evaluation/results
 ```
@@ -23,9 +23,12 @@ npm run measure -- m1-gateway --runs 100 --out ../../rd/evaluation/results
 - `--variant <tên>` gắn tên cho một lượt đo chạy cấu hình khác, ví dụ `server-crash`.
   Tên viết thường kebab-case, vào tên file kết quả ngay sau tên đích, và vào trường `variant` của bản tóm tắt.
   Đích có thể đọc biến thể: `temporal` nhận `server-crash` để bước sập tắt cả dev server, không chỉ worker.
-- `--clock <loại>` chọn `real` hoặc `fake`; mặc định là `real`.
-  Đồng hồ giả hiện dùng cho `q1-outbox` với đích `gateway`, dùng tệp thời gian tạm chung giữa các tiến trình, kể cả khi cổng khởi động lại.
-  Mẫu độ trễ theo mili giây để `null` khi dùng đồng hồ giả vì đó không còn là thời gian thực.
+- `--clock <loại>` chọn `real` hoặc `dilated`; mặc định là `real`.
+  Đồng hồ dilated hiện dùng cho `q1-outbox` với đích `gateway`.
+  Đồng hồ đọc cùng mốc bắt đầu và hệ số từ hai biến môi trường, nên thời gian vẫn liên tục khi cổng khởi động lại.
+  `--clock-factor <hệ số>` đặt tốc độ, mặc định là 20; hệ số trên 50 dừng phép đo với lỗi timeout do giới hạn độ phân giải của bộ hẹn giờ.
+  Bộ đo không tự tăng thời gian trong các vòng kiểm tra.
+  Mẫu độ trễ theo mili giây để `null` khi dùng đồng hồ dilated vì đó không còn là thời gian thực.
 - `--seed <giá trị>` chọn hạt giống cho phần ngẫu nhiên; mặc định lệnh tự tạo hạt giống.
   Hạt giống được ghi vào kết quả và lệnh đầy đủ, nên có thể chạy lại cùng cấu hình.
 - `--runs N` là số lần đo cho mỗi cặp tool và cửa vào; mặc định 100.
@@ -54,12 +57,12 @@ Hai file được commit cùng thay đổi mà phép đo đo, để mọi con s�
 
 | Khoá | Nội dung |
 | --- | --- |
-| `schema` | Phiên bản định dạng, hiện là `5`; `readMeasurement` vẫn đọc file schema `2`, `3` và `4` đã commit |
+| `schema` | Phiên bản định dạng, hiện là `6`; `readMeasurement` vẫn đọc file schema `2`, `3`, `4` và `5` đã commit |
 | `scenario` | Tên và mô tả phép đo |
 | `generated_at` | Thời điểm ghi file, theo ISO 8601 |
 | `command` | Lệnh đo có thể chạy lại |
 | `runs` | Số lần đo mỗi cặp tool và cửa vào |
-| `clock` | Loại đồng hồ và hạt giống dùng cho lượt đo |
+| `clock` | Loại đồng hồ, hệ số và hạt giống dùng cho lượt đo; đồng hồ thật ghi hệ số `null` |
 | `random()` | Số giả ngẫu nhiên có thể chạy lại, lấy từ hạt giống trong kết quả |
 | `elapsed_seconds` | Thời gian chạy phép đo, không tính bước dựng mã |
 | `write_target` | Đích ghi của lần đo, `null` khi phép đo chỉ dùng cụm chung; không có trong file schema `2` |

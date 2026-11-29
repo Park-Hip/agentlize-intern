@@ -67,10 +67,10 @@ function createHandlerServer(handler: RequestHandler): Server {
 export async function startService(options: StartServiceOptions): Promise<RunningService> {
   const env = options.env ?? process.env;
   readServiceKey(env);
-
   const port = options.port ?? resolvePort(options.service, env);
-  const server =
-    options.handler === undefined ? createHealthServer(options.service) : createHandlerServer(options.handler);
+  const server = options.handler === undefined
+    ? createHealthServer(options.service)
+    : createHandlerServer(options.handler);
 
   await new Promise<void>((resolve, reject) => {
     const onError = (error: Error): void => {

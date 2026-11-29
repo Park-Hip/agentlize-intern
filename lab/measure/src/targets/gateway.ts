@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { realClock, type Clock } from '@lab/shared';
+import { realClock, type Clock, type DilatedClockConfig } from '@lab/shared';
 import {
   KeyStore,
   PagePasswordStore,
@@ -20,7 +20,8 @@ import {
   RULES_PATH_ENV,
   SERVICE_KEY_ENV,
   TEST_HOOKS_ENV,
-  CLOCK_FILE_ENV,
+  CLOCK_EPOCH_ENV,
+  CLOCK_FACTOR_ENV,
 } from '@lab/shared';
 import { DOORS, type Answer } from '@lab/tests/doors';
 import {
@@ -97,7 +98,7 @@ export class GatewayTarget implements WriteTarget {
   private tasks: SpawnedService | undefined;
   private restartCount = 0;
 
-  constructor(private readonly clockFile: string | null = null) {}
+  constructor(private readonly clockConfig: DilatedClockConfig | null = null) {}
 
   get restarts(): number {
     return this.restartCount;
@@ -136,9 +137,11 @@ export class GatewayTarget implements WriteTarget {
       ...commonEnv,
       [DATA_DIR_ENV]: systemsDir,
     };
-    if (this.clockFile !== null) {
-      gatewayEnv[CLOCK_FILE_ENV] = this.clockFile;
-      systemsEnv[CLOCK_FILE_ENV] = this.clockFile;
+    if (this.clockConfig !== null) {
+      gatewayEnv[CLOCK_EPOCH_ENV] = String(this.clockConfig.epoch);
+      gatewayEnv[CLOCK_FACTOR_ENV] = String(this.clockConfig.factor);
+      systemsEnv[CLOCK_EPOCH_ENV] = String(this.clockConfig.epoch);
+      systemsEnv[CLOCK_FACTOR_ENV] = String(this.clockConfig.factor);
     }
 
     try {
@@ -284,7 +287,6 @@ export class GatewayTarget implements WriteTarget {
     this.tasks = undefined;
     await killChild(tasks.child);
     await clock.sleep(ms);
-
     const restarted = spawnBuiltService('fake-tasks', stack.systemsEnv);
     this.services.push(restarted);
     await waitForHealth(restarted, stack.tasksPort, stack.serviceKey);
