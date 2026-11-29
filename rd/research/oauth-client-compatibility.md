@@ -1,6 +1,6 @@
 # Tương thích client MCP bên ngoài: MausBot đăng ký thế nào
 
-Ngày: 2026-11-29. Trạng thái: đã kiểm trên bản MausBot cài thật 0.1.184, đã dựng nhánh đăng ký trước trong Lab và đã chứng minh HTTPS từ trong container; một giới hạn ở giữ đúng người vẫn còn.
+Ngày: 2026-11-29. Trạng thái: đã chạy MausBot thật 0.1.186 vào cổng Lab trong Docker; đúng người theo từng lần đăng nhập, nhưng bản để bàn chưa giữ được nhiều người.
 
 ## Đọc nhanh
 
@@ -8,6 +8,7 @@ Ngày: 2026-11-29. Trạng thái: đã kiểm trên bản MausBot cài thật 0.
 - Đã kiểm bản MausBot cài trên máy, không chỉ đọc nhãn hỗ trợ công cụ.
 - Bản này đăng ký động được hoặc dùng mã ứng dụng đăng ký trước, không dùng được tài liệu định danh ứng dụng.
 - Lab đã dựng nhánh đăng ký trước và đã chứng minh HTTPS từ trong container Docker, 27/27 mục kiểm đạt.
+- Ngày 2026-11-29, bản MausBot thật 0.1.186 đã đăng nhập vào cổng Lab trong Docker: mỗi người đọc dữ liệu đúng quyền, người ngoài quyền nhận câu "không tìm thấy", và thu hồi thì lượt gọi sau bị chặn.
 - Một điểm chặn thật: trên máy để bàn, một máy chủ chỉ giữ một lần đăng nhập, nên người thứ hai đăng nhập sẽ thay chỗ người thứ nhất.
 
 ## 1. Câu hỏi, phạm vi và cách kiểm
@@ -210,14 +211,14 @@ Cột "Đã kiểm" nói lần này kiểm được tới đâu trên bản cài
 | Phép kiểm | Cách làm | Đã kiểm | Điều kiện đạt |
 | --- | --- | --- | --- |
 | Khám phá thông tin cấp quyền | Trỏ MausBot vào `/mcp` của Lab, xem có hiện nút Đăng nhập | Một phần, bằng máy chủ giả | Hiện nút Đăng nhập, không báo thiếu OAuth |
-| Đăng ký trước đúng cổng | Điền mã ứng dụng và cổng đã đăng ký | Chưa, cần Lab chạy | Đổi được token, gọi được công cụ |
+| Đăng ký trước đúng cổng | Điền mã ứng dụng và cổng đã đăng ký | Đã kiểm trong MausBot 0.1.186, mục 9.1 | Đổi được token, gọi được công cụ |
 | Cổng sai bị từ chối | Cố tình đăng ký sai cổng | Chưa | Lượt đăng nhập dừng, không cấp token |
 | PKCE bắt buộc | Bỏ `code_challenge` khỏi yêu cầu cấp mã | Chưa | Lab từ chối, đúng SR5 (không chắc thì chặn) |
 | Tài nguyên đúng `/mcp` | Đổi `resource` sang địa chỉ khác | Chưa | Lab từ chối, token không dùng được ở cửa khác |
 | Token theo người | Hoa và Nam đăng nhập | Đã kiểm trên client, thấy chặn | Trên bản nhóm: hai token riêng, thu hồi Nam không ảnh hưởng Hoa |
-| Mạng từ máy client | Gọi từ chính máy hoặc container chạy MausBot | Chưa | Tới được HTTPS của Lab, tin đúng CA thử |
-| Tin CA thử | Đặt `NODE_EXTRA_CA_CERTS` cho tiến trình | Chưa biết | Không tắt kiểm TLS mà vẫn đăng nhập được |
-| Thu hồi | Ngắt kết nối trong MausBot | Chưa | Token bị thu hồi ở Lab, gọi công cụ bị chặn |
+| Mạng từ máy client | Gọi từ chính máy hoặc container chạy MausBot | Đã kiểm: MausBot gọi HTTPS tới cổng Docker, mục 9.1 | Tới được HTTPS của Lab, tin đúng CA thử |
+| Tin CA thử | Đặt `NODE_EXTRA_CA_CERTS` cho tiến trình | Đạt: `NODE_EXTRA_CA_CERTS`, không tắt TLS, mục 9.1 | Không tắt kiểm TLS mà vẫn đăng nhập được |
+| Thu hồi | Ngắt kết nối trong MausBot | Đã kiểm: lượt sau bị 401, mục 9.1 | Token bị thu hồi ở Lab, gọi công cụ bị chặn |
 
 Ba điều chưa kiểm được trong 4 giờ, ghi lại thành rào cản cụ thể:
 
@@ -262,13 +263,34 @@ Lệnh chạy lại: `cd lab && npm run test:oauth-docker`.
 Điều đã đạt và điều chưa đạt:
 
 - Đã đạt: đường HTTPS từ trong container, tin CA theo cấu hình, các trường hợp sai bị chặn, một client giữ hai grant và thu hồi một người không ảnh hưởng người kia.
-- Chưa đạt: một lần đăng nhập MausBot thật vào cổng Lab, vì cần người chạy.
-- Giới hạn một người trên mỗi bản để bàn ở mục 4 vẫn còn; bộ kiểm chứng minh phía cổng giữ được hai grant, không chứng minh MausBot giữ được hai người.
+- Đã đạt: checklist tay bằng bản MausBot thật 0.1.186, ghi ở mục 9.1 bên dưới.
+- Chưa đạt: nhiều người trên một bản để bàn, và việc Hoa vẫn đọc được sau khi thu hồi Nam ở phía MausBot; giới hạn một người ở mục 4 vẫn còn.
 
-Phần còn lại là checklist tay ở mục 6 của `lab/oauth-demo/docker/README.md`: cấu hình callback, đăng nhập Hoa, đăng nhập Nam, hỏi xen kẽ, Nam hỏi dữ liệu ngoài quyền, thu hồi Nam, Hoa vẫn làm việc, kiểm vết.
-Mỗi bước ghi vào bảng kết quả của mục đó; nếu MausBot không hỗ trợ thì ghi "chưa tương thích" thay vì đạt.
+Checklist tay ở mục 6 của `lab/oauth-demo/docker/README.md` đã được chạy; kết quả ở mục 9.1.
+Nếu MausBot không hỗ trợ một bước thì ghi "chưa tương thích" thay vì đạt, và bảng 9.1 giữ đúng cách ghi đó.
 
-**Kết luận:** HTTPS từ trong container đã có bằng chứng; tương thích MausBot thật vẫn chờ checklist tay và chưa được ghi là đạt.
+### 9.1. Kết quả chạy MausBot thật (bản 0.1.186)
+
+Ngày 2026-11-29, người phụ trách chạy checklist tay ở mục 6 của `lab/oauth-demo/docker/README.md` bằng bản MausBot để bàn 0.1.186 trên Windows, nối vào cổng Lab trong Docker ở `https://localhost:8443/mcp`.
+Bản khảo sát ở mục 1 là 0.1.184; lần chạy này dùng 0.1.186, nên kết quả gắn với bản 0.1.186.
+Dữ liệu thô (kết quả, vết cổng, danh sách grant, ảnh màn hình) nằm ở `scratch/mausbot-manual/`, không commit.
+
+| Bước | Kết quả | Bằng chứng |
+| --- | --- | --- |
+| Cấu hình callback | Cổng callback đã đăng ký trước, CA đặt qua `NODE_EXTRA_CA_CERTS`, không tắt kiểm TLS | ảnh cấu hình trong `scratch/mausbot-manual/` |
+| Đăng nhập Hoa | Đạt; Hoa (NV-02) gọi `find_employee` và nhận kết quả | `hoa-directory.png`, `hoa-trace.txt` |
+| Đăng nhập Nam | Nam (NV-05) đăng nhập được nhưng thay chỗ Hoa; bản để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ | `nam-task.png` |
+| Hỏi xen kẽ | Chưa tương thích; đổi từ Hoa sang Nam phải đăng xuất Hoa trên kết nối này | `results.json` |
+| Nam hỏi ngoài quyền | Nam hỏi task T-61 ngoài phòng Vận hành và nhận câu "không tìm thấy task"; vết ghi `NOT_PERMITTED` `out_of_scope`; không lộ dữ liệu của task đó | `nam-denied.png`, `gateway-trace.txt` |
+| Thu hồi Nam | Ngắt kết nối lúc 07:09:47Z; lượt gọi MCP kế tiếp lúc 07:10:06Z bị `401 KEY_INVALID` | `nam-revoked.png`, `gateway-trace.txt`, `grants.json` |
+| Hoa sau thu hồi | Chưa tương thích trong MausBot vì bản để bàn không còn giữ token của Hoa; phía cổng đã đạt 27/27 qua `npm run test:oauth-docker` | `results.json` |
+| Vết gateway | Lượt được phép ghi đúng người và đúng client, hai grant khác nhau cho Hoa và Nam; không thấy mẫu bí mật rõ ràng; nhưng lượt bị từ chối sau thu hồi không có người yêu cầu và không có grant | `gateway-trace.txt`, `grants.json` |
+
+Một giới hạn của vết: sau khi thu hồi, lượt gọi bị từ chối ghi `KEY_INVALID` mà không có người yêu cầu và không có grant, nên không nối được lượt đó với người và ứng dụng.
+Nguyên nhân là grant bị thu hồi kéo theo thẻ truy cập, nên bước tra token trả rỗng trước khi kiểm được grant.
+Lỗi này được ghi riêng ở [#200](https://github.com/Park-Hip/agentlize-intern/issues/200) để sửa bằng cách đọc bản ghi token đã thu hồi và ghi `KEY_REVOKED`, không ghi token.
+
+**Kết luận:** MausBot hoạt động đúng theo từng người qua ứng dụng công khai đăng ký trước, nhưng chưa tương thích cho nhiều người trên một bản để bàn; đây là điểm chặn từ #185, ghi là chặn chứ không ghi là đạt.
 
 ## 10. Kiểm lại bằng chứng
 
@@ -285,4 +307,4 @@ Phép kiểm chạy thật nằm ở `scratch/oauth-client-compatibility/`, gi�
 Bản cài đổi rất nhanh, nên mọi kết luận ở đây gắn với số bản.
 Bản 0.1.186 đã khác bản 0.1.184 ở phần nhận ra tài liệu định danh, nên phải đọc lại khi nâng bản.
 
-**Kết luận:** kết quả gắn với bản 0.1.184; nâng bản thì chạy lại script và đọc lại mục 2 và mục 4 trước khi giữ kết luận.
+**Kết luận:** khảo sát gắn với bản 0.1.184, lần chạy thật gắn với bản 0.1.186 ở mục 9.1; nâng bản thì chạy lại script và đọc lại mục 2 và mục 4 trước khi giữ kết luận.
