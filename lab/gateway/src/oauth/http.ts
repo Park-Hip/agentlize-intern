@@ -249,6 +249,15 @@ export function createOAuthSurface(options: OAuthSurfaceOptions): OAuthSurface {
         audience: token.aud ?? [],
       };
     },
+    async findRevokedToken(rawToken: string): Promise<Pick<OAuthAccessToken, 'grantId' | 'clientId' | 'accountId'> | undefined> {
+      const payload = await built.findRevokedAccessToken(rawToken);
+      if (payload === undefined) return undefined;
+      const grantId = payload['grantId'];
+      const clientId = payload['clientId'];
+      const accountId = payload['accountId'];
+      if (typeof grantId !== 'string' || typeof clientId !== 'string' || typeof accountId !== 'string') return undefined;
+      return { grantId, clientId, accountId };
+    },
     findGrant: (grantId) => grants.find(grantId),
     findClient: (clientId) => clients.find((client) => client.clientId === clientId),
     isClientDisabled: (clientId) => grants.isClientDisabled(clientId),

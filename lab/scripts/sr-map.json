@@ -190,6 +190,7 @@
       "write: Gửi answers at once, then writes once, and the command keeps its key, version, count and result",
       "send: when the trace line cannot be written the press is rolled back",
       "oauth revocation: revoking Nam leaves Hoa in the same client working, and the trail names no secret",
+      "oauth revocation: a call with a token from a revoked grant traces KEY_REVOKED with requester and grant, without secrets",
       "oauth revocation journey: the connections page is scoped to its person, and says so when the list is empty",
       "demo run: the home page names each connected person as Full Name \\(NV-xx\\) and offers no token",
       "demo run: disconnecting one person leaves the other person on the same client working",

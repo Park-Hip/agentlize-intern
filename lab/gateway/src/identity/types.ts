@@ -49,7 +49,11 @@ export interface Identity {
 
 export type IdentityResult =
   | { readonly ok: true; readonly identity: Identity }
-  | { readonly ok: false; readonly reason: IdentityFailure };
+  | {
+      readonly ok: false;
+      readonly reason: IdentityFailure;
+      readonly trace?: { readonly employeeId: string; readonly caller: Caller; readonly grantId: string };
+    };
 
 /** The request headers a provider may read. Node's `IncomingHttpHeaders` fits. */
 export type IdentityHeaders = Readonly<Record<string, string | string[] | undefined>>;

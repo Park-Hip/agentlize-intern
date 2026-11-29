@@ -313,6 +313,11 @@ export async function performCall(
   const trail = newTrail();
   // The header belongs to the turn, not to one door: both `/v1/tools` and `/mcp` pass their raw headers here.
   trail.turnId = readTurnId(headers);
+  if (!authenticated.ok && authenticated.trace !== undefined) {
+    trail.requester = authenticated.trace.employeeId;
+    trail.caller = authenticated.trace.caller;
+    trail.grantId = authenticated.trace.grantId;
+  }
   const result = await answerSafely(deps, authenticated, toolName, readArgs, trail);
   const traceId = writeTrace(deps, entry, trail, result, maskedHostUser(headers), started);
   return { result, traceId };

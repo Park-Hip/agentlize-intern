@@ -327,6 +327,39 @@ test('oauth revocation: a revoked grant blocks Gửi before it and the lead appr
   }
 });
 
+test('oauth revocation: a call with a token from a revoked grant traces KEY_REVOKED with requester and grant, without secrets', async () => {
+  const f = await startOAuth();
+  try {
+    const { token, grantId } = await connect(f);
+    assert.equal((await rpc(f, token, 'get_task', { task_id: 'T-12' })).status, 200);
+    assert.equal(f.gateway.oauth.grants.revoke(grantId), true);
+
+    const refused = await rpc(f, token, 'get_task', { task_id: 'T-12' });
+    assert.equal(refused.status, 401);
+    const line = f.gateway.trace.list().find((row) => row.reasonCode === 'KEY_REVOKED');
+    assert.ok(line !== undefined);
+    assert.equal(line.requester, HOA);
+    assert.equal(line.grantId, grantId);
+    assert.equal(line.outcome, 'refused');
+
+    const alteredToken = `${token.slice(0, -1)}${token.endsWith('a') ? 'b' : 'a'}`;
+    const invalid = await rpc(f, alteredToken, 'get_task', { task_id: 'T-12' });
+    assert.equal(invalid.status, 401);
+    const invalidLine = f.gateway.trace.list().find((row) => row.reasonCode === 'KEY_INVALID');
+    assert.ok(invalidLine !== undefined);
+    assert.equal(invalidLine.requester, null);
+    assert.equal(invalidLine.grantId, null);
+
+    const serialized = JSON.stringify(f.gateway.trace.list());
+    assert.ok(!serialized.includes(token));
+    assert.ok(!serialized.includes(alteredToken));
+    assert.ok(!serialized.includes('code_verifier'));
+    assert.ok(!serialized.includes('password'));
+  } finally {
+    await f.close();
+  }
+});
+
 test('oauth revocation: revoking after Gửi blocks the lead approval and creates no command', async () => {
   const f = await startOAuth();
   try {
