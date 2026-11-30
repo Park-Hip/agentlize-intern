@@ -3,7 +3,7 @@ import { DENY_REASONS, REASON_CODES } from './reasons.js';
 
 /**
  * The status names the AgentLize gateway uses for a request
- * (`rd/design/agentlize-gateway-alignment.md`, section 3). The Lab keeps its
+ * (`archive/write-safety/agentlize-gateway-alignment.md`, section 3). The Lab keeps its
  * own internal status and adds this second name at the edge.
  * `cancelled` has no step in the real gateway; the Lab passes its own name
  * through rather than calling a withdrawn draft rejected or expired.

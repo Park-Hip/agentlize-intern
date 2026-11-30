@@ -151,7 +151,7 @@ Không hứa khôi phục mã đã dùng hay bảo đảm luôn trả token thà
 Lần cấp quyền (authorization grant) là bản ghi ổn định cho việc một người cho một ứng dụng dùng một phạm vi quyền.
 Token hết hạn chỉ chặn lời gọi công cụ mới.
 Thu hồi lần cấp quyền chặn cả đề xuất còn chờ và các lệnh chưa gửi; kết nối lại tạo lần cấp quyền mới.
-Thay đổi này phải giữ trạng thái lệnh đã gửi và cách xử lý kết quả chưa rõ trong [spec ghi an toàn](../design/write-safety-spec.md).
+Thay đổi này phải giữ trạng thái lệnh đã gửi và cách xử lý kết quả chưa rõ trong [spec ghi an toàn](../../archive/write-safety/write-safety-spec.md).
 
 **Kết luận:** phép thử đầu phải chứng minh lưu bí mật đúng và tiêu thụ mã an toàn trước khi nối tới luồng ghi.
 
@@ -376,4 +376,4 @@ Chưa chứng minh:
 - Chưa đo trên mạng thật, chưa đo nhiều người gọi cùng lúc qua OAuth như phép đo M4.
 
 **Kết luận:** mốc ứng dụng thử đạt trên mã đã merge với 713 phép thử đạt và 0 hỏng; đây là bằng chứng phía Lab, không phải bằng chứng client bên ngoài.
-Khảo sát cách client bên ngoài đăng ký (#185) đã xong ở [tương thích client MCP bên ngoài](oauth-client-compatibility.md); việc tiếp theo là [#186](https://github.com/Park-Hip/agentlize-intern/issues/186) (triển khai cách đăng ký đã chọn) rồi [#187](https://github.com/Park-Hip/agentlize-intern/issues/187) (nghiệm thu qua Docker HTTPS), đúng thứ tự trong [kế hoạch mục 7.1](../design/oauth-plan.md#71-giao-việc-cho-coding-agent).
+Khảo sát cách client bên ngoài đăng ký (#185) đã xong ở [tương thích client MCP bên ngoài](oauth-client-compatibility.md); việc tiếp theo là [#186](https://github.com/Park-Hip/agentlize-intern/issues/186) (triển khai cách đăng ký đã chọn) rồi [#187](https://github.com/Park-Hip/agentlize-intern/issues/187) (nghiệm thu qua Docker HTTPS), đúng thứ tự trong [kế hoạch mục 7.1](../../archive/write-safety/oauth-plan.md#71-giao-việc-cho-coding-agent).

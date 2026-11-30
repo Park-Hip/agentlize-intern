@@ -13,8 +13,8 @@ Ngày: 2026-11-29. Trạng thái: kế hoạch đã triển khai; nghiệm thu c
 ## 1. Phạm vi và điều kiện bắt đầu
 
 Người dùng đã chọn dữ liệu giả và Lab tự cấp token ngày 28/11/2026.
-Phát hiện và so sánh ba thư viện nằm trong [nghiên cứu cấp quyền](../research/oauth-authorization.md).
-Thuật ngữ chung nằm trong [bảng thuật ngữ](../problem/glossary.md).
+Phát hiện và so sánh ba thư viện nằm trong [nghiên cứu cấp quyền](../../rd/research/oauth-authorization.md).
+Thuật ngữ chung nằm trong [bảng thuật ngữ](../../rd/problem/glossary.md).
 
 Mốc đầu đề xuất dùng một ứng dụng thử của Lab với máy chủ riêng và trình duyệt thật.
 Ứng dụng dùng kịch bản cố định để gọi công cụ, không gọi mô hình trả phí.
@@ -251,7 +251,7 @@ Chưa bắt đầu triển khai OAuth; trạng thái issue mở không phải b�
 
 ## 8. Nghiệm thu theo tám yêu cầu hiện có
 
-Các tên yêu cầu lấy từ [PRD](../problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc), không tạo một bộ tiêu chí song song.
+Các tên yêu cầu lấy từ [PRD](../../rd/problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc), không tạo một bộ tiêu chí song song.
 
 | Yêu cầu | Bằng chứng cần thu |
 | --- | --- |
@@ -312,7 +312,7 @@ Chưa cần cung cấp tài khoản công ty, bí mật thật, máy chủ công
 Đăng ký trước (pre-registration) là Lab khai mã ứng dụng và địa chỉ quay về trước khi kết nối.
 Tài liệu định danh ứng dụng (Client ID Metadata Document) là bản JSON ở URL HTTPS dùng làm `client_id`, khai địa chỉ quay về và cách xác thực.
 Đăng ký động (Dynamic Client Registration) là API nhận yêu cầu tạo client mới lúc kết nối.
-MCP `2025-11-25` khuyến nghị hỗ trợ tài liệu định danh ứng dụng; đăng ký động là tùy chọn, theo [nghiên cứu](../research/oauth-authorization.md#31-đăng-ký-client-bên-ngoài).
+MCP `2025-11-25` khuyến nghị hỗ trợ tài liệu định danh ứng dụng; đăng ký động là tùy chọn, theo [nghiên cứu](../../rd/research/oauth-authorization.md#31-đăng-ký-client-bên-ngoài).
 
 | Điều kiểm trên client và đúng bản cài | Quyết định cho Lab | Điều kiện đạt |
 | --- | --- | --- |
@@ -331,7 +331,7 @@ Chưa công bố `client_id_metadata_document_supported` cho tới khi nhánh t�
 Đây là giới hạn tương thích được ghi rõ, không phải kết luận rằng đăng ký trước đáp ứng mọi client MCP.
 Thêm client đăng ký trước là thay đổi cấu hình chỉ khi client thực sự hỗ trợ cách đó; hai cách còn lại phải cập nhật phạm vi và ước lượng.
 
-Ngày 29/11/2026, sau khảo sát client thật ở [tương thích client](../research/oauth-client-compatibility.md), Lab dựng đúng nhánh đăng ký trước.
+Ngày 29/11/2026, sau khảo sát client thật ở [tương thích client](../../rd/research/oauth-client-compatibility.md), Lab dựng đúng nhánh đăng ký trước.
 Ứng dụng công khai `mausbot-desktop` khai callback qua `LAB_OAUTH_EXTERNAL_CALLBACKS`, xác thực `none`, bắt buộc PKCE S256, phạm vi `mcp:read` và `mcp:propose`, hồ sơ `user_device` và mức trần `internal_general`.
 Không bật CIMD hay DCR; hai tài liệu discovery chỉ liệt kê `client_secret_basic` và `none`, vẫn không có `registration_endpoint` và `client_id_metadata_document_supported`.
 Một ứng dụng công khai bị từ chối nếu khai trần trên `internal_general` hoặc mượn hồ sơ cao hơn, nên một mã ứng dụng công khai không mua được dữ liệu cá nhân.
@@ -349,13 +349,13 @@ Lab sẵn cho việc chuyển khi đủ các bằng chứng:
 - Bộ nghiệm thu ứng dụng thử và kiểm hồi quy của Lab đạt.
 - Client thật hoàn tất một cách đăng ký ở mục 9.1; cả hai metadata chỉ đúng issuer và endpoint.
 - Container client và trình duyệt đều gọi HTTPS, tin CA và nhận đúng địa chỉ tài nguyên.
-  Ngày 29/11/2026, fixture Docker ở `lab/oauth-demo/docker/` đã chứng minh phần container: client trong container gọi được HTTPS tới `lab-gateway:8443`, tin CA lúc chạy, và sai chứng chỉ hay sai issuer đều bị chặn; 27/27 mục kiểm đạt, xem [tương thích client, mục 9](../research/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
+  Ngày 29/11/2026, fixture Docker ở `lab/oauth-demo/docker/` đã chứng minh phần container: client trong container gọi được HTTPS tới `lab-gateway:8443`, tin CA lúc chạy, và sai chứng chỉ hay sai issuer đều bị chặn; 27/27 mục kiểm đạt, xem [tương thích client, mục 9](../../rd/research/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
 - Một client giữ riêng token Hoa và Nam; gọi xen kẽ, đồng thời và thu hồi Nam không ảnh hưởng Hoa.
 - Các công cụ và nguồn giả của Lab đáp ứng hành vi phép thử; nếu khác tên hoặc cấu trúc thì chốt ánh xạ trước khi chấm.
 
 Ngày 29/11/2026, một lần chạy MausBot thật (bản 0.1.186 trên Windows) vào cổng Lab trong Docker đã chứng minh phần một người: đăng nhập bằng ứng dụng công khai đăng ký trước, đọc dữ liệu đúng người, hỏi dữ liệu ngoài quyền thì nhận câu "không tìm thấy", và sau khi thu hồi thì lượt gọi sau bị chặn.
 Nhưng bản để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ, nên chưa chứng minh được Hoa và Nam cùng lúc trên một máy, cũng chưa chứng minh Hoa vẫn đọc được sau khi thu hồi Nam ở phía client.
 Phía cổng của hai điều đó đã có bằng chứng riêng: `npm run test:oauth-docker` đạt 27/27, gồm hai grant riêng và thu hồi Nam không ảnh hưởng Hoa.
-Điều kiện "một client giữ riêng token Hoa và Nam" vì vậy còn mở ở phía client để bàn; xem [tương thích client, mục 9](../research/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
+Điều kiện "một client giữ riêng token Hoa và Nam" vì vậy còn mở ở phía client để bàn; xem [tương thích client, mục 9](../../rd/research/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
 
 **Kết luận:** chuyển theo bằng chứng tương thích, không chuyển theo một ngày lịch hoặc chỉ vì Lab đổi được token; một người trên mỗi bản để bàn đã chạy, nhiều người trên một máy chưa.

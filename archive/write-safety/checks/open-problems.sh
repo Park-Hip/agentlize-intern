@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Kiểm nguồn cho ba câu trả lời của bước 0 trong rd/design/simulation-update-plan.md,
-# được ghi vào rd/problem/open-problems.md (mục 2.4 P4, mục 2.8 P9, mục 3.1 P12).
+# Kiểm nguồn cho ba câu trả lời của bước 0 trong archive/write-safety/simulation-update-plan.md,
+# được ghi vào archive/write-safety/open-problems.md (mục 2.4 P4, mục 2.8 P9, mục 3.1 P12).
 #
 # Mỗi dòng mở một trang công khai, bỏ thẻ HTML, gộp khoảng trắng rồi so khớp nguyên văn.
 # check_absent dùng cho tham số phải vắng mặt, ví dụ chỗ chứng minh lệnh sửa không có
@@ -8,7 +8,7 @@
 # Trang Lark trả bản tiếng Anh khi gửi Accept-Language, nên hàm check gửi header đó.
 # Không cần đăng nhập, không dùng khoá hay tài khoản thật.
 #
-# Cách chạy: bash rd/checks/open-problems.sh
+# Cách chạy: bash archive/write-safety/checks/open-problems.sh
 # Ngày chạy đầu: 2026-11-24; cập nhật 2026-11-25 cho câu trả lời ở P4, P9 và P12.
 
 set -u

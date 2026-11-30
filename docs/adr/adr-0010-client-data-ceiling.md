@@ -2,7 +2,7 @@
 
 Ngày: 2026-11-24. Trạng thái: đã chấp nhận.
 
-Quyết định 1 và 2 trong [tài liệu khớp cổng AgentLize, mục 2.1 và 2.2](../../rd/design/agentlize-gateway-alignment.md#21-mức-dữ-liệu-tối-đa-theo-loại-ứng-dụng).
+Quyết định 1 và 2 trong [tài liệu khớp cổng AgentLize, mục 2.1 và 2.2](../../archive/write-safety/agentlize-gateway-alignment.md#21-mức-dữ-liệu-tối-đa-theo-loại-ứng-dụng).
 
 ## Đọc nhanh
 
@@ -23,7 +23,7 @@ Hôm nay bản thử chỉ có một chiều quyền: vai và phòng.
 `lab/gateway/src/tools/read-tools.ts` trả đúng danh sách trường của vai rồi nêu tên các trường bị che.
 `lab/gateway/src/identity/key-store.ts` gắn mỗi khoá với một tên nơi gọi như `tho-than-desktop` hay `fc-assistant`, nhưng `lab/gateway/src/policy/engine.ts` chưa dùng tên đó để quyết định.
 
-Cổng của công ty có thêm ràng buộc này, ghi ở [tài liệu khớp, mục 2.1](../../rd/design/agentlize-gateway-alignment.md#21-mức-dữ-liệu-tối-đa-theo-loại-ứng-dụng).
+Cổng của công ty có thêm ràng buộc này, ghi ở [tài liệu khớp, mục 2.1](../../archive/write-safety/agentlize-gateway-alignment.md#21-mức-dữ-liệu-tối-đa-theo-loại-ứng-dụng).
 Lab cần có cùng ràng buộc trước khi so kết quả, vì một ràng buộc của công ty không phải là một lựa chọn riêng của Lab.
 
 **Kết luận:** quyền theo vai là điều kiện cần nhưng chưa đủ; phải thêm một chiều thứ hai là mức dữ liệu tối đa của ứng dụng đang gọi.
@@ -261,7 +261,7 @@ Không bộ tiếp hợp nào phải sửa, nên phần "dùng lại" của SR8 
 
 ## Tài liệu liên quan
 
-- [Khớp bản thử của Lab với AgentLize Gateway](../../rd/design/agentlize-gateway-alignment.md)
+- [Khớp bản thử của Lab với AgentLize Gateway](../../archive/write-safety/agentlize-gateway-alignment.md)
 - [PRD AI Platform, SR8](../../rd/problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc)
 - [ADR-0005, danh tính người yêu cầu](adr-0005-requester-identity.md)
 - [ADR-0007, bộ tiếp hợp và luật dạng dữ liệu](adr-0007-system-adapters-and-change-sets.md)

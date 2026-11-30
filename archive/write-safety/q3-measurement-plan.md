@@ -13,7 +13,7 @@ Ngày: 2026-11-27. Trạng thái: hồ sơ đích giả đã dựng (#159); đan
 ## 1. Vì sao đo
 
 Cổng hôm nay đúng vì hai hệ thống giả nhớ mọi mã mãi mãi, kiểm số phiên bản ở mọi lệnh và trả lời ngay kết quả cuối ([spec ghi an toàn, mục 1](write-safety-spec.md#1-vấn-đề-là-gì)).
-Hệ thống thật khác ở mười chỗ ([khảo sát hệ thống thật](../research/target-system-gaps.md)).
+Hệ thống thật khác ở mười chỗ ([khảo sát hệ thống thật](target-system-gaps.md)).
 Các phương án sửa cổng nằm ở [các phương án thiết kế](write-safety-options.md), và chưa phương án nào được chọn.
 
 **Kết luận:** phép đo này cho biết cách làm hôm nay hỏng ở đâu, và phương án nào sửa được với giá thấp nhất.
@@ -22,11 +22,11 @@ Các phương án sửa cổng nằm ở [các phương án thiết kế](write-
 
 **Q3. Khi hệ thống đích không nhận ra lệnh lặp, chỉ nhớ mã một thời gian, báo kết quả muộn, không có số phiên bản, dùng mã trả về theo cách riêng, hoặc đọc thấy dữ liệu cũ, cổng cần thêm gì để vẫn không ghi trùng, không ghi đè và không mất lệnh, và mỗi thứ thêm vào tốn bao nhiêu?**
 
-Q3 đủ hai điều kiện của một câu hỏi nghiên cứu theo [spec bản thử, mục 2](../../archive/baseline/mvp-spec.md#2-hai-câu-hỏi-nghiên-cứu).
+Q3 đủ hai điều kiện của một câu hỏi nghiên cứu theo [spec bản thử, mục 2](../baseline/mvp-spec.md#2-hai-câu-hỏi-nghiên-cứu).
 Lab chưa biết cách gửi lại hôm nay hỏng ở loại đích nào, và cái giá của cách an toàn hơn là bao nhiêu lệnh phải dừng chờ người.
 Đáp án quyết định bộ tiếp hợp (adapter, phần mã nối cổng với một hệ thống) phải khai những gì, và cơ chế nào thành bắt buộc trong lõi cổng.
 
-Các vấn đề trong phạm vi, với mã của [danh mục vấn đề](../problem/open-problems.md):
+Các vấn đề trong phạm vi, với mã của [danh mục vấn đề](open-problems.md):
 
 | Mã | Vấn đề | Lab hôm nay |
 | --- | --- | --- |
@@ -262,6 +262,6 @@ Không thêm yêu cầu mới vào SR1-SR8; phép thử mới gắn vào `lab/sc
 
 - [Spec ghi an toàn](write-safety-spec.md)
 - [Các phương án thiết kế](write-safety-options.md)
-- [Khảo sát hệ thống thật](../research/target-system-gaps.md)
+- [Khảo sát hệ thống thật](target-system-gaps.md)
 - [Kế hoạch cập nhật hệ thống giả lập](simulation-update-plan.md)
-- [Giải thích số đo](../evaluation/measurements-explained.md)
+- [Giải thích số đo](../../rd/evaluation/measurements-explained.md)

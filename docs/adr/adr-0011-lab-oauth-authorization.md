@@ -15,7 +15,7 @@ Kết quả phép thử ở [nghiên cứu cấp quyền, mục 7](../../rd/rese
 ## 1. Bối cảnh
 
 Lab đã có danh tính bằng khóa `lab_` ([ADR-0005](adr-0005-requester-identity.md)) và đăng nhập trang duyệt bằng mật khẩu trang ([ADR-0008](adr-0008-approval-page-login.md)).
-Kế hoạch [cấp quyền truy cập công cụ](../../rd/design/oauth-plan.md) đề xuất thêm OAuth cho cửa `/mcp`, chỉ trên dữ liệu giả.
+Kế hoạch [cấp quyền truy cập công cụ](../../archive/write-safety/oauth-plan.md) đề xuất thêm OAuth cho cửa `/mcp`, chỉ trên dữ liệu giả.
 Ba thư viện đã được khảo sát; `oidc-provider` được chọn để thử trước vì nó giữ phần lớn giao thức.
 Phép thử nằm ngoài `lab/`, trong `scratch/oauth-probe/`, và không thay mã chạy.
 
@@ -151,7 +151,7 @@ Bộ kiểm chứng minh hợp đồng chạy đúng trong ứng dụng thử c�
 ## Tài liệu liên quan
 
 - [Nghiên cứu cấp quyền truy cập công cụ](../../rd/research/oauth-authorization.md)
-- [Kế hoạch cấp quyền cho Lab](../../rd/design/oauth-plan.md)
+- [Kế hoạch cấp quyền cho Lab](../../archive/write-safety/oauth-plan.md)
 - [ADR-0005, danh tính người yêu cầu](adr-0005-requester-identity.md)
 - [ADR-0008, đăng nhập trang xác nhận và duyệt](adr-0008-approval-page-login.md)
 - [ADR-0010, mức trần dữ liệu theo loại client](adr-0010-client-data-ceiling.md)

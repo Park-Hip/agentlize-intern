@@ -1,6 +1,6 @@
 # Bảng thuật ngữ
 
-Ngày: 2026-11-28. Trạng thái: bảng thuật ngữ dùng chung, bổ sung các khái niệm cấp quyền truy cập công cụ.
+Ngày: 2026-11-30. Trạng thái: bảng thuật ngữ dùng chung, bổ sung các khái niệm của hướng sản phẩm.
 
 Thuật ngữ dùng chung cho mọi tài liệu trong repo.
 Trong bài viết, ưu tiên tên tiếng Việt; tên tiếng Anh để trong ngoặc ở lần dùng đầu.
@@ -48,3 +48,10 @@ Trong bài viết, ưu tiên tên tiếng Việt; tên tiếng Anh để trong n
 | Bảo vệ mã bằng bí mật riêng | PKCE                               | Mỗi lượt kết nối giữ thêm một bí mật, khiến người chỉ đánh cắp mã không đổi được token.                |
 | Tài nguyên nhận token       | Resource, audience                 | Địa chỉ hệ thống được phép nhận token; token của hệ thống này không tự dùng được ở hệ thống khác.     |
 | Thông tin khám phá          | Discovery metadata                 | Bản khai để ứng dụng tìm đúng nơi cấp quyền và biết các cách kết nối được hỗ trợ.                      |
+| Nền tảng gom AI             | AI aggregator, AI workspace        | Sản phẩm cho nhân viên dùng nhiều mô hình AI trong một chỗ, dưới sự quản lý của công ty.               |
+| Không gian của doanh nghiệp | Tenant, workspace                  | Phần riêng của một công ty khách hàng trên nền tảng, gồm người dùng, phòng ban, quyền và dữ liệu.      |
+| Skill                       | Skill                              | Gói hướng dẫn và công cụ một nhân viên đóng gói từ cách làm của mình, để AI và đồng nghiệp dùng lại.   |
+| Trợ lý chia sẻ              | Shared agent, shared skill         | Agent hay skill do một người tạo rồi cho người khác dùng; mỗi lần chạy phải dùng quyền của người chạy.  |
+| Khoá mô hình riêng          | BYOK, bring your own key           | Công ty dùng tài khoản mô hình AI của chính mình trên nền tảng, thay vì mua lượt dùng qua nền tảng.     |
+| Duyệt theo mức rủi ro       | Risk-tiered approval               | Thao tác nhỏ, đảo ngược được thì chạy ngay; thao tác rủi ro cao mới chờ đúng người duyệt.              |
+| Hai người duyệt             | Four-eyes principle                | Thao tác rủi ro cao cần một người thứ hai, độc lập với người yêu cầu, đồng ý trước khi chạy.           |
