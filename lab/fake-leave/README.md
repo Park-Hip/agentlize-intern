@@ -66,6 +66,6 @@ Năm phép thử phủ: tạo đơn và đọc theo mã, theo người cùng ng�
 
 ## Liên quan
 
-- Hợp đồng ghi có thao tác tạo mới: `rd/design/write-safety-options.md`, mục 13 điểm 5.
+- Hợp đồng ghi có thao tác tạo mới: `archive/write-safety/write-safety-options.md`, mục 13 điểm 5.
 - Bốn bước thêm một hệ thống: `docs/adr/adr-0007-system-adapters-and-change-sets.md`, mục 3.6.
 - Bộ tiếp hợp của cổng: `lab/gateway/src/adapters/leave.ts`.

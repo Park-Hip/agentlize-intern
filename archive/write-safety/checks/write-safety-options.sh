@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Kiểm chéo nguồn cho rd/design/write-safety-options.md (các phương án ghi an toàn và nguồn ngoài).
+# Kiểm chéo nguồn cho archive/write-safety/write-safety-options.md (các phương án ghi an toàn và nguồn ngoài).
 # Mỗi dòng kiểm một câu trích: mở URL, bỏ thẻ HTML, gộp khoảng trắng, so khớp nguyên văn.
 # Bài Zanzibar là PDF, đọc bằng pypdf.
-# Cách chạy: bash rd/checks/write-safety-options.sh
+# Cách chạy: bash archive/write-safety/checks/write-safety-options.sh
 # Ngày chạy đầu: 2026-11-24.
 
 set -u

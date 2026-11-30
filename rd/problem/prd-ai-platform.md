@@ -1,6 +1,6 @@
 # PRD - AI Platform
 
-Ngày: 2026-11-19. Trạng thái: bản nháp, chờ mentor review.
+Ngày: 2026-11-30. Trạng thái: bộ yêu cầu SR1-SR8 của cổng Lab, vẫn áp cho `lab/`; PRD sản phẩm sẽ thay khi chốt bài toán ở trang chọn bài toán.
 Câu chuyện, vai, ma trận quyền và mọi con số mục tiêu là giả định trên dữ liệu giả lập của Lab, chưa khảo sát người dùng và chưa đo.
 
 ## Đọc nhanh

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Kiểm chéo nguồn cho rd/research/target-system-gaps.md (hệ thống nghiệp vụ thật khác hệ thống giả ở đâu, và bằng chứng).
+# Kiểm chéo nguồn cho archive/write-safety/target-system-gaps.md (hệ thống nghiệp vụ thật khác hệ thống giả ở đâu, và bằng chứng).
 # Mỗi dòng kiểm một câu trích: mở URL, bỏ thẻ HTML, gộp khoảng trắng, so khớp nguyên văn.
-# Cách chạy: bash rd/checks/target-system-gaps.sh
+# Cách chạy: bash archive/write-safety/checks/target-system-gaps.sh
 # Ngày chạy đầu: 2026-11-24.
 
 set -u

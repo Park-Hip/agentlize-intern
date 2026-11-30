@@ -8,13 +8,13 @@ Ngày: 2026-11-24. Trạng thái: khảo sát tài liệu xong cho mười khác
 - Tài liệu này liệt kê mười chỗ phần mềm thật khác phần mềm giả, mỗi chỗ kèm lý do, hậu quả với cổng hôm nay và bằng chứng.
 - Lark Task, phần mềm thật đầu tiên Lab định nối, vướng ít nhất sáu trong mười chỗ.
 - Chưa có sự cố công khai nào do trợ lý AI gây ra; bằng chứng mạnh nhất là tài liệu chính thức của Lark Task.
-- Kết quả này là đầu vào cho [các phương án thiết kế](../design/write-safety-options.md) và [kế hoạch đo](../design/q3-measurement-plan.md).
+- Kết quả này là đầu vào cho [các phương án thiết kế](write-safety-options.md) và [kế hoạch đo](q3-measurement-plan.md).
 
 ## 1. Cách đọc
 
 Hệ thống thật không cố tình làm khó; mỗi khác biệt dưới đây có lý do kỹ thuật hay nghiệp vụ.
-Mỗi khác biệt mang mã trong [danh mục vấn đề](../problem/open-problems.md), để đối chiếu với các tài liệu khác.
-Cách cổng gửi lệnh ghi hôm nay, và vì sao nó đúng trên hệ thống giả, nằm ở [spec ghi an toàn, mục 1](../design/write-safety-spec.md#1-vấn-đề-là-gì).
+Mỗi khác biệt mang mã trong [danh mục vấn đề](open-problems.md), để đối chiếu với các tài liệu khác.
+Cách cổng gửi lệnh ghi hôm nay, và vì sao nó đúng trên hệ thống giả, nằm ở [spec ghi an toàn, mục 1](write-safety-spec.md#1-vấn-đề-là-gì).
 
 Ví dụ về các công ty thành viên Appota giúp hình dung mức thiệt hại.
 Tên công ty và mảng kinh doanh lấy từ nguồn công khai ([Wikipedia](https://en.wikipedia.org/wiki/Appota_Corporation)).
@@ -27,7 +27,7 @@ Mỗi mục kết thúc bằng mức bằng chứng, theo ba mức:
 - **Có trong tài liệu:** nhà cung cấp tự mô tả hành vi này trong tài liệu chính thức, nhưng Lab chưa thấy sự cố công khai.
 - **Chỉ có tương tự:** chưa có bằng chứng trực tiếp, chỉ có hiện tượng gần giống.
 
-Mọi câu trích được kiểm lại bằng [`rd/checks/target-system-gaps.sh`](../checks/target-system-gaps.sh).
+Mọi câu trích được kiểm lại bằng [`rd/checks/target-system-gaps.sh`](checks/target-system-gaps.sh).
 
 **Kết luận:** mỗi mục tách rõ điều tài liệu nói, điều Lab suy ra từ mã, và điều chưa chứng minh.
 
@@ -263,6 +263,6 @@ Bằng chứng mạnh nhất là tài liệu của chính Lark Task: nó mô t�
 
 ## Tài liệu liên quan
 
-- [Spec ghi an toàn](../design/write-safety-spec.md)
-- [Các phương án thiết kế](../design/write-safety-options.md)
-- [Danh mục vấn đề](../problem/open-problems.md)
+- [Spec ghi an toàn](write-safety-spec.md)
+- [Các phương án thiết kế](write-safety-options.md)
+- [Danh mục vấn đề](open-problems.md)

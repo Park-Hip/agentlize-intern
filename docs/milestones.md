@@ -1,13 +1,14 @@
 # Các giai đoạn của bản thử
 
-Ngày: 2026-11-29. Trạng thái: hai giai đoạn đã đóng; giai đoạn ghi an toàn đang làm.
+Ngày: 2026-11-30. Trạng thái: ba giai đoạn đã đóng; giai đoạn sản phẩm đang chọn bài toán.
 
 ## Đọc nhanh
 
 - Lab làm theo từng giai đoạn: mỗi giai đoạn trả lời một câu hỏi, rồi đóng lại.
 - Giai đoạn đầu chọn cách nối AI với hệ thống: Lab tự dựng một cổng kiểm soát mỏng đứng giữa AI và hệ thống.
 - Giai đoạn hai dựng bản thử đầu, chạy nó trong Thổ Thần và đo; các con số đó là mốc so sánh cho mọi bản sau.
-- Giai đoạn ba, đang làm, giữ cho cổng ghi đúng một lần vào phần mềm thật như Lark, vốn kém tin cậy hơn phần mềm giả.
+- Giai đoạn ba tìm cách ghi đúng một lần vào phần mềm thật như Lark; nó đóng sớm khi chương trình đổi hướng sang sản phẩm.
+- Giai đoạn bốn, đang làm, chọn một bài toán trong nền tảng AI cho doanh nghiệp mà Appota định bán, rồi làm sâu bài toán đó.
 - Mỗi giai đoạn đã đóng có một nhãn trong lịch sử mã, nên mở lại được đúng tài liệu và mã của lúc đó.
 
 ## Cách dùng
@@ -16,7 +17,8 @@ Ngày: 2026-11-29. Trạng thái: hai giai đoạn đã đóng; giai đoạn ghi
 | --- | --- | --- | --- |
 | [Chọn cách nối](#1-giai-đoạn-research-chọn-cách-nối) | tới 2026-11-17 | Nối AI với hệ thống của công ty bằng cách nào | `research` |
 | [Bản thử đầu và số đo mốc](#2-giai-đoạn-baseline-bản-thử-đầu-và-số-đo-mốc) | 2026-11-17 tới 2026-11-22 | Cổng tự viết có đủ an toàn khi sập giữa chừng không; nối qua chuẩn chung tiết kiệm bao nhiêu công | `baseline` |
-| [Ghi an toàn vào hệ thống thật](#3-giai-đoạn-write-safety-ghi-an-toàn-vào-hệ-thống-thật) | từ 2026-11-24 | Cổng còn ghi đúng một lần không khi hệ thống đích không hợp tác | chưa gắn |
+| [Ghi an toàn vào hệ thống thật](#3-giai-đoạn-write-safety-ghi-an-toàn-vào-hệ-thống-thật) | 2026-11-24 tới 2026-11-30 | Cổng còn ghi đúng một lần không khi hệ thống đích không hợp tác | `write-safety` |
+| [Bài toán cho sản phẩm](#4-giai-đoạn-product-bài-toán-cho-sản-phẩm) | từ 2026-11-30 | Lab giải bài toán nào trong nền tảng AI cho doanh nghiệp | chưa gắn |
 
 Nhãn git (tag) là tên đặt cho một commit, để quay lại đúng trạng thái repo lúc đó.
 Đọc một tài liệu như lúc giai đoạn đóng:
@@ -94,20 +96,15 @@ Tài liệu của giai đoạn này nằm trong [archive/baseline](../archive/ba
 ## 3. Giai đoạn `write-safety`: ghi an toàn vào hệ thống thật
 
 Câu hỏi: Q3 (đích không hợp tác), tức là cổng còn ghi đúng một lần không khi hệ thống đích không nhận ra lệnh gửi lại.
-Phần mềm giả của Lab luôn nhận ra lệnh gửi lại; Lark Task chỉ nhận ra trong 5 phút, và không nhận ra lệnh sửa ([spec ghi an toàn](../rd/design/write-safety-spec.md)).
+Phần mềm giả của Lab luôn nhận ra lệnh gửi lại; Lark Task chỉ nhận ra trong 5 phút, và không nhận ra lệnh sửa ([spec ghi an toàn](../archive/write-safety/write-safety-spec.md)).
 
 Đã có:
 
-- Vấn đề, các phương án và kế hoạch đo: [spec ghi an toàn](../rd/design/write-safety-spec.md), [các phương án thiết kế](../rd/design/write-safety-options.md), [kế hoạch đo Q3](../rd/design/q3-measurement-plan.md), [kế hoạch cập nhật hệ thống giả](../rd/design/simulation-update-plan.md).
-- Hệ thống thật khác hệ thống giả ở mười chỗ ([khảo sát hệ thống thật](../rd/research/target-system-gaps.md), [Lark Open API](../rd/research/lark-open-api.md)).
-- [ADR-0010](adr/adr-0010-client-data-ceiling.md): mỗi loại ứng dụng AI chỉ nhận dữ liệu tới một mức nhạy cảm, cho khớp với cổng của công ty ([khớp cổng AgentLize](../rd/design/agentlize-gateway-alignment.md)).
+- Vấn đề, các phương án và kế hoạch đo: [spec ghi an toàn](../archive/write-safety/write-safety-spec.md), [các phương án thiết kế](../archive/write-safety/write-safety-options.md), [kế hoạch đo Q3](../archive/write-safety/q3-measurement-plan.md), [kế hoạch cập nhật hệ thống giả](../archive/write-safety/simulation-update-plan.md).
+- Hệ thống thật khác hệ thống giả ở mười chỗ ([khảo sát hệ thống thật](../archive/write-safety/target-system-gaps.md), [Lark Open API](../rd/research/lark-open-api.md)).
+- [ADR-0010](adr/adr-0010-client-data-ceiling.md): mỗi loại ứng dụng AI chỉ nhận dữ liệu tới một mức nhạy cảm, cho khớp với cổng của công ty ([khớp cổng AgentLize](../archive/write-safety/agentlize-gateway-alignment.md)).
 - Hệ thống đơn nghỉ phép giả, luật chọn người duyệt theo chủ việc hay trưởng nhóm của người yêu cầu, và chuyển task bằng hai lời gọi thành viên của Lark (#164, #165, #169).
-
-Còn lại:
-
-- Đo cách "gửi một lần" và cách làm hôm nay trên các hệ thống đích khó tính (#144).
-- Ghi vào hệ thống giả bằng quyền của chính người yêu cầu (#146).
-- Chọn phương án, rồi ghi ADR-0009.
+- Đồng hồ chạy nhanh cho phép đo, để phép đo 13 giờ chạy trong vài phút (#204, PR #208).
 
 Phần OAuth của ứng dụng thử đã đạt ngày 2026-11-29 (#184): 713 phép thử đạt, 0 hỏng, gồm 7 hành trình trong Chrome thật; chi phí mô hình 0.
 Số đo và giới hạn ở [nghiên cứu cấp quyền, mục 8](../rd/research/oauth-authorization.md#8-nghiệm-thu-mốc-ứng-dụng-thử-issue-184).
@@ -117,8 +114,35 @@ Cách đăng ký đã chọn đã dựng (#186) và nghiệm thu qua Docker HTTP
 Ngày 2026-11-29, MausBot thật (bản 0.1.186 trên Windows) nối cổng Lab trong Docker: mỗi người đọc đúng quyền, người ngoài quyền nhận câu "không tìm thấy", và thu hồi một người thì lượt sau bị chặn.
 Bản để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ, nên nhiều người trên một máy vẫn là điểm chặn từ #185, ghi riêng chứ không tính là đạt.
 Kết quả ở [tương thích client, mục 9](../rd/research/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
-Việc này không đóng #146 và không thay ADR-0009.
 
-Giai đoạn đóng khi ADR-0009 được chấp nhận và số đo Q3 nằm trong [kết quả đo](../rd/evaluation/results); lúc đó gắn nhãn `write-safety`.
+Giai đoạn đóng ngày 2026-11-30, trước khi có số đo Q3 và trước khi viết ADR-0009.
+Buổi sync với mentor ngày đó chuyển chương trình sang hướng sản phẩm: một nền tảng AI cho doanh nghiệp, dùng trong Appota trước rồi bán cho công ty khác.
+Các việc còn lại (#144, #146, #203, #205, #206) đóng ở trạng thái không làm tiếp; mã của #144 vẫn còn trên nhánh `144-q3-send-once`.
+Phần mã đã dựng (hàng đợi lệnh ghi, hồ sơ đích khó tính, OAuth, đồng hồ chạy nhanh) ở lại `lab/` và dùng được cho giai đoạn sau.
 
-**Kết luận:** việc của tuần này là chạy xong phép đo Q3, vì phương án nào cũng phải chọn bằng số đo đó.
+Nhãn `write-safety` trỏ tới commit `9076f48`, commit gộp PR #208.
+Tài liệu của giai đoạn này nằm trong [archive/write-safety](../archive/write-safety).
+
+**Kết luận:** câu hỏi Q3 chưa có số đo; ai mở lại nó bắt đầu từ [spec ghi an toàn](../archive/write-safety/write-safety-spec.md) và đồng hồ chạy nhanh đã có trong `lab/`.
+
+## 4. Giai đoạn `product`: bài toán cho sản phẩm
+
+Câu hỏi: trong nền tảng AI cho doanh nghiệp, Lab giải bài toán nào, đủ nhỏ để làm sâu trong bốn tuần, đủ thật để có demo và số đo trước và sau.
+
+Mentor đặt bốn yêu cầu: bài toán cụ thể có giá trị rõ, kết quả chạy được, trực quan, và có kiểm chứng bằng số đo.
+Mảng của Lab là nối AI với phần mềm bên ngoài, có phân quyền và kiểm soát thao tác; các tiêu chí nghiệm thu của Track 01 vẫn giữ.
+
+Đã có:
+
+- [Doanh nghiệp vướng ở đâu khi đưa AI vào công việc](../rd/problem/business-pain.md): nỗi đau có số liệu mạnh nhất nằm ở chỗ AI làm việc thay người, với quyền rộng hơn người và không ai duyệt.
+- [Các nền tảng AI cho doanh nghiệp làm được gì và còn hở ở đâu](../rd/research/enterprise-ai-platforms.md): sáu trong chín năng lực đã thành tiêu chuẩn.
+- [AI làm thay người trong phần mềm khác](../rd/research/agent-action-safety.md): thị trường đã giải lớp đăng nhập, còn hở lớp cấp quyền.
+- [Chọn một bài toán](../rd/problem/problem-candidates.md): bốn ứng viên so trên cùng tám tiêu chí; đề xuất "trợ lý biết sửa dữ liệu, chia sẻ mà vẫn an toàn".
+
+Còn lại:
+
+- Hỏi mentor bốn câu ở [mục 5 của trang chọn bài toán](../rd/problem/problem-candidates.md#5-điều-cần-hỏi-mentor-trước-khi-chốt), rồi chốt bài toán.
+- Viết PRD sản phẩm cho bài toán đã chốt; PRD đó thay bộ yêu cầu SR1-SR8 làm bộ tiêu chí chung.
+- Gửi tài liệu tổng hợp cho nhóm mentor qua Lark.
+
+**Kết luận:** việc của tuần này là chốt bài toán, vì PRD, demo và phép đo của bốn tuần còn lại đều phụ thuộc vào nó.

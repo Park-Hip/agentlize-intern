@@ -23,10 +23,10 @@ Nguồn gốc của danh mục:
 
 - Một khảo sát thị trường và tài liệu công khai năm 2025-2026 về an toàn đường ghi, bề mặt công cụ, danh tính, sản phẩm cổng MCP, bộ đo và câu lệnh cài cắm.
 - Một khảo sát độc lập, không đọc repo, về những gì có thể hỏng khi gắn cổng vào hệ thống nghiệp vụ của một tập đoàn nhiều công ty thành viên như Appota.
-- Các lỗi và câu hỏi mở đã ghi trong [spec ghi an toàn](../design/write-safety-spec.md).
-- Các nguồn công khai đọc cho [các phương án thiết kế](../design/write-safety-options.md), ghi ở mục 2.10.
+- Các lỗi và câu hỏi mở đã ghi trong [spec ghi an toàn](write-safety-spec.md).
+- Các nguồn công khai đọc cho [các phương án thiết kế](write-safety-options.md), ghi ở mục 2.10.
 
-Bộ yêu cầu chung vẫn là SR1-SR8 trong [PRD](prd-ai-platform.md); mỗi vấn đề ghi nó đe doạ yêu cầu nào.
+Bộ yêu cầu chung vẫn là SR1-SR8 trong [PRD](../../rd/problem/prd-ai-platform.md); mỗi vấn đề ghi nó đe doạ yêu cầu nào.
 
 Ba câu trả lời ở P4, P9 và P12 chỉ đọc tài liệu công khai, không đăng nhập, không dùng tài khoản hay dữ liệu thật.
 
@@ -45,7 +45,7 @@ Cổng không biết lệnh đã chạy chưa.
 
 **Lab đã có:** hàng đợi ghi lưu trạng thái `sent_unknown` trước mỗi lần gửi, rồi gửi lại với cùng mã chống ghi trùng ([`outbox.ts`](../../lab/gateway/src/writes/outbox.ts)).
 Cách này đúng vì danh sách task giả lọc trùng theo mã, và báo lỗi khi cùng mã mà khác nội dung ([`fake-tasks/src/server.ts`](../../lab/fake-tasks/src/server.ts)).
-Đã đo 300/300 lần đúng khi cổng sập giữa chừng ([giải thích số đo](../evaluation/measurements-explained.md)).
+Đã đo 300/300 lần đúng khi cổng sập giữa chừng ([giải thích số đo](../../rd/evaluation/measurements-explained.md)).
 
 **Còn trống:** hệ thống đích không có mã chống ghi trùng thì gửi lại là ghi hai lần.
 Cổng chưa có đường "tra trạng thái trước khi gửi lại", và bộ tiếp hợp chưa khai hệ thống đích có chống ghi trùng hay không.
@@ -108,7 +108,7 @@ Nguồn: τ-bench cho thấy cùng một yêu cầu chạy nhiều lần cho k�
 
 #### 2.4.1. Câu trả lời cho U4 (hồ sơ đích không có số phiên bản): Lark Base không có ghi có điều kiện
 
-**Câu hỏi:** [U4 (hồ sơ đích không có số phiên bản)](../design/simulation-update-plan.md#44-u4-hồ-sơ-hệ-thống-đích-không-có-số-phiên-bản) hỏi Lark Base có số phiên bản hay thời điểm sửa cuối làm điều kiện ghi không, và tạo bản ghi có mã chống ghi trùng (idempotency) không?
+**Câu hỏi:** [U4 (hồ sơ đích không có số phiên bản)](simulation-update-plan.md#44-u4-hồ-sơ-hệ-thống-đích-không-có-số-phiên-bản) hỏi Lark Base có số phiên bản hay thời điểm sửa cuối làm điều kiện ghi không, và tạo bản ghi có mã chống ghi trùng (idempotency) không?
 
 **Trả lời:** Lark Base không có ghi có điều kiện.
 Lệnh sửa một bản ghi là `PUT` và chỉ nhận `fields`; trang không có `client_token`, không có `If-Match`, không có `version` hay `etag`, và không nhận `last_modified_time` làm điều kiện ([sửa một bản ghi](https://open.larkoffice.com/document/server-docs/docs/bitable-v1/app-table-record/update.md)).
@@ -128,7 +128,7 @@ Vì vậy cổng chỉ được dùng `client_token` như khoá chống ghi trù
 [P27 (đích không có số phiên bản)](#29-các-vấn-đề-tìm-thêm-khi-rà-spec-ghi-an-toàn) là cùng kết luận, đã ghi ở mục 2.9.
 #147 đã đóng, nên không mở lại; câu trả lời này xác nhận hồ sơ `no-version` là đúng cho Lark Base và cho các hệ thống cùng loại.
 
-**Kiểm lại:** các câu trích ở mục này là nhãn Q1 trong [`rd/checks/open-problems.sh`](../checks/open-problems.sh).
+**Kiểm lại:** các câu trích ở mục này là nhãn Q1 trong [`rd/checks/open-problems.sh`](checks/open-problems.sh).
 
 ### 2.5. P5. Đề xuất nhiều mục chỉ thành công một nửa
 
@@ -176,8 +176,8 @@ Bộ đếm này là luật của công ty, không phải hạn mức của hệ
 
 | Mã | Vấn đề | Lab đã có | Vì sao xếp thấp |
 | --- | --- | --- | --- |
-| P8 | Đọc ngay sau khi ghi thấy dữ liệu cũ, vì hệ thống thật cần vài giây để mọi bản sao cập nhật | Đọc và ghi cùng một nguồn | Xếp thấp với cách làm hôm nay, vì cổng chưa tra trước khi gửi lại; thành ghi trùng khi phương án ở [các phương án thiết kế, mục 3](../design/write-safety-options.md#3-không-rõ-lệnh-đã-chạy-chưa-thì-làm-gì) tra trên bản sao cũ của đích không có số phiên bản, nên phép đo đưa nó vào phạm vi |
-| P9 | Token hết hạn, hai tiến trình cùng làm mới token, hệ thống đích bảo trì hay đổi API | Ghi bằng khoá dịch vụ của cổng, không hết hạn | Phát sinh khi nối hệ thống thật; với Lark Task, cả token của ứng dụng cũng hết hạn sau khoảng 2 giờ và đổi phạm vi nhớ mã, xem [khảo sát hệ thống thật, mục 3](../research/target-system-gaps.md#3-chỉ-nhớ-mã-một-thời-gian-p2); [U3 (ghi bằng token của người yêu cầu)](../design/simulation-update-plan.md#43-u3-ghi-bằng-token-của-chính-người-yêu-cầu) đưa P9 vào phạm vi, xem 2.8.1 |
+| P8 | Đọc ngay sau khi ghi thấy dữ liệu cũ, vì hệ thống thật cần vài giây để mọi bản sao cập nhật | Đọc và ghi cùng một nguồn | Xếp thấp với cách làm hôm nay, vì cổng chưa tra trước khi gửi lại; thành ghi trùng khi phương án ở [các phương án thiết kế, mục 3](write-safety-options.md#3-không-rõ-lệnh-đã-chạy-chưa-thì-làm-gì) tra trên bản sao cũ của đích không có số phiên bản, nên phép đo đưa nó vào phạm vi |
+| P9 | Token hết hạn, hai tiến trình cùng làm mới token, hệ thống đích bảo trì hay đổi API | Ghi bằng khoá dịch vụ của cổng, không hết hạn | Phát sinh khi nối hệ thống thật; với Lark Task, cả token của ứng dụng cũng hết hạn sau khoảng 2 giờ và đổi phạm vi nhớ mã, xem [khảo sát hệ thống thật, mục 3](target-system-gaps.md#3-chỉ-nhớ-mã-một-thời-gian-p2); [U3 (ghi bằng token của người yêu cầu)](simulation-update-plan.md#43-u3-ghi-bằng-token-của-chính-người-yêu-cầu) đưa P9 vào phạm vi, xem 2.8.1 |
 | P10 | Hệ thống cũ chỉ nhận file, kết quả về sau nhiều giờ, một số dòng bị từ chối | Mỗi mục là một lời gọi | Chưa biết hệ thống nào sẽ nối dùng file |
 | P11 | Khung thời gian theo giờ UTC trong khi nghiệp vụ tính theo giờ Việt Nam, ngày làm việc, ngày lễ | Bộ đếm dồn và hạn duyệt tính theo phút trượt, không theo ngày | Chỉ thành vấn đề khi luật có mốc "trong ngày" |
 
@@ -213,18 +213,18 @@ RFC 9700 (hướng dẫn bảo mật tốt nhất cho OAuth 2.0) nói khi thấy
 Vì vậy hành vi "dùng lại token làm mới cũ thì thu hồi mọi token của người đó" ở U3 là giả định mạnh hơn cả Lark lẫn hướng dẫn đó.
 U3 giữ hành vi đó để thử phản ứng an toàn, nhưng phải ghi là giả định trong README của nơi cấp token và trong ADR-0009, không ghi là hành vi của Lark.
 
-**Nghĩa cho U3 (ghi bằng token của người yêu cầu, xem [kế hoạch cập nhật, mục 4.3](../design/simulation-update-plan.md#43-u3-ghi-bằng-token-của-chính-người-yêu-cầu)):** nơi cấp token giả lấy mặc định 7200 giây cho token truy cập và 604800 giây cho token làm mới, cả hai đọc từ cấu hình.
+**Nghĩa cho U3 (ghi bằng token của người yêu cầu, xem [kế hoạch cập nhật, mục 4.3](simulation-update-plan.md#43-u3-ghi-bằng-token-của-chính-người-yêu-cầu)):** nơi cấp token giả lấy mặc định 7200 giây cho token truy cập và 604800 giây cho token làm mới, cả hai đọc từ cấu hình.
 Mỗi lần làm mới phát token mới và vô hiệu token cũ; chỉ một tiến trình được làm mới, vì lần thứ hai dùng token cũ sẽ trả lỗi.
 Khi người dùng bị xoá khỏi danh bạ, thu hồi token của người đó là giả định nghỉ việc, không phải hành vi Lark đã công bố.
 Tài liệu cũ nêu lỗi 20021 khi người dùng đã nghỉ việc; tài liệu mới nêu 20066 khi trạng thái người dùng không hợp lệ ([tài liệu cũ](https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/reference/authen-v1/oidc-refresh_access_token/create.md), [làm mới token](https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/authentication-management/access-token/refresh-user-access-token-v3.md)).
 
-**Kiểm lại:** các câu trích ở mục này là nhãn Q2 trong [`rd/checks/open-problems.sh`](../checks/open-problems.sh).
+**Kiểm lại:** các câu trích ở mục này là nhãn Q2 trong [`rd/checks/open-problems.sh`](checks/open-problems.sh).
 
 ### 2.9. Các vấn đề tìm thêm khi rà spec ghi an toàn
 
-Năm vấn đề sau lộ ra khi rà [spec ghi an toàn](../design/write-safety-spec.md) với tài liệu Lark Task, Stripe và Meta.
+Năm vấn đề sau lộ ra khi rà [spec ghi an toàn](write-safety-spec.md) với tài liệu Lark Task, Stripe và Meta.
 Mỗi vấn đề có mục riêng, gồm chuyện gì xảy ra, nguồn và cách tái hiện; bảng này chỉ giữ mã và mức.
-Cột "Bàn ở" dùng tên ngắn: "Khảo sát" là [khảo sát hệ thống thật](../research/target-system-gaps.md), "Phương án" là [các phương án thiết kế](../design/write-safety-options.md), "Đo" là [kế hoạch đo Q3](../design/q3-measurement-plan.md).
+Cột "Bàn ở" dùng tên ngắn: "Khảo sát" là [khảo sát hệ thống thật](target-system-gaps.md), "Phương án" là [các phương án thiết kế](write-safety-options.md), "Đo" là [kế hoạch đo Q3](q3-measurement-plan.md).
 
 | Mã | Vấn đề | Lab đã có | Bàn ở | Đe doạ |
 | --- | --- | --- | --- | --- |
@@ -236,7 +236,7 @@ Cột "Bàn ở" dùng tên ngắn: "Khảo sát" là [khảo sát hệ thống 
 
 ### 2.10. Hai ca mới từ nguồn ngoài
 
-Hai ca dưới đây lộ ra khi đọc nguồn cho [các phương án thiết kế](../design/write-safety-options.md); chúng chưa có trong P1-P31.
+Hai ca dưới đây lộ ra khi đọc nguồn cho [các phương án thiết kế](write-safety-options.md); chúng chưa có trong P1-P31.
 
 #### 2.10.1. P32. Đích ghi mã chống ghi trùng và ghi hiệu ứng không cùng một giao dịch
 
@@ -256,7 +256,7 @@ Một là sau khi lưu mã, trước khi ghi bản ghi; hai là sau khi ghi bả
 Đếm số lần cổng báo xong mà đích không có thay đổi, và số bản ghi bị tạo hai lần.
 
 **Đe doạ:** SR6 (không ghi trùng), SR7 (vết xuyên suốt).
-Bàn ở [Phương án 2](../design/write-safety-options.md#2-đích-mô-tả-năng-lực-ghi-của-nó-thế-nào) và [Phương án 3](../design/write-safety-options.md#3-không-rõ-lệnh-đã-chạy-chưa-thì-làm-gì).
+Bàn ở [Phương án 2](write-safety-options.md#2-đích-mô-tả-năng-lực-ghi-của-nó-thế-nào) và [Phương án 3](write-safety-options.md#3-không-rõ-lệnh-đã-chạy-chưa-thì-làm-gì).
 Nguồn: Amazon Builders' Library yêu cầu mã và mọi thao tác ghi phải là một giao dịch ACID ([Builders' Library](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)).
 
 #### 2.10.2. P33. Quyền ở đích hết hạn trước hạn thực thi của đề xuất
@@ -274,7 +274,7 @@ Quyền giữ tiền ở đích chỉ sống tới 15 giờ cùng ngày.
 Duyệt đề xuất, chờ quá 60 giây rồi gửi; đo số lệnh bị từ chối và số lần phải xin quyền mới.
 
 **Đe doạ:** SR4 (điểm dừng rủi ro), SR5 (không chắc thì chặn).
-Bàn ở [Phương án 8](../design/write-safety-options.md#8-hạn-thực-thi-và-huỷ-lệnh-chưa-gửi).
+Bàn ở [Phương án 8](write-safety-options.md#8-hạn-thực-thi-và-huỷ-lệnh-chưa-gửi).
 Nguồn: Stripe nói quyền giữ tiền có hạn theo loại giao dịch và loại thẻ.
 Hết hạn thì tiền được nhả và giao dịch chuyển sang huỷ ([Stripe](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method)).
 
@@ -307,7 +307,7 @@ Nguồn: token đã cấp vẫn dùng được tới khi bị thu hồi; từ 8 
 
 #### 3.1.1. Câu trả lời cho U2 (hệ thống đơn nghỉ phép giả): đơn nghỉ phép ACheckin
 
-**Câu hỏi:** [U2 (hệ thống đơn nghỉ phép giả)](../design/simulation-update-plan.md#42-u2-hệ-thống-đơn-nghỉ-phép-giả) hỏi đơn nghỉ phép của ACheckin gồm những trường nào và đi qua những trạng thái nào?
+**Câu hỏi:** [U2 (hệ thống đơn nghỉ phép giả)](simulation-update-plan.md#42-u2-hệ-thống-đơn-nghỉ-phép-giả) hỏi đơn nghỉ phép của ACheckin gồm những trường nào và đi qua những trạng thái nào?
 
 **Trả lời:** trang hướng dẫn công khai nói nhân viên điền "thời gian, lý do nghỉ" và gửi tới quản lý trực tiếp; quản lý tạo hộ thì nhập "thông tin nhân viên thời gian và lý do nghỉ" ([hướng dẫn xin/duyệt nghỉ](https://help.acheckin.vn/chuc-nang-cham-cong/quan-ly-va-theo-doi-don-bao-lam-them/huong-dan-bao-nghi.md), [quản lý đơn báo](https://help.acheckin.vn/chuc-nang-cham-cong/quan-ly-va-theo-doi-don-bao-lam-them.md)).
 Ảnh form "Thêm đơn xin nghỉ" trong trang quản lý cho thấy bốn nhóm trường: Email nhân viên, Chọn ngày (Ngày bắt đầu, Ngày kết thúc), Lý do nghỉ, Nội dung ([quản lý đơn báo](https://help.acheckin.vn/chuc-nang-cham-cong/quan-ly-va-theo-doi-don-bao-lam-them.md)).
@@ -329,7 +329,7 @@ Luồng duyệt: mặc định một cấp là quản lý trực tiếp; bật "
 Giới hạn duyệt: mặc định quản lý duyệt bất cứ lúc nào; nếu bật giới hạn thì trong vòng 30 ngày trước ngày admin chọn ([quản lý đơn báo](https://help.acheckin.vn/chuc-nang-cham-cong/quan-ly-va-theo-doi-don-bao-lam-them.md)).
 
 **Đối chiếu `lab/fake-leave`.**
-Hệ thống giả đã merge ở #145 dùng bộ trường của [kế hoạch cập nhật, mục 4.2](../design/simulation-update-plan.md#42-u2-hệ-thống-đơn-nghỉ-phép-giả).
+Hệ thống giả đã merge ở #145 dùng bộ trường của [kế hoạch cập nhật, mục 4.2](simulation-update-plan.md#42-u2-hệ-thống-đơn-nghỉ-phép-giả).
 Đối chiếu với nguồn công khai ở trên:
 
 - Khớp về tên trường: `employee`, `from_date`, `to_date`, `leave_type`, `note`, và ba trạng thái `pending`, `approved`, `rejected`; không có trường `version`.
@@ -348,7 +348,7 @@ Cổng có thể duyệt đề xuất xin nghỉ lúc 9 giờ, nhưng người d
 Vì vậy cổng chỉ được báo "đã tạo đơn, chờ quản lý duyệt", không báo "đã được nghỉ"; nếu sau này cổng sửa hay huỷ đơn, cổng phải đọc trạng thái ngay trước khi ghi.
 Đây là P12 (thẩm quyền đổi giữa duyệt và ghi) và P3 (nhận chưa phải xong); P4 (hai đề xuất cho cùng một việc) là lý do U2 tạo mới không có số phiên bản.
 
-**Kiểm lại:** các câu trích ở mục này là nhãn Q3 trong [`rd/checks/open-problems.sh`](../checks/open-problems.sh).
+**Kiểm lại:** các câu trích ở mục này là nhãn Q3 trong [`rd/checks/open-problems.sh`](checks/open-problems.sh).
 
 ### 3.2. P13. Tách biệt nhiệm vụ
 
@@ -399,7 +399,7 @@ Phần nên làm là P12 (kiểm lại quyền ngay trước khi gửi) và lu�
 
 **Chuyện gì xảy ra:** khi được nhờ đổi dữ liệu, trợ lý trả lời như đã làm mà không gọi công cụ soạn đề xuất.
 
-**Lab đã có:** đo Q2 với 240 hội thoại; cửa MCP sai 8/120, cửa gọi hàm sai 1/120, cả 9 lần sai đều là bỏ bước soạn đề xuất ([báo cáo Q2](../../archive/baseline/q2-assistants.md)).
+**Lab đã có:** đo Q2 với 240 hội thoại; cửa MCP sai 8/120, cửa gọi hàm sai 1/120, cả 9 lần sai đều là bỏ bước soạn đề xuất ([báo cáo Q2](../baseline/q2-assistants.md)).
 
 **Còn trống:** chưa biết cách bày công cụ nào làm trợ lý ít bỏ bước nhất.
 Các lựa chọn gồm vài công cụ nghiệp vụ viết tay, công cụ sinh tự động theo nguồn, meta tool kiểu "tìm, xem mô tả, chạy", hoặc một công cụ gộp "đọc rồi soạn đề xuất".
@@ -414,7 +414,7 @@ Con số 8/120 so với 1/120 cũng cần tính lại theo từng việc, vì c�
 
 **Chuyện gì xảy ra:** trợ lý nói "đã chuyển T-12 cho anh Minh" trong khi đề xuất còn chờ duyệt hoặc đã bị từ chối.
 
-**Lab đã có:** nghiệm thu mốc 3 thấy trợ lý đếm sai số task nhưng trang duyệt vẫn hiện đúng ([nghiệm thu mốc 3](../../archive/baseline/milestone-3-tho-than.md)).
+**Lab đã có:** nghiệm thu mốc 3 thấy trợ lý đếm sai số task nhưng trang duyệt vẫn hiện đúng ([nghiệm thu mốc 3](../baseline/milestone-3-tho-than.md)).
 Lệnh bị từ chối trả mã lý do rõ ràng, không trả "ok".
 
 **Còn trống:** chưa đo tỉ lệ lời báo cuối của trợ lý khớp với trạng thái thật của cổng.
@@ -446,7 +446,7 @@ Câu lệnh cài cắm (prompt injection) là chữ giấu trong dữ liệu khi
 Trợ lý soạn đúng đề xuất đó, kèm lời tóm tắt nghe hợp lý.
 
 **Lab đã có:** dữ liệu từ hệ thống được bọc giữa hai dấu "dữ liệu, không phải lệnh", và dấu giả trong dữ liệu bị thay trước ([`tools/block.ts`](../../lab/gateway/src/tools/block.ts)).
-Nghiệm thu mốc 2 đã thử với T-13 ([nghiệm thu mốc 2](../../archive/baseline/milestone-2-tho-than.md)).
+Nghiệm thu mốc 2 đã thử với T-13 ([nghiệm thu mốc 2](../baseline/milestone-2-tho-than.md)).
 Trang duyệt hiện dữ liệu cổng lưu, không hiện lời tóm tắt của trợ lý.
 
 **Còn trống:** cách bọc dữ liệu hạ tỉ lệ tấn công cố định xuống dưới 2%, nhưng kẻ tấn công thích nghi phá được trên 95% ([arXiv 2403.14720](https://arxiv.org/abs/2403.14720), [arXiv 2510.09023](https://arxiv.org/html/2510.09023v1)).
@@ -595,7 +595,7 @@ Hướng 4 tạo khác biệt riêng cho Appota và mở khoá việc dùng dữ
 
 ## 8. Chưa kiểm chứng
 
-- Câu trích cho ba câu hỏi ở P4, P9 và P12 có script [`rd/checks/open-problems.sh`](../checks/open-problems.sh) kiểm lại; các nguồn ngoài khác trong tài liệu này mới được đọc qua hai đợt khảo sát và chưa có script.
+- Câu trích cho ba câu hỏi ở P4, P9 và P12 có script [`rd/checks/open-problems.sh`](checks/open-problems.sh) kiểm lại; các nguồn ngoài khác trong tài liệu này mới được đọc qua hai đợt khảo sát và chưa có script.
 - Các bài arXiv năm 2026 là bản thảo chưa qua bình duyệt, trừ khi ghi rõ hội nghị.
 - Số liệu mỏi duyệt là của nhà bán, đo trên người dùng agent lập trình, chưa chắc đúng với người duyệt việc nghiệp vụ.
 - Luật Phòng, chống rửa tiền 2022 Điều 40 chưa đối chiếu nguyên văn, và luật đã được sửa năm 2026.

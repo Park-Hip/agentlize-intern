@@ -80,7 +80,7 @@ Token không nằm trong tệp cấu hình chung và không trả ra qua API.
 
 Với ứng dụng giữ bí mật, MausBot gửi bí mật bằng Basic ở đầu yêu cầu đổi token.
 Với ứng dụng công khai, nó gửi mã ứng dụng trong thân yêu cầu và không có bí mật.
-Cả hai trường hợp đều gửi kèm bí mật PKCE và địa chỉ tài nguyên, đúng hợp đồng ở [kế hoạch, mục 3](../design/oauth-plan.md#3-hợp-đồng-giao-thức-tối-thiểu).
+Cả hai trường hợp đều gửi kèm bí mật PKCE và địa chỉ tài nguyên, đúng hợp đồng ở [kế hoạch, mục 3](../../archive/write-safety/oauth-plan.md#3-hợp-đồng-giao-thức-tối-thiểu).
 
 **Kết luận:** Lab đăng ký trước đúng địa chỉ `127.0.0.1:<cổng>/mcp-oauth/callback`; đó là điều kiện cần để lượt đăng nhập đầu tiên chạy được.
 
@@ -143,7 +143,7 @@ Lý do chọn đường này:
 
 - Bản cài 0.1.184 đăng nhập được bằng ứng dụng đăng ký trước, đã kiểm chạy thật.
 - Đó là thay đổi cấu hình, không phải thêm endpoint mới, nên không mở thêm bề mặt tấn công.
-- Nó hợp với mặc định hiện tại của Lab: đăng ký động vẫn tắt, và chưa công bố hỗ trợ tài liệu định danh, đúng [kế hoạch, mục 9.1](../design/oauth-plan.md#91-client-bên-ngoài-đăng-ký-thế-nào).
+- Nó hợp với mặc định hiện tại của Lab: đăng ký động vẫn tắt, và chưa công bố hỗ trợ tài liệu định danh, đúng [kế hoạch, mục 9.1](../../archive/write-safety/oauth-plan.md#91-client-bên-ngoài-đăng-ký-thế-nào).
 - Không phải triển khai CIMD hay DCR, nằm ngoài phạm vi issue này.
 
 Mức trần hợp lý cho ứng dụng này là mức thấp nhất, tức lớp dữ liệu nội bộ chung, không gồm số điện thoại hay địa chỉ nhà.

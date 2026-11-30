@@ -30,7 +30,7 @@ Người duyệt luôn là trưởng phòng của người yêu cầu, trong khi
 
 ## 2. Nguyên tắc
 
-1. **Giả lập đủ, không giống hệt.** Mỗi cập nhật chỉ thêm đúng hành vi làm lộ ra một vấn đề trong [danh mục vấn đề](../problem/open-problems.md).
+1. **Giả lập đủ, không giống hệt.** Mỗi cập nhật chỉ thêm đúng hành vi làm lộ ra một vấn đề trong [danh mục vấn đề](open-problems.md).
 2. **Hành vi có nguồn.** Mỗi hành vi giả lập trỏ về tài liệu công khai của hệ thống thật cùng loại; hành vi không có nguồn ghi rõ là giả định.
 3. **Không làm hỏng số đã đo.** Hồ sơ đích `standard` giữ nguyên, nên `q1-outbox` vẫn phải cho 300/300 và `npm run sr` vẫn xanh.
 4. **Mỗi cập nhật thêm một thứ đo được:** một cánh đo, một hồ sơ đích, hoặc một bộ đếm; không thêm tính năng cho người dùng cuối.
@@ -41,7 +41,7 @@ Người duyệt luôn là trưởng phòng của người yêu cầu, trong khi
 ## 3. Bước 0: đọc tài liệu trước khi làm
 
 Ba cập nhật dựa trên hành vi của hệ thống thật mà Lab chưa kiểm trực tiếp.
-Bước này đọc tài liệu và ghi kết quả vào [danh mục vấn đề](../problem/open-problems.md), kèm script kiểm câu trích trong `rd/checks/`.
+Bước này đọc tài liệu và ghi kết quả vào [danh mục vấn đề](open-problems.md), kèm script kiểm câu trích trong `rd/checks/`.
 
 | Câu hỏi | Nguồn cần đọc | Cập nhật phụ thuộc |
 | --- | --- | --- |
@@ -251,13 +251,13 @@ Cột "Mục" chỉ mục trong [kế hoạch đo Q3](q3-measurement-plan.md) ("
 
 ## 7. Đã trả lời và điểm còn mở
 
-Ba câu của bước 0 đã có câu trả lời công khai, ghi trong [danh mục vấn đề](../problem/open-problems.md):
+Ba câu của bước 0 đã có câu trả lời công khai, ghi trong [danh mục vấn đề](open-problems.md):
 
 | Câu hỏi | Kết luận ngắn | Chỗ ghi |
 | --- | --- | --- |
-| Lark Base có ghi có điều kiện không? | Không. Lệnh sửa chỉ ghi đè; chỉ lệnh tạo có mã chống ghi trùng. | [P4](../problem/open-problems.md#24-p4-hai-đề-xuất-cho-cùng-một-việc) |
-| Token người dùng Lark sống bao lâu và đổi mới thế nào? | Thẻ truy cập khoảng 2 giờ, token làm mới 7 ngày theo tài liệu hiện hành; token làm mới cũ mất hiệu lực ngay. | [P9](../problem/open-problems.md#281-câu-trả-lời-cho-p9-token-người-dùng-lark) |
-| Đơn nghỉ ACheckin có trường và trạng thái nào? | Thời gian, lý do nghỉ (danh mục cấu hình), nội dung; chờ duyệt, đã duyệt, từ chối, có đường thu hồi. | [P12](../problem/open-problems.md#311-câu-trả-lời-cho-u2-hệ-thống-đơn-nghỉ-phép-giả-đơn-nghỉ-phép-acheckin) |
+| Lark Base có ghi có điều kiện không? | Không. Lệnh sửa chỉ ghi đè; chỉ lệnh tạo có mã chống ghi trùng. | [P4](open-problems.md#24-p4-hai-đề-xuất-cho-cùng-một-việc) |
+| Token người dùng Lark sống bao lâu và đổi mới thế nào? | Thẻ truy cập khoảng 2 giờ, token làm mới 7 ngày theo tài liệu hiện hành; token làm mới cũ mất hiệu lực ngay. | [P9](open-problems.md#281-câu-trả-lời-cho-p9-token-người-dùng-lark) |
+| Đơn nghỉ ACheckin có trường và trạng thái nào? | Thời gian, lý do nghỉ (danh mục cấu hình), nội dung; chờ duyệt, đã duyệt, từ chối, có đường thu hồi. | [P12](open-problems.md#311-câu-trả-lời-cho-u2-hệ-thống-đơn-nghỉ-phép-giả-đơn-nghỉ-phép-acheckin) |
 
 Hệ quả cho kế hoạch:
 
@@ -270,7 +270,7 @@ Hệ quả cho kế hoạch:
 
 Điểm còn mở:
 
-- Ngưỡng 20 giây chờ ở U1 là số chọn để đo, nằm dưới mức Thổ Thần cắt lời gọi ở 60 giây ([khảo sát Thổ Thần, mục 2.1](../research/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)); kết quả phải báo kèm ngưỡng này.
+- Ngưỡng 20 giây chờ ở U1 là số chọn để đo, nằm dưới mức Thổ Thần cắt lời gọi ở 60 giây ([khảo sát Thổ Thần, mục 2.1](../../rd/research/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)); kết quả phải báo kèm ngưỡng này.
 - Chưa có nguồn công khai cho lược đồ bên trong của ACheckin (mã đơn, phòng, khoá chống ghi trùng); các trường đó là giả định của Lab, không phải của ACheckin.
 
 **Kết luận:** bước 0 không còn chặn U2, U3 và U4; U3 (ghi bằng token của người yêu cầu) còn chờ U1 #144 merge, và các khác biệt của `lab/fake-leave` được ghi lại thay vì sửa lặng lẽ.

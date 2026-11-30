@@ -37,7 +37,7 @@ Tên hồ sơ lạ, JSON hỏng hoặc khoá không có trong bảng công tắc
 
 ## Mười công tắc
 
-Cột nguồn trỏ tới [khảo sát hệ thống thật](../../rd/research/target-system-gaps.md) hoặc [tài liệu Lark Open API](../../rd/research/lark-open-api.md); "mục N" là mục trong tài liệu được link.
+Cột nguồn trỏ tới [khảo sát hệ thống thật](../../archive/write-safety/target-system-gaps.md) hoặc [tài liệu Lark Open API](../../rd/research/lark-open-api.md); "mục N" là mục trong tài liệu được link.
 Chỗ ghi "giả định" là hành vi Lab tự đặt để đo, không lấy từ nguồn ngoài.
 
 | Công tắc | Giá trị | Mặc định `standard` | Nguồn |

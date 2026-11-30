@@ -18,7 +18,7 @@ Nội dung chi tiết nằm ở ba file riêng; file này chỉ giữ phần chu
 | --- | --- | --- |
 | Quản lý và người không làm kỹ thuật | Vấn đề là gì, có thật không, Lab làm gì tiếp | File này |
 | Mentor duyệt hướng nghiên cứu | Câu hỏi, các phương án, cách đo, việc cần quyết | File này, [các phương án thiết kế](write-safety-options.md), [kế hoạch đo](q3-measurement-plan.md) |
-| Chủ hệ thống nghiệp vụ và chủ dữ liệu, ví dụ người quản trị Lark của công ty | Cổng làm gì với hệ thống của mình, cần mình khai và cho phép gì | [Khảo sát hệ thống thật](../research/target-system-gaps.md), [các phương án thiết kế, mục 2](write-safety-options.md#2-đích-mô-tả-năng-lực-ghi-của-nó-thế-nào) |
+| Chủ hệ thống nghiệp vụ và chủ dữ liệu, ví dụ người quản trị Lark của công ty | Cổng làm gì với hệ thống của mình, cần mình khai và cho phép gì | [Khảo sát hệ thống thật](target-system-gaps.md), [các phương án thiết kế, mục 2](write-safety-options.md#2-đích-mô-tả-năng-lực-ghi-của-nó-thế-nào) |
 | Kỹ sư làm cổng và bộ tiếp hợp, kể cả agent lập trình | Phương án, hệ thống giả, phép đo | [Các phương án thiết kế](write-safety-options.md), [kế hoạch đo](q3-measurement-plan.md) |
 
 **Kết luận:** người cần nắm hướng đi chỉ cần file này; người làm bắt đầu từ các phương án thiết kế.
@@ -69,7 +69,7 @@ Hệ thống đích là hệ thống nhận lệnh ghi.
   Lệnh ghi mang số phiên bản lúc soạn; nếu số đã đổi, tức có người vừa sửa, hệ thống đích từ chối để không ghi đè.
 
 Nhờ hai cơ chế này, khi không rõ kết quả, cổng cứ gửi lại với cùng mã tới khi có câu trả lời ([ADR-0007, mục 3.5](../../docs/adr/adr-0007-system-adapters-and-change-sets.md#35-hàng-đợi-lệnh-ghi-chạy-nền)).
-Trong phép đo tắt cổng ở ba thời điểm, cổng đúng 300 trên 300 lần: không lệnh nào ghi hai lần hay bị mất ([giải thích số đo](../evaluation/measurements-explained.md)).
+Trong phép đo tắt cổng ở ba thời điểm, cổng đúng 300 trên 300 lần: không lệnh nào ghi hai lần hay bị mất ([giải thích số đo](../../rd/evaluation/measurements-explained.md)).
 
 Nhưng hai hệ thống giả nhớ mọi mã mãi mãi, kiểm số phiên bản ở mọi lệnh và trả lời ngay kết quả cuối.
 [ADR-0002, mục 3](../../docs/adr/adr-0002-safe-read-and-write.md#3-quyết-định-về-ghi) đã ghi rõ: bảo đảm "tối đa một lần" chỉ đúng vì hệ đích tôn trọng mã chống ghi trùng và số phiên bản.
@@ -79,7 +79,7 @@ Nhưng hai hệ thống giả nhớ mọi mã mãi mãi, kiểm số phiên bả
 ## 2. Hệ thống thật khác hệ thống giả ở đâu
 
 Lab rà tài liệu chính thức của Lark, Stripe, Meta và Google, và tìm thấy mười chỗ khác.
-Chi tiết, lý do và bằng chứng của từng chỗ nằm ở [khảo sát hệ thống thật](../research/target-system-gaps.md).
+Chi tiết, lý do và bằng chứng của từng chỗ nằm ở [khảo sát hệ thống thật](target-system-gaps.md).
 
 | Khác biệt | Ví dụ có tài liệu | Cách làm hôm nay hỏng thế nào |
 | --- | --- | --- |
@@ -128,7 +128,7 @@ Thứ tự làm:
 1. Dựng phần mềm giả khó tính và đo hai cách mốc; việc này không phụ thuộc thiết kế.
    Phần mềm giả đã có tám hồ sơ đích (#159); phép đo hai cách mốc đang chạy (#144).
 2. Cùng lúc, đọc cách các hệ thống lớn giải từng chuyện ở mục 3.
-   Đã xong: nguồn ngoài nằm trong [các phương án thiết kế](write-safety-options.md) (#158), API Lark nằm trong [Lark Open API](../research/lark-open-api.md) (#160).
+   Đã xong: nguồn ngoài nằm trong [các phương án thiết kế](write-safety-options.md) (#158), API Lark nằm trong [Lark Open API](../../rd/research/lark-open-api.md) (#160).
 3. Chọn phương án, viết ADR-0009, sửa cổng, đo cách mới.
 4. Nối Lark Task trên một nhóm task thử, khi đủ ba điều kiện:
    - Chủ dữ liệu và mentor đồng ý bằng văn bản, theo [AGENTS.md, mục 5](../../AGENTS.md#5-data-boundary).
@@ -139,10 +139,10 @@ Thứ tự làm:
 
 ## Tài liệu liên quan
 
-- [Khảo sát hệ thống thật](../research/target-system-gaps.md)
+- [Khảo sát hệ thống thật](target-system-gaps.md)
 - [Các phương án thiết kế](write-safety-options.md)
 - [Kế hoạch đo Q3](q3-measurement-plan.md)
-- [Bảng thuật ngữ](../problem/glossary.md)
-- [Danh mục vấn đề](../problem/open-problems.md)
+- [Bảng thuật ngữ](../../rd/problem/glossary.md)
+- [Danh mục vấn đề](open-problems.md)
 - [Kế hoạch cập nhật hệ thống giả lập](simulation-update-plan.md)
-- [Spec bản thử](../../archive/baseline/mvp-spec.md)
+- [Spec bản thử](../baseline/mvp-spec.md)

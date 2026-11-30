@@ -4,7 +4,7 @@ import type { CommandStatus } from '../writes/index.js';
 
 /**
  * The one mapping from the Lab's internal statuses to the gateway's names
- * (`rd/design/agentlize-gateway-alignment.md`, section 3). A new internal
+ * (`archive/write-safety/agentlize-gateway-alignment.md`, section 3). A new internal
  * status makes the record below incomplete, so the compiler asks for its name;
  * `gateway-status-test.ts` also walks every list, so a new value cannot ship
  * unmapped.

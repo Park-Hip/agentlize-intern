@@ -12,12 +12,12 @@ Ngày: 2026-11-24. Trạng thái: đã đọc tài liệu công khai cho Lark Ta
 
 ## 1. Câu hỏi và phạm vi
 
-Bài này trả lời việc đọc API Lark của [spec ghi an toàn, mục 4](../design/write-safety-spec.md#4-kiểm-chứng-và-thứ-tự-làm), phần còn lại sau khi #142 đã trả lời Lark Base và token người dùng.
+Bài này trả lời việc đọc API Lark của [spec ghi an toàn, mục 4](../../archive/write-safety/write-safety-spec.md#4-kiểm-chứng-và-thứ-tự-làm), phần còn lại sau khi #142 đã trả lời Lark Base và token người dùng.
 Câu hỏi: với Lark Task v2 và Lark Contacts, mỗi giao diện lập trình (API) ghi bảo đảm được gì?
 Bốn thứ cần trả lời cho từng API: có mã chống ghi trùng (idempotency key) không, có số phiên bản (version) hay ghi có điều kiện (conditional write) không, có chỗ gắn dấu và tìm theo dấu không, và giới hạn tốc độ (rate limit) báo thời gian chờ thế nào.
 Bài cũng trả lời API gọi bằng khoá ứng dụng hay khoá người dùng, cần quyền (scope) nào, mã trả về nào nghĩa là "đã làm", "chưa làm" hay "không biết", và có công ty thử (test company) không.
 
-Phần Lark Base và token người dùng đã có câu trả lời ở [#142](https://github.com/Park-Hip/agentlize-intern/issues/142), nằm trong [PR #149](https://github.com/Park-Hip/agentlize-intern/pull/149), kiểm lại bằng [`rd/checks/open-problems.sh`](../checks/open-problems.sh).
+Phần Lark Base và token người dùng đã có câu trả lời ở [#142](https://github.com/Park-Hip/agentlize-intern/issues/142), nằm trong [PR #149](https://github.com/Park-Hip/agentlize-intern/pull/149), kiểm lại bằng [`archive/write-safety/checks/open-problems.sh`](../../archive/write-safety/checks/open-problems.sh).
 Bài này không chép lại hai phần đó, chỉ trỏ tới chúng trong bảng ở mục 2.
 Phần Lark Approval đã có trong bảng năng lực và không thuộc bài này.
 
@@ -40,8 +40,8 @@ Cột "Mức bảo đảm" nói điều cổng được phép tin, không nói c
 | `DELETE /task/v2/tasks/:task_guid` | Bù trừ khi tạo nhầm | Không có mã chống ghi trùng; xoá lặp trả 404; task đã xoá không khôi phục được | [Lark Task, xoá task](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/task-v2/task/delete.md) |
 | `GET /contact/v3/users/:user_id` | Nguồn danh bạ | Chỉ đọc, không ghi; không áp dụng | [Lark Contacts, đọc người](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/reference/contact-v3/user/get.md) |
 | `GET /contact/v3/departments/:department_id` | Nguồn danh bạ | Chỉ đọc, không ghi; không áp dụng | [Lark Contacts, đọc phòng ban](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/reference/contact-v3/department/get.md) |
-| Lark Base, tạo và sửa bản ghi | Nguồn dữ liệu khác | Đã trả lời ở #142; xem issue và script kiểm, không chép lại | [#142](https://github.com/Park-Hip/agentlize-intern/issues/142), [PR #149](https://github.com/Park-Hip/agentlize-intern/pull/149), [`rd/checks/open-problems.sh`](../checks/open-problems.sh) |
-| Token người dùng Lark | Cách gọi thay cho khoá ứng dụng | Đã trả lời ở #142; xem issue và script kiểm, không chép lại | [#142](https://github.com/Park-Hip/agentlize-intern/issues/142), [PR #149](https://github.com/Park-Hip/agentlize-intern/pull/149), [`rd/checks/open-problems.sh`](../checks/open-problems.sh) |
+| Lark Base, tạo và sửa bản ghi | Nguồn dữ liệu khác | Đã trả lời ở #142; xem issue và script kiểm, không chép lại | [#142](https://github.com/Park-Hip/agentlize-intern/issues/142), [PR #149](https://github.com/Park-Hip/agentlize-intern/pull/149), [`archive/write-safety/checks/open-problems.sh`](../../archive/write-safety/checks/open-problems.sh) |
+| Token người dùng Lark | Cách gọi thay cho khoá ứng dụng | Đã trả lời ở #142; xem issue và script kiểm, không chép lại | [#142](https://github.com/Park-Hip/agentlize-intern/issues/142), [PR #149](https://github.com/Park-Hip/agentlize-intern/pull/149), [`archive/write-safety/checks/open-problems.sh`](../../archive/write-safety/checks/open-problems.sh) |
 
 **Kết luận:** chỉ thao tác tạo task có một thời hạn chống ghi trùng dùng được; thao tác sửa không có gì để đích tự chặn ghi đè; Contacts không phải đích ghi.
 
@@ -84,7 +84,7 @@ Vì vậy đây là ghi đè không điều kiện: cổng đọc bản ghi, so 
 Sửa task cũng không đổi được thành viên: "Task member/reminder/tasklist data cannot be updated by this api."
 Muốn đổi người phụ trách phải dùng `add_members` và `remove_members`, mỗi lệnh giới hạn 100 lần mỗi phút.
 
-**Kết luận:** sửa task không có bảo đảm nào từ phía đích; cổng chỉ có cách đọc lại trước khi gửi và chấp nhận khe còn lại, đúng như phương án A ở [các phương án thiết kế, mục 6](../design/write-safety-options.md#6-chống-ghi-đè-khi-đích-không-có-số-phiên-bản).
+**Kết luận:** sửa task không có bảo đảm nào từ phía đích; cổng chỉ có cách đọc lại trước khi gửi và chấp nhận khe còn lại, đúng như phương án A ở [các phương án thiết kế, mục 6](../../archive/write-safety/write-safety-options.md#6-chống-ghi-đè-khi-đích-không-có-số-phiên-bản).
 
 ### 3.3. Giao task và bỏ người phụ trách
 
@@ -93,9 +93,9 @@ Thêm lại người đã có thì Lark bỏ qua: "If the member to be added is 
 Bỏ người là `POST /task/v2/tasks/:task_guid/remove_members`, không có `client_token`, nhưng bỏ người không còn trong task thì Lark bỏ qua: "if the member to be removed is not one of this task members, it will be automatically ignored."
 Nhờ hai tính chất đó, đổi người phụ trách bằng "thêm người mới rồi bỏ người cũ" gửi lại được mà không tạo thêm thành viên.
 
-Hồ sơ `lark-task` ở [kế hoạch đo, mục 3](../design/q3-measurement-plan.md#3-hệ-thống-đích-giả-khó-tính) đã mô phỏng đúng hai lời gọi này: công tắc thứ mười bật `add_members` và `remove_members`, còn PATCH có người phụ trách bị từ chối.
+Hồ sơ `lark-task` ở [kế hoạch đo, mục 3](../../archive/write-safety/q3-measurement-plan.md#3-hệ-thống-đích-giả-khó-tính) đã mô phỏng đúng hai lời gọi này: công tắc thứ mười bật `add_members` và `remove_members`, còn PATCH có người phụ trách bị từ chối.
 Nhờ vậy phép đo Q3 thấy được ca nguy hiểm của P31 (một việc nhiều lời gọi): mạng rớt giữa hai lời gọi, task còn hai người phụ trách, và cổng phải gửi lại cho tới khi chỉ còn người mới.
-P31 vẫn nằm ngoài phạm vi cho việc đổi nhiều hệ thống hay bù trừ khi lời gọi sau thất bại hẳn, theo [các phương án thiết kế, mục 12](../design/write-safety-options.md#12-ngoài-phạm-vi-và-vì-sao).
+P31 vẫn nằm ngoài phạm vi cho việc đổi nhiều hệ thống hay bù trừ khi lời gọi sau thất bại hẳn, theo [các phương án thiết kế, mục 12](../../archive/write-safety/write-safety-options.md#12-ngoài-phạm-vi-và-vì-sao).
 
 **Kết luận:** giao task trên Lark thật là hai lời gọi, không phải PATCH; cả hai lời gọi đều gửi lại an toàn, và hồ sơ `lark-task` giờ mô phỏng chúng để kết quả Q3 đúng cho cả thao tác giao việc.
 
@@ -266,7 +266,7 @@ Nếu sau này Lab ghi danh bạ, phải đọc lại tài liệu tạo và sử
 
 ## 5. Điền bản khai năng lực ở mục 2
 
-Bảng dưới ghi các ô đã đổi trong [các phương án thiết kế, mục 2](../design/write-safety-options.md#2-đích-mô-tả-năng-lực-ghi-của-nó-thế-nào).
+Bảng dưới ghi các ô đã đổi trong [các phương án thiết kế, mục 2](../../archive/write-safety/write-safety-options.md#2-đích-mô-tả-năng-lực-ghi-của-nó-thế-nào).
 Mỗi ô đổi đều có nguồn ở mục 3.
 
 | Dòng | Cột | Trước | Sau |
@@ -292,7 +292,7 @@ Không điền ba ô đó bằng suy đoán.
 
 ## 6. Công tắc hồ sơ `lark-task` ở kế hoạch đo
 
-Hồ sơ `lark-task` ở [kế hoạch đo, mục 3](../design/q3-measurement-plan.md#3-hệ-thống-đích-giả-khó-tính) đã đúng ở ba điểm: nhớ 300 giây, theo từng token, và token hết hạn.
+Hồ sơ `lark-task` ở [kế hoạch đo, mục 3](../../archive/write-safety/q3-measurement-plan.md#3-hệ-thống-đích-giả-khó-tính) đã đúng ở ba điểm: nhớ 300 giây, theo từng token, và token hết hạn.
 Một điểm phải sửa: Lark Task không trả 409 khi cùng mã còn chạy, mà trả HTTP 500 kèm mã 1470422.
 Vì vậy dòng hồ sơ phải ghi "trả 1470422 (HTTP 500) khi cùng mã còn chạy".
 
@@ -338,13 +338,13 @@ Lark Task là đích đầu tiên Lab nối, và nó tách làm hai loại thao 
 Ba ô còn "Chưa kiểm" là đọc nhất quán sau khi ghi, lịch sử ghi theo người ghi và thời gian xử lý tối đa.
 R3 đo ba ô đó trên công ty thử trước khi viết bộ tiếp hợp Lark thật.
 
-**Kết luận:** với Lark Task, phương án C ở [các phương án thiết kế, mục 3](../design/write-safety-options.md#3-không-rõ-lệnh-đã-chạy-chưa-thì-làm-gì) chỉ đứng vững nếu cổng lưu token của lần gửi đầu và biết mã task, hay gửi lại được trong 5 phút để lấy mã task; thiếu cả hai thì lệnh phải dừng ở "cần người xem".
+**Kết luận:** với Lark Task, phương án C ở [các phương án thiết kế, mục 3](../../archive/write-safety/write-safety-options.md#3-không-rõ-lệnh-đã-chạy-chưa-thì-làm-gì) chỉ đứng vững nếu cổng lưu token của lần gửi đầu và biết mã task, hay gửi lại được trong 5 phút để lấy mã task; thiếu cả hai thì lệnh phải dừng ở "cần người xem".
 
 ## Tài liệu liên quan
 
-- [Spec ghi an toàn](../design/write-safety-spec.md)
-- [Các phương án thiết kế cho việc ghi vào hệ thống thật](../design/write-safety-options.md)
-- [Kế hoạch đo Q3](../design/q3-measurement-plan.md)
-- [Hệ thống nghiệp vụ thật khác hệ thống giả ở đâu](target-system-gaps.md)
+- [Spec ghi an toàn](../../archive/write-safety/write-safety-spec.md)
+- [Các phương án thiết kế cho việc ghi vào hệ thống thật](../../archive/write-safety/write-safety-options.md)
+- [Kế hoạch đo Q3](../../archive/write-safety/q3-measurement-plan.md)
+- [Hệ thống nghiệp vụ thật khác hệ thống giả ở đâu](../../archive/write-safety/target-system-gaps.md)
 - [`rd/checks/lark-open-api.sh`](../checks/lark-open-api.sh)
-- [`rd/checks/open-problems.sh`](../checks/open-problems.sh)
+- [`archive/write-safety/checks/open-problems.sh`](../../archive/write-safety/checks/open-problems.sh)
