@@ -32,7 +32,7 @@ Bảy bước, tất cả chạy lại được:
 3. Tải năm ảnh trong `screenshots/` của manifest và xem trực tiếp.
 4. Đọc bộ tài liệu ở `docs-srd.appota.ai/tho-than`: `sitemap-pages.xml`, `llms.txt`, `llms-full.txt` (78.220 byte), và từng trang `.md`.
 5. Gửi yêu cầu JSON-RPC vào endpoint MCP của bộ tài liệu để bắt tay và liệt kê tool.
-6. Viết script `rd/checks/tho-than-platform.sh` mở lại từng nguồn và so khớp nguyên văn câu trích, gồm hàm riêng cho redirect, header, bắt tay MCP và mã nguồn.
+6. Viết script `archive/write-safety/checks/tho-than-platform.sh` mở lại từng nguồn và so khớp nguyên văn câu trích, gồm hàm riêng cho redirect, header, bắt tay MCP và mã nguồn.
 7. Tải tarball tag `v2.1.56` của LobeHub, đọc các tệp MCP client, MCP service, model runtime và chế độ duyệt; ghi đường dẫn và số dòng, không chép mã.
 
 Bảy bước trên không tạo tài khoản, không đăng nhập, không gửi dữ liệu nào vào hệ thống.
@@ -588,7 +588,7 @@ GET vào cùng đường dẫn trả 405, nên một lần kiểm bằng trình 
 Kiểm chéo tự động:
 
 ```bash
-bash rd/checks/tho-than-platform.sh
+bash archive/write-safety/checks/tho-than-platform.sh
 ```
 
 Kết quả ngày 2026-11-17: 50 PASS, 0 MISS, 0 BLOCKED, mã thoát 0.

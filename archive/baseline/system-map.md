@@ -24,8 +24,8 @@ Nó ghép các nguồn đã có, và gắn mỗi mối nối với nguồn mạn
 
 | Mức | Nghĩa | Nguồn trong repo |
 | --- | --- | --- |
-| Đã đo | Có log và ảnh, chạy lại được | [Kịch bản đo Thổ Thần](../research/tho-than-mcp-probe.md), ngày 2026-11-16; thử Thổ Thần web ngày 2026-11-17 ([khảo sát Thổ Thần, mục 2.1](../../rd/research/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)) |
-| Theo tài liệu công khai | Đọc từ mã nguồn hay tài liệu công bố, chưa chạy | [Khảo sát Thổ Thần](../../rd/research/tho-than-platform.md), [MausBot](mausbot.md) |
+| Đã đo | Có log và ảnh, chạy lại được | [Kịch bản đo Thổ Thần](../research/tho-than-mcp-probe.md), ngày 2026-11-16; thử Thổ Thần web ngày 2026-11-17 ([khảo sát Thổ Thần, mục 2.1](../../archive/write-safety/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)) |
+| Theo tài liệu công khai | Đọc từ mã nguồn hay tài liệu công bố, chưa chạy | [Khảo sát Thổ Thần](../../archive/write-safety/tho-than-platform.md), [MausBot](mausbot.md) |
 | Kế hoạch | Có trong bản nháp nội bộ hay trong spec của Lab, chưa thấy chạy | [Slide hệ sinh thái](../../docs/context/appota-ai-ecosystem.md), PRD nội bộ Skill Studio, [spec bản thử](mvp-spec.md) |
 | Chưa biết | Không nguồn nào nói | - |
 
@@ -133,11 +133,11 @@ PRD Skill Studio duyệt một Skill trước khi cả phòng dùng, và duyệt
 Lab duyệt từng lệnh ghi rủi ro, như chuyển 30 task, trên trang của cổng.
 
 Danh tính là chỗ cổng phụ thuộc vào nơi chat.
-Hôm nay cổng nhận người qua khoá riêng, vì Thổ Thần không chuyển danh tính mà cổng kiểm chứng được ([khảo sát Thổ Thần, mục 2.1](../../rd/research/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
+Hôm nay cổng nhận người qua khoá riêng, vì Thổ Thần không chuyển danh tính mà cổng kiểm chứng được ([khảo sát Thổ Thần, mục 2.1](../../archive/write-safety/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
 Về lâu dài, nơi chat nên gửi danh tính đã xác minh: token đăng nhập công ty theo chuẩn ủy quyền của MCP, hoặc token ngắn hạn do máy chủ Thổ Thần ký.
 Vì vậy phần "đổi khoá thành người" trong cổng phải là một module thay được, không rải khắp code.
 
-**Kết luận:** Lab là lớp kiểm từng lệnh ở phía hệ thống nghiệp vụ, dùng được với mọi nơi chat, đúng như [PRD của Lab, mục 2.3](../../rd/problem/prd-ai-platform.md#23-vị-trí-trong-hệ-sinh-thái-ai-của-appota) đã đặt.
+**Kết luận:** Lab là lớp kiểm từng lệnh ở phía hệ thống nghiệp vụ, dùng được với mọi nơi chat, đúng như [PRD của Lab, mục 2.3](../../archive/write-safety/prd-ai-platform.md#23-vị-trí-trong-hệ-sinh-thái-ai-của-appota) đã đặt.
 ADR về danh tính phải ghi rõ khoá riêng là cách tạm.
 
 ## 5. Chỗ các nguồn nói khác nhau
@@ -199,7 +199,7 @@ Kế hoạch tuần 2 có năm việc; ba việc nghiên cứu đã xong, còn A
 
 | Ngày | Việc | Xong khi |
 | --- | --- | --- |
-| Thứ Ba 17/11 | Gửi Kevin ba câu ở 6.1 cùng ba giới hạn của Thổ Thần; chạy V1, gồm cả lời gọi mô hình | Tin nhắn đã gửi; kết quả V1 ghi vào [khảo sát Thổ Thần](../../rd/research/tho-than-platform.md) |
+| Thứ Ba 17/11 | Gửi Kevin ba câu ở 6.1 cùng ba giới hạn của Thổ Thần; chạy V1, gồm cả lời gọi mô hình | Tin nhắn đã gửi; kết quả V1 ghi vào [khảo sát Thổ Thần](../../archive/write-safety/tho-than-platform.md) |
 | Thứ Tư 18/11 | Viết năm ADR ở [spec, mục 6](mvp-spec.md#6-kiến-trúc-tóm-tắt), mỗi ADR có mục "xem lại khi" gắn với U1-U3; chạy V5 và V6 | Có `docs/adr/adr-0001-<slug>.md` tới `adr-0005-<slug>.md` |
 | Thứ Năm 19/11 và thứ Sáu 20/11 | Mốc 1: danh bạ giả, cổng đổi khoá thành người, `find_employee` chỉ trả trường đã khai, chương trình nối stdio, vết; chạy kịch bản D (tra cứu có lọc) trong Thổ Thần | Kịch bản D có ảnh và log; phép thử SR3 (phạm vi quyền) đạt bằng một lệnh |
 | Thứ Bảy 21/11 | V3 và V7; còn thời gian thì V4; cập nhật tổng hợp phát hiện và viết báo cáo tuần | Báo cáo tuần 2 gửi vào nhóm Lark |
@@ -210,7 +210,7 @@ Khi Kevin trả lời, Lab đổi hướng theo bảng dưới:
 
 | Kevin trả lời | Lab làm |
 | --- | --- |
-| Người dùng thật ở điện thoại hay web | Mốc 2 làm qua `/mcp`; xin địa chỉ công khai; chạy V2; đo thêm cách cổng đóng vai mô hình AI ([khảo sát Thổ Thần, mục 6.3](../../rd/research/tho-than-platform.md#63-lời-gọi-model-có-danh-tính-nhưng-trong-body)) |
+| Người dùng thật ở điện thoại hay web | Mốc 2 làm qua `/mcp`; xin địa chỉ công khai; chạy V2; đo thêm cách cổng đóng vai mô hình AI ([khảo sát Thổ Thần, mục 6.3](../../archive/write-safety/tho-than-platform.md#63-lời-gọi-model-có-danh-tính-nhưng-trong-body)) |
 | Thổ Thần sẽ chuyển danh tính | Module danh tính thêm cách thứ hai; khoá riêng giữ cho MausBot và trợ lý gọi hàm |
 | Chưa trả lời | Không chờ: mốc 1 và mốc 2 có ích với mọi câu trả lời |
 

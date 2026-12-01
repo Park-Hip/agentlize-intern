@@ -204,7 +204,7 @@ Không dùng kết quả hai ứng dụng thử để thay cho kết quả MausB
 ## 7. Giới hạn
 
 - Bộ kiểm trong container chứng minh một client gọi được qua HTTPS trong cùng mạng Docker; nó không chứng minh danh tính nhân viên công ty.
-- Bản MausBot để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ; nhiều người cùng lúc cần hai máy hoặc bản nhóm, xem [tương thích client](../../../rd/research/oauth-client-compatibility.md).
+- Bản MausBot để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ; nhiều người cùng lúc cần hai máy hoặc bản nhóm, xem [tương thích client](../../../archive/write-safety/oauth-client-compatibility.md).
 - Địa chỉ `lab-gateway` chỉ có nghĩa trong mạng `testnet`; máy chủ thật cần một tên và một chứng chỉ riêng, ngoài phạm vi mục này.
 - Đây là môi trường thử có kiểm soát, không nối vào mạng hay dữ liệu của công ty.
 

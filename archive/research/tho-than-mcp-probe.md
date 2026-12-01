@@ -299,7 +299,7 @@ Request `whoami` trong chat mang bộ header sau, rút từ trường `http.head
 | `mcp-protocol-version` | `2025-11-25` |
 
 Nhóm Test connection có cùng bộ header máy chủ, nhưng không có `x-agent-id` và `x-executor-id`.
-Bốn header danh tính không do LobeHub 2.1.56 sinh ra: [khảo sát Thổ Thần, mục 6.2](../../rd/research/tho-than-platform.md#62-lời-gọi-mcp-trong-chat-không-có-danh-tính-do-lobehub-đặt) đọc mã nguồn và thấy client chỉ gửi header do người dùng cấu hình.
+Bốn header danh tính không do LobeHub 2.1.56 sinh ra: [khảo sát Thổ Thần, mục 6.2](../../archive/write-safety/tho-than-platform.md#62-lời-gọi-mcp-trong-chat-không-có-danh-tính-do-lobehub-đặt) đọc mã nguồn và thấy client chỉ gửi header do người dùng cấu hình.
 Vì vậy các header này do máy chủ Thổ Thần gắn thêm.
 
 Ba hệ quả cho P2 (danh tính) và P3 (kênh duyệt).
@@ -450,7 +450,7 @@ Cách kết luận:
 - Mọi trường giống nhau hoặc không có: cổng đóng vai mô hình lặp lại lỗi tài khoản dùng chung, dừng hướng này và ghi rõ trong ADR.
 
 **Kết luận:** kết quả còn trống vì cần một phiên tunnel và tài khoản thứ hai.
-Khi đo xong, điền bảng này và dẫn kết quả vào [khảo sát Thổ Thần, mục 6.3](../../rd/research/tho-than-platform.md#63-lời-gọi-model-có-danh-tính-nhưng-trong-body), nơi đang kết luận từ mã nguồn rằng lời gọi model có trường `user`.
+Khi đo xong, điền bảng này và dẫn kết quả vào [khảo sát Thổ Thần, mục 6.3](../../archive/write-safety/tho-than-platform.md#63-lời-gọi-model-có-danh-tính-nhưng-trong-body), nơi đang kết luận từ mã nguồn rằng lời gọi model có trường `user`.
 
 ## 6. P3 (kênh duyệt): host có hỏi trước khi ghi?
 
@@ -758,7 +758,7 @@ Riêng P2 (danh tính) cần thêm tài khoản thứ hai nếu có, để nâng
 3. Ghi phát hiện HTTP chat `fetch failed` vào P1 (giao thức và xác thực), mục 4.6.
 4. Điền bảng kết quả của năm câu hỏi và bảng tổng hợp mục 9.
 
-5. Cập nhật [khảo sát Thổ Thần](../../rd/research/tho-than-platform.md) (mục 2.1, 3.4, 3.5 và 9).
+5. Cập nhật [khảo sát Thổ Thần](../../archive/write-safety/tho-than-platform.md) (mục 2.1, 3.4, 3.5 và 9).
 
 Còn phải làm:
 
@@ -801,7 +801,7 @@ Còn phải làm:
 - Đặc tả MCP, transports: https://modelcontextprotocol.io/specification/2025-06-18/basic/transports
 - Đặc tả MCP, tools và annotations: https://modelcontextprotocol.io/specification/2025-06-18/server/tools
 - Đặc tả MCP, elicitation: https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation
-- [Khảo sát Thổ Thần](../../rd/research/tho-than-platform.md).
+- [Khảo sát Thổ Thần](../../archive/write-safety/tho-than-platform.md).
 - [Các giai đoạn của bản thử](../../docs/milestones.md).
 
 Bằng chứng đo, tất cả nằm trong `scratch/mcp-probe/` (đã git bỏ qua):

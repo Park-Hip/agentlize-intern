@@ -107,7 +107,7 @@ Discovery OpenID Connect vẫn giữ để client dùng được cả hai cách,
 
 ## 4. So sánh ba cách triển khai
 
-Bộ tiêu chí vẫn là [tám yêu cầu của PRD](../problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc).
+Bộ tiêu chí vẫn là [tám yêu cầu của PRD](prd-ai-platform.md#6-yêu-cầu-bắt-buộc).
 Các điểm trực tiếp ở đây là SR1 (danh tính và một cửa ghi), SR3 (phạm vi quyền), SR4 (điểm dừng rủi ro), SR5 (không chắc thì chặn), SR7 (vết xuyên suốt) và SR8 (dùng lại, quyền theo người).
 SR2 (luật chạy được) và SR6 (không ghi trùng) phải tiếp tục đạt bộ kiểm hồi quy.
 
@@ -160,7 +160,7 @@ Thay đổi này phải giữ trạng thái lệnh đã gửi và cách xử lý
 Kiểm nguồn công khai và các phát hiện trên phiên bản SDK đang cài:
 
 ```bash
-bash rd/checks/oauth-authorization.sh
+bash archive/write-safety/checks/oauth-authorization.sh
 ```
 
 Script kiểm mệnh đề nguồn và dấu hiệu cấu trúc mã, không kiểm tính đúng đắn của một máy chủ OAuth.
@@ -336,7 +336,7 @@ Bộ kiểm trình duyệt nằm ngoài `npm test` (nên `npm test` là 706, kh�
 ### 8.4. Độ trễ
 
 Đo 12 lần chạy trên máy Lab, mỗi lần một phiên Chrome mới kết nối Hoa rồi bấm một kịch bản đọc.
-Hai loại thời gian tách riêng, theo [cách giải thích phép đo](../evaluation/measurements-explained.md#32-hai-loại-thời-gian):
+Hai loại thời gian tách riêng, theo [cách giải thích phép đo](../../rd/evaluation/measurements-explained.md#32-hai-loại-thời-gian):
 
 | Việc | p50 | p95 | Lớn nhất | Số mẫu |
 | --- | --- | --- | --- | --- |

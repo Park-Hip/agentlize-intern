@@ -26,7 +26,7 @@ Nguồn gốc của danh mục:
 - Các lỗi và câu hỏi mở đã ghi trong [spec ghi an toàn](write-safety-spec.md).
 - Các nguồn công khai đọc cho [các phương án thiết kế](write-safety-options.md), ghi ở mục 2.10.
 
-Bộ yêu cầu chung vẫn là SR1-SR8 trong [PRD](../../rd/problem/prd-ai-platform.md); mỗi vấn đề ghi nó đe doạ yêu cầu nào.
+Bộ yêu cầu chung vẫn là SR1-SR8 trong [PRD](../../archive/write-safety/prd-ai-platform.md); mỗi vấn đề ghi nó đe doạ yêu cầu nào.
 
 Ba câu trả lời ở P4, P9 và P12 chỉ đọc tài liệu công khai, không đăng nhập, không dùng tài khoản hay dữ liệu thật.
 

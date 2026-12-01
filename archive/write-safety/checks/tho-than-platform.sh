@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kiểm chéo nguồn cho rd/research/tho-than-platform.md
+# Kiểm chéo nguồn cho archive/write-safety/tho-than-platform.md
 # Mỗi dòng kiểm một câu trích hoặc một quan sát: mở URL, bỏ thẻ HTML, gộp khoảng trắng, so khớp nguyên văn.
 # Năm hàm đặc biệt cho thứ không kiểm được bằng chuỗi trong body:
 #   check_redirect: mã HTTP và vị trí Location
@@ -7,7 +7,7 @@
 #   check_raw:      mã nguồn, so khớp nguyên văn không qua norm
 #   check_absent:   mã nguồn, phải vắng một chuỗi
 #   check_mcp:      bắt tay MCP initialize rồi tools/list bằng POST
-# Cách chạy: bash rd/checks/tho-than-platform.sh
+# Cách chạy: bash archive/write-safety/checks/tho-than-platform.sh
 # Ngày chạy đầu: 2026-11-13.
 # Bổ sung 2026-11-17: 29 câu kiểm mã nguồn LobeHub 2.1.56 (L1-L29).
 # Bổ sung 2026-11-18: 16 câu kiểm bản dựng mới, ứng dụng điện thoại và Thổ Thần Bridge (S20-S25).

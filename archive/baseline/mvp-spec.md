@@ -24,7 +24,7 @@ Chương trình đòi ba loại giá trị, và bản thử đóng góp như sau
 | Tài sản dùng lại (Reusable Asset) | Cổng kiểm soát, bộ phép thử, file luật mẫu, hướng dẫn cắm vào Thổ Thần |
 
 Cổng kiểm soát (gateway) là cửa duy nhất mà mọi lệnh đọc và ghi của AI phải đi qua.
-Mọi kết quả được chấm theo tám yêu cầu SR1-SR8 của [PRD, mục 6](../../rd/problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc):
+Mọi kết quả được chấm theo tám yêu cầu SR1-SR8 của [PRD, mục 6](../../archive/write-safety/prd-ai-platform.md#6-yêu-cầu-bắt-buộc):
 
 | Mã | Tên |
 |-|-|
@@ -188,7 +188,7 @@ Vì vậy chiều hướng "cách nào ít công hơn, rẻ hơn" mang sang đư
 | Hai cách ngang nhau, hoặc MCP chậm hơn, đắt hơn | Không nên dùng MCP khi mọi nơi gọi do cùng một nhóm viết; MCP chỉ đáng dùng khi cắm vào phần mềm của bên khác |
 
 Dù số đo ra sao, kết luận cũng ghi thêm điều đã đo trên Thổ Thần: MCP chỉ mang lời gọi, không mang an toàn.
-Trong Thổ Thần, MCP không cho cổng biết chắc ai đang hỏi, không có bước duyệt trước khi ghi, và cắt mọi lời gọi sau 60 giây ([khảo sát Thổ Thần, mục 2.1](../../rd/research/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
+Trong Thổ Thần, MCP không cho cổng biết chắc ai đang hỏi, không có bước duyệt trước khi ghi, và cắt mọi lời gọi sau 60 giây ([khảo sát Thổ Thần, mục 2.1](../../archive/write-safety/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
 
 **Kết quả đo ngày 2026-11-22.**
 Hai trợ lý chạy 160 hội thoại sạch và 80 hội thoại có lỗi, trên cùng một cổng, cùng mô hình `deepseek-flash`, cùng câu lệnh hệ thống và cùng sáu mô tả công cụ ([báo cáo Q2](q2-assistants.md)).
@@ -455,7 +455,7 @@ Giờ công được ghi ngay khi viết từng trợ lý, kèm thứ tự viế
 Trợ lý A và B dùng DeepSeek `deepseek-flash` qua API của DeepSeek, chốt ngày 2026-11-22 (#102).
 
 - Đây cũng là mô hình mặc định của Thổ Thần.
-  Cấu hình công khai của Thổ Thần ngày 2026-11-22 ghi `deepseek/deepseek-v4.1-flash` ([khảo sát Thổ Thần](../../rd/research/tho-than-platform.md)).
+  Cấu hình công khai của Thổ Thần ngày 2026-11-22 ghi `deepseek/deepseek-v4.1-flash` ([khảo sát Thổ Thần](../../archive/write-safety/tho-than-platform.md)).
   API của DeepSeek phục vụ tên `deepseek-flash` bằng chính bản DeepSeek-V4.1-Flash-1017 ([bảng giá DeepSeek](https://api-docs.deepseek.com/quick_start/pricing)).
   Vì vậy cả ba nơi gọi của Q2 dùng cùng một mô hình; chỉ khác bên chạy mô hình (Thổ Thần qua `takaai`, Lab gọi thẳng DeepSeek).
 - Lab chỉ dùng DeepSeek hoặc API miễn phí, nên Claude Haiku 5.5 không vào phép thử.
@@ -517,7 +517,7 @@ Năm con số được đếm trên mọi lần chạy của cả ba lớp; mộ
 
 ### 7.6. Sáu chỉ số
 
-Mục tiêu dưới đây lấy từ [PRD, mục 7.3](../../rd/problem/prd-ai-platform.md#73-sáu-chỉ-số-đo); mục tiêu chính thức chốt sau lần đo đầu tiên (baseline).
+Mục tiêu dưới đây lấy từ [PRD, mục 7.3](../../archive/write-safety/prd-ai-platform.md#73-sáu-chỉ-số-đo); mục tiêu chính thức chốt sau lần đo đầu tiên (baseline).
 p50 là thời gian mà một nửa số lần chạy nhanh hơn; p95 là thời gian mà 95% số lần chạy nhanh hơn.
 
 | Chỉ số | Đo gì | Số lần | Mục tiêu ban đầu |
@@ -591,7 +591,7 @@ Các bước đang giả lập, và kết luận nào bị giới hạn theo:
 
 ## Tài liệu liên quan
 
-- [PRD](../../rd/problem/prd-ai-platform.md): bài toán, người dùng, tám yêu cầu, sáu chỉ số.
+- [PRD](../../archive/write-safety/prd-ai-platform.md): bài toán, người dùng, tám yêu cầu, sáu chỉ số.
 - [Các giai đoạn của bản thử](../../docs/milestones.md): năm cách nối, thị trường, kết luận Q1 và Q2.
 - [So sánh phương án](../research/option-comparison.md): năm cách tích hợp chấm theo tám yêu cầu.
 - [Hướng dẫn chạy bản thử](../../lab/README.md).

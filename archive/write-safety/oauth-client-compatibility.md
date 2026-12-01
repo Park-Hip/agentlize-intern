@@ -295,7 +295,7 @@ Lỗi vết sau thu hồi của #200 đã được sửa trong [PR #207](https:/
 Các trích dẫn nguồn ngoài được kiểm lại bằng một lệnh:
 
 ```bash
-bash rd/checks/oauth-client-compatibility.sh
+bash archive/write-safety/checks/oauth-client-compatibility.sh
 ```
 
 Script mở từng tệp đã ghim ở tag `v0.1.184` và tag `v0.1.186`, so khớp nguyên văn sau khi bỏ thẻ và gộp khoảng trắng.

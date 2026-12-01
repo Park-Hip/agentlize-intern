@@ -262,7 +262,7 @@ Không bộ tiếp hợp nào phải sửa, nên phần "dùng lại" của SR8 
 ## Tài liệu liên quan
 
 - [Khớp bản thử của Lab với AgentLize Gateway](../../archive/write-safety/agentlize-gateway-alignment.md)
-- [PRD AI Platform, SR8](../../rd/problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc)
+- [PRD AI Platform, SR8](../../archive/write-safety/prd-ai-platform.md#6-yêu-cầu-bắt-buộc)
 - [ADR-0005, danh tính người yêu cầu](adr-0005-requester-identity.md)
 - [ADR-0007, bộ tiếp hợp và luật dạng dữ liệu](adr-0007-system-adapters-and-change-sets.md)
 - [Bảng thuật ngữ](../../rd/problem/glossary.md)

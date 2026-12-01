@@ -128,7 +128,7 @@ Thứ tự làm:
 1. Dựng phần mềm giả khó tính và đo hai cách mốc; việc này không phụ thuộc thiết kế.
    Phần mềm giả đã có tám hồ sơ đích (#159); phép đo hai cách mốc đang chạy (#144).
 2. Cùng lúc, đọc cách các hệ thống lớn giải từng chuyện ở mục 3.
-   Đã xong: nguồn ngoài nằm trong [các phương án thiết kế](write-safety-options.md) (#158), API Lark nằm trong [Lark Open API](../../rd/research/lark-open-api.md) (#160).
+   Đã xong: nguồn ngoài nằm trong [các phương án thiết kế](write-safety-options.md) (#158), API Lark nằm trong [Lark Open API](../../archive/write-safety/lark-open-api.md) (#160).
 3. Chọn phương án, viết ADR-0009, sửa cổng, đo cách mới.
 4. Nối Lark Task trên một nhóm task thử, khi đủ ba điều kiện:
    - Chủ dữ liệu và mentor đồng ý bằng văn bản, theo [AGENTS.md, mục 5](../../AGENTS.md#5-data-boundary).

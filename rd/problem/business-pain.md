@@ -54,7 +54,7 @@ Teleport hỏi 205 lãnh đạo hạ tầng: 70% nói AI có nhiều quyền hơ
 Nơi AI bị cấp quyền thừa có tỷ lệ sự cố 76%, nơi AI chỉ có đúng quyền cần cho việc có tỷ lệ 17% ([Teleport 2026](https://goteleport.com/about/newsroom/press-releases/2026-state-of-ai-in-enterprise-security-report)).
 Okta hỏi 306 giám đốc an ninh: 21% tổ chức cho agent dùng tài khoản dùng chung hoặc tài khoản dịch vụ quyền rộng ([Okta, Global CISO Insights 2026](https://okta.com/newsroom/articles/global-ciso-insights-2026)).
 
-Tài khoản dịch vụ quyền rộng chính là tình huống trong [PRD của Lab](prd-ai-platform.md): Nam không được chuyển task T-12, nhưng AI chạy bằng tài khoản sửa được mọi task nên vẫn làm thay Nam.
+Tài khoản dịch vụ quyền rộng chính là tình huống trong [PRD của Lab](../../archive/write-safety/prd-ai-platform.md): Nam không được chuyển task T-12, nhưng AI chạy bằng tài khoản sửa được mọi task nên vẫn làm thay Nam.
 
 **Kết luận:** mượn quyền qua AI không còn là giả định của Lab; khảo sát độc lập cho thấy nó phổ biến và gây sự cố.
 
@@ -96,4 +96,4 @@ Ba nỗi đau có bằng chứng mạnh nhất đều nằm ở chỗ AI bắt �
 
 Nỗi đau về ngân sách cũng mạnh, nhưng các nhà cung cấp lớn đã bắt đầu làm tính năng hạn mức chi tiêu, xem [khảo sát nền tảng AI cho doanh nghiệp](../research/enterprise-ai-platforms.md).
 
-**Kết luận:** bài toán của Lab nên chọn trong vùng "AI làm thay người trong phần mềm khác mà vẫn đúng quyền và đúng người duyệt"; so sánh các bài toán ứng viên nằm ở [chọn bài toán](problem-candidates.md).
+**Kết luận:** bài toán của Lab nên chọn trong vùng "AI làm thay người trong phần mềm khác mà vẫn đúng quyền và đúng người duyệt"; bài toán đã chọn trong vùng đó nằm ở [bài toán](problem-statement.md).

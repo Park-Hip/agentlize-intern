@@ -114,7 +114,7 @@ Với một quy trình cố định và một ứng dụng duy nhất, gọi th�
 
 Dùng chị Hoa, Nam và chị Nhung trong danh bạ và danh sách việc giả.
 Chọn `user_device`, hồ sơ có sẵn cho ứng dụng trên máy người dùng, và cấp khóa riêng cho từng vai.
-Chạy Thổ Thần với phép thử tương đương; để so quyền giữa hai nơi gọi, dùng cùng mức trần hoặc ghi rõ các chênh lệch do mức trần. [Yêu cầu của Lab](../../rd/problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc), [ADR về mức trần dữ liệu](../../docs/adr/adr-0010-client-data-ceiling.md)
+Chạy Thổ Thần với phép thử tương đương; để so quyền giữa hai nơi gọi, dùng cùng mức trần hoặc ghi rõ các chênh lệch do mức trần. [Yêu cầu của Lab](../../archive/write-safety/prd-ai-platform.md#6-yêu-cầu-bắt-buộc), [ADR về mức trần dữ liệu](../../docs/adr/adr-0010-client-data-ceiling.md)
 
 | Bước | Bằng chứng cần thu |
 | --- | --- |

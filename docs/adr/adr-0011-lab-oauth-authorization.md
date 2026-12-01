@@ -2,7 +2,7 @@
 
 Ngày: 2026-11-28. Trạng thái: đã chấp nhận.
 
-Kết quả phép thử ở [nghiên cứu cấp quyền, mục 7](../../rd/research/oauth-authorization.md#7-kết-quả-phép-thử-oidc-provider-9151).
+Kết quả phép thử ở [nghiên cứu cấp quyền, mục 7](../../archive/write-safety/oauth-authorization.md#7-kết-quả-phép-thử-oidc-provider-9151).
 
 ## Đọc nhanh
 
@@ -20,7 +20,7 @@ Ba thư viện đã được khảo sát; `oidc-provider` được chọn để 
 Phép thử nằm ngoài `lab/`, trong `scratch/oauth-probe/`, và không thay mã chạy.
 
 Phép thử trả lời câu hỏi: thư viện đã chọn có đáp ứng toàn bộ luồng cấp quyền và lưu bền tối thiểu không.
-Kết quả đầy đủ ở [nghiên cứu, mục 7](../../rd/research/oauth-authorization.md#7-kết-quả-phép-thử-oidc-provider-9151).
+Kết quả đầy đủ ở [nghiên cứu, mục 7](../../archive/write-safety/oauth-authorization.md#7-kết-quả-phép-thử-oidc-provider-9151).
 Tóm tắt: 47/47 mục kiểm đạt, gồm 6 lượt trình duyệt thật, 7 lượt đổi mã, kiểm đồng thời, kiểm sập và tìm bí mật thô trong DB, WAL và log.
 
 **Kết luận:** thư viện đáp ứng mức tối thiểu; có đủ bằng chứng để chốt thay vì tự viết giao thức.
@@ -35,7 +35,7 @@ Tóm tắt: 47/47 mục kiểm đạt, gồm 6 lượt trình duyệt thật, 7 
 | `oidc-provider` 9.15.1 | Có sẵn PKCE, resource, discovery, tương tác và thu hồi | Lab viết adapter, trang đăng nhập giả, trang đồng ý và cầu nối danh tính | **Chọn** |
 
 Phép thử cho thấy cái giá của `oidc-provider` là một adapter mã hóa và hai trang tương tác, không phải viết lại giao thức.
-Hai phát hiện cần nhớ nằm ở [nghiên cứu, mục 7.5](../../rd/research/oauth-authorization.md#75-phát-hiện-và-giới-hạn).
+Hai phát hiện cần nhớ nằm ở [nghiên cứu, mục 7.5](../../archive/write-safety/oauth-authorization.md#75-phát-hiện-và-giới-hạn).
 Thứ nhất, không ghi đè `issueRefreshToken` vì thư viện sẽ công bố `refresh_token` dù hàm luôn trả `false`.
 Thứ hai, trang đồng ý không đặt `form-action 'self'` nếu ứng dụng ở origin khác, vì Chrome hủy chuyển hướng.
 
@@ -115,7 +115,7 @@ Lần chạy cuối đạt 47/47 mục kiểm, với bằng chứng ở `.runtim
 Kiểm lại các mệnh đề nguồn:
 
 ```bash
-bash rd/checks/oauth-authorization.sh
+bash archive/write-safety/checks/oauth-authorization.sh
 ```
 
 Script có 16 mục, gồm mục mới về việc ghi đè `issueRefreshToken` làm công bố `refresh_token`.
@@ -130,7 +130,7 @@ npm test                      # 706 phép thử, gồm 9 mục nghiệm thu ở 
 npm run test:oauth-browser    # 7 hành trình trong Chrome thật
 ```
 
-Số đo và giới hạn ở [nghiên cứu cấp quyền, mục 8](../../rd/research/oauth-authorization.md#8-nghiệm-thu-mốc-ứng-dụng-thử-issue-184).
+Số đo và giới hạn ở [nghiên cứu cấp quyền, mục 8](../../archive/write-safety/oauth-authorization.md#8-nghiệm-thu-mốc-ứng-dụng-thử-issue-184).
 Bộ kiểm chứng minh hợp đồng chạy đúng trong ứng dụng thử của Lab; nó không chứng minh một client bên ngoài nối được, và không thay đổi mục 6.
 
 **Kết luận:** mỗi lời hứa của ADR có một lệnh chạy lại được; kết quả ngoài repo hoặc trong phép thử của Lab, không chứa bí mật.
@@ -150,7 +150,7 @@ Bộ kiểm chứng minh hợp đồng chạy đúng trong ứng dụng thử c�
 
 ## Tài liệu liên quan
 
-- [Nghiên cứu cấp quyền truy cập công cụ](../../rd/research/oauth-authorization.md)
+- [Nghiên cứu cấp quyền truy cập công cụ](../../archive/write-safety/oauth-authorization.md)
 - [Kế hoạch cấp quyền cho Lab](../../archive/write-safety/oauth-plan.md)
 - [ADR-0005, danh tính người yêu cầu](adr-0005-requester-identity.md)
 - [ADR-0008, đăng nhập trang xác nhận và duyệt](adr-0008-approval-page-login.md)

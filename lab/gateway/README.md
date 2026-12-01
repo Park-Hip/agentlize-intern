@@ -182,7 +182,7 @@ Tên ứng dụng và người dùng lấy từ đăng ký và từ lần cấp 
 
 ### Ứng dụng ngoài đăng ký trước
 
-Cổng nhận thêm một ứng dụng công khai cho client ngoài như MausBot, đăng ký trước và chỉ bật khi có callback khai trong biến môi trường (issue #186, [nghiên cứu](../../rd/research/oauth-client-compatibility.md)).
+Cổng nhận thêm một ứng dụng công khai cho client ngoài như MausBot, đăng ký trước và chỉ bật khi có callback khai trong biến môi trường (issue #186, [nghiên cứu](../../archive/write-safety/oauth-client-compatibility.md)).
 
 | Biến | Mặc định | Việc |
 | --- | --- | --- |

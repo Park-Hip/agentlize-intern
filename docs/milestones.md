@@ -1,6 +1,6 @@
 # Các giai đoạn của bản thử
 
-Ngày: 2026-11-30. Trạng thái: ba giai đoạn đã đóng; giai đoạn sản phẩm đang chọn bài toán.
+Ngày: 2026-12-01. Trạng thái: ba giai đoạn kỹ thuật đã đóng; giai đoạn sản phẩm đã chốt tạm bài toán và chuyển trọng tâm sang người dùng.
 
 ## Đọc nhanh
 
@@ -8,7 +8,7 @@ Ngày: 2026-11-30. Trạng thái: ba giai đoạn đã đóng; giai đoạn sả
 - Giai đoạn đầu chọn cách nối AI với hệ thống: Lab tự dựng một cổng kiểm soát mỏng đứng giữa AI và hệ thống.
 - Giai đoạn hai dựng bản thử đầu, chạy nó trong Thổ Thần và đo; các con số đó là mốc so sánh cho mọi bản sau.
 - Giai đoạn ba tìm cách ghi đúng một lần vào phần mềm thật như Lark; nó đóng sớm khi chương trình đổi hướng sang sản phẩm.
-- Giai đoạn bốn, đang làm, chọn một bài toán trong nền tảng AI cho doanh nghiệp mà Appota định bán, rồi làm sâu bài toán đó.
+- Giai đoạn bốn, đang làm, đổi trọng tâm từ kỹ thuật sang người dùng: nhân viên tự đóng gói nghiệp vụ thành bot và dám giao việc cho nó.
 - Mỗi giai đoạn đã đóng có một nhãn trong lịch sử mã, nên mở lại được đúng tài liệu và mã của lúc đó.
 
 ## Cách dùng
@@ -18,7 +18,7 @@ Ngày: 2026-11-30. Trạng thái: ba giai đoạn đã đóng; giai đoạn sả
 | [Chọn cách nối](#1-giai-đoạn-research-chọn-cách-nối) | tới 2026-11-17 | Nối AI với hệ thống của công ty bằng cách nào | `research` |
 | [Bản thử đầu và số đo mốc](#2-giai-đoạn-baseline-bản-thử-đầu-và-số-đo-mốc) | 2026-11-17 tới 2026-11-22 | Cổng tự viết có đủ an toàn khi sập giữa chừng không; nối qua chuẩn chung tiết kiệm bao nhiêu công | `baseline` |
 | [Ghi an toàn vào hệ thống thật](#3-giai-đoạn-write-safety-ghi-an-toàn-vào-hệ-thống-thật) | 2026-11-24 tới 2026-11-30 | Cổng còn ghi đúng một lần không khi hệ thống đích không hợp tác | `write-safety` |
-| [Bài toán cho sản phẩm](#4-giai-đoạn-product-bài-toán-cho-sản-phẩm) | từ 2026-11-30 | Lab giải bài toán nào trong nền tảng AI cho doanh nghiệp | chưa gắn |
+| [Bài toán cho sản phẩm](#4-giai-đoạn-product-bài-toán-cho-sản-phẩm) | từ 2026-11-30 | Nhân viên có tự đóng gói nghiệp vụ thành bot và dám giao việc cho nó không | chưa gắn |
 
 Nhãn git (tag) là tên đặt cho một commit, để quay lại đúng trạng thái repo lúc đó.
 Đọc một tài liệu như lúc giai đoạn đóng:
@@ -45,14 +45,14 @@ Câu hỏi: nối AI với các hệ thống của công ty bằng cách nào đ
 Lab bắt đầu từ một tình huống.
 Chị Hoa nhờ AI chuyển task T-12 của chị Lan sang anh Minh, và AI làm được vì chạy bằng một tài khoản sửa được mọi task.
 Nam, thực tập sinh không có quyền này, gõ đúng câu đó thì AI cũng làm, và lịch sử chỉ ghi tên tài khoản của AI.
-[PRD](../rd/problem/prd-ai-platform.md) biến vấn đề này thành tám yêu cầu SR1 tới SR8, mỗi yêu cầu có một phép thử.
+[PRD](../archive/write-safety/prd-ai-platform.md) biến vấn đề này thành tám yêu cầu SR1 tới SR8, mỗi yêu cầu có một phép thử.
 
 Kết quả:
 
 - Năm cách nối không thay thế nhau mà ghép được với nhau, và không cách nào tự biết ai đang yêu cầu hay tự chặn ghi hai lần ([so sánh phương án](../archive/research/option-comparison.md)).
 - Mười một sản phẩm trên thị trường không sản phẩm nào đạt đủ tám yêu cầu ([khảo sát thị trường](../archive/research/market-landscape.md), [bài học từ thị trường](../archive/research/market-lessons.md)).
   Mua sản phẩm nào thì Lab vẫn phải tự viết phần gộp SR3 (phạm vi quyền), SR4 (điểm dừng rủi ro) và SR6 (không ghi trùng).
-- Thổ Thần gọi được công cụ của Lab, nhưng không hỏi duyệt trước khi ghi, không cho biết chắc ai đang hỏi và cắt mọi lời gọi sau 60 giây ([khảo sát Thổ Thần, mục 2.1](../rd/research/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
+- Thổ Thần gọi được công cụ của Lab, nhưng không hỏi duyệt trước khi ghi, không cho biết chắc ai đang hỏi và cắt mọi lời gọi sau 60 giây ([khảo sát Thổ Thần, mục 2.1](../archive/write-safety/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
 
 Quyết định: [ADR-0001](adr/adr-0001-self-built-thin-gateway.md) tới [ADR-0006](adr/adr-0006-operator-console.md).
 Lab tự dựng một cổng mỏng, cắm vào Thổ Thần qua MCP trên HTTPS, nhận ra người hỏi bằng khoá riêng của từng người, và đặt trang duyệt ở cổng.
@@ -101,19 +101,19 @@ Phần mềm giả của Lab luôn nhận ra lệnh gửi lại; Lark Task chỉ
 Đã có:
 
 - Vấn đề, các phương án và kế hoạch đo: [spec ghi an toàn](../archive/write-safety/write-safety-spec.md), [các phương án thiết kế](../archive/write-safety/write-safety-options.md), [kế hoạch đo Q3](../archive/write-safety/q3-measurement-plan.md), [kế hoạch cập nhật hệ thống giả](../archive/write-safety/simulation-update-plan.md).
-- Hệ thống thật khác hệ thống giả ở mười chỗ ([khảo sát hệ thống thật](../archive/write-safety/target-system-gaps.md), [Lark Open API](../rd/research/lark-open-api.md)).
+- Hệ thống thật khác hệ thống giả ở mười chỗ ([khảo sát hệ thống thật](../archive/write-safety/target-system-gaps.md), [Lark Open API](../archive/write-safety/lark-open-api.md)).
 - [ADR-0010](adr/adr-0010-client-data-ceiling.md): mỗi loại ứng dụng AI chỉ nhận dữ liệu tới một mức nhạy cảm, cho khớp với cổng của công ty ([khớp cổng AgentLize](../archive/write-safety/agentlize-gateway-alignment.md)).
 - Hệ thống đơn nghỉ phép giả, luật chọn người duyệt theo chủ việc hay trưởng nhóm của người yêu cầu, và chuyển task bằng hai lời gọi thành viên của Lark (#164, #165, #169).
 - Đồng hồ chạy nhanh cho phép đo, để phép đo 13 giờ chạy trong vài phút (#204, PR #208).
 
 Phần OAuth của ứng dụng thử đã đạt ngày 2026-11-29 (#184): 713 phép thử đạt, 0 hỏng, gồm 7 hành trình trong Chrome thật; chi phí mô hình 0.
-Số đo và giới hạn ở [nghiên cứu cấp quyền, mục 8](../rd/research/oauth-authorization.md#8-nghiệm-thu-mốc-ứng-dụng-thử-issue-184).
+Số đo và giới hạn ở [nghiên cứu cấp quyền, mục 8](../archive/write-safety/oauth-authorization.md#8-nghiệm-thu-mốc-ứng-dụng-thử-issue-184).
 Kết quả này chỉ chứng minh phía ứng dụng thử của Lab, chưa chứng minh client bên ngoài nối được.
-Khảo sát cách client bên ngoài đăng ký (#185) đã xong, ở [tương thích client MCP bên ngoài](../rd/research/oauth-client-compatibility.md).
+Khảo sát cách client bên ngoài đăng ký (#185) đã xong, ở [tương thích client MCP bên ngoài](../archive/write-safety/oauth-client-compatibility.md).
 Cách đăng ký đã chọn đã dựng (#186) và nghiệm thu qua Docker HTTPS (#187).
 Ngày 2026-11-29, MausBot thật (bản 0.1.186 trên Windows) nối cổng Lab trong Docker: mỗi người đọc đúng quyền, người ngoài quyền nhận câu "không tìm thấy", và thu hồi một người thì lượt sau bị chặn.
 Bản để bàn chỉ giữ một lần đăng nhập cho mỗi máy chủ, nên nhiều người trên một máy vẫn là điểm chặn từ #185, ghi riêng chứ không tính là đạt.
-Kết quả ở [tương thích client, mục 9](../rd/research/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
+Kết quả ở [tương thích client, mục 9](../archive/write-safety/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187).
 
 Giai đoạn đóng ngày 2026-11-30, trước khi có số đo Q3 và trước khi viết ADR-0009.
 Buổi sync với mentor ngày đó chuyển chương trình sang hướng sản phẩm: một nền tảng AI cho doanh nghiệp, dùng trong Appota trước rồi bán cho công ty khác.
@@ -127,22 +127,39 @@ Tài liệu của giai đoạn này nằm trong [archive/write-safety](../archiv
 
 ## 4. Giai đoạn `product`: bài toán cho sản phẩm
 
-Câu hỏi: trong nền tảng AI cho doanh nghiệp, Lab giải bài toán nào, đủ nhỏ để làm sâu trong bốn tuần, đủ thật để có demo và số đo trước và sau.
+Câu hỏi ban đầu: trong nền tảng AI cho doanh nghiệp, dự án giải bài toán nào, đủ nhỏ để làm sâu trong bốn tuần, đủ thật để có demo và số đo trước và sau.
 
 Mentor đặt bốn yêu cầu: bài toán cụ thể có giá trị rõ, kết quả chạy được, trực quan, và có kiểm chứng bằng số đo.
-Mảng của Lab là nối AI với phần mềm bên ngoài, có phân quyền và kiểm soát thao tác; các tiêu chí nghiệm thu của Track 01 vẫn giữ.
+Mentor cũng nhận xét hướng đi tới lúc đó nặng về kỹ thuật, nhẹ về người dùng và sản phẩm bán được.
+
+Ngày 2026-11-30, bốn bài toán ứng viên được so trên tám tiêu chí, trong đó có "dùng lại Lab" và "khớp Track 01".
+Ngày 2026-12-01, cách tiếp cận đổi hẳn:
+
+- Trọng tâm là người dùng và giá trị kinh doanh; kỹ thuật chỉ là công cụ, và Lab lui về làm mô-đun tham khảo.
+- Mục tiêu sản phẩm là nhân viên ở mọi phòng ban tự đóng gói nghiệp vụ của mình thành bot, chia sẻ cho đồng nghiệp và giao việc thật cho bot.
+- Dự án gỡ một điểm nghẽn trên đường đó: người tạo bot tự khai báo bằng lời thường bot được làm gì, tới mức nào, ai duyệt.
+- Ví dụ demo là chăm sóc khách hàng game phát vật phẩm và bồi thường; ví dụ thứ hai là đề nghị thanh toán ở phòng tài chính, để thử cơ chế có chuyển sang lĩnh vực khác chỉ bằng lời khai không.
+- Thứ được đo đổi từ ghi trùng và độ trễ sang tỷ lệ người không làm kỹ thuật tự khai báo xong, thời gian, lỗi khai báo và mức tin tưởng.
+- Nghiệm thu Track 01 được đáp ứng bằng bằng chứng của ba giai đoạn trước, không làm thêm.
+
+Chi tiết và nguồn: [bài toán](../rd/problem/problem-statement.md).
+Bộ tám tiêu chí và bốn ứng viên cũ không còn dùng; bản cũ mở bằng `git show 51c4a61:rd/problem/problem-candidates.md`.
+Bộ yêu cầu SR1-SR8 thôi là tiêu chí chung của dự án; nó vẫn mô tả mô-đun Lab và nằm ở [PRD cũ](../archive/write-safety/prd-ai-platform.md).
+Các khảo sát thuần kỹ thuật (Thổ Thần, Lark Open API, OAuth) chuyển vào [archive/write-safety](../archive/write-safety).
 
 Đã có:
 
 - [Doanh nghiệp vướng ở đâu khi đưa AI vào công việc](../rd/problem/business-pain.md): nỗi đau có số liệu mạnh nhất nằm ở chỗ AI làm việc thay người, với quyền rộng hơn người và không ai duyệt.
 - [Các nền tảng AI cho doanh nghiệp làm được gì và còn hở ở đâu](../rd/research/enterprise-ai-platforms.md): sáu trong chín năng lực đã thành tiêu chuẩn.
 - [AI làm thay người trong phần mềm khác](../rd/research/agent-action-safety.md): thị trường đã giải lớp đăng nhập, còn hở lớp cấp quyền.
-- [Chọn một bài toán](../rd/problem/problem-candidates.md): bốn ứng viên so trên cùng tám tiêu chí; đề xuất "trợ lý biết sửa dữ liệu, chia sẻ mà vẫn an toàn".
+- [Bài toán](../rd/problem/problem-statement.md): năm điểm nghẽn khi nhân viên đóng gói nghiệp vụ thành bot, điểm dự án chọn, thị trường, hai ví dụ và cách đo.
 
 Còn lại:
 
-- Hỏi mentor bốn câu ở [mục 5 của trang chọn bài toán](../rd/problem/problem-candidates.md#5-điều-cần-hỏi-mentor-trước-khi-chốt), rồi chốt bài toán.
-- Viết PRD sản phẩm cho bài toán đã chốt; PRD đó thay bộ yêu cầu SR1-SR8 làm bộ tiêu chí chung.
-- Gửi tài liệu tổng hợp cho nhóm mentor qua Lark.
+- Hỏi mentor: nghiệm thu Track 01 bằng bằng chứng cũ có được không.
+- Tìm 5 tới 8 người không làm kỹ thuật để thử bản mẫu.
+- Viết persona và hành trình hôm nay của hai ví dụ; mổ xẻ cách các sản phẩm cho người dùng khai báo bot.
+- Viết PRD sản phẩm, dựng bản mẫu bấm thử được, thử với người dùng, rồi viết tình huống kinh doanh.
+- Gửi tài liệu tổng hợp cho nhóm mentor qua Lark, nói rõ bài toán đã đổi.
 
-**Kết luận:** việc của tuần này là chốt bài toán, vì PRD, demo và phép đo của bốn tuần còn lại đều phụ thuộc vào nó.
+**Kết luận:** việc gấp nhất là tìm người thử, vì chỉ số chính của giai đoạn này chỉ đo được với người thật.

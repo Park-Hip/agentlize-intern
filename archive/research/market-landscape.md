@@ -17,7 +17,7 @@ Bài học và kết luận rút gọn nằm ở [bài học từ thị trườn
 
 Câu hỏi hẹp: sản phẩm nào đang bán trên thị trường giải bài toán của Lab, giải đến đâu, và có thay được bản dựng của Lab không.
 
-Bài toán của Lab lấy từ [PRD, mục 6](../../rd/problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc): một agent đọc dữ liệu, kiểm quyền, đề xuất thay đổi, chỉ ghi sau khi người có quyền xác nhận, không ghi trùng khi gửi lại, và để lại một vết xuyên suốt.
+Bài toán của Lab lấy từ [PRD, mục 6](../../archive/write-safety/prd-ai-platform.md#6-yêu-cầu-bắt-buộc): một agent đọc dữ liệu, kiểm quyền, đề xuất thay đổi, chỉ ghi sau khi người có quyền xác nhận, không ghi trùng khi gửi lại, và để lại một vết xuyên suốt.
 Tám yêu cầu SR1-SR8 là thước đo, không phải danh sách tính năng.
 
 Phạm vi: chín nhóm sản phẩm; mười một sản phẩm hoặc tổ hợp được chấm trong ma trận.
@@ -76,7 +76,7 @@ Ba quan sát dẫn tới phần còn lại của bài:
 
 ## 3. Chấm theo tám yêu cầu
 
-Tám yêu cầu lấy nguyên văn từ [PRD, mục 6](../../rd/problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc).
+Tám yêu cầu lấy nguyên văn từ [PRD, mục 6](../../archive/write-safety/prd-ai-platform.md#6-yêu-cầu-bắt-buộc).
 Mỗi ô trả lời một câu: nếu chỉ dùng sản phẩm này, phép thử của yêu cầu có tự đạt không.
 
 ### 3.1. Nhóm gần đủ

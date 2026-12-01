@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Kiểm nguồn cho rd/research/lark-open-api.md (Lark Task và Lark Contacts bảo đảm gì khi ghi).
+# Kiểm nguồn cho archive/write-safety/lark-open-api.md (Lark Task và Lark Contacts bảo đảm gì khi ghi).
 # Mỗi dòng kiểm một câu trích: mở trang công khai, bỏ thẻ HTML, gộp khoảng trắng, so khớp nguyên văn.
 # check_absent dùng cho điều phải vắng mặt, ví dụ chỗ chứng minh lệnh sửa không có client_token.
 # Trang Lark trả bản tiếng Anh khi gửi Accept-Language, nên hàm check gửi header đó.
 # Không cần đăng nhập, không dùng khoá hay tài khoản thật.
 #
-# Cách chạy: bash rd/checks/lark-open-api.sh
+# Cách chạy: bash archive/write-safety/checks/lark-open-api.sh
 # Ngày chạy đầu: 2026-11-24.
 
 set -u

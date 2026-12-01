@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Recheck the public sources quoted by rd/research/oauth-client-compatibility.md.
+# Recheck the public sources quoted by archive/write-safety/oauth-client-compatibility.md.
 # Every quote is pinned to a tag of the OpenMausBot repository, so it does not drift.
 # This checks source wording, not a sign-in: the behavioural probes live in
 # scratch/oauth-client-compatibility/ (git-ignored) and need the installed build.
