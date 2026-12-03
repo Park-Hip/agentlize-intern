@@ -16,7 +16,7 @@ The current phase, the product problem:
 | Topic | Folder | Contents |
 | --- | --- | --- |
 | Problem | [rd/problem](rd/problem) | [The problem](rd/problem/problem-statement.md), [business pain](rd/problem/business-pain.md), [bảng thuật ngữ](rd/problem/glossary.md) |
-| Market | [rd/research](rd/research) | [Enterprise AI platforms](rd/research/enterprise-ai-platforms.md), [agent action safety](rd/research/agent-action-safety.md), [knowledge packaging](rd/research/knowledge-packaging.md) |
+| Market | [rd/research](rd/research) | [Enterprise AI platforms](rd/research/enterprise-ai-platforms.md), [agent action safety](rd/research/agent-action-safety.md), [knowledge packaging](rd/research/knowledge-packaging.md), [bot-building practices](rd/research/bot-building-practices.md) |
 | Design | [rd/design](rd/design) | [Packaging framework](rd/design/packaging-framework.md), [game compensation case](rd/design/game-compensation-case.md) |
 | Evaluation | [rd/evaluation](rd/evaluation) | [How the lab measurements work](rd/evaluation/measurements-explained.md), and the [results](rd/evaluation/results) of every phase |
 | Source checks | [rd/checks](rd/checks) | One script per document that re-opens the cited URLs |
