@@ -12,7 +12,7 @@ Câu hỏi của file này hẹp: khi một agent phải đọc dữ liệu nghi
 Phạm vi: kiến trúc của hệ thống thật và các tổ hợp kiến trúc rút ra từ đó.
 Ngoài phạm vi: chọn sản phẩm, chọn model, đo hiệu năng, viết ADR.
 
-Khung đo (tám yêu cầu SR1-SR8, sáu chỉ số M1-M6) nằm ở [PRD](../../rd/problem/prd-ai-platform.md).
+Khung đo (tám yêu cầu SR1-SR8, sáu chỉ số M1-M6) nằm ở [PRD](../../archive/write-safety/prd-ai-platform.md).
 File này bổ sung trục so sánh lấy từ hệ thống thật, không lấy từ suy luận.
 
 ## 1. Cách làm

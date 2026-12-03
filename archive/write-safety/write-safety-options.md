@@ -23,7 +23,7 @@ Mỗi mục dưới đây theo cùng một khuôn:
 - **Chưa biết:** điều phải trả lời trước khi chọn.
 - **Cách quyết định:** phép đo, phép thử hay nguồn đọc nào chọn giữa các phương án.
 
-Tiêu chí chọn là bộ yêu cầu chung SR1-SR8 trong [PRD](../../rd/problem/prd-ai-platform.md), đo bằng các bộ đếm ở [kế hoạch đo, mục 4.2](q3-measurement-plan.md#42-bộ-đếm-và-ngưỡng).
+Tiêu chí chọn là bộ yêu cầu chung SR1-SR8 trong [PRD](../../archive/write-safety/prd-ai-platform.md), đo bằng các bộ đếm ở [kế hoạch đo, mục 4.2](q3-measurement-plan.md#42-bộ-đếm-và-ngưỡng).
 Khi hai phương án ngang nhau về an toàn, chọn phương án ít lệnh phải dừng chờ người hơn, rồi tới phương án đơn giản hơn.
 ADR-0009 chỉ được viết sau khi mọi mục có lựa chọn kèm bằng chứng.
 
@@ -165,7 +165,7 @@ Các loại câu trả lời sau có luật riêng, đọc từ bảng mã trả
 - **Lỗi trùng đã khai, như 60012 của Lark Approval:** coi là đã ghi.
 - **Mã không có trong bảng:** cần người xem.
 
-Phương án này giữ ghi chú của SR6 (không ghi trùng) trong [PRD](../../rd/problem/prd-ai-platform.md): bảo đảm "tối đa một lần", không phải "đúng một lần".
+Phương án này giữ ghi chú của SR6 (không ghi trùng) trong [PRD](../../archive/write-safety/prd-ai-platform.md): bảo đảm "tối đa một lần", không phải "đúng một lần".
 Khi phải chọn giữa ghi trùng và dừng chờ người, cổng dừng.
 
 **Ví dụ:** lệnh tạo task trên Lark Task bị mất câu trả lời.
@@ -543,7 +543,7 @@ Nguồn ngoài giữ A: không chuẩn nào chống trùng hai lần gửi khác
 
 Các phương án trên dựa vào tài liệu của Lark, Stripe, Meta, mã của Lab và các nguồn công khai dưới đây.
 Kết quả đọc đã ghi vào mục 2 tới 10; mỗi câu trích có kiểm chứng trong `rd/checks/write-safety-options.sh`.
-Bảng dưới liệt kê nguồn công khai đã đọc; dòng Lark Task được trả lời ở [Lark Open API](../../rd/research/lark-open-api.md).
+Bảng dưới liệt kê nguồn công khai đã đọc; dòng Lark Task được trả lời ở [Lark Open API](../../archive/write-safety/lark-open-api.md).
 
 | Mục | Câu hỏi khi đọc | Nguồn cần đọc |
 | --- | --- | --- |

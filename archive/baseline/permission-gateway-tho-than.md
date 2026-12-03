@@ -22,7 +22,7 @@ Ba việc phải cùng đúng ở một cổng:
 - **Duyệt đúng nội dung:** người duyệt thấy chính xác thứ sẽ được ghi, AI không tự bấm duyệt được.
 - **Không ghi trùng (idempotency):** gửi lại cùng một lệnh thì hệ thống không làm thêm lần nữa.
 
-**Kết luận:** Lab đo thành công bằng tám yêu cầu SR1-SR8, viết trong [PRD](../../rd/problem/prd-ai-platform.md).
+**Kết luận:** Lab đo thành công bằng tám yêu cầu SR1-SR8, viết trong [PRD](../../archive/write-safety/prd-ai-platform.md).
 Ba việc trên ứng với SR3 (phạm vi quyền), SR4 (điểm dừng rủi ro) và SR6 (không ghi trùng).
 
 ## 2. Năm lời nhờ, năm kết quả
@@ -137,7 +137,7 @@ Lab đã cắm thử một MCP server vào Thổ Thần desktop và web (ngày 2
 | Khoá do người thêm skill đặt, chưa biết có riêng từng người | Chưa rõ | Cổng cấp khoá theo từng người; cần anh Kevin xác nhận |
 | Trợ lý gọi người dùng bằng tên tài khoản Thổ Thần, không theo người mang khoá | Thấy ngày 2026-11-18 | Cổng quyết định theo khoá, nên dữ liệu vẫn đúng; tên trong câu chào lệch với người trong vết khi một tài khoản dùng khoá của người khác |
 
-Chi tiết và nguồn ở [khảo sát Thổ Thần](../../rd/research/tho-than-platform.md).
+Chi tiết và nguồn ở [khảo sát Thổ Thần](../../archive/write-safety/tho-than-platform.md).
 
 **Kết luận:** Thổ Thần là nơi gọi tốt, nhưng không phải lớp bảo vệ; cổng phải tự kiểm danh tính và tự chặn ghi.
 

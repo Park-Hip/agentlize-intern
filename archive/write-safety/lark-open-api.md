@@ -346,5 +346,5 @@ R3 đo ba ô đó trên công ty thử trước khi viết bộ tiếp hợp Lar
 - [Các phương án thiết kế cho việc ghi vào hệ thống thật](../../archive/write-safety/write-safety-options.md)
 - [Kế hoạch đo Q3](../../archive/write-safety/q3-measurement-plan.md)
 - [Hệ thống nghiệp vụ thật khác hệ thống giả ở đâu](../../archive/write-safety/target-system-gaps.md)
-- [`rd/checks/lark-open-api.sh`](../checks/lark-open-api.sh)
+- [`archive/write-safety/checks/lark-open-api.sh`](checks/lark-open-api.sh)
 - [`archive/write-safety/checks/open-problems.sh`](../../archive/write-safety/checks/open-problems.sh)

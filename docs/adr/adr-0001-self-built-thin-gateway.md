@@ -14,17 +14,17 @@ Quyết định 1 trong [spec bản thử, mục 6](../../archive/baseline/mvp-s
 
 ## 1. Bối cảnh
 
-Bài toán và tám yêu cầu SR1-SR8 nằm ở [PRD, mục 6](../../rd/problem/prd-ai-platform.md#6-yêu-cầu-bắt-buộc).
+Bài toán và tám yêu cầu SR1-SR8 nằm ở [PRD, mục 6](../../archive/write-safety/prd-ai-platform.md#6-yêu-cầu-bắt-buộc).
 Ba việc khó nhất phải xảy ra trên cùng một lần ghi: SR3 (phạm vi quyền), SR4 (điểm dừng rủi ro) và SR6 (không ghi trùng).
 
 Bằng chứng đã có:
 
 - Mười một sản phẩm chấm theo tám yêu cầu, không sản phẩm nào đạt đủ; mỗi mảnh khó chỉ một sản phẩm làm, và không ai chống ghi trùng ở hệ đích ([bài học từ thị trường](../../archive/research/market-lessons.md)).
 - Preloop là mã nguồn mở nhưng thiếu đúng SR1 (danh tính) và SR6, nên dựng trên nó vẫn phải viết lại phần lõi ([khảo sát thị trường, mục 6.2](../../archive/research/market-landscape.md#62-sản-phẩm-có-giải-bài-toán-của-lab-không)).
-- Thổ Thần không hỏi duyệt trước khi ghi và cắt lời gọi sau 60 giây ([khảo sát Thổ Thần, mục 2.1](../../rd/research/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
+- Thổ Thần không hỏi duyệt trước khi ghi và cắt lời gọi sau 60 giây ([khảo sát Thổ Thần, mục 2.1](../../archive/write-safety/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
 - Thổ Thần chưa cho Lab một danh tính người dùng kiểm chứng được.
   Nối trên máy (stdio), server chỉ thấy tên ứng dụng, không thấy tài khoản.
-  Nối qua địa chỉ HTTPS công khai, máy chủ Thổ Thần gắn thêm header `x-user-id` và `x-user-email`, nhưng mới đo một tài khoản, và ai có khoá gọi thẳng địa chỉ của server cũng tự đặt được `x-user-id` ([khảo sát Thổ Thần, mục 2.1](../../rd/research/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả), [khảo sát Thổ Thần, mục 3.6](../../rd/research/tho-than-platform.md#36-phép-đo-https-công-khai-2026-11-17)).
+  Nối qua địa chỉ HTTPS công khai, máy chủ Thổ Thần gắn thêm header `x-user-id` và `x-user-email`, nhưng mới đo một tài khoản, và ai có khoá gọi thẳng địa chỉ của server cũng tự đặt được `x-user-id` ([khảo sát Thổ Thần, mục 2.1](../../archive/write-safety/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả), [khảo sát Thổ Thần, mục 3.6](../../archive/write-safety/tho-than-platform.md#36-phép-đo-https-công-khai-2026-11-17)).
 
 Mục tiêu của Lab là bằng chứng chạy lại được và số đo so sánh, không phải đưa vào vận hành.
 
@@ -69,7 +69,7 @@ Lab tự dựng một cổng kiểm soát mỏng, theo [spec bản thử](../../
 | --- | --- |
 | Q1 cho thấy phần chạy tiếp tự viết sót, trùng hoặc quá rối | Viết ADR mới cho công cụ chạy quy trình ([Q1](../../archive/baseline/mvp-spec.md#21-q1-lệnh-ghi-hàng-loạt-có-cần-workflow-engine-không)) |
 | Một sản phẩm công bố đủ che trường theo người, duyệt khoá nội dung và chống ghi trùng | Chạy tám phép thử của Lab vào sản phẩm đó với dữ liệu giả |
-| Thổ Thần thêm bước duyệt, hoặc header danh tính qua HTTPS vượt qua H9 (ghi đè `x-user-id`) và H10 (phiên tách theo người dùng) ([khảo sát Thổ Thần, mục 9](../../rd/research/tho-than-platform.md#9-câu-hỏi-mở-và-giả-thuyết-kiểm-được)) | Dùng header làm lớp kiểm thứ hai hoặc bỏ phần tương ứng của cổng; giữ phép thử |
+| Thổ Thần thêm bước duyệt, hoặc header danh tính qua HTTPS vượt qua H9 (ghi đè `x-user-id`) và H10 (phiên tách theo người dùng) ([khảo sát Thổ Thần, mục 9](../../archive/write-safety/tho-than-platform.md#9-câu-hỏi-mở-và-giả-thuyết-kiểm-được)) | Dùng header làm lớp kiểm thứ hai hoặc bỏ phần tương ứng của cổng; giữ phép thử |
 | Mục tiêu đổi từ nghiên cứu sang vận hành | Chạy thử sản phẩm theo [bài học từ thị trường, mục 5.3](../../archive/research/market-lessons.md#53-khi-nào-xem-lại-quyết-định-này) |
 
 **Kết luận:** quyết định đúng cho giai đoạn nghiên cứu, và có tín hiệu rõ để xem lại.

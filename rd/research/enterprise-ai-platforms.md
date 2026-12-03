@@ -8,7 +8,7 @@ Ngày: 2026-11-30. Trạng thái: khảo sát 17 nền tảng, đã đọc tài 
 - Những thứ đó nay đã thành tiêu chuẩn: hãng nào cũng có, nên làm lại không tạo khác biệt.
 - Ngân sách AI theo nhóm vừa được ChatGPT và Claude bản doanh nghiệp đưa vào trong năm 2026.
 - Chỗ còn hở rõ nhất là khi trợ lý do nhân viên tạo được chia sẻ và được phép sửa dữ liệu trong phần mềm khác: chạy bằng quyền của ai, ai duyệt, và có làm hai lần không.
-- Bước tiếp theo là so các bài toán ứng viên trên cùng một bộ tiêu chí ở [chọn bài toán](../problem/problem-candidates.md).
+- Bài toán dự án đã chọn nằm ở [bài toán](../problem/problem-statement.md).
 
 ## 1. Bốn nhóm sản phẩm
 
@@ -22,7 +22,7 @@ Khảo sát chia các sản phẩm năm 2026 thành bốn nhóm:
 | Nền tảng của hãng làm mô hình | ChatGPT Enterprise, Claude Enterprise, Writer | Mô hình riêng, thêm quản trị doanh nghiệp |
 | Lớp tìm kiếm và quản trị | Glean, Credal, StackAI, Notion AI | Mạnh ở tìm tài liệu theo quyền và quản lý agent |
 
-Thổ Thần, ứng dụng hội thoại Lab dùng để nghiệm thu, thuộc nhóm đầu, xem [khảo sát Thổ Thần](tho-than-platform.md).
+Thổ Thần, ứng dụng hội thoại Lab dùng để nghiệm thu, thuộc nhóm đầu, xem [khảo sát Thổ Thần](../../archive/write-safety/tho-than-platform.md).
 
 **Kết luận:** sản phẩm của Appota cạnh tranh trực tiếp với nhóm đầu, và gián tiếp với ba nhóm còn lại.
 
@@ -86,7 +86,7 @@ Duyệt nội dung skill không nói được skill đó, khi Nam chạy, sẽ �
 - Chi phí AI xuyên nhiều nhà cung cấp: hạn mức hiện chỉ có trong từng sản phẩm, chưa gộp được giữa nhiều hãng.
 - Ghi công người tạo trợ lý hay skill: chưa hãng nào có.
 
-**Kết luận:** ba chỗ hở này có thật nhưng hoặc đã có người dẫn đầu, hoặc thiếu bằng chứng nỗi đau; xếp hạng chi tiết ở [chọn bài toán](../problem/problem-candidates.md).
+**Kết luận:** ba chỗ hở này có thật nhưng hoặc đã có người dẫn đầu, hoặc thiếu bằng chứng nỗi đau; bài toán dự án chọn nằm ở [bài toán](../problem/problem-statement.md).
 
 ## 4. Nguồn
 

@@ -16,7 +16,7 @@ Quyết định 5 trong [spec bản thử, mục 6](../../archive/baseline/mvp-s
 
 - Chương trình đo `archive/research/mcp-probe` viết bằng TypeScript, dùng SDK MCP chính thức `@modelcontextprotocol/sdk` 1.32.2 và máy chủ HTTP có sẵn của Node; giới hạn 60 giây của Thổ Thần đã được đo trên đúng bộ này.
 - Máy của Lab chạy Node 22.21.
-- Cổng giữ dữ liệu trong SQLite ([hướng dẫn cổng](../../lab/gateway/README.md)), hai hệ thống giả tách thành dịch vụ riêng ([spec, mục 6](../../archive/baseline/mvp-spec.md#6-kiến-trúc-tóm-tắt)), và một bộ luật quyền theo ma trận của [PRD, mục 3.2](../../rd/problem/prd-ai-platform.md#32-ai-được-làm-gì).
+- Cổng giữ dữ liệu trong SQLite ([hướng dẫn cổng](../../lab/gateway/README.md)), hai hệ thống giả tách thành dịch vụ riêng ([spec, mục 6](../../archive/baseline/mvp-spec.md#6-kiến-trúc-tóm-tắt)), và một bộ luật quyền theo ma trận của [PRD, mục 3.2](../../archive/write-safety/prd-ai-platform.md#32-ai-được-làm-gì).
 - Phép đo HTTPS ngày 2026-11-17 cho thấy cổng có thể phải chạy ở một máy chủ chung; ADR về nơi chạy và cách nối sẽ chốt sau khi đo xong lời gọi trong chat.
 
 **Kết luận:** dùng lại đúng bộ công cụ đã đo trên Thổ Thần là cách ít rủi ro nhất.

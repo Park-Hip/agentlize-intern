@@ -6,63 +6,65 @@ Guidance for agents working in this repository.
 
 R&D repository for **AgentLize Next Gen AI 2026** (Appota Group), an 8 week internship program starting 09/11/2026.
 
-- **Product goal.** Since the 2026-11-30 mentor sync, the program serves one product: an enterprise AI platform sold as B2B SaaS, used inside Appota first and then sold to other companies.
-  The platform gives each company its own workspace, many AI models in one place, company knowledge by permission, employee-made Skills that colleagues reuse, Agents that combine Skills, connectors to outside software, and a central AI budget.
-- **This repo's part.** One deep problem inside that platform, in the area of connecting AI to outside software with permission and action control.
-  That area is **Track 01 - AI Platform & MCP** of the program, so its acceptance criteria still apply.
-- **Central question of the current phase.** Which single problem in that area does the Lab solve, small enough to finish in the remaining weeks and real enough to show a demo with before and after numbers?
-- **Reusable asset.** The **AI Operations Connector Lab** in `lab/`: a control gateway that checks the requester's permission on every read and write, routes risky writes to the right approver and writes each change once, tested on simulated systems.
+- **Product goal.** The program serves one product: an enterprise AI platform sold as B2B SaaS, used inside Appota first and then sold to other companies.
+  Its aim is that employees in any department package their own work into bots, share them with colleagues, and hand real work to them.
+- **The approach changed on 2026-12-01.** The project now starts from users and business value.
+  Technology is a tool, not the subject: no new R&D on write safety, idempotency or OAuth unless a user question needs it.
+- **This repo's problem.** A non-technical employee says in plain words what a shared bot may do, up to what limit, and who approves, so colleagues dare to hand it real work.
+  The full statement, the market and the measures are in `rd/problem/problem-statement.md`.
+- **Central question of the current phase.** Can non-technical employees package a multi-step job into a bot, share it, and trust it with real work; what stops them, and what must the product do about it?
+- **The Lab is secondary.** `lab/` holds the control gateway built in the earlier phases.
+  It is a frozen reference module, used only when a demo must show that a declaration is really enforced.
 
 Business value comes first in every document: who is stuck, why it matters, what changes for them, and how that is measured.
-The technology serves that story; it is never the story.
 
-The authoritative program source is `docs/program/Appota_AgentLize_Next_Gen_AI_RnD_8_Tuan_2026_Cap_Nhat.txt`, the program document as plain text.
-Read it for the full acceptance criteria, the R&D framework and the week by week plan.
+The authoritative program source is `docs/program/Appota_AgentLize_Next_Gen_AI_RnD_8_Tuan_2026_Cap_Nhat.txt`: acceptance criteria, R&D framework and week by week plan.
 
 ## 2. Current state
 
-The work runs in phases; `docs/milestones.md` records what each phase asked, what it concluded, its git tag and its evidence, so start there.
-The current phase is `product`: the problem is not chosen yet.
-The candidates, the shared criteria and the recommendation are in `rd/problem/problem-candidates.md`; the evidence behind them is in `rd/problem/business-pain.md`, `rd/research/enterprise-ai-platforms.md` and `rd/research/agent-action-safety.md`.
-Once the problem is chosen, a product PRD replaces `rd/problem/prd-ai-platform.md` as the shared set of requirements; until then SR1-SR8 there still govern `lab/`.
+`docs/milestones.md` records each phase: what it asked, what it concluded, its git tag and its evidence, so start there.
+The current phase is `product`: the problem is chosen tentatively and needs real users to confirm it.
+The problem, the five bottlenecks, the market, the two simulated examples and the measures are in `rd/problem/problem-statement.md`.
+The evidence behind it is in `rd/problem/business-pain.md`, `rd/research/enterprise-ai-platforms.md` and `rd/research/agent-action-safety.md`.
 
-The `lab/` prototype passed milestones 1-3 in Thổ Thần desktop and an OAuth journey with MausBot; `lab/README.md` lists its packages and what each one does.
-The Thổ Thần host facts are in section 2.1 of `rd/research/tho-than-platform.md`; Thổ Thần web cannot enable a custom skill yet (#65), so acceptance runs in the desktop app only.
-The write-safety phase closed on 2026-11-30 without its measurement and without ADR-0009; its documents are in `archive/write-safety/`.
+The examples are simulated: game customer support granting items and compensation (the demo story), and a payment request in finance (the test that the mechanism moves to another domain by declaration only).
+Overlap with existing products in the example is fine; the contribution is the plain-language declaration and its enforcement, not the bot itself.
 
-Stack and architecture are recorded in ADR-0001 to ADR-0011 in `docs/adr/` (ADR-0009 was never written), and the lab implements all of them.
-Read the ADRs that touch an area before changing its business logic.
+The three technical phases are closed and tagged (`research`, `baseline`, `write-safety`); their documents, including the old PRD with SR1-SR8 and the Thổ Thần, Lark and OAuth studies, are in `archive/`.
+The lab passed milestones 1-3 in Thổ Thần desktop and an OAuth journey with MausBot; ADR-0001 to ADR-0011 in `docs/adr/` record its stack (ADR-0009 was never written).
+Read the ADRs that touch an area before changing the lab.
 
-The company ecosystem is recorded in `docs/context/appota-ai-ecosystem.md` (AgentLize control plane, Thổ Thần AI execution plane, Kdata infrastructure, business data owners).
-It is context for where the work lands, not a decision on stack or architecture, and it needs Kevin to confirm it.
+`docs/context/appota-ai-ecosystem.md` describes where the work lands in the company; it is context, not a decision, and it needs Kevin to confirm it.
 
 ## 3. Way of working
 
-- **Customer and problem first.** Start from a named user who is stuck, the evidence that the problem is real, and what the market already solves; only then design.
-- **One problem, deep.** Pick one important problem in the platform and solve it for real, rather than covering many directions thinly.
-- **Prototype first, in the real host.** Build the smallest thing that runs inside a real AI client (Thổ Thần, MausBot), then measure it.
-- **Evidence before claims.** A baseline and a test suite exist before any claim of success; show results as before and after numbers.
+- **Users and business first.** Start from a named user who is stuck, what they do today, the evidence that it hurts, and what the market already solves; only then design.
+- **One problem, deep.** Solve one important problem for real rather than covering many directions thinly.
+- **Prototype the experience, test with real people.** Build the smallest thing a non-technical person can click through, then watch 5 to 8 of them use it.
+  Simulated data is fine; simulated users are not.
+- **Measure user outcomes.** A baseline (how people do it today) exists before any claim; report task success, time, mistakes and trust as before and after numbers.
 - **Make it visible.** Every result has a demo a non-technical reader understands: an interface, a diagram, a video or a side by side comparison.
-- **Research on demand.** Read an outside system only to answer a question the work raises, with a time box, and record what was learned in the document it changes.
-- **Package at the end.** Docs, test suite, demo, follow up backlog, and what it takes to sell the result to another company.
-- No comments in code
+- **Research on demand.** Read an outside product or system only to answer a question the work raises, with a time box, and record the answer in the document it changes.
+- **Technology only when asked.** Touch `lab/` only when a user-facing question needs it, and say which question.
+- **Package at the end.** Docs, demo, user test results, business case, follow up backlog, and what it takes to sell the result to another company.
+- No comments in code.
 
 ## 4. Definition of done
 
-For the chosen problem:
+For the problem:
 
-- The problem names its users, the evidence that it hurts, and what existing products already solve.
-- A demo runs in a real AI client and shows the same scenarios with and without the Lab's solution.
-- The result is measured against a baseline, with its limits and failures stated, and a note on how it would be packaged for another company.
+- The problem names its users, what they do today, the evidence that it hurts, and what existing products already solve.
+- A prototype that non-technical people can use shows the same scenarios the old way and the new way.
+- At least 5 non-technical people tried it; task success, time, declaration mistakes and trust are reported with their limits.
+- The same mechanism is shown in a second domain by changing only the declaration.
+- A business case states who buys, who uses, how value is measured, and how it would be sold to another company.
 
-For Track 01, which still applies:
+For Track 01, which the program still lists:
 
-- A comparison of at least three architectural models exists before the approach is chosen.
-- Permission checks, write operations, failures and reruns are tested, and a second agent is shown reusing the same tools.
-- Latency, stability and cost (where measurable) are reported, together with a conclusion on when MCP is the wrong choice.
+- The acceptance criteria (three architecture models compared; permission, write, failure and rerun tests; a second agent reusing the tools; latency, stability and cost; when MCP is the wrong choice) are met by the evidence of the closed phases.
+  The mapping is in section 9 of `rd/problem/problem-statement.md`; no new technical work is planned for it.
 
 Three kinds of value must survive: Research Finding, Experimental Evidence, Reusable Asset.
-
 Every artifact needs an owner, a definition of done and verifiable evidence.
 
 ## 5. Data boundary
@@ -96,9 +98,10 @@ Re-run the source quote checks of the current documents, one script per document
 for f in rd/checks/*.sh; do bash "$f"; done
 ```
 
-### Lab POC
+### Lab module (secondary)
 
-The lab is an npm workspace in `lab/` and needs Node 22 or newer.
+The lab is frozen; run these only when a change touches `lab/`.
+It is an npm workspace and needs Node 22 or newer.
 
 ```
 cd lab
@@ -137,9 +140,9 @@ Write so the non-technical reader gets the point and the engineer loses nothing.
 - **Open with a plain summary.** Each report starts with "Đọc nhanh": at most 5 short sentences or bullets that answer: what is the problem, what do we propose or conclude, what happens next.
   No codes (SR1, I1...), no acronyms, no English jargon in this part.
 - **Technical depth goes after.** Codes, tables, sources and edge cases live in later sections. The plain summary must stay true without them.
-- **Examples come from the Lab.** Use the employee directory and the task list (for example: assign task T-12 to an employee, change a task status, look up an employee's phone number).
-  For product questions, tell the same story from the customer's side: who in the company is stuck, what they do today, and what changes for them.
-  Use another domain (payments, refunds) only when the Lab cannot show the point, and say why.
+- **Examples come from the user's day.** Tell the story from the customer's side: who is stuck, what they do today, and what changes for them.
+  Use the two simulated examples of `rd/problem/problem-statement.md`: game customer support granting items and compensation, and a payment request in finance.
+  Use the Lab's employee directory and task list only when the point is about the lab module itself.
 - **Explain every term on first use** with one everyday sentence, keeping the English term in parentheses.
   Example: "chống ghi trùng (idempotency): gửi lại cùng một lệnh thì hệ thống không làm thêm lần nữa".
   Prefer the Vietnamese wording after that. Keep shared terms in `rd/problem/glossary.md` and reuse them across reports.
@@ -152,8 +155,8 @@ Write so the non-technical reader gets the point and the engineer loses nothing.
   Do not add an owner, mentor, revision or version line: the intern owns every artifact, and git holds the history.
   `python tools/check-docs.py` rejects those lines.
 - **Every section ends with "so what".** A conclusion, a decision, or a concrete next check. A section that only lists considerations is not finished.
-- **One set of criteria across documents.** All comparisons and proposals judge against the same requirements (currently SR1-SR8 in `rd/problem/prd-ai-platform.md`, until the product PRD replaces them). Do not invent a parallel list. If the set changes, update it at the source.
-  Choosing the problem itself uses the eight criteria of `rd/problem/problem-candidates.md`, the only other list.
+- **One set of criteria across documents.** All proposals and comparisons judge against the measures in section 7 of `rd/problem/problem-statement.md`, until the product PRD replaces them. Do not invent a parallel list. If the set changes, update it at the source.
+  SR1-SR8 in `archive/write-safety/prd-ai-platform.md` describe only the lab module.
 - **Readability check before submitting.** A non-technical reader should be able to read "Đọc nhanh" in 2 minutes and answer the three questions above. An engineer should be able to trace every claim to a source, a number or a test.
 
 ## 8. Repository layout and naming
@@ -166,15 +169,16 @@ docs/
   program/       the official program document, read only
   context/       company context; internal documents stay local and git-ignored (section 5)
   adr/           one file per decision: adr-0001-<slug>.md
-  milestones.md  the phases of the prototype, their tags and conclusions; start here
+  milestones.md  the phases of the project, their tags and conclusions; start here
 rd/              the R&D work of the current phase, grouped by topic
-  problem/       business pain, problem candidates, requirements (PRD), glossary
-  research/      the market and the systems the Lab plugs into: AI platforms, agent action safety, Thổ Thần, Lark, OAuth
-  design/        specs and plans for the current build (created with the first spec of a phase)
+  problem/       business pain, the problem statement, the product PRD, glossary
+  users/         personas, today's journeys, user test plans and results (created with its first two documents)
+  research/      the market: AI platforms, products that let people build and govern bots
+  design/        product concept, screen flows and prototype notes (created with the first spec of a phase)
   evaluation/    how the measurements work; measurement results of every phase in results/
   checks/        scripts that re-verify quoted claims, one per document: <doc-slug>.sh
 archive/         documents of closed phases, one folder per phase, see docs/milestones.md
-lab/             prototype code
+lab/             the frozen control gateway module and its tests
 tools/           doc-check and merge-check scripts
 scratch/         agent working files and raw captures (git-ignored)
 ```

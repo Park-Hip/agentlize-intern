@@ -8,7 +8,7 @@ Ngày: 2026-11-30. Trạng thái: khảo sát 9 nền tảng nối công cụ v�
 - Lớp thứ nhất thị trường đã giải: các nền tảng nối công cụ giữ token truy cập riêng cho từng người và không đưa token cho mô hình.
 - Lớp thứ hai còn hở: chưa ai kiểm từng lệnh ghi theo quyền thật của người yêu cầu tới mức bản ghi và trường, chưa ai chống ghi trùng, và hỏi duyệt thì người duyệt hay bấm cho qua.
 - Lab đã dựng và đo đúng ba phần còn hở đó trên hệ thống giả, nên đây là tài sản có thể mang sang sản phẩm.
-- Bước tiếp theo là chọn bài toán trong [chọn bài toán](../problem/problem-candidates.md).
+- Bài toán dự án đã chọn từ những chỗ hở này nằm ở [bài toán](../problem/problem-statement.md).
 
 ## 1. Hai lớp của việc "AI làm thay người"
 
@@ -91,6 +91,6 @@ Giới hạn: mọi số đo chạy trên hệ thống giả, một máy; chưa 
 
 Báo cáo tổng hợp là lượt nghiên cứu sâu ngày 2026-11-30 đọc 54 nguồn; Lab đọc lại tài liệu gốc cho mọi câu có link.
 Câu trích được kiểm lại bằng [`rd/checks/agent-action-safety.sh`](../checks/agent-action-safety.sh).
-Khảo sát cấp quyền và client MCP bên ngoài của giai đoạn trước nằm ở [nghiên cứu cấp quyền](oauth-authorization.md) và [tương thích client](oauth-client-compatibility.md).
+Khảo sát cấp quyền và client MCP bên ngoài của giai đoạn trước nằm ở [nghiên cứu cấp quyền](../../archive/write-safety/oauth-authorization.md) và [tương thích client](../../archive/write-safety/oauth-client-compatibility.md).
 
 **Kết luận:** dòng nào ghi "theo báo cáo tổng hợp" cần đọc lại tài liệu gốc trước khi dùng làm luận điểm chính.

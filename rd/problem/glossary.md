@@ -1,6 +1,6 @@
 # Bảng thuật ngữ
 
-Ngày: 2026-11-30. Trạng thái: bảng thuật ngữ dùng chung, bổ sung các khái niệm của hướng sản phẩm.
+Ngày: 2026-12-01. Trạng thái: bảng thuật ngữ dùng chung, bổ sung các khái niệm của bot nghiệp vụ.
 
 Thuật ngữ dùng chung cho mọi tài liệu trong repo.
 Trong bài viết, ưu tiên tên tiếng Việt; tên tiếng Anh để trong ngoặc ở lần dùng đầu.
@@ -55,3 +55,10 @@ Trong bài viết, ưu tiên tên tiếng Việt; tên tiếng Anh để trong n
 | Khoá mô hình riêng          | BYOK, bring your own key           | Công ty dùng tài khoản mô hình AI của chính mình trên nền tảng, thay vì mua lượt dùng qua nền tảng.     |
 | Duyệt theo mức rủi ro       | Risk-tiered approval               | Thao tác nhỏ, đảo ngược được thì chạy ngay; thao tác rủi ro cao mới chờ đúng người duyệt.              |
 | Hai người duyệt             | Four-eyes principle                | Thao tác rủi ro cao cần một người thứ hai, độc lập với người yêu cầu, đồng ý trước khi chạy.           |
+| Bot nghiệp vụ               | Job bot, packaged workflow         | Một con bot giữ một việc, gói cả quy trình nhiều bước: kỹ năng, công cụ, lịch chạy và luật duyệt.     |
+| Lời khai của bot            | Bot declaration, agent manifest    | Điều người tạo bot nói bằng lời thường: bot được làm gì, tới mức nào, ai duyệt khi vượt mức.           |
+| Giao việc cho bot           | Delegation                         | Để bot làm việc thật thay mình, ghi vào dữ liệu thật, chứ không chỉ đọc và soạn nháp.                 |
+| Tự chủ theo từng thao tác   | Per-action autonomy                | Mỗi thao tác có mức riêng: tự làm, hỏi một người duyệt, hay hỏi cấp cao hơn.                           |
+| Bot mồ côi                  | Orphaned agent                     | Bot vẫn chạy và giữ quyền sau khi người tạo đã nghỉ việc hay đổi vị trí, không ai chịu trách nhiệm.   |
+| Hạn mức cứng                | Hard cap                           | Giới hạn nằm ngoài mô hình AI, ví dụ mỗi người chơi mỗi ngày; lời lẽ khéo đến đâu cũng không vượt được. |
+| Người thử                   | Test participant                   | Người thật, không làm kỹ thuật, được mời dùng bản mẫu để đo xem sản phẩm có dùng được không.           |

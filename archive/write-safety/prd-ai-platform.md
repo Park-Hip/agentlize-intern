@@ -78,7 +78,7 @@ Cột cuối giữ được tốc độ của cột giữa mà không mất ngư
 ## 2.2. Vì sao cần làm ngay
 
 1. **AI đang được nối vào công cụ nhanh hơn lớp kiểm soát được dựng.**
-   Thổ Thần web đã là nơi cắm được máy chủ công cụ ([khảo sát Thổ Thần, mục 5](../research/tho-than-platform.md#5-mcp-hai-điểm-nối-đã-kiểm-chứng)).
+   Thổ Thần web đã là nơi cắm được máy chủ công cụ ([khảo sát Thổ Thần, mục 5](tho-than-platform.md#5-mcp-hai-điểm-nối-đã-kiểm-chứng)).
    Bản PRD nội bộ của AgentLize Skill Studio còn đề xuất cho mọi nhân viên tự đóng gói cách làm thành Skill.
    Mỗi Skill biết ghi dữ liệu sẽ gặp lại đủ năm chỗ hỏng ở 1.3 nếu không có một cửa chung.
 2. **Sửa sau thì đắt.**
@@ -98,7 +98,7 @@ Lab là **lớp kiểm từng lệnh ở phía hệ thống nghiệp vụ**: m�
 Cổng kiểm quyền theo từng tham số, giữ bước duyệt khi rủi ro cao, chống ghi trùng và ghi vết.
 
 Quyết định về quyền phải nằm ở cổng, không nằm ở nơi chat, vì hai lẽ.
-Một, ai có khoá cũng gọi thẳng được cổng mà không qua Thổ Thần ([khảo sát Thổ Thần, mục 2.1](../research/tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
+Một, ai có khoá cũng gọi thẳng được cổng mà không qua Thổ Thần ([khảo sát Thổ Thần, mục 2.1](tho-than-platform.md#21-thổ-thần-gọi-công-cụ-của-lab-thế-nào-và-hệ-quả)).
 Hai, các trợ lý khác không đi qua lớp kiểm nào của Thổ Thần.
 
 # 3. Người dùng và phạm vi thử
@@ -346,7 +346,7 @@ Hai điều kiện bắt buộc trong bảng đến từ mục 6: M2 (độ ổn
 | Danh tính                                       | Chưa có                                                                                                                                 | Đăng nhập giả lập chạy local, giữ hai lớp người yêu cầu và agent           | Kevin chốt Lab có chạy trong Thổ Thần |
 | Cửa kiểm soát, luật quyền, chống ghi trùng, vết | Không cách tích hợp nào làm sẵn ([so sánh phương án, mục 3](../../archive/research/option-comparison.md#3-mỗi-cách-đáp-ứng-tám-yêu-cầu-đến-đâu)) | Tự dựng; đây là phần chính của Lab                                         | Bản ghi quyết định                    |
 | Hai cách tích hợp                               | Đã chọn gọi hàm trực tiếp và MCP để đặt cạnh nhau                                                                                       | Dựng cả hai trên cùng cửa kiểm soát                                        | Bản ghi quyết định                    |
-| Nơi chạy agent                                  | Thổ Thần web cắm được máy chủ công cụ ([khảo sát Thổ Thần, mục 5](../research/tho-than-platform.md#5-mcp-hai-điểm-nối-đã-kiểm-chứng)) | Chạy Lab độc lập trước, thử cắm vào Thổ Thần sau                           | Tài khoản Thổ Thần                    |
+| Nơi chạy agent                                  | Thổ Thần web cắm được máy chủ công cụ ([khảo sát Thổ Thần, mục 5](tho-than-platform.md#5-mcp-hai-điểm-nối-đã-kiểm-chứng)) | Chạy Lab độc lập trước, thử cắm vào Thổ Thần sau                           | Tài khoản Thổ Thần                    |
 | Bộ phép thử                                     | Tám phép thử ở mục 6 và các ca ở [spec bản thử, mục 7](../../archive/baseline/mvp-spec.md#7-kế-hoạch-đánh-giá)                         | Tự động hóa, chạy trên cả hai cách                                         | Không                                 |
 
 Phần phải tự dựng là cửa kiểm soát và những gì đi kèm nó; mọi thứ khác dùng lại hoặc giả lập.
@@ -418,7 +418,7 @@ Thành phần nào đã có sẵn thì Lab dùng lại, phần thiếu mới t�
 Mỗi mục là một nguồn có tách riêng đúng một quyết định của thành phần tương ứng.
 Số đầu dòng là số thành phần ở Phụ lục A.
 Câu trích giữ nguyên văn.
-Chạy `bash rd/checks/prd-ai-platform.sh` để mở từng nguồn và so khớp lại; script in `MATCH` hoặc `NOMATCH` cho mỗi dòng.
+Chạy `bash archive/write-safety/checks/prd-ai-platform.sh` để mở từng nguồn và so khớp lại; script in `MATCH` hoặc `NOMATCH` cho mỗi dòng.
 Tên nguồn là liên kết tới trang gốc.
 
 - **1. Agent** - [OpenAI Agents SDK, human in the loop](https://openai.github.io/openai-agents-python/human_in_the_loop/).<br>
