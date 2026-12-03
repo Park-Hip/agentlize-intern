@@ -1,6 +1,6 @@
 # Bảng thuật ngữ
 
-Ngày: 2026-12-01. Trạng thái: bảng thuật ngữ dùng chung, bổ sung các khái niệm của bot nghiệp vụ.
+Ngày: 2026-12-03. Trạng thái: bảng thuật ngữ dùng chung, bổ sung các khái niệm của khung đóng gói.
 
 Thuật ngữ dùng chung cho mọi tài liệu trong repo.
 Trong bài viết, ưu tiên tên tiếng Việt; tên tiếng Anh để trong ngoặc ở lần dùng đầu.
@@ -55,10 +55,24 @@ Trong bài viết, ưu tiên tên tiếng Việt; tên tiếng Anh để trong n
 | Khoá mô hình riêng          | BYOK, bring your own key           | Công ty dùng tài khoản mô hình AI của chính mình trên nền tảng, thay vì mua lượt dùng qua nền tảng.     |
 | Duyệt theo mức rủi ro       | Risk-tiered approval               | Thao tác nhỏ, đảo ngược được thì chạy ngay; thao tác rủi ro cao mới chờ đúng người duyệt.              |
 | Hai người duyệt             | Four-eyes principle                | Thao tác rủi ro cao cần một người thứ hai, độc lập với người yêu cầu, đồng ý trước khi chạy.           |
-| Bot nghiệp vụ               | Job bot, packaged workflow         | Một con bot giữ một việc, gói cả quy trình nhiều bước: kỹ năng, công cụ, lịch chạy và luật duyệt.     |
+| Bot nghiệp vụ               | Job bot, packaged workflow         | Một con bot giữ một việc, gồm bốn phần: việc giữ, cách làm, lúc chạy và chỗ dừng lại hỏi.             |
 | Lời khai của bot            | Bot declaration, agent manifest    | Điều người tạo bot nói bằng lời thường: bot được làm gì, tới mức nào, ai duyệt khi vượt mức.           |
 | Giao việc cho bot           | Delegation                         | Để bot làm việc thật thay mình, ghi vào dữ liệu thật, chứ không chỉ đọc và soạn nháp.                 |
 | Tự chủ theo từng thao tác   | Per-action autonomy                | Mỗi thao tác có mức riêng: tự làm, hỏi một người duyệt, hay hỏi cấp cao hơn.                           |
 | Bot mồ côi                  | Orphaned agent                     | Bot vẫn chạy và giữ quyền sau khi người tạo đã nghỉ việc hay đổi vị trí, không ai chịu trách nhiệm.   |
 | Hạn mức cứng                | Hard cap                           | Giới hạn nằm ngoài mô hình AI, ví dụ mỗi người chơi mỗi ngày; lời lẽ khéo đến đâu cũng không vượt được. |
 | Người thử                   | Test participant                   | Người thật, không làm kỹ thuật, được mời dùng bản mẫu để đo xem sản phẩm có dùng được không.           |
+| Người giỏi                  | Subject-matter expert              | Người làm một việc tốt nhất trong đội, có cách làm và phán đoán đáng đóng gói vào bot.                 |
+| Chỗ dừng lại hỏi            | Escalation boundary                | Phần thứ tư của bot: việc nào tự làm, việc nào hỏi ai, giới hạn tới đâu, ai không được làm gì.         |
+| Bản mô tả công việc của bot | Bot charter                        | Bốn phần của một bot viết ra như bản mô tả công việc cho một nhân viên mới.                            |
+| Vòng đời đóng gói           | Packaging lifecycle                | Tám chặng từ chọn việc, làm mẫu, rút luật tới giao quyền và bảo trì bot.                               |
+| Làm mẫu                     | Demonstration, worked example      | Người giỏi tự làm trọn một ca và kể lại từng quyết định, trước khi có bot.                             |
+| Tuyển bot                   | Hiring a bot                       | Giao cho bot một bước việc đã được làm mẫu, bắt đầu ở bậc soạn nháp trở xuống.                         |
+| Thang giao quyền            | Autonomy ladder                    | Năm bậc cho từng bước việc: người làm, bot đọc, bot soạn nháp, bot xin xác nhận, bot tự làm trong hạn mức. |
+| Bậc trần                    | Autonomy ceiling                   | Bậc cao nhất một thao tác được lên; việc không đảo ngược được dừng ở bậc xin xác nhận.                 |
+| Hậu kiểm                    | Post-hoc review, sampling          | Người xem lại một phần việc bot đã tự làm, sau khi làm, để bắt lỗi lọt.                                |
+| Nhật ký can thiệp           | Intervention log                   | Mỗi lần người phải chen vào việc của bot thì ghi một dòng: bước nào, vì sao, tốn mấy phút.             |
+| Lỗi lọt                     | Escaped defect                     | Lỗi người phát hiện sau khi bước kiểm của bot đã báo đạt.                                              |
+| Khoá                        | Lock, guardrail                    | Cách chặn một loại lỗi tái diễn: chặn bằng công cụ, bài chấm, một bước trong cách làm, hay câu chữ.    |
+| Nguồn gốc luật              | Rule provenance                    | Mỗi luật của bot ghi nó đến từ lần làm mẫu, lần can thiệp, tài liệu bắt buộc, hay chỉ là giả thuyết.   |
+| Tri thức đã đóng gói        | Packaged knowledge                 | Số luật của bot có nguồn thật và còn đứng sau lần chạy gần nhất.                                       |

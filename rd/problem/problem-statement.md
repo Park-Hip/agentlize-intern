@@ -1,6 +1,6 @@
 # Bài toán: nhân viên tự đóng gói nghiệp vụ thành bot và dám giao việc cho nó
 
-Ngày: 2026-12-01. Trạng thái: bài toán đã chốt tạm; cần người dùng thật thử để xác nhận.
+Ngày: 2026-12-03. Trạng thái: bài toán đã chốt tạm; cần người dùng thật thử để xác nhận.
 
 ## Đọc nhanh
 
@@ -57,7 +57,14 @@ Lab đã có phần lõi thực thi luật quyền, nên điểm 3 không phải
 
 Kỹ năng (skill) là gói hướng dẫn cho một bước việc.
 Giá trị của một người giỏi nằm ở cả quy trình: thứ tự các bước, lúc nào phải hỏi ai, dùng dữ liệu nào, tự kiểm ra sao.
-Vì vậy đơn vị đóng gói nên là bot nghiệp vụ: một con bot giữ một việc, kèm kỹ năng, công cụ, lịch chạy và luật duyệt.
+Vì vậy đơn vị đóng gói nên là bot nghiệp vụ: một con bot giữ một việc, gồm bốn phần.
+
+- **Việc giữ:** một câu mô tả, như "bồi thường cho người chơi sau sự cố".
+- **Cách làm:** các bước, kinh nghiệm, công cụ được gọi, và thế nào là làm tốt.
+- **Lúc chạy:** theo lịch hoặc khi có sự kiện, như phiếu mới đến.
+- **Chỗ dừng lại hỏi:** việc nào tự làm, việc nào hỏi ai, giới hạn tới đâu, ai không được làm gì.
+
+Quá trình đóng gói cả bốn phần, từ lúc người giỏi làm mẫu tới lúc bot được giao quyền, nằm ở [khung đóng gói](../design/packaging-framework.md).
 
 Bằng chứng từ thị trường:
 
