@@ -15,6 +15,9 @@ R&D repository for **AgentLize Next Gen AI 2026** (Appota Group), an 8 week inte
 - **Central question of the current phase.** Can non-technical employees package a multi-step job into a bot, share it, and trust it with real work; what stops them, and what must the product do about it?
 - **The Lab is secondary.** `lab/` holds the control gateway built in the earlier phases.
   It is a frozen reference module, used only when a demo must show that a declaration is really enforced.
+- **Lark docs are the official record; the repo is internal.** Mentors read only Lark docs.
+  Documents in this repo are the intern's working notes: drafts, evidence and analysis behind the Lark docs.
+  A finding reaches the mentor only when it is written into a Lark doc.
 
 Business value comes first in every document: who is stuck, why it matters, what changes for them, and how that is measured.
 
@@ -191,7 +194,8 @@ Rules:
 - When a phase closes, tag its last commit with the phase name, push the tag, add the phase to `docs/milestones.md`, and move the documents that only this phase used to `archive/<phase>/`.
   A document the next phase still uses stays in `rd/`.
 - Files in `archive/` are frozen: only fix their paths and links.
-- Reports handed to the program are Lark docs, and the repo keeps no copy. A report links to the repo documents it summarizes.
+- Everything shown to mentors is a Lark doc, and the repo keeps no copy of it.
+  A Lark doc stands on its own: it carries its evidence (numbers, images, videos, outside sources) inline and never sends the reader to a repo document.
 - File names are lowercase ASCII kebab-case with a short English slug, for example `option-comparison.md`. Content stays Vietnamese.
 - Files whose name GitHub fixes (`.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`) keep that name.
 - Two exceptions allow a number or date:
