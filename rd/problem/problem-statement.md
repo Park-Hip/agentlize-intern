@@ -100,7 +100,8 @@ Cùng một bot bồi thường cho người chơi: khoản nhỏ khớp sự c�
 | Microsoft Agent 365 và Entra Agent ID | Sổ quản lý agent tập trung; mỗi agent có danh tính riêng và ít nhất một người bảo trợ | Chỉ trong hệ Microsoft |
 | Serval | Xin quyền phần mềm qua chat: ai được xin, ai duyệt, dùng bao lâu, việc ít rủi ro bỏ qua duyệt | Chỉ cho xin quyền phần mềm, không cho nghiệp vụ tùy ý |
 
-Chỗ hở, theo tài liệu công khai: chưa thấy sản phẩm nào cho người không làm kỹ thuật tự khai báo bằng lời thường phạm vi và mức tự chủ theo từng thao tác của một bot dùng chung.
+Luật "hỏi trước thao tác này" bằng lời thường đã có: Grok Bot cho viết luật riêng theo thao tác, Lindy và Relevance AI cho đặt duyệt theo từng công cụ ([cách các nền tảng khuyên tạo bot](../research/bot-building-practices.md#25-chỗ-dừng-lại-hỏi)).
+Chỗ hở còn lại, theo tài liệu công khai của mười nền tảng đã đọc: người không làm kỹ thuật tự đặt hạn mức bằng con số có cộng dồn cho một thao tác, và chỉ định người duyệt có thẩm quyền khác người dùng bot, trên một bot dùng chung.
 Cũng chưa thấy sản phẩm nào giữ lời khai đó khi bot chuyển việc cho bot khác.
 "Không công bố" không có nghĩa là "không có"; muốn chắc phải xem demo của từng hãng.
 
