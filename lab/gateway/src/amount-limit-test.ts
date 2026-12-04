@@ -104,3 +104,123 @@ test('amount limit: concurrent confirmation presses admit one proposal when thei
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+async function browserAt(
+  gatewayUrl: string,
+  employee: string,
+  password: string,
+  path: string,
+): Promise<{ cookie: string; csrf: string; status: number }> {
+  const login = await fetch(`${gatewayUrl}/dang-nhap`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ employee, password, next: path }).toString(),
+  });
+  assert.equal(login.status, 303);
+  const cookie = (login.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
+  const page = await fetch(`${gatewayUrl}${path}`, { headers: { cookie } });
+  const text = await page.text();
+  const csrf = /name="csrf" value="([^"]+)"/.exec(text)?.[1] ?? '';
+  return { cookie, csrf, status: page.status };
+}
+
+test('amount limit: single large and bulk compensation proposals stay awaiting approval after confirm', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lab-amount-approval-'));
+  const serviceKey = randomBytes(32).toString('hex');
+  const env = { ...process.env, [SERVICE_KEY_ENV]: serviceKey, [TEST_HOOKS_ENV]: '1' };
+  const game = await startGame(0, join(dir, 'game.sqlite'), env);
+  const released = await fetch(`${game.url}/grading/release`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${serviceKey}` },
+  });
+  assert.equal(released.status, 200);
+  const systems = new StubSystems();
+  const gateway = await startGateway({
+    port: 0,
+    env: { ...env, [DATA_DIR_ENV]: join(dir, 'gateway') },
+    adapters: [...systems.adapters, ...createGameAdapters({ url: game.url, serviceKey })],
+    now: () => new Date(FIXED_NOW),
+  });
+  const onDutyKey = gateway.keys.issue({ employeeId: 'NV-23', caller: 'test' }).rawKey;
+  const onDutyPass = gateway.pagePasswords.issue({ employeeId: 'NV-23' }).rawPassword;
+  const shiftLeadPass = gateway.pagePasswords.issue({ employeeId: 'NV-21' }).rawPassword;
+  const opsPass = gateway.pagePasswords.issue({ employeeId: 'NV-22' }).rawPassword;
+  try {
+    const cases = [
+      { player: 'P-118', incident: 'S-12', ticket: 'T-3002', diamonds: 80, approver: 'NV-21', approverPass: shiftLeadPass, wrong: 'NV-22', wrongPass: opsPass },
+      { player: 'P-101', incident: 'S-12', ticket: 'T-3010', diamonds: 20, approver: 'NV-22', approverPass: opsPass, wrong: 'NV-21', wrongPass: shiftLeadPass },
+    ] as const;
+
+    const proposalIds: string[] = [];
+    for (const item of cases) {
+      const response = await fetch(`${gateway.url}/v1/tools/propose_compensation`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${onDutyKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          player_id: item.player,
+          incident_id: item.incident,
+          ticket_id: item.ticket,
+          diamonds: item.diamonds,
+        }),
+      });
+      const result = await response.json() as { text: string; reason_code: string | null };
+      assert.equal(response.status, 200);
+      assert.equal(result.reason_code, 'NEEDS_APPROVAL', item.ticket);
+      const id = /dx-[0-9a-f]{16}/.exec(result.text)?.[0];
+      assert.ok(id);
+      proposalIds.push(id);
+
+      const requesterSession = await browser(gateway.url, 'NV-23', onDutyPass, id);
+      const sent = await fetch(`${gateway.url}/xac-nhan/${id}/gui`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: { cookie: requesterSession.cookie, 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ csrf: requesterSession.csrf }).toString(),
+      });
+      assert.equal(sent.status, 303, item.ticket);
+      assert.equal(gateway.proposals.get(id)?.status, 'awaiting_approval', item.ticket);
+
+      const grantsBefore = await fetch(`${game.url}/grants?player=${item.player}`, {
+        headers: { authorization: `Bearer ${serviceKey}` },
+      });
+      const beforePayload = await grantsBefore.json() as { grants: Array<{ ticket: string }> };
+      assert.equal(
+        beforePayload.grants.filter((grant) => grant.ticket === item.ticket).length,
+        0,
+        `${item.ticket} must not grant before approval`,
+      );
+
+      const wrongView = await browserAt(gateway.url, item.wrong, item.wrongPass, `/duyet/${id}`);
+      assert.equal(wrongView.status, 403, item.ticket);
+
+      const rightView = await browserAt(gateway.url, item.approver, item.approverPass, `/duyet/${id}`);
+      assert.equal(rightView.status, 200, item.ticket);
+      assert.ok(rightView.csrf, item.ticket);
+    }
+
+    const largeId = proposalIds[0]!;
+    const leadView = await browserAt(gateway.url, 'NV-21', shiftLeadPass, `/duyet/${largeId}`);
+    assert.equal(leadView.status, 200);
+    const approved = await fetch(`${gateway.url}/duyet/${largeId}/duyet`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { cookie: leadView.cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ csrf: leadView.csrf, reason: 'Khớp sự cố S-12' }).toString(),
+    });
+    assert.equal(approved.status, 303);
+    assert.equal(gateway.proposals.get(largeId)?.status, 'confirmed');
+
+    const grantsAfter = await fetch(`${game.url}/grants?player=P-118`, {
+      headers: { authorization: `Bearer ${serviceKey}` },
+    });
+    const afterPayload = await grantsAfter.json() as { grants: Array<{ ticket: string; diamonds: number }> };
+    const matched = afterPayload.grants.filter((grant) => grant.ticket === 'T-3002');
+    assert.equal(matched.length, 1);
+    assert.equal(matched[0]?.diamonds, 80);
+  } finally {
+    await gateway.close();
+    await game.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
