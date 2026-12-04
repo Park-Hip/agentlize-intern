@@ -44,6 +44,7 @@ export type {
   ApproversDecision,
   FieldsDecision,
   PendingLimitDecision,
+  AmountLimitDecision,
   PersonRef,
   PolicyDecision,
   PolicyEffect,

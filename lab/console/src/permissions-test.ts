@@ -73,12 +73,13 @@ test('permissions: the screen shows one table per record type, every cell in thr
   assert.match(html, /<h2>Sự cố<\/h2>/);
   assert.match(html, /<h2>Người chơi<\/h2>/);
   assert.match(html, /<h2>Khoản bồi thường<\/h2>/);
-  assert.equal(html.match(/name="cell\./g)?.length, 72);
+  assert.equal(html.match(/name="cell\./g)?.length, 81);
   assert.equal(html.match(/name="cell\.task\.change_task_status\.staff\.effect"/g)?.length, 1);
   assert.equal(html.match(/name="cell\.leave\.create_leave_request\.staff\.effect"/g)?.length, 1);
   assert.equal(html.match(/name="cell\.employee\.edit_work_email\.hr\.effect"/g)?.length, 1);
   assert.equal(html.match(/name="cell\.compensation\.propose_compensation\.staff\.effect"/g)?.length, 1);
-  assert.equal(html.match(/name="read\./g)?.length, 28, 'one read select per role and record type');
+  assert.equal(html.match(/name="read\./g)?.length, 40, 'game roles are present only on game record types');
+  assert.equal((html.match(/name="read\.task\.on_duty"/g) ?? []).length, 0, 'a role absent from a resource remains denied');
 
   const staffStatus = new RegExp(
     '<select name="cell\\.task\\.change_task_status\\.staff\\.effect"[^>]*>(.*?)</select>',
@@ -646,14 +647,14 @@ test('permissions: a role name from the file is escaped like every other value',
     >;
   };
   const evil = 'staff<script>alert(1)</script>';
-  for (const resource of Object.values(rules.resources)) {
-    resource.read = { [evil]: 'own_department' };
-    resource.fields = { [evil]: ['id', 'name'] };
-    for (const cells of Object.values(resource.actions)) {
-      const first = Object.values(cells)[0] ?? { effect: 'deny' };
-      for (const role of Object.keys(cells)) delete cells[role];
-      cells[evil] = first;
-    }
+  const resource = rules.resources['employee'];
+  assert.ok(resource !== undefined);
+  resource.read = { [evil]: 'own_department' };
+  resource.fields = { [evil]: ['id', 'name'] };
+  for (const cells of Object.values(resource.actions)) {
+    const first = Object.values(cells)[0] ?? { effect: 'deny' };
+    for (const role of Object.keys(cells)) delete cells[role];
+    cells[evil] = first;
   }
   rules.approval.approver_roles = [evil];
 

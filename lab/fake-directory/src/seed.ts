@@ -59,4 +59,7 @@ export const SEED_EMPLOYEES: readonly SeedEmployee[] = [
   build('NV-18', 'Lương Thùy Dung', 'Kinh doanh', 'intern', 'dung.luong'),
   build('NV-19', 'Đinh Quốc Khánh', 'Kinh doanh', 'staff', 'khanh.dinh'),
   build('NV-20', 'Tạ Hồng Nhật', 'Kinh doanh', 'intern', 'nhat.ta'),
+  build('NV-21', 'Chị Thu', 'Vận hành', 'shift_lead', 'thu.game'),
+  build('NV-22', 'Anh Nam', 'Vận hành', 'ops', 'nam.ops'),
+  build('NV-23', 'Nhân viên trực ca', 'Vận hành', 'on_duty', 'on-duty.game'),
 ];

@@ -439,6 +439,18 @@ async function handleDecision(
           if (decided.status === 'confirmed') deps.commands.createForProposal(decided);
         },
         (stored) => {
+          if (stored.recordType === 'compensation') {
+            const gameItem = stored.items[0];
+            const player = String(gameItem?.changes['player'] ?? '');
+            const incident = String(gameItem?.changes['incident'] ?? '');
+            const diamonds = Number(gameItem?.changes['diamonds'] ?? 0);
+            const limit = deps.policy.amountLimit('compensation');
+            const committed = deps.proposals.gameAmount(player, incident, false, stored.proposalId);
+            if (limit.effect !== 'allow' || (committed > 0 && committed + diamonds >= limit.limit)) {
+              routed = { kind: 'refuse', reason: limit.effect === 'allow' ? 'NOT_PERMITTED' : 'POLICY_UNAVAILABLE' };
+              return routed;
+            }
+          }
           const recheck = checkWrite({
             proposal: stored,
             authorization,

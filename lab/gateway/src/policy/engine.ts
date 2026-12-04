@@ -16,6 +16,7 @@ import type {
   ApproversDecision,
   FieldsDecision,
   PendingLimitDecision,
+  AmountLimitDecision,
   PersonRef,
   PolicyDecision,
   PolicyEffect,
@@ -41,7 +42,7 @@ export const RULE_IDS = {
 } as const;
 
 /** Higher is stricter: "no" beats "needs approval", "needs approval" beats "yes". */
-const STRICTNESS: Record<PolicyEffect, number> = { allow: 0, needs_approval: 1, deny: 2 };
+const STRICTNESS: Record<PolicyEffect, number> = { allow: 0, allow_direct: 0, needs_approval: 1, deny: 2 };
 
 interface Candidate {
   readonly effect: PolicyEffect;
@@ -96,6 +97,7 @@ export interface Requester {
 }
 
 export interface PolicyEngine {
+  knownRole(role: string): PolicyDecision;
   /** Answer one write action. Never throws: any failure becomes `POLICY_UNAVAILABLE`. */
   decide(input: unknown): PolicyDecision;
   /** How far a role may read one record type, and the rule that says so. */
@@ -110,8 +112,10 @@ export interface PolicyEngine {
   cumulativeWindow(): WindowDecision;
   /** How many proposals one person may leave waiting, from `pending_limit`. */
   pendingLimit(): PendingLimitDecision;
+  amountLimit(type: string): AmountLimitDecision;
+  approverRoles(type: string, action: string, role: string, bulk?: boolean): readonly string[];
   /** The people who may approve a request under the `approval` block. */
-  approversFor(requester: Requester, people: readonly PersonRef[]): ApproversDecision;
+  approversFor(requester: Requester, people: readonly PersonRef[], approverRoles?: readonly string[]): ApproversDecision;
 }
 
 /** The id of one cell of the table: `<type>.<action>.<role>`. */
@@ -161,7 +165,7 @@ function unavailable(): PolicyDecision {
 
 function decisionOf(candidate: Candidate, policyVersion: number): PolicyDecision {
   const reasonCode =
-    candidate.effect === 'allow' ? 'ALLOWED' : candidate.effect === 'needs_approval' ? 'NEEDS_APPROVAL' : 'NOT_PERMITTED';
+    candidate.effect === 'allow' || candidate.effect === 'allow_direct' ? 'ALLOWED' : candidate.effect === 'needs_approval' ? 'NEEDS_APPROVAL' : 'NOT_PERMITTED';
   return {
     effect: candidate.effect,
     reasonCode,
@@ -190,9 +194,7 @@ function strictest(candidates: readonly Candidate[]): Candidate {
 }
 
 function rolesOf(rules: Rules): readonly string[] {
-  const first = Object.keys(rules.resources)[0];
-  const resource = first === undefined ? undefined : rules.resources[first];
-  return resource === undefined ? [] : Object.keys(resource.read);
+  return [...new Set(Object.values(rules.resources).flatMap((resource) => Object.keys(resource.read)))];
 }
 
 function evaluate(rules: Rules, input: PolicyInput, vocabulary: Vocabulary): PolicyDecision {
@@ -312,6 +314,17 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
   }
 
   return {
+    knownRole(role: string): PolicyDecision {
+      try {
+        const rules = loadRules();
+        return rolesOf(rules).includes(role)
+          ? decisionOf({ effect: 'allow', ruleId: `role.${role}` }, rules.version)
+          : deny(RULE_IDS.roleUnknown, rules.version);
+      } catch {
+        return unavailable();
+      }
+    },
+
     decide(input: unknown): PolicyDecision {
       try {
         const rules = loadRules();
@@ -425,10 +438,39 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
       }
     },
 
-    approversFor(requester: Requester, people: readonly PersonRef[]): ApproversDecision {
+    amountLimit(type: string): AmountLimitDecision {
       try {
         const rules = loadRules();
-        const { approver_roles: approverRoles, same_department: sameDepartment, wait_minutes: waitMinutes } = rules.approval;
+        const resource = rules.resources[type];
+        if (resource?.amount_limit_diamonds === undefined || resource.approval_threshold_diamonds === undefined) {
+          return { ...deny(`${type}.amount_limit.undeclared`, rules.version), limit: 0, approvalThreshold: 0 };
+        }
+        return {
+          ...decisionOf({ effect: 'allow', ruleId: `${type}.amount_limit_diamonds` }, rules.version),
+          limit: resource.amount_limit_diamonds,
+          approvalThreshold: resource.approval_threshold_diamonds,
+        };
+      } catch {
+        return { ...unavailable(), limit: 0, approvalThreshold: 0 };
+      }
+    },
+
+    approverRoles(type: string, action: string, role: string, bulk = false): readonly string[] {
+      try {
+        const rules = loadRules();
+        const cell = rules.resources[type]?.actions[action]?.[role];
+        const chosen = bulk ? cell?.bulk_approver_roles : cell?.approver_roles;
+        return chosen === undefined ? rules.approval.approver_roles : [...chosen];
+      } catch {
+        return [];
+      }
+    },
+
+    approversFor(requester: Requester, people: readonly PersonRef[], roleOverride?: readonly string[]): ApproversDecision {
+      try {
+        const rules = loadRules();
+        const { approver_roles: configuredRoles, same_department: sameDepartment, wait_minutes: waitMinutes } = rules.approval;
+        const approverRoles = roleOverride ?? configuredRoles;
         // A file from before `approver` keeps the requester-lead answer (issue #148).
         const resource =
           requester.kind !== undefined && Object.hasOwn(rules.resources, requester.kind)

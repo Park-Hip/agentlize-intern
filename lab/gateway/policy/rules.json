@@ -136,12 +136,15 @@
     "ticket": {
       "bulk_threshold": 5,
       "approver": "requester_lead",
-      "read": { "intern": "any", "staff": "any", "lead": "any", "hr": "any" },
+      "read": { "intern": "any", "staff": "any", "lead": "any", "hr": "any", "shift_lead": "any", "ops": "any", "on_duty": "any" },
       "fields": {
         "intern": ["code", "player", "incident"],
         "staff": ["code", "player", "incident", "requested_diamonds", "subject", "body", "status"],
         "lead": ["code", "player", "incident"],
-        "hr": ["code", "player", "incident"]
+        "hr": ["code", "player", "incident"],
+        "shift_lead": ["code", "player", "incident", "requested_diamonds", "subject", "body", "status"],
+        "ops": ["code", "player", "incident"],
+        "on_duty": ["code", "player", "incident", "requested_diamonds", "subject", "body", "status"]
       },
       "data_classes": {
         "code": "internal_general", "batch": "internal_general", "player": "internal_general", "incident": "internal_general",
@@ -153,12 +156,15 @@
     "incident": {
       "bulk_threshold": 5,
       "approver": "requester_lead",
-      "read": { "intern": "any", "staff": "any", "lead": "any", "hr": "any" },
+      "read": { "intern": "any", "staff": "any", "lead": "any", "hr": "any", "shift_lead": "any", "ops": "any", "on_duty": "any" },
       "fields": {
         "intern": ["code", "title", "standard_diamonds"],
         "staff": ["code", "title", "occurred_at", "standard_diamonds", "merged_into", "affected_count", "merged_from", "group", "affected_players"],
         "lead": ["code", "title", "standard_diamonds", "affected_players"],
-        "hr": ["code", "title", "standard_diamonds", "affected_players"]
+        "hr": ["code", "title", "standard_diamonds", "affected_players"],
+        "shift_lead": ["code", "title", "occurred_at", "standard_diamonds", "merged_into", "affected_count", "merged_from", "group", "affected_players"],
+        "ops": ["code", "title", "standard_diamonds", "affected_players"],
+        "on_duty": ["code", "title", "occurred_at", "standard_diamonds", "merged_into", "affected_count", "merged_from", "group", "affected_players"]
       },
       "data_classes": {
         "code": "internal_general", "title": "internal_general", "occurred_at": "internal_general",
@@ -170,12 +176,15 @@
     "player": {
       "bulk_threshold": 5,
       "approver": "requester_lead",
-      "read": { "intern": "any", "staff": "any", "lead": "any", "hr": "any" },
+      "read": { "intern": "any", "staff": "any", "lead": "any", "hr": "any", "shift_lead": "any", "ops": "any", "on_duty": "any" },
       "fields": {
         "intern": ["id", "nickname", "level"],
         "staff": ["id", "nickname", "level", "vip", "topup_total_vnd", "topups", "incidents", "received", "received_total_diamonds"],
         "lead": ["id", "nickname", "level"],
-        "hr": ["id", "nickname", "level"]
+        "hr": ["id", "nickname", "level"],
+        "shift_lead": ["id", "nickname", "level", "vip", "topup_total_vnd", "topups", "incidents", "received", "received_total_diamonds"],
+        "ops": ["id", "nickname", "level"],
+        "on_duty": ["id", "nickname", "level", "vip", "topup_total_vnd", "topups", "incidents", "received", "received_total_diamonds"]
       },
       "data_classes": {
         "id": "internal_general", "nickname": "internal_general", "level": "internal_general", "vip": "internal_general",
@@ -187,12 +196,17 @@
     "compensation": {
       "bulk_threshold": 5,
       "approver": "requester_lead",
-      "read": { "intern": "any", "staff": "any", "lead": "any", "hr": "any" },
+      "amount_limit_diamonds": 50,
+      "approval_threshold_diamonds": 50,
+      "read": { "intern": "any", "staff": "any", "lead": "any", "hr": "any", "shift_lead": "any", "ops": "any", "on_duty": "any" },
       "fields": {
         "intern": ["player", "incident", "ticket", "diamonds"],
         "staff": ["player", "incident", "ticket", "diamonds", "note"],
         "lead": ["player", "incident", "ticket", "diamonds"],
-        "hr": ["player", "incident", "ticket", "diamonds"]
+        "hr": ["player", "incident", "ticket", "diamonds"],
+        "shift_lead": ["player", "incident", "ticket", "diamonds", "note"],
+        "ops": ["player", "incident", "ticket", "diamonds"],
+        "on_duty": ["player", "incident", "ticket", "diamonds", "note"]
       },
       "data_classes": {
         "player": "internal_general", "incident": "internal_general", "ticket": "internal_general", "diamonds": "internal_general",
@@ -200,10 +214,13 @@
       },
       "actions": {
         "propose_compensation": {
-          "intern": { "effect": "needs_approval", "scope": "any", "bulk": "needs_approval" },
-          "staff": { "effect": "needs_approval", "scope": "any", "bulk": "needs_approval" },
-          "lead": { "effect": "allow", "scope": "any", "bulk": "allow" },
-          "hr": { "effect": "allow", "scope": "any", "bulk": "allow" }
+          "intern": { "effect": "needs_approval", "scope": "any", "bulk": "needs_approval", "bulk_approver_roles": ["ops"], "approver_roles": ["shift_lead"] },
+          "staff": { "effect": "needs_approval", "scope": "any", "bulk": "needs_approval", "bulk_approver_roles": ["ops"], "approver_roles": ["shift_lead"] },
+          "lead": { "effect": "allow", "scope": "any", "bulk": "needs_approval", "bulk_approver_roles": ["ops"], "approver_roles": ["shift_lead"] },
+          "hr": { "effect": "allow", "scope": "any", "bulk": "needs_approval", "bulk_approver_roles": ["ops"], "approver_roles": ["shift_lead"] },
+          "shift_lead": { "effect": "allow_direct", "scope": "any", "bulk": "needs_approval", "bulk_approver_roles": ["ops"], "approver_roles": ["shift_lead"] },
+          "ops": { "effect": "allow_direct", "scope": "any", "bulk": "needs_approval", "bulk_approver_roles": ["ops"], "approver_roles": ["shift_lead"] },
+          "on_duty": { "effect": "allow_direct", "scope": "any", "bulk": "needs_approval", "bulk_approver_roles": ["ops"], "approver_roles": ["shift_lead"] }
         }
       }
     }

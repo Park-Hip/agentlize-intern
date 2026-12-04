@@ -14,6 +14,9 @@ const ROLE_LABEL: Readonly<Record<string, string>> = {
   staff: 'Nhân viên',
   lead: 'Trưởng nhóm',
   hr: 'Nhân sự',
+  shift_lead: 'Trưởng ca',
+  ops: 'Vận hành game',
+  on_duty: 'Nhân viên trực ca',
 };
 
 export function roleLabel(role: string | undefined): string {

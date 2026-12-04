@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR_ENV, LOOPBACK_HOST, PORT_ENV, SERVICE_KEY_ENV, TEST_HOOKS_ENV } from '@lab/shared';
+import { MAX_FORM_BYTES } from '@lab/gateway';
 import { startConsole } from './server.js';
 import { catalogOf, freePort, hiddenFields, postForm, readRules, saveFields } from './test-support.js';
 
@@ -158,6 +159,7 @@ test('acceptance: removing work_email from staff in the console changes the next
       taskStaff.filter((field) => field !== 'description'),
     );
   });
+  assert.ok(Buffer.byteLength(fields.toString()) <= MAX_FORM_BYTES);
 
   const saved = await postForm({ port: consolePort }, fields);
   assert.equal(saved.status, 303);

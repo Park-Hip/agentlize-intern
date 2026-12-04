@@ -82,6 +82,7 @@ export interface Proposal {
   readonly changes: Changes;
   /** True when the rule file says the item count needs a lead's approval before the write. */
   readonly requiresApproval: boolean;
+  readonly approverRoles: readonly string[];
   /** Why the rule file requires approval, in words a person reads. Null when no approval is needed. */
   readonly approvalReason: string | null;
   /** When the lead's approval window ends. Null until the requester presses Gửi. */
@@ -118,6 +119,7 @@ export interface NewProposal {
   readonly recordType: string;
   readonly changes: Changes;
   readonly requiresApproval: boolean;
+  readonly approverRoles?: readonly string[];
   /** The sentence the approval page shows when it explains why this needs a lead. */
   readonly approvalReason?: string | null;
   readonly policyVersion: number;
@@ -185,6 +187,7 @@ interface Row {
   record_type: string;
   changes: string;
   requires_approval: number;
+  approver_roles: string;
   approval_reason: string | null;
   approval_expires_at: string | null;
   fingerprint: string;
@@ -275,6 +278,7 @@ function toProposal(row: Row, items: readonly ProposalItem[], approval: Approval
     recordType: row.record_type,
     changes: parseChanges(row.changes),
     requiresApproval: row.requires_approval === 1,
+    approverRoles: JSON.parse(row.approver_roles || '[]') as string[],
     approvalReason: row.approval_reason,
     approvalExpiresAt: row.approval_expires_at,
     approval,
@@ -343,6 +347,7 @@ export class ProposalStore {
       if (!names.has('record_type') || !names.has('approval_expires_at')) {
         throw new Error(OLD_DATABASE_MESSAGE);
       }
+      if (!names.has('approver_roles')) db.exec("ALTER TABLE proposals ADD COLUMN approver_roles TEXT NOT NULL DEFAULT '[]'");
       // Move the source of authority from the old single key id to a kind and
       // an id. The transaction keeps every old proposal whole: requester,
       // status, content, fingerprint, deadlines and idempotency keys are not
@@ -372,6 +377,7 @@ export class ProposalStore {
         record_type        TEXT NOT NULL,
         changes            TEXT NOT NULL,
         requires_approval  INTEGER NOT NULL CHECK (requires_approval IN (0, 1)),
+        approver_roles    TEXT NOT NULL DEFAULT '[]',
         approval_reason    TEXT,
         approval_expires_at TEXT,
         fingerprint        TEXT NOT NULL,
@@ -453,6 +459,7 @@ export class ProposalStore {
       record_type: input.recordType,
       changes: JSON.stringify(input.changes),
       requires_approval: input.requiresApproval ? 1 : 0,
+      approver_roles: JSON.stringify(input.approverRoles ?? []),
       approval_reason: input.approvalReason ?? null,
       approval_expires_at: null,
       fingerprint: fingerprintOf(items),
@@ -469,10 +476,10 @@ export class ProposalStore {
         this.db
           .prepare(
             `INSERT INTO proposals (proposal_id, requester, caller, authorization_kind, authorization_id, tool, record_type, changes,
-                                    requires_approval, approval_reason, approval_expires_at, fingerprint, risk,
+                                    requires_approval, approver_roles, approval_reason, approval_expires_at, fingerprint, risk,
                                     policy_version, status, created_at, expires_at)
              VALUES (@proposal_id, @requester, @caller, @authorization_kind, @authorization_id, @tool, @record_type, @changes,
-                     @requires_approval, @approval_reason, @approval_expires_at, @fingerprint, @risk,
+                     @requires_approval, @approver_roles, @approval_reason, @approval_expires_at, @fingerprint, @risk,
                      @policy_version, @status, @created_at, @expires_at)`,
           )
           .run(row);
@@ -534,6 +541,29 @@ export class ProposalStore {
       )
       .get({ requester, now: this.now().toISOString() }) as { waiting: number };
     return row.waiting;
+  }
+
+  gameAmount(player: string, incident: string, includeAwaitingConfirmation = true, excludeProposalId = ''): number {
+    const rows = this.db
+      .prepare(`SELECT p.changes AS changes
+                FROM proposals p
+                WHERE p.record_type = 'compensation'
+                  AND p.proposal_id <> ?
+                  AND (
+                    p.status = 'awaiting_approval'
+                    OR (? = 1 AND p.status = 'awaiting_confirmation')
+                    OR (p.status = 'confirmed' AND EXISTS (
+                      SELECT 1 FROM write_commands c
+                      WHERE c.proposal_id = p.proposal_id AND c.status IN ('not_sent', 'sent_unknown')
+                    ))
+                  )`)
+      .all(excludeProposalId, includeAwaitingConfirmation ? 1 : 0) as { changes: string }[];
+    return rows.reduce((total, row) => {
+      const changes = parseChanges(row.changes);
+      return changes['player'] === player && changes['incident'] === incident
+        ? total + Number(changes['diamonds'] ?? 0)
+        : total;
+    }, 0);
   }
 
   /** Proposals a lead still has to answer, oldest deadline first; the pages filter by who may approve them. */

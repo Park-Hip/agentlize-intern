@@ -11,7 +11,7 @@ import { startGateway } from './server.js';
 
 const FIXED_NOW = new Date('2026-12-03T09:00:00.000Z');
 const REQUESTER = 'NV-04';
-const LEAD = 'NV-01';
+const SHIFT_LEAD = 'NV-21';
 const DEMO_TICKETS = [
   { ticket: 'T-1001', player: 'P-104', diamonds: 30 },
   { ticket: 'T-1002', player: 'P-108', diamonds: 30 },
@@ -95,7 +95,7 @@ test('game: the three demo tickets are read, approved, granted once, and traced 
     now,
   });
   const requesterKey = gateway.keys.issue({ employeeId: REQUESTER, caller: 'test' }).rawKey;
-  const leadPassword = gateway.pagePasswords.issue({ employeeId: LEAD }).rawPassword;
+  const shiftLeadPassword = gateway.pagePasswords.issue({ employeeId: SHIFT_LEAD }).rawPassword;
   const requesterPassword = gateway.pagePasswords.issue({ employeeId: REQUESTER }).rawPassword;
 
   try {
@@ -144,11 +144,11 @@ test('game: the three demo tickets are read, approved, granted once, and traced 
       assert.equal(sent.status, 303, await sent.text());
       assert.equal(gateway.proposals.get(id)?.status, 'awaiting_approval');
 
-      const lead = await login(gateway.url, leadPassword, LEAD, `/duyet/${id}`);
-      const approvalPage = await fetch(`${gateway.url}/duyet/${id}`, { headers: { cookie: lead.cookie } });
+      const shiftLead = await login(gateway.url, shiftLeadPassword, SHIFT_LEAD, `/duyet/${id}`);
+      const approvalPage = await fetch(`${gateway.url}/duyet/${id}`, { headers: { cookie: shiftLead.cookie } });
       assert.equal(approvalPage.status, 200);
       assert.match(await approvalPage.text(), new RegExp(sample.player));
-      const approved = await press(gateway.url, `/duyet/${id}/duyet`, lead);
+      const approved = await press(gateway.url, `/duyet/${id}/duyet`, shiftLead);
       assert.equal(approved.status, 303, await approved.text());
       assert.equal(gateway.proposals.get(id)?.status, 'confirmed');
     }

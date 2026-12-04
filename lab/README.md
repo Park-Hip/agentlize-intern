@@ -34,7 +34,7 @@ npm run seed-keys
 curl -s -X POST http://127.0.0.1:8790/v1/tools/find_employee -H "Authorization: Bearer <khoá lab_ của chị Hoa>" -H "Content-Type: application/json" -d '{"name":"Minh"}'
 ```
 
-`seed-keys` in cho mỗi nhân vật hai thứ: khoá `lab_` để gọi tool, và mật khẩu `trang_` để mở trang xác nhận và trang duyệt của cổng.
+`seed-keys` in khoá `lab_` để gọi tool và mật khẩu `trang_` để mở trang xác nhận, trang duyệt cho từng nhân vật cùng ba danh tính game.
 Mở `http://127.0.0.1:8793` để xem trang điều khiển; sân chơi ở đó có sẵn sáu kịch bản mẫu.
 
 ## Gói
@@ -65,7 +65,7 @@ Thư viện nằm ở `package.json` gốc, để mọi gói dùng chung một l
 | `npm test` | Dựng mã rồi chạy mọi `*-test.js` |
 | `npm test -w <gói>` | Chỉ chạy phép thử của một gói, ví dụ `npm test -w console` |
 | `npm test -w gateway -- --test-name-pattern policy` | Chỉ chạy các phép thử có tên khớp |
-| `npm run seed-keys [-- --rotate]` | Cấp khoá và mật khẩu trang cho sáu nhân vật và khách; `--rotate` thu hồi bộ cũ trước |
+| `npm run seed-keys [-- --rotate]` | Cấp khoá và mật khẩu trang cho các nhân vật, ba danh tính game và khách; `--rotate` thu hồi bộ cũ trước |
 | `npm run keys -- <lệnh con>` | Quản lý khoá từng người, xem [khoá và mật khẩu trang](gateway/README.md#khoá-và-mật-khẩu-trang) |
 | `npm run trace -- --task T-12` | Đọc bảng vết, xem [bảng vết](gateway/README.md#bảng-vết) |
 | `npm run sr` | Dựng mã, chạy toàn bộ phép thử và in bảng tám yêu cầu SR1-SR8 |

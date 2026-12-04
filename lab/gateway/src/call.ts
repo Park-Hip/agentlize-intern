@@ -203,11 +203,12 @@ async function answerCall(
 
   // Also the gate for task reads: no readable rule file or no entry for the role means no answer at all.
   // The caller comes from the key record, never from the request (ADR-0010 section 3.4).
-  const rules = deps.policy.allowedFields(role, 'employee', identity.caller);
-  if (rules.effect !== 'allow') {
-    const code = rules.reasonCode === 'POLICY_UNAVAILABLE' ? 'POLICY_UNAVAILABLE' : 'NOT_PERMITTED';
-    return { ...refuse(code, rules.ruleId), policyVersion: rules.policyVersion };
+  const roleDecision = deps.policy.knownRole(role);
+  if (roleDecision.effect !== 'allow') {
+    const code = roleDecision.reasonCode === 'POLICY_UNAVAILABLE' ? 'POLICY_UNAVAILABLE' : 'NOT_PERMITTED';
+    return { ...refuse(code, roleDecision.ruleId), policyVersion: roleDecision.policyVersion };
   }
+  const rules = deps.policy.allowedFields(role, 'employee', identity.caller);
 
   return tool.run(
     {

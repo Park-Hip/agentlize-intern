@@ -34,6 +34,7 @@ export interface ApprovalTarget {
    * caller passes the requester department, as the write check does.
    */
   readonly ownerDepartments?: readonly string[];
+  readonly approverRoles?: readonly string[];
 }
 
 /** One person as the approval question needs them; only the four values the rule reads are kept. */
@@ -70,7 +71,7 @@ export function rosterOf(
   people: readonly PersonRef[],
   target: ApprovalTarget,
 ): ApprovalRoster {
-  const settings = policy.approversFor({ department: target.department, kind: target.recordType }, []);
+  const settings = policy.approversFor({ department: target.department, kind: target.recordType }, [], target.approverRoles);
   if (settings.reasonCode === 'POLICY_UNAVAILABLE') {
     return {
       approvers: [],
@@ -92,6 +93,7 @@ export function rosterOf(
     const decision = policy.approversFor(
       { department: target.department, kind: target.recordType, ownerDepartment: department },
       people,
+      target.approverRoles,
     );
     if (decision.reasonCode === 'POLICY_UNAVAILABLE') {
       return {
@@ -169,12 +171,13 @@ export async function proposalRoster(
   adapters: readonly ResourceAdapter[],
   policy: PolicyEngine,
   people: readonly PersonRef[],
-  proposal: Pick<Proposal, 'recordType' | 'items'>,
+  proposal: Pick<Proposal, 'recordType' | 'items' | 'approverRoles'>,
   requester: { readonly employeeId: string; readonly department: string },
   records: readonly (RecordData | undefined)[] = [],
 ): Promise<ApprovalRoster> {
   // Only the owner-lead mode needs the target records; a requester-lead question is answered from the rule file.
-  const settings = policy.approversFor({ department: requester.department, kind: proposal.recordType }, []);
+  const roles = proposal.approverRoles.length === 0 ? undefined : proposal.approverRoles;
+  const settings = policy.approversFor({ department: requester.department, kind: proposal.recordType }, [], roles);
   const ownerDepartments =
     settings.reasonCode !== 'POLICY_UNAVAILABLE' && settings.approverMode === 'owner_lead'
       ? await ownerDepartmentsOf(adapters, proposal, requester.department, records)
@@ -184,6 +187,7 @@ export async function proposalRoster(
     department: requester.department,
     recordType: proposal.recordType,
     ownerDepartments,
+    ...(roles === undefined ? {} : { approverRoles: roles }),
   });
 }
 

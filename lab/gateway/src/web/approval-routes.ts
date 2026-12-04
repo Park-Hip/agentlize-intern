@@ -513,6 +513,7 @@ async function handleApprovalPress(
       department: requester.department,
       recordType: proposal.recordType,
       ownerDepartments,
+      ...(proposal.approverRoles.length === 0 ? {} : { approverRoles: proposal.approverRoles }),
     });
     if (roster.unavailable) {
       problem = 'Cổng không đọc được bộ luật quyền nên không duyệt. Hãy báo người vận hành Lab.';

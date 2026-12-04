@@ -3,7 +3,7 @@ export const DEPARTMENTS = ['Vận hành', 'Kinh doanh'] as const;
 export type Department = (typeof DEPARTMENTS)[number];
 
 /** Roles from the permission matrix in PRD section 3.2. */
-export const ROLES = ['intern', 'staff', 'lead', 'hr'] as const;
+export const ROLES = ['intern', 'staff', 'lead', 'hr', 'shift_lead', 'ops', 'on_duty'] as const;
 
 export type EmployeeRole = (typeof ROLES)[number];
 
