@@ -293,7 +293,15 @@ function evaluate(rules: Rules, input: PolicyInput, vocabulary: Vocabulary): Pol
 export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEngine {
   const rulesPath = options.rulesPath ?? DEFAULT_RULES_PATH;
   const readFile = options.readFile ?? ((path: string): string => readFileSync(path, 'utf8'));
-  const declarations = options.declarations ?? ADAPTER_DECLARATIONS;
+  const declarations =
+    options.declarations === undefined
+      ? ADAPTER_DECLARATIONS
+      : [
+          ...ADAPTER_DECLARATIONS.filter(
+            (declaration) => !options.declarations?.some((candidate) => candidate.type === declaration.type),
+          ),
+          ...options.declarations,
+        ];
   const schema = createRulesSchema(declarations);
   const vocabulary = vocabularyOf(declarations);
 

@@ -1,4 +1,5 @@
 import { DirectoryAdapter } from './directory.js';
+import { createGameAdapters } from './game.js';
 import { LeaveAdapter } from './leave.js';
 import { readTaskAssigneeMode, TasksAdapter, type TaskAssigneeMode } from './tasks.js';
 import type { ResourceAdapter } from './types.js';
@@ -10,6 +11,23 @@ import type { ResourceAdapter } from './types.js';
  */
 export * from './types.js';
 export { DEFAULT_SYSTEM_TIMEOUT_MS, HttpSystem, SystemUnavailableError, systemUrl } from './http.js';
+export {
+  createGameAdapters,
+  GAME_COMPENSATION_ACTIONS,
+  GAME_COMPENSATION_DECLARATION,
+  GAME_COMPENSATION_FIELDS,
+  GAME_GRANT_ID_PATTERN,
+  GAME_INCIDENT_ID_PATTERN,
+  GAME_INCIDENT_DECLARATION,
+  GAME_INCIDENT_FIELDS,
+  GAME_PLAYER_ID_PATTERN,
+  GAME_PLAYER_DECLARATION,
+  GAME_PLAYER_FIELDS,
+  GAME_TICKET_ID_PATTERN,
+  GAME_TICKET_DECLARATION,
+  GAME_TICKET_FIELDS,
+  GameAdapter,
+} from './game.js';
 export { ADAPTER_DECLARATIONS, actionsByType } from './registry.js';
 export {
   DIRECTORY_KEY,
@@ -49,6 +67,7 @@ export interface HttpAdaptersOptions {
   readonly directoryUrl: string;
   readonly tasksUrl: string;
   readonly leaveUrl: string;
+  readonly gameUrl?: string;
   readonly serviceKey: string;
   readonly timeoutMs?: number;
   readonly fetch?: typeof fetch;
@@ -70,6 +89,7 @@ export function createHttpAdapters(options: HttpAdaptersOptions): readonly Resou
       assigneeMode: options.taskAssigneeMode ?? readTaskAssigneeMode(),
     }),
     new LeaveAdapter({ url: options.leaveUrl, ...shared }),
+    ...(options.gameUrl === undefined ? [] : createGameAdapters({ url: options.gameUrl, ...shared })),
     new DirectoryAdapter({ url: options.directoryUrl, ...shared }),
   ];
 }

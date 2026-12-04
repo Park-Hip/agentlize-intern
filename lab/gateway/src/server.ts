@@ -1,4 +1,4 @@
-import { clockFromEnv, readPublicBaseUrl, readServiceKey, startService, type RunningService } from '@lab/shared';
+import { clockFromEnv, PORT_ENV, readPublicBaseUrl, readServiceKey, startService, type RunningService } from '@lab/shared';
 import { createHttpAdapters, systemUrl, type ResourceAdapter } from './adapters/index.js';
 import { createGatewayHandler } from './app.js';
 import { createAuthorizationRegistry, type AuthorizationRegistry } from './authorization/index.js';
@@ -20,6 +20,8 @@ import { createPolicyEngine, resolveRulesPath, seedRulesFile } from './policy/in
 import { ProposalStore, type ProposalExecutor } from './proposals/index.js';
 import { PROPOSE_TOOLS } from './tools/propose-tools.js';
 import { READ_TOOLS } from './tools/read-tools.js';
+import { GAME_READ_TOOLS } from './tools/game-read-tools.js';
+import { GAME_PROPOSE_TOOLS } from './tools/propose-game-tools.js';
 import type { RegisteredTool } from './tools/types.js';
 import { TraceStore } from './trace/index.js';
 import { SessionStore } from './web/session-store.js';
@@ -103,6 +105,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
         directoryUrl: systemUrl('directory', env),
         tasksUrl: systemUrl('tasks', env),
         leaveUrl: systemUrl('leave', env),
+        ...(env[PORT_ENV.game] === undefined ? {} : { gameUrl: systemUrl('game', env) }),
         serviceKey,
       });
 
@@ -141,7 +144,13 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
         policy,
         adapters,
         trace,
-        tools: [...READ_TOOLS, ...PROPOSE_TOOLS, ...(options.extraTools ?? [])],
+        tools: [
+          ...READ_TOOLS,
+          ...(adapters.some((adapter) => adapter.type === 'compensation') ? GAME_READ_TOOLS : []),
+          ...PROPOSE_TOOLS,
+          ...(adapters.some((adapter) => adapter.type === 'compensation') ? GAME_PROPOSE_TOOLS : []),
+          ...(options.extraTools ?? []),
+        ],
         keys,
         pagePasswords,
         proposals,

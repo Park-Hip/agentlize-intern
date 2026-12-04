@@ -247,7 +247,7 @@ for (const role of ROLES) {
 test('policy file: every cell of every record type is declared and matches the table', () => {
   const rules = shippedRules();
   const resources = rules.resources ?? {};
-  assert.deepEqual(Object.keys(resources).sort(), ['employee', 'leave', 'task']);
+  assert.deepEqual(Object.keys(resources).sort(), ['compensation', 'employee', 'incident', 'leave', 'player', 'task', 'ticket']);
 
   for (const [type, matrix] of Object.entries({ task: TASK_MATRIX, leave: LEAVE_MATRIX, employee: EMPLOYEE_MATRIX })) {
     const actions = resources[type]?.actions ?? {};
@@ -265,6 +265,12 @@ test('policy file: every cell of every record type is declared and matches the t
       }
     }
   }
+  const compensation = resources['compensation']?.actions?.['propose_compensation'];
+  assert.deepEqual(Object.keys(compensation ?? {}).sort(), [...ROLES].sort());
+  assert.equal(compensation?.['intern']?.effect, 'needs_approval');
+  assert.equal(compensation?.['staff']?.effect, 'needs_approval');
+  assert.equal(compensation?.['lead']?.effect, 'allow');
+  assert.equal(compensation?.['hr']?.effect, 'allow');
 });
 
 test('policy file: the file declares read scope and fields for every role of every record type', () => {
