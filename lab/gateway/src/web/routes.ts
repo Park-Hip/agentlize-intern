@@ -13,10 +13,10 @@ import { grantOfSource } from '../trace/index.js';
 import { formatMoment, itemLabel, itemRows, personLabel, traceObjectId } from '../proposals/card.js';
 import {
   actionFields,
-  approvalRoster,
   effectiveStatus,
-  ownerDepartmentsOf,
+  personRefs,
   PROPOSAL_ID_PATTERN,
+  proposalRoster,
   waitText,
   type ApprovalRoster,
   type ConfirmRoute,
@@ -109,14 +109,6 @@ async function approvalView(deps: GatewayDeps, proposal: Proposal): Promise<{
   readonly approvalExpiresAtLabel: string | null;
   readonly approval: { readonly actorLabel: string; readonly decision: 'approve' | 'reject'; readonly reason: string | null } | null;
 }> {
-  let department = '';
-  try {
-    const directory = adapterOf(deps.adapters, 'employee');
-    const requester = await directory.get(proposal.requester);
-    department = requester === undefined ? '' : String(requester[directory.ownerField] ?? '');
-  } catch (error) {
-    if (!(error instanceof SystemUnavailableError)) throw error;
-  }
   let roster: ApprovalRoster = {
     approvers: [],
     waitMinutes: 0,
@@ -126,17 +118,10 @@ async function approvalView(deps: GatewayDeps, proposal: Proposal): Promise<{
     departments: [],
   };
   try {
-    const settings = deps.policy.approversFor({ department, kind: proposal.recordType }, []);
-    const ownerDepartments =
-      settings.reasonCode !== 'POLICY_UNAVAILABLE' && settings.approverMode === 'owner_lead'
-        ? await ownerDepartmentsOf(deps.adapters, proposal, department)
-        : [department];
-    roster = await approvalRoster(deps.adapters, deps.policy, {
-      employeeId: proposal.requester,
-      department,
-      recordType: proposal.recordType,
-      ownerDepartments,
-    });
+    const directory = adapterOf(deps.adapters, 'employee');
+    const people = personRefs(await directory.list({}), directory);
+    const department = people.find((person) => person.id === proposal.requester)?.department ?? '';
+    roster = await proposalRoster(deps.adapters, deps.policy, people, proposal, { employeeId: proposal.requester, department });
   } catch (error) {
     if (!(error instanceof SystemUnavailableError)) throw error;
   }

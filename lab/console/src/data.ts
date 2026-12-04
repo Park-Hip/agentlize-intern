@@ -1,4 +1,4 @@
-import { GUEST, PERSONAS } from '@lab/shared';
+import { GAME_PERSONAS, GUEST, PERSONAS } from '@lab/shared';
 import type { Employee, LabService, ProbeResult, RuleInfo, ServiceEndpoints, ToolEntry } from './upstream.js';
 
 export interface PersonaRow {
@@ -31,7 +31,7 @@ function directoryField(value: string | undefined, directoryRead: boolean): stri
 }
 
 /** The six fixed characters, ordered by code, then the guest who has no directory entry. */
-const ORDERED_PERSONAS = Object.values(PERSONAS).sort((left, right) => left.employeeId.localeCompare(right.employeeId));
+const ORDERED_PERSONAS = [...Object.values(PERSONAS), ...Object.values(GAME_PERSONAS)].sort((left, right) => left.employeeId.localeCompare(right.employeeId));
 
 export function personaRows(employees: readonly Employee[] | undefined): readonly PersonaRow[] {
   const directoryRead = employees !== undefined;

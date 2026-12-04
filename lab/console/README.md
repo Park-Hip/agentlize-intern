@@ -1,13 +1,13 @@
 # Trang điều khiển
 
-Trang cho người vận hành: xem bốn dịch vụ có chạy không, sửa luật quyền, gọi thử tool, xem dữ liệu gốc và đọc vết.
+Trang cho người vận hành: xem cổng và các hệ thống giả có chạy không, sửa luật quyền, gọi thử tool, xem dữ liệu gốc và đọc vết.
 Mở `http://127.0.0.1:8793` sau `npm start`.
 
 ## Sáu màn hình
 
 | Màn hình | Cho thấy |
 | --- | --- |
-| Tổng quan | `/health` của bốn dịch vụ, phiên bản file luật, sáu nhân vật và khách |
+| Tổng quan | `/health` của cổng và bốn hệ thống giả, phiên bản file luật, các nhân vật và khách |
 | Tool | Danh mục tool của cổng: mô tả, tham số, nhãn "Chỉ đọc" hay "Soạn đề xuất" |
 | Quyền và trường | Vai nào được làm gì, xem trường nào, ai duyệt; ô thử quyết định |
 | Sân chơi | Gọi một tool qua cổng dưới tên một nhân vật, xem nguyên văn câu trả lời |

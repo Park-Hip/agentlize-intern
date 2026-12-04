@@ -1,7 +1,8 @@
-import { PERSONAS } from '@lab/shared';
+import { GAME_PERSONAS, PERSONAS } from '@lab/shared';
 import { formatClock, type CardRow } from '../proposals/card.js';
 import type { ProposalStatus } from '../proposals/index.js';
 import type { WriteCommand } from '../writes/command-store.js';
+import { THEME_CSS } from './theme.js';
 
 /** Escape the five characters that can open a tag or leave an attribute. Every value that reaches a page goes through this. */
 export function esc(value: string): string {
@@ -46,55 +47,82 @@ export const INTERACTION_SECURITY_HEADERS = {
   'referrer-policy': 'same-origin',
 } as const;
 
-const STYLE = `
-:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#fff;--text:#1b1f24;--muted:#5b6570;--line:#d8dde3;--accent:#0b5fff;--accent-text:#fff;--warn-bg:#fff4d6;--warn-line:#e3b341;--ok-bg:#e4f6e9;--ok-line:#3fa65f;--bad-bg:#fde8e8;--bad-line:#d65454}
-@media (prefers-color-scheme:dark){:root{--bg:#14171a;--panel:#1d2126;--text:#e8ebee;--muted:#9aa5b1;--line:#343b43;--accent:#5b92ff;--accent-text:#0a0f1a;--warn-bg:#3a3017;--warn-line:#8a6d1c;--ok-bg:#172a1d;--ok-line:#2f7a47;--bad-bg:#3a1c1c;--bad-line:#9c3d3d}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:44rem;margin:0 auto;padding:1.5rem 1rem 3rem}
-main.wide{max-width:64rem}
-a{color:var(--accent);text-decoration:none;text-underline-offset:.15em}
-a:hover,a:focus-visible{text-decoration:underline}
-h1{font-size:1.4rem;line-height:1.25;margin:0 0 .25rem}
-h2{font-size:1.05rem;line-height:1.3;margin:0 0 .5rem}
-.sub{color:var(--muted);margin:0 0 1.25rem}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.1rem;margin:0 0 1rem}
-.banner{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:.6rem;padding:.6rem .9rem;margin:0 0 1rem;font-size:.95rem}
-.banner.ok{border-color:var(--ok-line);background:var(--ok-bg)}
-.banner.bad{border-color:var(--bad-line);background:var(--bad-bg)}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;vertical-align:top;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
-thead th{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
-.inbox th,.inbox td{padding:.5rem .55rem}
+const STYLE = `${THEME_CSS}
+.bar{background:var(--bar-bg);color:var(--bar-text)}
+.bar-inner{max-width:46rem;margin:0 auto;padding:.75rem 1.25rem;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem}
+.brand{font-family:var(--display);font-weight:650;font-size:1rem;letter-spacing:-.005em}
+.bar small{color:var(--bar-muted);font-size:.8125rem}
+main{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 3.5rem}
+.bar-inner.wide,main.wide{max-width:64rem}
+.sub+.sub{margin-top:-1.1rem}
+.slip{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--line-strong);border-radius:10px;margin:0 0 1.25rem;overflow:hidden}
+.slip.pending{border-top-color:var(--accent)}
+.slip.waiting{border-top-color:var(--warn-line)}
+.slip.done{border-top-color:var(--ok-line)}
+.slip.stopped{border-top-color:var(--bad-line)}
+.slip-body{padding:.5rem 1.35rem 1.1rem;overflow-x:auto}
+.slip-body>.meta:last-child{margin-bottom:0}
+.slip-section{border-top:1px solid var(--line);padding-top:1.1rem}
+.slip-body>h2:first-child{margin-top:.75rem}
+.slip-foot{border-top:1px solid var(--line);background:var(--sunken);padding:1rem 1.35rem 1.1rem}
+.slip-foot .actions{margin:0}
+.slip-foot .meta{margin:.65rem 0 0}
+.diff th[scope=row]{font-weight:600;color:var(--text);white-space:nowrap}
+.diff td.v{white-space:pre-wrap;overflow-wrap:anywhere}
+.diff td.before{color:var(--muted)}
+.diff td.after{font-weight:600}
+.diff td.after>span{background:var(--accent-soft);border-radius:4px;padding:.08rem .35rem;margin:0 -.35rem;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.diff td.result{color:var(--muted)}
+.diff.create th[scope=row]{width:16rem}
+td.code{font-weight:600;white-space:nowrap}
+.group-line{margin:.75rem 0 .35rem}
+.ids{display:flex;flex-wrap:wrap;gap:.3rem;list-style:none;padding:0;margin:0 0 .75rem}
+.ids li{font-size:.8125rem;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--line);background:var(--sunken);border-radius:5px;padding:.05rem .45rem}
+details.all-items{margin:.75rem 0 0;border-top:1px solid var(--line);padding-top:.6rem}
+details.all-items summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.9375rem}
+details.all-items[open] summary{margin-bottom:.5rem}
+.reason{margin:0 0 1.25rem}
+.decide{display:grid;grid-template-columns:1fr;gap:1rem;margin:0 0 1rem}
+@media (min-width:48rem){.decide{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.decide .panel{margin:0;display:flex;flex-direction:column}
+.decide h2{margin-bottom:.6rem}
+.decide textarea{min-height:4.5rem}
+.decide .actions{margin-top:.75rem}
+.login{max-width:28rem;margin:0 auto}
+.login select,.login input{margin:0 0 1rem}
+.login button{width:100%}
+.inbox td{vertical-align:middle}
 .inbox td.nowrap{white-space:nowrap}
-/* An employee code such as (NV-06) stays on one line, so it never breaks at the hyphen. */
-.nowrap{white-space:nowrap}
-tbody th{font-weight:600;color:var(--muted)}
-tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
-td.v{white-space:pre-wrap;overflow-wrap:anywhere}
-td.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap}
+.inbox .late{color:var(--bad-text);font-weight:600}
+.rules th[scope=row]{width:17rem;font-weight:600}
+.rules td.v{white-space:pre-wrap}
+.said{border-left:3px solid var(--accent);padding:.1rem 0 .1rem .9rem;margin:0 0 1rem;font-size:1.05rem}
+.readback{color:var(--muted);margin:0 0 1rem}
+.preview td{white-space:nowrap}
+.preview td.v{white-space:normal}
+.preview tr.changed td{background:var(--accent-soft)}
+footer{color:var(--muted);font-size:.8125rem;margin-top:2.5rem}
 @media (max-width:40rem){
+main{padding:1.5rem 1rem 3rem}
+h1{font-size:1.45rem}
+.panel{padding:1rem}
+.slip-body{padding:.25rem 1rem 1rem}
+.slip-foot{padding:.9rem 1rem 1rem}
+.slip-foot .actions,.decide .actions{flex-direction:column;align-items:stretch}
 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 table,tbody,tr,th,td{display:block;width:auto}
-tbody th{padding:.7rem 0 .15rem;border-bottom:0}
-tbody td{padding:.1rem 0 .4rem;border-bottom:0}
-tbody td::before{content:attr(data-label);display:block;font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-.inbox td.nowrap{white-space:normal}
-tbody tr{border-bottom:1px solid var(--line)}
+tbody tr{border-bottom:1px solid var(--line);padding:.7rem 0}
 tbody tr:last-child{border-bottom:0}
+tbody th,tbody td{border-bottom:0;padding:.1rem 0}
+tbody td::before{content:attr(data-label);display:block;font-size:.75rem;font-weight:600;color:var(--muted)}
+.diff tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.2rem 1rem}
+.diff tbody th,.diff td.code{grid-column:1/-1}
+.diff td.code::before{display:none}
+.diff td.code{font-size:.8125rem;color:var(--muted)}
+.inbox td.nowrap,.preview td{white-space:normal}
+.preview tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem 1rem;padding:.75rem .5rem}
+.rules th[scope=row]{width:auto}
 }
-.meta{color:var(--muted);font-size:.9rem;margin:.75rem 0 0}
-label{display:block;font-weight:600;margin:0 0 .25rem}
-select,input[type=password],textarea{width:100%;font:inherit;padding:.55rem .6rem;border:1px solid var(--line);border-radius:.45rem;background:var(--bg);color:var(--text);margin:0 0 .9rem}
-textarea{min-height:5rem;resize:vertical}
-.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 0}
-.actions form{margin:0}
-button{font:inherit;font-weight:600;padding:.6rem 1.2rem;border-radius:.45rem;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);cursor:pointer}
-button.secondary{background:transparent;color:var(--accent)}
-button.danger{border-color:var(--bad-line);background:transparent;color:var(--bad-line)}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
-footer{color:var(--muted);font-size:.85rem;margin-top:1.5rem}
 `;
 
 export function layout(title: string, body: string, refreshSeconds?: number, wide = false): string {
@@ -108,9 +136,9 @@ ${refresh}<title>${esc(title)} - Lab kết nối</title>
 <style>${STYLE}</style>
 </head>
 <body>
+<header class="bar"><div class="bar-inner${wide ? ' wide' : ''}"><span class="brand">Lab kết nối</span><small>Bản thử, dữ liệu giả</small></div></header>
 <main${wide ? ' class="wide"' : ''}>
 ${body}
-<footer>Lab kết nối AI: dữ liệu giả, chỉ chạy thử.</footer>
 </main>
 </body>
 </html>
@@ -135,20 +163,23 @@ export function messagePage(title: string, message: string, tone: Tone, link?: {
  * markup keeps the gateway login page and the OAuth login page identical.
  */
 export function personaOptions(selected?: string): string {
-  return Object.values(PERSONAS)
-    .map(
-      (persona) =>
-        `<option value="${esc(persona.employeeId)}"${persona.employeeId === selected ? ' selected' : ''}>${esc(persona.fullName)} (${esc(persona.employeeId)})</option>`,
-    )
-    .join('\n');
+  const group = (label: string, people: readonly { readonly employeeId: string; readonly fullName: string }[]): string =>
+    `<optgroup label="${esc(label)}">\n${people
+      .map(
+        (persona) =>
+          `<option value="${esc(persona.employeeId)}"${persona.employeeId === selected ? ' selected' : ''}>${esc(persona.fullName)} (${esc(persona.employeeId)})</option>`,
+      )
+      .join('\n')}\n</optgroup>`;
+  return `${group('Văn phòng', Object.values(PERSONAS))}\n${group('Hỗ trợ game', Object.values(GAME_PERSONAS))}`;
 }
 
 export function loginPage(next: string, error?: string, selected?: string): string {
   const options = personaOptions(selected);
   return layout(
     'Đăng nhập giả lập',
-    `<h1>Đăng nhập giả lập</h1>
-<p class="sub">Chọn nhân vật và dán mật khẩu trang của nhân vật đó. Đây không phải đăng nhập thật: cổng chỉ kiểm mật khẩu trang đúng người rồi cấp một phiên 15 phút. Khoá công cụ <code>lab_</code> không mở được trang này.</p>
+    `<div class="login">
+<h1>Đăng nhập giả lập</h1>
+<p class="sub">Chọn nhân vật rồi dán mật khẩu trang của nhân vật đó. Đây không phải đăng nhập thật: cổng chỉ kiểm mật khẩu đúng người rồi mở một phiên 15 phút. Khoá công cụ <code>lab_</code> không mở được trang này.</p>
 ${error === undefined ? '' : banner(error, 'bad')}
 <form class="panel" method="post" action="/dang-nhap">
 <label for="employee">Nhân vật</label>
@@ -160,7 +191,8 @@ ${options}
 <input type="hidden" name="next" value="${esc(next)}">
 <button type="submit">Đăng nhập giả lập</button>
 </form>
-<p class="meta">Trưởng nhóm mở <a href="/cho-duyet">hộp Chờ tôi duyệt</a> sau khi đăng nhập.</p>`,
+<p class="meta">Người duyệt mở <a href="/cho-duyet">hộp Chờ tôi duyệt</a> sau khi đăng nhập.</p>
+</div>`,
   );
 }
 
@@ -292,45 +324,102 @@ function confirmedBanner(
   };
 }
 
-/** The item table of a proposal; results and retry times appear once the write has started. */
-export function itemsTable(items: readonly CardItemView[], showResults: boolean): string {
-  if (!showResults) {
-    const rows = items
-      .flatMap((item) => {
-        const itemRows = item.rows.length === 0 ? [{ label: '-', before: '', after: '' }] : item.rows;
-        return itemRows.map(
-          (row) =>
-            `<tr><td class="code" data-label="Mục">${esc(item.recordId)}</td><th scope="row">${esc(row.label)}</th><td class="v" data-label="Hiện tại">${esc(row.create === true ? '(mới)' : row.before === '' ? '(trống)' : row.before)}</td><td class="v" data-label="Đề xuất">${esc(row.after)}</td></tr>`,
-        );
-      })
-      .join('\n');
-    return `<table>
-<thead><tr><th scope="col">Mục</th><th scope="col">Trường</th><th scope="col">Hiện tại</th><th scope="col">Đề xuất</th></tr></thead>
+type ShownRow = Pick<CardRow, 'label' | 'before' | 'after' | 'create'>;
+
+const EMPTY_ROW: ShownRow = { label: '-', before: '', after: '' };
+
+function shownRows(item: CardItemView): readonly ShownRow[] {
+  return item.rows.length === 0 ? [EMPTY_ROW] : item.rows;
+}
+
+function currentText(row: ShownRow): string {
+  if (row.create === true) return '(mới)';
+  return row.before === '' ? '(trống)' : row.before;
+}
+
+function isCreation(items: readonly CardItemView[]): boolean {
+  return items.every((item) => item.rows.length > 0 && item.rows.every((row) => row.create === true));
+}
+
+function changeCells(row: ShownRow, creating: boolean): string {
+  const before = creating ? '' : `<td class="v before" data-label="Hiện tại">${esc(currentText(row))}</td>`;
+  if (creating) return `<td class="v" data-label="Giá trị">${esc(row.after)}</td>`;
+  return `${before}<td class="v after" data-label="Đề xuất"><span>${esc(row.after)}</span></td>`;
+}
+
+function changeHead(creating: boolean): string {
+  return creating ? '<th scope="col">Giá trị</th>' : '<th scope="col">Hiện tại</th><th scope="col">Đề xuất</th>';
+}
+
+function sharedChange(items: readonly CardItemView[]): readonly ShownRow[] | null {
+  const first = items[0];
+  if (items.length < 4 || first === undefined) return null;
+  const key = JSON.stringify(shownRows(first));
+  return items.every((item) => JSON.stringify(shownRows(item)) === key) ? shownRows(first) : null;
+}
+
+function diffClass(creating: boolean): string {
+  return creating ? 'diff create' : 'diff';
+}
+
+function draftTable(items: readonly CardItemView[], creating: boolean): string {
+  const idHead = creating ? '' : '<th scope="col">Mục</th>';
+  const rows = items
+    .flatMap((item) =>
+      shownRows(item).map((row) => {
+        const id = creating ? '' : `<td class="code" data-label="Mục">${esc(item.recordId)}</td>`;
+        return `<tr>${id}<th scope="row">${esc(row.label)}</th>${changeCells(row, creating)}</tr>`;
+      }),
+    )
+    .join('\n');
+  return `<table class="${diffClass(creating)}">
+<thead><tr>${idHead}<th scope="col">Trường</th>${changeHead(creating)}</tr></thead>
 <tbody>
 ${rows}
 </tbody>
 </table>`;
+}
+
+/** The item table of a proposal; results and retry times appear once the write has started. */
+export function itemsTable(items: readonly CardItemView[], showResults: boolean): string {
+  const creating = isCreation(items);
+  if (!showResults) {
+    const shared = sharedChange(items);
+    if (shared === null) return draftTable(items, creating);
+    const ids = items.map((item) => `<li>${esc(item.recordId)}</li>`).join('');
+    const rows = shared.map((row) => `<tr><th scope="row">${esc(row.label)}</th>${changeCells(row, creating)}</tr>`).join('\n');
+    return `<p class="group-line">Cùng một thay đổi cho cả ${items.length} mục:</p>
+<ul class="ids">${ids}</ul>
+<table class="${diffClass(creating)}">
+<thead><tr><th scope="col">Trường</th>${changeHead(creating)}</tr></thead>
+<tbody>
+${rows}
+</tbody>
+</table>
+<details class="all-items"><summary>Xem từng mục (${items.length} mục)</summary>
+${draftTable(items, creating)}
+</details>`;
   }
 
-  // The retry column is only useful while a command is waiting for its next send.
   const showRetry = items.some((item) => item.command?.status === 'sent_unknown');
+  const idHead = creating ? '' : '<th scope="col">Mục</th>';
   const rows = items
     .flatMap((item) => {
-      // The retry column belongs to the item, so it spans the item's field rows.
-      const itemRows = item.rows.length === 0 ? [{ label: '-', before: '', after: '' }] : item.rows;
+      const itemRows = shownRows(item);
       return itemRows.map((row, index) => {
         const retry =
           showRetry && index === 0
             ? `<td class="v" rowspan="${itemRows.length}" data-label="Lần gửi lại kế tiếp">${esc(retryOf(item))}</td>`
             : '';
-        return `<tr><td class="code" data-label="Mục">${esc(item.recordId)}</td><th scope="row">${esc(row.label)}</th><td class="v" data-label="Hiện tại">${esc(row.create === true ? '(mới)' : row.before === '' ? '(trống)' : row.before)}</td><td class="v" data-label="Đề xuất">${esc(row.after)}</td><td class="v" data-label="Kết quả">${esc(resultOf(item))}</td>${retry}</tr>`;
+        const id = creating ? '' : `<td class="code" data-label="Mục">${esc(item.recordId)}</td>`;
+        return `<tr>${id}<th scope="row">${esc(row.label)}</th>${changeCells(row, creating)}<td class="v result" data-label="Kết quả">${esc(resultOf(item))}</td>${retry}</tr>`;
       });
     })
     .join('\n');
   const retryHead = showRetry ? '<th scope="col">Lần gửi lại kế tiếp</th>' : '';
 
-  return `<table>
-<thead><tr><th scope="col">Mục</th><th scope="col">Trường</th><th scope="col">Hiện tại</th><th scope="col">Đề xuất</th><th scope="col">Kết quả</th>${retryHead}</tr></thead>
+  return `<table class="${diffClass(creating)}">
+<thead><tr>${idHead}<th scope="col">Trường</th>${changeHead(creating)}<th scope="col">Kết quả</th>${retryHead}</tr></thead>
 <tbody>
 ${rows}
 </tbody>
@@ -339,13 +428,30 @@ ${rows}
 
 /** `Nguyễn Thị Hoa hoặc Trần Văn Quang`, or the fallback when the directory named none. */
 function approverList(names: readonly string[]): string {
-  return names.length === 0 ? 'trưởng nhóm cùng phòng' : names.join(' hoặc ');
+  return names.length === 0 ? 'người duyệt mà luật chỉ định' : names.join(' hoặc ');
+}
+
+type SlipTone = 'pending' | 'waiting' | 'done' | 'stopped' | 'closed';
+
+function slipTone(status: ProposalStatus, items: readonly CardItemView[]): SlipTone {
+  if (status === 'awaiting_confirmation') return 'pending';
+  if (status === 'awaiting_approval') return 'waiting';
+  if (status === 'rejected' || status === 'expired') return 'stopped';
+  if (status !== 'confirmed') return 'closed';
+  if (items.every((item) => item.command?.status === 'done')) return 'done';
+  if (items.some((item) => item.command?.status === 'failed')) return 'stopped';
+  return 'waiting';
+}
+
+function proposalTitle(verb: string, items: readonly CardItemView[]): string {
+  const count = items.length;
+  if (isCreation(items)) return count === 1 ? `${verb} tạo mới` : `${verb} tạo ${count} mục mới`;
+  return count === 1 ? `${verb} thay đổi ${items[0]?.recordId ?? ''}` : `${verb} thay đổi ${count} mục`;
 }
 
 /** The confirmation card. Every value on it was read from the systems by the gateway, none is the agent's wording. */
 export function cardPage(view: CardView): string {
-  const count = view.items.length;
-  const title = count === 1 ? `Xác nhận thay đổi ${view.items[0]?.recordId ?? ''}` : `Xác nhận thay đổi ${count} mục`;
+  const title = proposalTitle('Xác nhận', view.items);
   const pending = `<div class="actions">
 <form method="post" action="/xac-nhan/${esc(view.proposalId)}/gui">
 <input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
@@ -360,11 +466,11 @@ export function cardPage(view: CardView): string {
   const requirement =
     view.status === 'awaiting_confirmation' && view.requiresApproval
       ? banner(
-          `Việc này cần trưởng nhóm duyệt. Bấm Gửi để chuyển đề xuất sang hộp chờ duyệt; hạn duyệt là ${view.waitLabel} tính từ lúc bấm. Người duyệt: ${approverList(view.approvers)}.`,
+          `Việc này cần người duyệt đồng ý trước khi ghi. Bấm Gửi để chuyển đề xuất sang hộp chờ duyệt; hạn duyệt là ${view.waitLabel} tính từ lúc bấm. Người duyệt: ${approverList(view.approvers)}.`,
           'info',
         )
       : '';
-  const actions = view.status === 'awaiting_confirmation' ? pending : '';
+  const actions = view.status === 'awaiting_confirmation' ? `<div class="slip-foot">\n${pending}\n</div>\n` : '';
   let result = '';
   if (view.status === 'awaiting_approval') {
     const deadline = view.approvalExpiresAtLabel === null ? '' : `, hạn ${view.approvalExpiresAtLabel}`;
@@ -398,11 +504,12 @@ export function cardPage(view: CardView): string {
     `<h1>${esc(title)}</h1>
 <p class="sub">Người yêu cầu: ${esc(view.requesterLabel)}</p>
 ${requirement}${result}
-<div class="panel">
+<article class="slip ${slipTone(view.status, view.items)}">
+<div class="slip-body">
 ${itemsTable(view.items, view.status === 'confirmed')}
 <p class="meta">Mã đề xuất <code>${esc(view.proposalId)}</code>.${esc(deadline)}</p>
 </div>
-${actions}`,
+${actions}</article>`,
     inProgress ? 2 : undefined,
     true,
   );
@@ -433,9 +540,9 @@ export function approvalInboxPage(view: ApprovalInboxView): string {
             (item) => `<tr>
 <td class="code" data-label="Đề xuất"><a href="/duyet/${esc(item.proposalId)}"><code>${esc(item.proposalId)}</code></a></td>
 <td class="nowrap" data-label="Người yêu cầu">${esc(item.requesterLabel)}</td>
-<td class="nowrap" data-label="Nội dung">${esc(item.summary)}</td>
+<td data-label="Nội dung">${esc(item.summary)}</td>
 <td data-label="Hạn duyệt">${esc(item.expiresAtLabel)}</td>
-<td data-label="Trạng thái">${item.expired ? '<strong>Đã hết hạn</strong>' : 'Đang chờ'}</td>
+<td data-label="Trạng thái">${item.expired ? '<strong class="late">Đã hết hạn</strong>' : 'Đang chờ'}</td>
 </tr>`,
           )
           .join('\n');
@@ -478,14 +585,15 @@ export interface ApprovalPageView {
 
 /** The lead's page for one proposal: every item, who asked, why, the deadline, and a form per button with its own sentence. */
 export function approvalPage(view: ApprovalPageView): string {
-  const count = view.items.length;
-  const title = count === 1 ? `Duyệt thay đổi ${view.items[0]?.recordId ?? ''}` : `Duyệt thay đổi ${count} mục`;
-  let state: string;
+  const title = proposalTitle('Duyệt', view.items);
+  let state = '';
+  let decide = '';
   if (view.status === 'awaiting_approval') {
     if (view.self) {
-      state = banner('Bạn là người yêu cầu nên không tự duyệt được. Hãy nhờ một trưởng nhóm khác cùng phòng.', 'bad');
+      state = banner('Bạn là người yêu cầu nên không tự duyệt được. Hãy nhờ một người duyệt khác.', 'bad');
     } else {
-      state = `<form class="panel" method="post" action="/duyet/${esc(view.proposalId)}/duyet">
+      decide = `<div class="decide">
+<form class="panel" method="post" action="/duyet/${esc(view.proposalId)}/duyet">
 <input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
 <h2>Duyệt đề xuất</h2>
 <label for="note">Ghi chú khi duyệt (tuỳ chọn, tối đa 500 ký tự)</label>
@@ -493,7 +601,7 @@ export function approvalPage(view: ApprovalPageView): string {
 <div class="actions">
 <button type="submit">Duyệt</button>
 </div>
-<p class="meta">Duyệt xong thì cổng tạo lệnh ghi trong cùng giao dịch và gửi chúng ở chế độ nền. Ghi chú của bạn hiện cho người yêu cầu.</p>
+<p class="meta">Duyệt xong thì cổng ghi thay đổi ngay, chạy nền. Ghi chú của bạn hiện cho người yêu cầu.</p>
 </form>
 <form class="panel" method="post" action="/duyet/${esc(view.proposalId)}/tu-choi">
 <input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
@@ -504,7 +612,8 @@ export function approvalPage(view: ApprovalPageView): string {
 <button type="submit" class="danger">Từ chối</button>
 </div>
 <p class="meta">Từ chối thì không có gì được ghi và lý do của bạn hiện cho người yêu cầu.</p>
-</form>`;
+</form>
+</div>`;
     }
   } else if (view.status === 'confirmed') {
     const info = confirmedBanner(view.items, view.approval);
@@ -539,12 +648,15 @@ export function approvalPage(view: ApprovalPageView): string {
     `<h1>${esc(title)}</h1>
 <p class="sub">Người yêu cầu: ${esc(view.requesterLabel)}</p>
 <p class="sub">${esc(view.summary)}</p>
-<div class="banner" role="status">Lý do cần duyệt: ${esc(view.reason)}</div>
+<div class="banner reason" role="status">Lý do cần duyệt: ${esc(view.reason)}</div>
 ${state}
-<div class="panel">
+<article class="slip ${slipTone(view.status, view.items)}">
+<div class="slip-body">
 ${itemsTable(view.items, view.status === 'confirmed')}
 <p class="meta">Mã đề xuất <code>${esc(view.proposalId)}</code>.${deadline === null ? '' : ` ${esc(deadline)}`}</p>
-</div>`,
+</div>
+</article>
+${decide}`,
     inProgress ? 2 : undefined,
     true,
   );

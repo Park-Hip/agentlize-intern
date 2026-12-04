@@ -11,7 +11,7 @@ export const UPSTREAM_TIMEOUT_MS = 2_000;
 export const TOOL_CALL_TIMEOUT_MS = 15_000;
 
 /** The four services the overview reports on and the tool screen reads. */
-export type LabService = 'gateway' | 'directory' | 'tasks' | 'leave';
+export type LabService = 'gateway' | 'directory' | 'tasks' | 'leave' | 'game';
 
 export interface ServiceEndpoint {
   readonly name: LabService;
@@ -34,6 +34,7 @@ export function serviceEndpoints(env: NodeJS.ProcessEnv): ServiceEndpoints {
     directory: endpoint('directory', 'Danh bạ giả', env),
     tasks: endpoint('tasks', 'Task giả', env),
     leave: endpoint('leave', 'Đơn nghỉ phép giả', env),
+    game: endpoint('game', 'Hệ thống game giả', env),
   };
 }
 

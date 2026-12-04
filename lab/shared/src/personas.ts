@@ -35,6 +35,12 @@ export const PERSONAS = {
 
 export type PersonaName = keyof typeof PERSONAS;
 
+export const GAME_PERSONAS = {
+  thu: { employeeId: 'NV-21', fullName: 'Chị Thu', department: 'Vận hành', role: 'shift_lead' },
+  'nam-ops': { employeeId: 'NV-22', fullName: 'Anh Nam', department: 'Vận hành', role: 'ops' },
+  'on-duty': { employeeId: 'NV-23', fullName: 'Nhân viên trực ca', department: 'Vận hành', role: 'on_duty' },
+} as const satisfies Record<string, Persona>;
+
 /**
  * The guest has a valid key but no entry in the directory (spec section 2.1).
  * The console shows it beside the six characters so the overview covers every

@@ -80,7 +80,7 @@ function renderRulesTable(declaration: StoredDeclaration): string {
         `<tr><th scope="row">${esc(label)}</th><td class="v" data-label="Giá trị">${esc(value)}</td></tr>`,
     )
     .join('\n');
-  return `<table>
+  return `<table class="rules">
 <thead><tr><th scope="col">Mục luật</th><th scope="col">Giá trị</th></tr></thead>
 <tbody>
 ${body}
@@ -95,7 +95,7 @@ function renderPreviewTable(declaration: StoredDeclaration, activeVersion: numbe
       const target = row.recipientCount > 1 ? `${row.recipientCount} người chơi` : (row.player ?? row.resolvedPlayer ?? '-');
       const amount = row.recipientCount > 1 ? `${row.diamonds} (x${row.recipientCount})` : String(row.diamonds);
       const diffText = row.changed ? 'Đổi kết quả' : 'Giữ nguyên';
-      return `<tr>
+      return `<tr${row.changed ? ' class="changed"' : ''}>
 <td class="code" data-label="Phiếu">${esc(row.ticket)}</td>
 <td class="nowrap" data-label="Người nhận">${esc(target)}</td>
 <td class="code" data-label="Sự cố">${esc(row.incident)}</td>
@@ -109,7 +109,7 @@ function renderPreviewTable(declaration: StoredDeclaration, activeVersion: numbe
 
   return `<p class="meta">Luật lúc soạn (phiên bản ${esc(String(declaration.baseVersion))}, đang áp phiên bản ${esc(String(activeVersion))}): ${esc(formatSummaryLine(preview.currentSummary))}.</p>
 <p class="meta">Luật mới đề xuất: ${esc(formatSummaryLine(preview.proposedSummary))}. Tổng cộng đổi ${esc(String(preview.changedCount))}/${esc(String(preview.total))} phiếu; không ghi gì vào hệ thống game khi chạy thử.</p>
-<table>
+<table class="preview">
 <thead><tr><th scope="col">Phiếu</th><th scope="col">Người nhận</th><th scope="col">Sự cố</th><th scope="col">Kim cương</th><th scope="col">Luật đang có hiệu lực</th><th scope="col">Luật mới đề xuất</th><th scope="col">So sánh</th></tr></thead>
 <tbody>
 ${rows}
@@ -119,7 +119,7 @@ ${rows}
 
 function renderDeclarationPage(view: DeclarationPageView): string {
   const { declaration } = view;
-  const title = `Xác nhận lời khai ${declaration.declarationId}`;
+  const title = 'Xác nhận lời khai giới hạn phát kim cương';
   let statusBanner = '';
   let actionBlock = '';
 
@@ -145,31 +145,36 @@ function renderDeclarationPage(view: DeclarationPageView): string {
       `Lời khai đang chờ trưởng ca xác nhận trước ${view.expiresAtLabel}. Khi bấm Xác nhận, cổng ghi phiên bản luật mới theo lịch sử phiên bản của cổng.`,
       'info',
     );
-    actionBlock = `<div class="actions">
+    actionBlock = `<div class="slip-foot">
+<div class="actions">
 <form method="post" action="/xac-nhan/loi-khai/${esc(declaration.declarationId)}/xac-nhan">
 <input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
 <button type="submit">Xác nhận áp dụng lời khai</button>
 </form>
-</div>`;
+</div>
+<p class="meta">Bấm xác nhận thì cổng áp bộ luật mới cho lần phát kế tiếp. Không bấm thì luật cũ giữ nguyên.</p>
+</div>
+`;
   }
 
   return layout(
     title,
     `<h1>${esc(title)}</h1>
-<p class="sub">Đăng nhập giả lập: ${esc(view.viewerLabel)}. Người gửi lời khai: ${esc(view.requesterLabel)}.</p>
+<p class="sub">Người gửi lời khai: ${esc(view.requesterLabel)}. Bạn đang đăng nhập giả lập là ${esc(view.viewerLabel)}.</p>
 ${statusBanner}
-<section class="panel">
+<article class="slip ${view.state === 'pending' ? 'pending' : view.state === 'confirmed' ? 'done' : 'stopped'}">
+<section class="slip-body">
 <h2>Lời khai bằng lời thường</h2>
-<p><strong>Câu gốc:</strong> ${esc(declaration.plainText)}</p>
-<p><strong>Bản đọc lại của cổng:</strong> ${esc(declaration.readback)}</p>
+<blockquote class="said">${esc(declaration.plainText)}</blockquote>
+<p class="readback"><strong>Cổng hiểu là:</strong> ${esc(declaration.readback)}</p>
 ${renderRulesTable(declaration)}
 <p class="meta">Mã lời khai <code>${esc(declaration.declarationId)}</code>, soạn trên phiên bản luật ${esc(String(declaration.baseVersion))}.</p>
 </section>
-<section class="panel">
+<section class="slip-body slip-section">
 <h2>Chạy thử trên 20 phiếu xem trước</h2>
 ${renderPreviewTable(declaration, view.activePolicyVersion)}
 </section>
-${actionBlock}`,
+${actionBlock}</article>`,
     undefined,
     true,
   );

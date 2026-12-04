@@ -1,4 +1,4 @@
-import { GUEST, PERSONAS } from '@lab/shared';
+import { GAME_PERSONAS, GUEST, PERSONAS } from '@lab/shared';
 import { ENTRIES, esc, type TraceRow } from '@lab/gateway';
 import { layout, type NavKey, type Notice } from './layout.js';
 import {
@@ -22,7 +22,7 @@ export interface TraceView {
   readonly error: string | undefined;
 }
 
-const ORDERED_PERSONAS = Object.values(PERSONAS).sort((left, right) => left.employeeId.localeCompare(right.employeeId));
+const ORDERED_PERSONAS = [...Object.values(PERSONAS), ...Object.values(GAME_PERSONAS)].sort((left, right) => left.employeeId.localeCompare(right.employeeId));
 
 function personSelect(selected: string): string {
   const known = new Set<string>();
@@ -141,7 +141,7 @@ function groupSummary(group: TraceGroup): string {
   };
   const requester = only(group.rows.map((row) => row.requester));
   const objectId = only(group.rows.map((row) => row.objectId));
-  const parts = [requester, objectId === undefined ? undefined : `task ${objectId}`].filter(
+  const parts = [requester, objectId === undefined ? undefined : `đối tượng ${objectId}`].filter(
     (part): part is string => part !== undefined,
   );
   return parts.length === 0 ? '' : `<span class="group-meta">${esc(parts.join(', '))}</span>`;

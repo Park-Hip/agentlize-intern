@@ -140,13 +140,14 @@ function hostAllowed(req: IncomingMessage): boolean {
 }
 
 async function sendOverview(deps: ConsoleDeps, res: ServerResponse): Promise<void> {
-  const [gateway, directory, tasks, leave] = await Promise.all([
+  const [gateway, directory, tasks, leave, game] = await Promise.all([
     probe(deps.endpoints.gateway, deps.serviceKey),
     probe(deps.endpoints.directory, deps.serviceKey),
     probe(deps.endpoints.tasks, deps.serviceKey),
     probe(deps.endpoints.leave, deps.serviceKey),
+    probe(deps.endpoints.game, deps.serviceKey),
   ]);
-  const outcomes = { gateway, directory, tasks, leave };
+  const outcomes = { gateway, directory, tasks, leave, game };
 
   const notices: Notice[] = [];
   let employees: readonly Employee[] | undefined;
