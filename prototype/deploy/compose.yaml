@@ -1,0 +1,207 @@
+name: prototype-deploy
+
+services:
+  fake-directory:
+    build:
+      context: ../../lab
+      dockerfile: ../prototype/deploy/image.dockerfile
+      additional_contexts:
+        deploy: .
+    image: prototype-deploy-lab:local
+    command: ["node", "deploy-runtime/service-entry.mjs", "fake-directory"]
+    environment:
+      LAB_SERVICE_KEY: ${LAB_SERVICE_KEY}
+      LAB_DATA_DIR: /data/lab
+      LAB_TEST_HOOKS: "0"
+    volumes:
+      - directory-data:/data/lab
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "node", "deploy-runtime/healthcheck.mjs", "8791"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  fake-tasks:
+    build:
+      context: ../../lab
+      dockerfile: ../prototype/deploy/image.dockerfile
+      additional_contexts:
+        deploy: .
+    image: prototype-deploy-lab:local
+    command: ["node", "deploy-runtime/service-entry.mjs", "fake-tasks"]
+    environment:
+      LAB_SERVICE_KEY: ${LAB_SERVICE_KEY}
+      LAB_DATA_DIR: /data/lab
+      LAB_TEST_HOOKS: "0"
+    volumes:
+      - tasks-data:/data/lab
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "node", "deploy-runtime/healthcheck.mjs", "8792"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  fake-leave:
+    build:
+      context: ../../lab
+      dockerfile: ../prototype/deploy/image.dockerfile
+      additional_contexts:
+        deploy: .
+    image: prototype-deploy-lab:local
+    command: ["node", "deploy-runtime/service-entry.mjs", "fake-leave"]
+    environment:
+      LAB_SERVICE_KEY: ${LAB_SERVICE_KEY}
+      LAB_DATA_DIR: /data/lab
+      LAB_TEST_HOOKS: "0"
+    volumes:
+      - leave-data:/data/lab
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "node", "deploy-runtime/healthcheck.mjs", "8794"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  fake-game:
+    build:
+      context: ../../lab
+      dockerfile: ../prototype/deploy/image.dockerfile
+      additional_contexts:
+        deploy: .
+    image: prototype-deploy-lab:local
+    command: ["node", "deploy-runtime/service-entry.mjs", "fake-game"]
+    environment:
+      LAB_SERVICE_KEY: ${LAB_SERVICE_KEY}
+      LAB_DATA_DIR: /data/lab
+      LAB_TEST_HOOKS: "0"
+    volumes:
+      - game-data:/data/lab
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "node", "deploy-runtime/healthcheck.mjs", "8795"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: ../../lab
+      dockerfile: ../prototype/deploy/image.dockerfile
+      additional_contexts:
+        deploy: .
+    image: prototype-deploy-lab:local
+    command: ["node", "deploy-runtime/service-entry.mjs", "gateway"]
+    environment:
+      LAB_SERVICE_KEY: ${LAB_SERVICE_KEY}
+      LAB_DATA_DIR: /data/lab
+      LAB_TEST_HOOKS: "0"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-https://localhost:8443}"
+      LAB_OAUTH_ISSUER: "${PUBLIC_BASE_URL:-https://localhost:8443}"
+      LAB_OAUTH_EXTERNAL_CLIENT_ID: "${LAB_OAUTH_EXTERNAL_CLIENT_ID:-mausbot-desktop}"
+      LAB_OAUTH_EXTERNAL_CALLBACKS: "${LAB_OAUTH_EXTERNAL_CALLBACKS:-35582}"
+    volumes:
+      - gateway-data:/data/lab
+    networks:
+      - internal
+    depends_on:
+      fake-directory:
+        condition: service_healthy
+      fake-tasks:
+        condition: service_healthy
+      fake-leave:
+        condition: service_healthy
+      fake-game:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "deploy-runtime/healthcheck.mjs", "8790"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  console:
+    build:
+      context: ../../lab
+      dockerfile: ../prototype/deploy/image.dockerfile
+      additional_contexts:
+        deploy: .
+    image: prototype-deploy-lab:local
+    command: ["node", "deploy-runtime/service-entry.mjs", "console"]
+    environment:
+      LAB_SERVICE_KEY: ${LAB_SERVICE_KEY}
+      LAB_DATA_DIR: /data/lab
+      LAB_TEST_HOOKS: "0"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-https://localhost:8443}"
+      CONSOLE_USER: "${CONSOLE_USER:-mentor}"
+      CONSOLE_PASSWORD: ${CONSOLE_PASSWORD}
+    volumes:
+      - gateway-data:/data/lab
+    networks:
+      - internal
+    depends_on:
+      fake-directory:
+        condition: service_healthy
+      fake-tasks:
+        condition: service_healthy
+      fake-leave:
+        condition: service_healthy
+      fake-game:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "deploy-runtime/healthcheck.mjs", "8793"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    command: ["caddy", "run", "--config", "/etc/caddy/caddy.conf", "--adapter", "caddyfile"]
+    environment:
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-https://localhost:8443}"
+      CADDY_SITES: "${CADDY_SITES:-https://localhost:8443}"
+      CADDY_TLS: "${CADDY_TLS:-internal}"
+    ports:
+      - "${HOST_BIND_IP:-0.0.0.0}:${HOST_HTTPS_PORT:-8443}:${CADDY_LISTEN_PORT:-8443}"
+      - "${HOST_BIND_IP:-0.0.0.0}:${HOST_HTTP_PORT:-8080}:80"
+    volumes:
+      - ./caddy.conf:/etc/caddy/caddy.conf:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - edge
+      - internal
+    depends_on:
+      gateway:
+        condition: service_healthy
+      console:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  internal:
+    driver: bridge
+    internal: true
+  edge:
+    driver: bridge
+
+volumes:
+  directory-data:
+  tasks-data:
+  leave-data:
+  game-data:
+  gateway-data:
+  caddy-data:
+  caddy-config:

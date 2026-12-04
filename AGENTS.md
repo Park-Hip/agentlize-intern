@@ -181,6 +181,7 @@ rd/              the R&D work of the current phase, grouped by topic
   evaluation/    how the measurements work; measurement results of every phase in results/
   checks/        scripts that re-verify quoted claims, one per document: <doc-slug>.sh
 archive/         documents of closed phases, one folder per phase, see docs/milestones.md
+prototype/       the packaging prototype on MausBot: skills, bot templates and HTTPS deployment
 lab/             the frozen control gateway module and its tests
 tools/           doc-check and merge-check scripts
 scratch/         agent working files and raw captures (git-ignored)

@@ -1,0 +1,73 @@
+services:
+  fake-directory:
+    restart: "no"
+
+  fake-tasks:
+    restart: "no"
+
+  fake-leave:
+    restart: "no"
+
+  fake-game:
+    restart: "no"
+
+  gateway:
+    environment:
+      DEPLOY_VERIFY_DIR: /run/verify
+      DEPLOY_VERIFY_ISSUER_ALT: https://lab-gateway-alt:8443
+    volumes:
+      - verify-data:/run/verify
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /run/verify/fixture.json && node deploy-runtime/healthcheck.mjs 8790"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: "no"
+
+  console:
+    restart: "no"
+
+  caddy:
+    ports: !reset []
+    volumes:
+      - verify-data:/run/verify
+    networks:
+      edge:
+        aliases:
+          - lab-gateway
+          - lab-gateway-alt
+      internal: {}
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /data/caddy/pki/authorities/local/root.crt && cp /data/caddy/pki/authorities/local/root.crt /run/verify/ca.crt && chmod 0644 /run/verify/ca.crt && test -s /run/verify/ca.crt"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: "no"
+
+  client:
+    build:
+      context: ../../lab
+      dockerfile: ../prototype/deploy/image.dockerfile
+      additional_contexts:
+        deploy: .
+    image: prototype-deploy-lab:local
+    command: ["node", "deploy-runtime/verify-probe.mjs"]
+    environment:
+      DEPLOY_VERIFY_DIR: /run/verify
+      NODE_EXTRA_CA_CERTS: /run/verify/ca.crt
+      CONSOLE_PASSWORD: ${CONSOLE_PASSWORD}
+    volumes:
+      - verify-data:/run/verify:ro
+    networks:
+      - edge
+    depends_on:
+      gateway:
+        condition: service_healthy
+      console:
+        condition: service_healthy
+      caddy:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  verify-data:

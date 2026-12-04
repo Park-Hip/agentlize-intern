@@ -20,6 +20,7 @@ The current phase, the product problem:
 | Design | [rd/design](rd/design) | [Packaging framework](rd/design/packaging-framework.md), [game compensation case](rd/design/game-compensation-case.md), [packaging prototype](rd/design/packaging-prototype.md) |
 | Evaluation | [rd/evaluation](rd/evaluation) | [How the lab measurements work](rd/evaluation/measurements-explained.md), and the [results](rd/evaluation/results) of every phase |
 | Source checks | [rd/checks](rd/checks) | One script per document that re-opens the cited URLs |
+| Prototype | [prototype](prototype) | Packaging prototype assets and [HTTPS deployment stack](prototype/deploy/README.md) next to MausBot |
 | Lab module | [lab](lab) | The frozen control gateway, fake systems, `/mcp`, OAuth and tests ([README](lab/README.md)); used only when a demo needs it |
 
 Closed phases:
