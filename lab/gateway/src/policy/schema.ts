@@ -5,6 +5,7 @@ import { CLIENT_CLASSES, DATA_CLASSES } from './data-classes.js';
 
 /** How many proposals one person may leave waiting when the rule file does not name a limit. */
 export const DEFAULT_PENDING_LIMIT = 20;
+export const DEFAULT_DECLARATION_WAIT_MINUTES = 30;
 
 /**
  * The action names of each record type, from the adapters the gateway ships
@@ -134,6 +135,7 @@ export function createRulesSchema(declarations: readonly RecordDeclaration[] = A
        * keep working (issue #155).
        */
       pending_limit: z.number().int().positive().default(DEFAULT_PENDING_LIMIT),
+      declaration_wait_minutes: z.number().int().positive().default(DEFAULT_DECLARATION_WAIT_MINUTES),
       clients: clientsSchema,
       resources: z.record(z.string().min(1), resourceSchema),
     })

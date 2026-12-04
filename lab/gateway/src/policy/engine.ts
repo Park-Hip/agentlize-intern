@@ -110,6 +110,7 @@ export interface PolicyEngine {
   allowedFields(role: string, type: string, caller: string): FieldsDecision;
   /** How far back the bulk count looks, from `cumulative_window_minutes`. */
   cumulativeWindow(): WindowDecision;
+  declarationWait(): WindowDecision;
   /** How many proposals one person may leave waiting, from `pending_limit`. */
   pendingLimit(): PendingLimitDecision;
   amountLimit(type: string): AmountLimitDecision;
@@ -420,6 +421,18 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
         return {
           ...decisionOf({ effect: 'allow', ruleId: 'cumulative_window_minutes' }, rules.version),
           minutes: rules.cumulative_window_minutes,
+        };
+      } catch {
+        return { ...unavailable(), minutes: 0 };
+      }
+    },
+
+    declarationWait(): WindowDecision {
+      try {
+        const rules = loadRules();
+        return {
+          ...decisionOf({ effect: 'allow', ruleId: 'declaration_wait_minutes' }, rules.version),
+          minutes: rules.declaration_wait_minutes,
         };
       } catch {
         return { ...unavailable(), minutes: 0 };

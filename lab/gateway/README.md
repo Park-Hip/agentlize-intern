@@ -21,6 +21,8 @@ Cổng nghe ở `127.0.0.1:8790`.
 | `propose_task_change` | soạn đề xuất | Một nhóm thay đổi cho 1 tới 50 task; trả link xác nhận, chưa ghi gì |
 | `propose_employee_change` | soạn đề xuất | Đổi email công việc của một nhân viên; trả link xác nhận, chưa ghi gì |
 | `propose_compensation` | soạn đề xuất | Một khoản kim cương cho một người chơi, gắn phiếu và sự cố; khoản dưới ngưỡng có thể được ghi trực tiếp, khoản cần duyệt mở trang xác nhận |
+| `propose_declaration` | soạn đề xuất | Nhận lời khai bằng lời thường kèm bảng luật bồi thường game theo khuôn cố định, chạy thử trên 20 phiếu xem trước không ghi dữ liệu và trả link xác nhận cho trưởng ca |
+| `get_declaration` | đọc | Đọc lời khai bồi thường game đang có hiệu lực: câu lời thường gốc, bản đọc lại, bảng luật, phiên bản, người và giờ xác nhận |
 
 ## Hai cửa vào
 
@@ -116,6 +118,7 @@ File dùng `schema: 2` ([ADR-0007](../../docs/adr/adr-0007-system-adapters-and-c
 Người yêu cầu không bao giờ tự duyệt, ở cả hai cách.
 `cumulative_window_minutes` (mặc định 60) là cửa sổ đếm các đề xuất bị chia nhỏ.
 `pending_limit` (mặc định 20) là số đề xuất đang chờ tối đa của một người, gồm chờ bấm Gửi và chờ duyệt.
+`declaration_wait_minutes` (mặc định 30) là số phút một lời khai chờ trưởng ca xác nhận trước khi hết hạn.
 
 - Ô chưa khai bị từ chối với mã luật `<loại>.<hành động>.<vai>.undeclared`.
 - Khoá lạ (ví dụ gõ nhầm `tsak`), file hỏng, hay thiếu `schema: 2` làm mọi lời gọi trả `POLICY_UNAVAILABLE`.
@@ -317,6 +320,23 @@ Mỗi đề xuất chạy từng mục theo vị trí, một mục một lúc.
 - Trang xác nhận hiện tiến độ, ví dụ "đã chuyển 17 trên 30 mục", và tự làm mới mỗi 2 giây khi còn mục đang chạy.
 - `get_request_status` liệt kê kết quả từng mục; với `TARGET_CHANGED`, trang và tool nhắc nhờ AI soạn lại với dữ liệu mới.
 
+## Lời khai bằng lời thường
+
+Khi hệ thống game giả được nối vào cổng ([ADR-0013](../../docs/adr/adr-0013-plain-language-declarations.md)), người giỏi có thể đổi hạn mức và ngưỡng duyệt của `propose_compensation` qua lời khai thay vì sửa tay `rules.json`:
+
+1. **Đề xuất và kiểm khuôn (`propose_declaration`).**
+   Bot gửi `plain_text` (câu lời thường của người giỏi) và `rules` theo khuôn cố định (`amount_limit_diamonds`, `approval_threshold_diamonds`, `approver_role`, `bulk_effect`, `bulk_approver_role`, `role_effects`).
+   Khoá lạ, tính từ thay cho con số, giá trị ngoài khoảng hay vai không có thật bị từ chối với lý do tiếng Việt.
+   Phát hàng loạt luôn giữ ở bậc 3 (`needs_approval`) và luôn cần vai `ops`; lời khai nào cố hạ trần này bị từ chối với `NOT_PERMITTED`.
+2. **Chạy thử 20 phiếu xem trước (`declaration_preview`).**
+   Cổng chấm 20 phiếu của `lab/fake-game/data/tickets-preview.json` dưới luật đang áp và luật mới mà không tạo đề xuất hay lệnh ghi nào, rồi trả bản đọc lại bằng lời thường kèm tóm tắt số phiếu đổi kết quả và link `/xac-nhan/loi-khai/<mã lk-...>`.
+3. **Xác nhận trên trang của cổng (`declaration_confirm`).**
+   Chỉ người có vai `shift_lead` đăng nhập bằng mật khẩu trang `trang_` mới mở được `GET /xac-nhan/loi-khai/<mã>` (hiện bảng so sánh từng phiếu trong 20 phiếu) và gửi `POST /xac-nhan/loi-khai/<mã>/xac-nhan`.
+   Khi xác nhận, cổng tăng số phiên bản và ghi `rules.json` cùng `rules-history/v<n>.json` qua đúng mô-đun dùng chung `src/policy/rules-file.ts` mà `lab/console` đang gọi.
+   Lời khai quá `declaration_wait_minutes` chuyển sang hết hạn (`declaration_expire`, trả `APPROVAL_EXPIRED`); lời khai soạn trên phiên bản cũ hơn phiên bản đang áp bị từ chối với `TARGET_CHANGED`.
+4. **Đọc lại (`get_declaration`).**
+   Trả câu lời thường gốc, bản đọc lại của cổng, bảng luật có cấu trúc, phiên bản luật đang áp, người xác nhận và giờ xác nhận.
+
 ## Bảng vết
 
 Bảng `trace` trong `<LAB_DATA_DIR>/gateway.sqlite` chỉ ghi thêm: hai trigger của SQLite chặn mọi UPDATE và DELETE.
@@ -380,8 +400,9 @@ Tra vết theo task, theo người hay theo đề xuất tự nối các dòng c
 | `src/adapters/` | Bộ tiếp hợp theo hệ thống |
 | `src/tools/` | Tool đọc, tool soạn đề xuất, `action_status` và phần đánh dấu văn bản tự do |
 | `src/proposals/` | Đề xuất, dấu vân tay, người duyệt |
+| `src/declarations/` | Khuôn lời khai, chạy thử 20 phiếu xem trước và bảng lưu lời khai |
 | `src/writes/` | Kiểm lúc Gửi, lệnh ghi, vòng chạy nền |
-| `src/web/` | Trang đăng nhập, xác nhận, hộp chờ duyệt, trang duyệt |
+| `src/web/` | Trang đăng nhập, xác nhận đề xuất, xác nhận lời khai, hộp chờ duyệt, trang duyệt |
 | `src/trace/` | Bảng vết và bảng chi phí |
 | `src/oauth/` | Bí mật lúc chạy, bộ lưu mã hóa, grant ổn định, máy cấp quyền, discovery và danh tính token |
 | `src/cli/` | Lệnh `keys`, `seed-keys`, `trace` |

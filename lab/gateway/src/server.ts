@@ -3,6 +3,7 @@ import { createHttpAdapters, systemUrl, type ResourceAdapter } from './adapters/
 import { createGatewayHandler } from './app.js';
 import { createAuthorizationRegistry, type AuthorizationRegistry } from './authorization/index.js';
 import { openGatewayDatabase, resolveDataDir } from './database.js';
+import { DeclarationStore, registerDeclarationRuntime } from './declarations/index.js';
 import { KeyStore, PagePasswordStore } from './identity/index.js';
 import { createOAuthSurface, type OAuthSurface } from './oauth/http.js';
 import { oauthClientsFromEnv } from './oauth/clients/external.js';
@@ -22,6 +23,7 @@ import { PROPOSE_TOOLS } from './tools/propose-tools.js';
 import { READ_TOOLS } from './tools/read-tools.js';
 import { GAME_READ_TOOLS } from './tools/game-read-tools.js';
 import { GAME_PROPOSE_TOOLS } from './tools/propose-game-tools.js';
+import { createDeclarationTools } from './tools/declaration-tools.js';
 import type { RegisteredTool } from './tools/types.js';
 import { TraceStore } from './trace/index.js';
 import { SessionStore } from './web/session-store.js';
@@ -64,6 +66,7 @@ export interface RunningGateway extends RunningService {
   readonly authorization: AuthorizationRegistry;
   readonly trace: TraceStore;
   readonly proposals: ProposalStore;
+  readonly declarations: DeclarationStore;
   readonly sessions: SessionStore;
   readonly commands: CommandStore;
   /** The OAuth surface: discovery, the provider and the stable grants; null until the listen address is known. */
@@ -94,6 +97,8 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
     const pagePasswords = new PagePasswordStore(db);
     const trace = new TraceStore(db, now);
     const proposals = new ProposalStore(db, now);
+    const declarations = new DeclarationStore(db, trace, now);
+    registerDeclarationRuntime(trace, { declarations, rulesPath });
     const sessions = new SessionStore(db, now);
     const commands = new CommandStore(db, now);
     const publicBaseUrl = readPublicBaseUrl(env);
@@ -149,6 +154,9 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
           ...(adapters.some((adapter) => adapter.type === 'compensation') ? GAME_READ_TOOLS : []),
           ...PROPOSE_TOOLS,
           ...(adapters.some((adapter) => adapter.type === 'compensation') ? GAME_PROPOSE_TOOLS : []),
+          ...(adapters.some((adapter) => adapter.type === 'compensation')
+            ? createDeclarationTools({ declarations, trace, rulesPath })
+            : []),
           ...(options.extraTools ?? []),
         ],
         keys,
@@ -210,6 +218,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
       authorization,
       trace,
       proposals,
+      declarations,
       sessions,
       commands,
       oauth,

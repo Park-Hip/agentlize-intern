@@ -26,6 +26,7 @@ import {
 } from '../proposals/index.js';
 import { checkWrite, type WriteRefusal } from '../writes/index.js';
 import { handleApprovalPages } from './approval-routes.js';
+import { DECLARATION_NEXT_PATTERN, handleDeclarationPages } from './declaration-routes.js';
 import { handleConnections } from '../oauth/web/connections.js';
 import { readForm } from './form.js';
 import { cardPage, loginPage, messagePage } from './html.js';
@@ -50,10 +51,14 @@ const CARD_PATH = /^\/xac-nhan\/([^/]+?)(?:\/(gui|huy))?$/;
 /** What each pressed button is called in the trace. */
 const STEP_TOOL: Readonly<Record<Decision, string>> = { confirm: 'proposal_send', cancel: 'proposal_cancel' };
 
+function allowedNextPath(candidate: string): boolean {
+  return NEXT_PATTERN.test(candidate) || DECLARATION_NEXT_PATTERN.test(candidate);
+}
+
 async function handleLogin(deps: GatewayDeps, req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (req.method === 'GET') {
     const next = new URL(req.url ?? '/', 'http://localhost').searchParams.get('next') ?? '';
-    return sendHtml(res, 200, loginPage(NEXT_PATTERN.test(next) ? next : ''));
+    return sendHtml(res, 200, loginPage(allowedNextPath(next) ? next : ''));
   }
   if (req.method !== 'POST') return sendHtml(res, 405, messagePage('Không hỗ trợ', 'Trang này nhận GET hoặc POST.', 'bad'), { allow: 'GET, POST' });
   if (!sameOrigin(deps, req)) return refusalPage(res, 403, null, 'Yêu cầu đến từ một trang khác nên bị từ chối.');
@@ -63,7 +68,7 @@ async function handleLogin(deps: GatewayDeps, req: IncomingMessage, res: ServerR
   const employee = form.get('employee') ?? '';
   const password = form.get('password') ?? '';
   const nextValue = form.get('next') ?? '';
-  const next = NEXT_PATTERN.test(nextValue) ? nextValue : '';
+  const next = allowedNextPath(nextValue) ? nextValue : '';
 
   // A tool key is never looked up here, so a lab_ key is refused exactly like a wrong page password.
   const record = EMPLOYEE_ID_PATTERN.test(employee) && password !== ''
@@ -551,6 +556,7 @@ export async function handleWeb(deps: GatewayDeps, req: IncomingMessage, res: Se
       await handleLogin(deps, req, res);
       return true;
     }
+    if (await handleDeclarationPages(deps, req, res, path)) return true;
     const match = CARD_PATH.exec(path);
     if (match !== null) {
       const proposalId = match[1] ?? '';
