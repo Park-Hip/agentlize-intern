@@ -1,6 +1,6 @@
 # Bản mẫu đóng gói tri thức trên MausBot
 
-Ngày: 2026-12-03. Trạng thái: spec đã chốt hướng; chờ máy chủ riêng để chạy thử bước đầu.
+Ngày: 2026-12-04. Trạng thái: đã dựng xong hệ thống game giả, phần lõi cổng (công cụ, hạn mức, lời khai) và gói triển khai; đang hoàn thiện chế độ chấm thử, trang bảng bậc, kỹ năng mẫu và chờ chạy thử trên máy chủ.
 
 ## Đọc nhanh
 
@@ -8,7 +8,7 @@ Ngày: 2026-12-03. Trạng thái: spec đã chốt hướng; chờ máy chủ ri
 - Chị dạy bot bằng cách làm vài ca ngay trong chat và trả lời "vì sao" sau mỗi quyết định; bot tự viết lại cách làm thành skill, mỗi luật ghi rõ nguồn.
 - Chị nói bằng lời thường bot được phát tới bao nhiêu, khoản nào phải hỏi ai; cổng kiểm soát của Lab giữ đúng các con số đó, dù bot hay phiếu của người chơi nói gì.
 - Mentor mở trình duyệt, đóng vai chị Thu, và đi hết vòng đóng gói trong khoảng mười phút; mọi thứ chạy trên một máy chủ dùng chung với ca Fanplay.
-- Việc tiếp theo: xin máy chủ, chạy thử một ngày để kiểm các tính năng MausBot mà spec dựa vào, rồi dựng bản đầu.
+- Phần lõi của cổng kiểm soát, hệ thống game giả và bộ đóng gói máy chủ đã dựng xong; việc tiếp theo là hoàn thiện chế độ chấm thử, trang bảng bậc, bộ kỹ năng mẫu và chạy thử trên máy chủ thật.
 
 ## 1. Người xem thấy gì
 
@@ -74,23 +74,25 @@ Lab được mở lại để trả lời một câu hỏi người dùng: lời
 
 ### 3.2. Phải làm
 
-| Thành phần | Làm gì | Nơi đặt |
-| --- | --- | --- |
-| Hệ thống game giả | Sự cố (danh sách người chơi bị ảnh hưởng, mức chuẩn), người chơi, phiếu hỗ trợ, phát kim cương vào hộp thư, nhật ký đã phát | `lab/fake-game`, theo mẫu `lab/fake-leave` |
-| Công cụ đọc | `list_tickets`, `get_ticket`, `get_incident`, `get_player` | `lab/gateway` |
-| Công cụ ghi | `propose_compensation`: một khoản cho một người chơi, gắn sự cố và phiếu | `lab/gateway` |
-| Hạn mức bằng số | Luật xét theo tổng kim cương của một người chơi cho một sự cố, cộng cả khoản đã phát; hôm nay cổng chỉ đếm số mục | `lab/gateway/src/policy` |
-| Tự làm trong hạn mức | Kết quả mới `allow_direct`: dưới hạn mức thì cổng ghi luôn, không cần trang xác nhận; đây là bậc 4 của khung | `lab/gateway` |
-| Người duyệt theo vai | Duyệt bởi vai `shift_lead` hoặc `ops` thay cho trưởng phòng | `lab/gateway` |
-| Lời khai | `propose_declaration`: lời thường kèm bảng luật đã dịch; người giỏi xác nhận trên trang của cổng thì luật mới có hiệu lực; `get_declaration` đọc lại | `lab/gateway` |
-| Chạy thử | Chế độ chấm thử: đề xuất được ghi vào nhật ký, không phát thật | `lab/gateway` |
-| Nhật ký can thiệp | `log_intervention`: mã can thiệp theo [mục 6 của khung](packaging-framework.md#6-chín-loại-can-thiệp-trong-vòng-đời), phiếu, ghi chú | `lab/gateway` |
-| Trang bảng bậc | Bậc từng bước, điều kiện lên bậc, bốn con số, so ba cách | `lab/console` |
-| Skill đóng gói | Dẫn năm chặng đầu: hỏi chọn việc, làm mẫu kèm câu "vì sao", rút luật có nguồn, dịch lời khai, gọi chấm thử | `prototype/skills/dong-goi-tri-thuc/SKILL.md` |
-| Mẫu bot | `bot.md` của bot "Bồi thường" sau khi đóng gói, để cài lại và cho ví dụ tài chính | `prototype/bots/` |
-| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, hướng dẫn cài workspace | `prototype/deploy/` |
+| Thành phần | Làm gì | Nơi đặt | Trạng thái |
+| --- | --- | --- | --- |
+| Hệ thống game giả | Sự cố (danh sách người chơi bị ảnh hưởng, mức chuẩn), người chơi, phiếu hỗ trợ, phát kim cương vào hộp thư, nhật ký đã phát | `lab/fake-game`, theo mẫu `lab/fake-leave` | Đã gộp trên `main` (`#225`, PR `#228`) |
+| Công cụ đọc | `list_tickets`, `get_ticket`, `get_incident`, `get_player` | `lab/gateway` | Đã gộp trên `main` (`#226`, PR `#229`) |
+| Công cụ ghi | `propose_compensation`: một khoản cho một người chơi, gắn sự cố và phiếu | `lab/gateway` | Đã gộp trên `main` (`#226`, PR `#229`) |
+| Hạn mức bằng số | Luật xét theo tổng kim cương của một người chơi cho một sự cố, cộng cả khoản đã phát; hôm nay cổng chỉ đếm số mục | `lab/gateway/src/policy` | Đã gộp trên `main` (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)) |
+| Tự làm trong hạn mức | Kết quả mới `allow_direct`: dưới hạn mức thì cổng ghi luôn, không cần trang xác nhận; đây là bậc 4 của khung | `lab/gateway` | Đã gộp trên `main` (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)) |
+| Người duyệt theo vai | Duyệt bởi vai `shift_lead` hoặc `ops` thay cho trưởng phòng | `lab/gateway` | Đã gộp trên `main` (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)) |
+| Lời khai | `propose_declaration`: lời thường kèm bảng luật đã dịch; người giỏi xác nhận trên trang của cổng thì luật mới có hiệu lực; `get_declaration` đọc lại | `lab/gateway` | Đã gộp trên `main` (`#231`, PR `#238`, [ADR-0013](../../docs/adr/adr-0013-plain-language-declarations.md)) |
+| Chạy thử | Chế độ chấm thử: đề xuất được ghi vào nhật ký, không phát thật | `lab/gateway` | Đang mở (`#232`) |
+| Nhật ký can thiệp | `log_intervention`: mã can thiệp theo [mục 6 của khung](packaging-framework.md#6-chín-loại-can-thiệp-trong-vòng-đời), phiếu, ghi chú | `lab/gateway` | Đang mở (`#232`) |
+| Trang bảng bậc | Bậc từng bước, điều kiện lên bậc, bốn con số, so ba cách | `lab/console` | Đang mở (`#233`) |
+| Skill đóng gói | Dẫn năm chặng đầu: hỏi chọn việc, làm mẫu kèm câu "vì sao", rút luật có nguồn, dịch lời khai, gọi chấm thử | `prototype/skills/dong-goi-tri-thuc/SKILL.md` | Đang mở (`#235`) |
+| Mẫu bot | `bot.md` của bot "Bồi thường" sau khi đóng gói, để cài lại và cho ví dụ tài chính | `prototype/bots/` | Đang mở (`#235`) |
+| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, hướng dẫn cài workspace | `prototype/deploy/` | Đã gộp trên `main` (`#236`, PR `#237`) |
 
-**Kết luận:** phần lớn việc nằm ở cổng; mỗi dòng ở bảng 3.2 là một issue riêng có phép thử.
+Ngoài 13 thành phần trên, hai việc kiểm chứng và đo đi kèm là `#224` (chạy thử mốc M0 trên MausBot thật) và `#234` (phép đo đối đầu ba cách trên bộ phiếu).
+
+**Kết luận:** 8 trong 13 thành phần của bảng 3.2 đã gộp trên `main`; phần còn lại tập trung vào chế độ chấm thử (`#232`), trang bảng bậc (`#233`) và gói kỹ năng mẫu (`#235`).
 
 ## 4. Từng chặng chạy thế nào
 
@@ -154,12 +156,12 @@ Bản mẫu không thêm chỉ số; nó điền số đo vào bảng ở mục 
 
 | Mốc | Xong khi |
 | --- | --- |
-| M0: chạy thử một ngày | Máy chủ có workspace "Đóng gói"; bot chạy bằng Claude Code; bot gọi được cổng qua MCP và OAuth trên HTTPS thật; đã thử **Set me up** và `/learn`, biết `SKILL.md` nằm ở đâu và skill đóng gói đọc được nó |
-| M1: đi hết kịch bản | Mười phút của mục 1 chạy trọn trên máy chủ; phép thử của cổng phủ đủ 10 phiếu chấm thử; video 3 phút; doc Lark gửi mentor |
-| M2: số đo | Trang bảng bậc; ba cách chạy trên cùng bộ phiếu; một người không làm kỹ thuật thử đầu tiên |
+| M0: chạy thử một ngày (`#224`) | Máy chủ có workspace "Đóng gói"; bot chạy bằng Claude Code; bot gọi được cổng qua MCP và OAuth trên HTTPS thật; đã thử **Set me up** và `/learn`, biết `SKILL.md` nằm ở đâu và skill đóng gói đọc được nó |
+| M1: đi hết kịch bản | Mười phút của mục 1 chạy trọn trên máy chủ (sau khi gộp `#232`, `#233`, `#235` và qua M0); phép thử của cổng phủ đủ 10 phiếu chấm thử; video 3 phút; doc Lark gửi mentor |
+| M2: số đo | Trang bảng bậc (`#233`); ba cách chạy trên cùng bộ phiếu (`#234`); một người không làm kỹ thuật thử đầu tiên |
 | M3: lĩnh vực thứ hai | Đề nghị thanh toán chạy bằng cùng skill đóng gói và cùng cổng, chỉ đổi lời khai và hệ thống giả; 5 tới 8 người thử |
 
-**Kết luận:** M0 đi trước mọi việc dựng, vì spec dựa vào ba tính năng MausBot chưa ai ở dự án chạy thử.
+**Kết luận:** phần lõi cổng, `fake-game`, lời khai và gói triển khai HTTPS đã được dựng trước trong lúc chờ máy chủ, nên khi chạy M0 (`#224`) có thể kiểm trực tiếp **Set me up**, `/learn` và OAuth thật rồi nối thẳng sang M1.
 
 ## 8. Rủi ro
 
@@ -185,4 +187,4 @@ Bản mẫu không thêm chỉ số; nó điền số đo vào bảng ở mục 
 | Bộ não của bot | Claude Code bằng gói đăng ký |
 | Ngôn ngữ | Tiếng Việt |
 
-**Kết luận:** đủ quyết định để mở các issue của mục 3.2 và chạy M0 khi có máy chủ.
+**Kết luận:** 8 thành phần của mục 3.2 đã hoàn tất trên `main`; việc ngay lúc này là khép `#232`, `#233`, `#235` và chạy M0 (`#224`) trên máy chủ để cán mốc M1, rồi đo ba cách (`#234`).

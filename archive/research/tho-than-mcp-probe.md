@@ -802,7 +802,7 @@ Còn phải làm:
 - Đặc tả MCP, tools và annotations: https://modelcontextprotocol.io/specification/2025-06-18/server/tools
 - Đặc tả MCP, elicitation: https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation
 - [Khảo sát Thổ Thần](../../archive/write-safety/tho-than-platform.md).
-- [Các giai đoạn của bản thử](../../docs/milestones.md).
+- [Các giai đoạn đã đóng](../../README.md).
 
 Bằng chứng đo, tất cả nằm trong `scratch/mcp-probe/` (đã git bỏ qua):
 

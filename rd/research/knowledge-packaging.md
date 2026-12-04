@@ -1,6 +1,6 @@
 # Các đội đi trước đóng gói tri thức của người giỏi thành bot thế nào
 
-Ngày: 2026-12-03. Trạng thái: nghiên cứu từ nguồn công khai, chưa kiểm với người dùng thật.
+Ngày: 2026-12-04. Trạng thái: nghiên cứu từ nguồn công khai; bảy bước ở mục 6 đã được đưa vào khung đóng gói, chờ kiểm với người dùng thật.
 
 ## Đọc nhanh
 
@@ -8,7 +8,7 @@ Ngày: 2026-12-03. Trạng thái: nghiên cứu từ nguồn công khai, chưa k
 - Tri thức hiếm khi được viết ra từ trang trắng: người ta đưa cho bot quy trình đã có, quyết định cũ, lời kể theo từng sự cố, hoặc cho bot làm theo một lần rồi sửa.
 - Chỗ bot phải dừng lại hỏi được viết thành luật có con số: khi chạm tới tiền, khi gửi gì ra ngoài cho khách, khi bot không chắc; người đề xuất không được tự duyệt cho mình.
 - Bot được giao quyền theo bậc: chỉ đọc, soạn nháp, xin xác nhận, rồi tự làm trong ngưỡng; các vụ thất bại lớn đều nhảy thẳng tới bậc cuối.
-- Việc tiếp theo: dựng khung chung cho quá trình đóng gói từ bảy bước ở mục 6, và thêm bước "làm mẫu" cho ca thực nghiệm làm game.
+- Bảy bước ở mục 6 đã được gộp thành [khung đóng gói](../design/packaging-framework.md); việc tiếp theo là kiểm chứng các câu hỏi mở của khung trên [bản mẫu đóng gói](../design/packaging-prototype.md) với người dùng thật.
 
 ## 1. Câu hỏi và cách đọc nguồn
 
@@ -263,7 +263,7 @@ Câu hỏi cho buổi thử với người dùng:
 - Khi bot dừng lại hỏi, người duyệt mất bao lâu, và có đổi quyết định so với đề xuất của bot không?
 - Đồng nghiệp có dám dùng bot của người khác khi thấy rõ ai sở hữu và ai duyệt không?
 
-**Kết luận:** bảy bước ở mục 6 là khung xương cho khung chung của dự án; việc tiếp theo là gộp nó với thang tự động hoá của ca thực nghiệm làm game.
+**Kết luận:** bảy bước ở mục 6 đã được gộp với thang tự động hoá thành [khung đóng gói](../design/packaging-framework.md) và đang được hiện thực trong [bản mẫu đóng gói](../design/packaging-prototype.md).
 
 ## 9. Nguồn
 

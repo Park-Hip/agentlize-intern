@@ -1,6 +1,6 @@
 # Khung đóng gói tri thức của người giỏi thành bot
 
-Ngày: 2026-12-03. Trạng thái: khung đề xuất gộp ba nguồn; chưa chạy trên việc thật nào.
+Ngày: 2026-12-04. Trạng thái: khung đề xuất gộp ba nguồn; đang triển khai thành bản mẫu đóng gói cho ví dụ chăm sóc khách hàng game.
 
 ## Đọc nhanh
 
@@ -8,7 +8,7 @@ Ngày: 2026-12-03. Trạng thái: khung đề xuất gộp ba nguồn; chưa ch�
 - Khung gộp chúng thành một vòng đời tám chặng, mở đầu bằng việc người giỏi tự làm trọn một lần và kể lại từng quyết định.
 - Quyền được giao cho từng bước việc, không cho cả con bot: người làm, bot đọc, bot soạn nháp, bot xin xác nhận, bot tự làm trong hạn mức; bot lên bậc khi có bằng chứng, không theo lịch tuần.
 - Mỗi dòng trong bản mô tả công việc của bot ghi rõ nó đến từ đâu, nên đếm được bao nhiêu tri thức thật đã vào bot và bao nhiêu chỉ là phỏng đoán.
-- Việc tiếp theo: dùng khung này thiết kế lần làm mẫu của ca làm game và buổi thử với người dùng của ví dụ chăm sóc khách hàng.
+- Việc tiếp theo: đưa bảy chặng đầu của khung vào [bản mẫu đóng gói](packaging-prototype.md) đang triển khai cho ví dụ chăm sóc khách hàng game, rồi đo với người dùng thật.
 
 ## 1. Ba nguồn và chỗ chúng lệch nhau
 

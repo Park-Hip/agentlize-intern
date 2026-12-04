@@ -81,7 +81,7 @@ OWASP khuyên chia thao tác theo mức có đảo ngược được không, và
 | Kiểm từng lệnh theo quyền người yêu cầu, tới bản ghi và trường | Cổng kiểm soát nhận ra người yêu cầu từ khoá riêng hoặc token OAuth, lọc bản ghi và trường theo luật, từ chối khi không chắc | [Nghiệm thu mốc 1 và 2](../../archive/baseline/milestone-2-tho-than.md), [ADR-0010](../../docs/adr/adr-0010-client-data-ceiling.md), [ADR-0011](../../docs/adr/adr-0011-lab-oauth-authorization.md) |
 | Chống ghi trùng | Hàng đợi lệnh ghi, 300 trên 300 lần sập giữa chừng không ghi trùng, không mất lệnh | [Giải thích phép đo](../evaluation/measurements-explained.md) |
 | Duyệt đúng người, đúng nội dung | Trang duyệt gắn với dấu vân tay nội dung; luật chọn người duyệt là chủ việc hay trưởng nhóm; người yêu cầu không tự duyệt | [Nghiệm thu mốc 3](../../archive/baseline/milestone-3-tho-than.md), [ADR-0008](../../docs/adr/adr-0008-approval-page-login.md) |
-| Hai trợ lý dùng chung một bộ công cụ | Thổ Thần và MausBot cùng nối cổng, mỗi người đúng quyền | [Các giai đoạn](../../docs/milestones.md) |
+| Hai trợ lý dùng chung một bộ công cụ | Thổ Thần và MausBot cùng nối cổng, mỗi người đúng quyền | [Báo cáo Q2](../../archive/baseline/q2-assistants.md), [tương thích client, mục 9](../../archive/write-safety/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187) |
 
 Giới hạn: mọi số đo chạy trên hệ thống giả, một máy; chưa ghi vào Lark thật; chưa có khái niệm "skill chia sẻ" trong luật.
 

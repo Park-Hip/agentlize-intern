@@ -13,8 +13,8 @@ R&D repository for **AgentLize Next Gen AI 2026** (Appota Group), an 8 week inte
 - **This repo's problem.** A non-technical employee says in plain words what a shared bot may do, up to what limit, and who approves, so colleagues dare to hand it real work.
   The full statement, the market and the measures are in `rd/problem/problem-statement.md`.
 - **Central question of the current phase.** Can non-technical employees package a multi-step job into a bot, share it, and trust it with real work; what stops them, and what must the product do about it?
-- **The Lab is secondary.** `lab/` holds the control gateway built in the earlier phases.
-  It is a frozen reference module, used only when a demo must show that a declaration is really enforced.
+- **The Lab is the prototype's execution backend.** `lab/` holds the control gateway built in the earlier phases and has been reopened to enforce plain-language declarations for the packaging prototype (`fake-game`, ADR-0012, ADR-0013, and issues `#232`-`#234`).
+  Work in `lab/` serves the prototype and user-facing questions, not standalone infrastructure R&D.
 - **Lark docs are the official record; the repo is internal.** Mentors read only Lark docs.
   Documents in this repo are the intern's working notes: drafts, evidence and analysis behind the Lark docs.
   A finding reaches the mentor only when it is written into a Lark doc.
@@ -25,16 +25,17 @@ The authoritative program source is `docs/program/Appota_AgentLize_Next_Gen_AI_R
 
 ## 2. Current state
 
-`docs/milestones.md` records each phase: what it asked, what it concluded, its git tag and its evidence, so start there.
-The current phase is `product`: the problem is chosen tentatively and needs real users to confirm it.
-The problem, the five bottlenecks, the market, the two simulated examples and the measures are in `rd/problem/problem-statement.md`.
-The evidence behind it is in `rd/problem/business-pain.md`, `rd/research/enterprise-ai-platforms.md` and `rd/research/agent-action-safety.md`.
+The current phase is `product`, moving fast to build a working packaging prototype on MausBot plus the Lab gateway and put it in front of real non-technical users:
+
+- **Problem:** `rd/problem/problem-statement.md` (the problem, five bottlenecks, market, two simulated examples and measures), `rd/problem/business-pain.md` and `rd/problem/glossary.md`.
+- **Research:** `rd/research/enterprise-ai-platforms.md`, `rd/research/agent-action-safety.md`, `rd/research/knowledge-packaging.md` and `rd/research/bot-building-practices.md`.
+- **Design and prototype:** `rd/design/packaging-framework.md`, `rd/design/game-compensation-case.md` and `rd/design/packaging-prototype.md`, backed by `prototype/` (HTTPS stack, skills and bot templates) and `lab/` (`fake-game`, ADR-0012, ADR-0013 and issues `#232`-`#234`).
 
 The examples are simulated: game customer support granting items and compensation (the demo story), and a payment request in finance (the test that the mechanism moves to another domain by declaration only).
 Overlap with existing products in the example is fine; the contribution is the plain-language declaration and its enforcement, not the bot itself.
 
-The three technical phases are closed and tagged (`research`, `baseline`, `write-safety`); their documents, including the old PRD with SR1-SR8 and the Thổ Thần, Lark and OAuth studies, are in `archive/`.
-The lab passed milestones 1-3 in Thổ Thần desktop and an OAuth journey with MausBot; ADR-0001 to ADR-0011 in `docs/adr/` record its stack (ADR-0009 was never written).
+Three earlier technical phases are closed in `archive/`, each marked by a git tag: `research` (choosing the thin gateway over five connection options), `baseline` (milestones 1-3 in Thổ Thần desktop, outbox crash tests and the Q2 MCP vs function-calling comparison), and `write-safety` (target-system write-once analysis, Lark and Thổ Thần studies, the old SR1-SR8 PRD, and OAuth with MausBot; closed when the program pivoted to product).
+ADR-0001 to ADR-0013 in `docs/adr/` record the stack and the prototype's declaration design (ADR-0009 was never written).
 Read the ADRs that touch an area before changing the lab.
 
 `docs/context/appota-ai-ecosystem.md` describes where the work lands in the company; it is context, not a decision, and it needs Kevin to confirm it.
@@ -101,9 +102,9 @@ Re-run the source quote checks of the current documents, one script per document
 for f in rd/checks/*.sh; do bash "$f"; done
 ```
 
-### Lab module (secondary)
+### Lab module
 
-The lab is frozen; run these only when a change touches `lab/`.
+`lab/` has been reopened as the execution backend for the packaging prototype (`fake-game`, ADR-0012, ADR-0013, and issues `#232`-`#234`); run these whenever a change touches `lab/`.
 It is an npm workspace and needs Node 22 or newer.
 
 ```
@@ -115,11 +116,11 @@ npm run sr
 npm start
 ```
 
-`npm run lint` type-checks the workspace; `npm test` builds, then runs every `*-test.js` file, including a smoke test of the five services.
+`npm run lint` type-checks the workspace; `npm test` builds, then runs every `*-test.js` file, including a smoke test of the six services.
 `npm run test:oauth-browser` builds, then drives a real Chrome over the demo's HTTPS on its fixed ports; it is separate from `npm test` because it needs a browser and cannot share those ports with another test file.
 `npm run test:oauth-docker` builds an image and runs the gateway behind an HTTPS facade and a client container on a private Docker network, then checks discovery, authorize, token, MCP and revoke from inside the client container; it needs Docker running and stops both containers when done, see `lab/oauth-demo/docker/README.md`.
 `npm run sr` runs the same tests once and prints one row per requirement SR1-SR8 from `lab/scripts/sr-map.json`; it exits 1 when a requirement has no test or a failing test.
-`npm start` opens the gateway on 127.0.0.1:8790, the fake directory on 8791, the fake task list on 8792, the fake leave system on 8794 and the console on 8793.
+`npm start` opens the gateway on 127.0.0.1:8790, the fake directory on 8791, the fake task list on 8792, the fake leave system on 8794, the fake game system on 8795 and the console on 8793.
 Run one package's tests with `npm test -w <folder>` (for example `npm test -w console`), or a subset with `npm test -w gateway -- --test-name-pattern policy`.
 Runtime data lives in `lab/.data` (git-ignored); the gateway reads its live rules from `rules.json` there, so `lab/gateway/policy/rules.json` is only the base copy.
 
@@ -172,17 +173,16 @@ docs/
   program/       the official program document, read only
   context/       company context; internal documents stay local and git-ignored (section 5)
   adr/           one file per decision: adr-0001-<slug>.md
-  milestones.md  the phases of the project, their tags and conclusions; start here
 rd/              the R&D work of the current phase, grouped by topic
   problem/       business pain, the problem statement, the product PRD, glossary
-  users/         personas, today's journeys, user test plans and results (created with its first two documents)
+  users/         personas, today's journeys, user test plans and results (created when user testing starts after the prototype)
   research/      the market: AI platforms, products that let people build and govern bots
-  design/        product concept, screen flows and prototype notes (created with the first spec of a phase)
+  design/        packaging framework, reference case and prototype spec
   evaluation/    how the measurements work; measurement results of every phase in results/
   checks/        scripts that re-verify quoted claims, one per document: <doc-slug>.sh
-archive/         documents of closed phases, one folder per phase, see docs/milestones.md
+archive/         documents of closed phases (research, baseline, write-safety), one folder per phase
 prototype/       the packaging prototype on MausBot: skills, bot templates and HTTPS deployment
-lab/             the frozen control gateway module and its tests
+lab/             the control gateway, fake systems (including fake-game), OAuth and tests for the prototype
 tools/           doc-check and merge-check scripts
 scratch/         agent working files and raw captures (git-ignored)
 ```
@@ -191,8 +191,7 @@ Rules:
 
 - Put a document in the folder of its topic. File names carry no number or step.
   Add a new topic folder only when it will hold at least two documents.
-- A finding that changes the direction goes into the current phase of `docs/milestones.md`, which links to the detailed document.
-- When a phase closes, tag its last commit with the phase name, push the tag, add the phase to `docs/milestones.md`, and move the documents that only this phase used to `archive/<phase>/`.
+- When a phase closes, tag its last commit with the phase name, push the tag, and move the documents that only this phase used to `archive/<phase>/`.
   A document the next phase still uses stays in `rd/`.
 - Files in `archive/` are frozen: only fix their paths and links.
 - Everything shown to mentors is a Lark doc, and the repo keeps no copy of it.
@@ -211,7 +210,7 @@ Rules:
 ## 9. Issues and pull requests
 
 The remote is `Park-Hip/agentlize-intern` on GitHub.
-Plans and decisions live in the repo (ADR, spec, `docs/milestones.md`); issues track the work and link to them.
+Plans and decisions live in the repo (ADR, spec); issues track the work and link to them.
 
 Issues:
 

@@ -32,7 +32,7 @@ body:
     id: output
     attributes:
       label: Ghi kết quả vào
-      description: Tài liệu mà kết quả làm thay đổi; kết quả đổi hướng thì thêm vào giai đoạn hiện tại của docs/milestones.md.
+      description: Tài liệu mà kết quả làm thay đổi.
       placeholder: rd/design/write-safety-options.md mục 3
     validations:
       required: true

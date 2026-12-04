@@ -1,6 +1,6 @@
 # Bài toán: nhân viên tự đóng gói nghiệp vụ thành bot và dám giao việc cho nó
 
-Ngày: 2026-12-03. Trạng thái: bài toán đã chốt tạm; cần người dùng thật thử để xác nhận.
+Ngày: 2026-12-04. Trạng thái: bài toán đã chốt tạm; đang dựng nhanh bản mẫu trên MausBot và cổng Lab để đưa cho người dùng thật thử.
 
 ## Đọc nhanh
 
@@ -8,12 +8,12 @@ Ngày: 2026-12-03. Trạng thái: bài toán đã chốt tạm; cần người d
 - Dự án đã đổi cách tiếp cận: bắt đầu từ người dùng và giá trị kinh doanh, phần kỹ thuật chỉ còn là công cụ hỗ trợ.
 - Thứ nên đóng gói là cả một nghiệp vụ nhiều bước thành một con bot giữ một việc, không chỉ một kỹ năng rời.
 - Điểm nghẽn dự án chọn gỡ: người tạo bot tự nói bằng lời thường bot được làm gì, tới mức nào, ai duyệt, để đồng nghiệp dám giao việc thật cho bot.
-- Việc tiếp theo là dựng bản mẫu bấm thử được cho ví dụ chăm sóc khách hàng game, rồi cho 5 tới 8 người không làm kỹ thuật thử và đo.
+- Đang dựng nhanh bản mẫu chạy thật cho ví dụ chăm sóc khách hàng game, để sớm đưa cho 5 tới 8 người không làm kỹ thuật dùng thử và đo.
 
 ## 1. Cách tiếp cận đã đổi
 
 Ba giai đoạn trước trả lời các câu hỏi kỹ thuật: kiểm quyền từng lệnh, ghi đúng một lần, cấp quyền cho ứng dụng.
-Các câu hỏi đó đã có đáp án và số đo, ghi trong [các giai đoạn](../../docs/milestones.md).
+Các câu hỏi đó đã có đáp án và số đo trong [thư mục lưu trữ](../../archive/) của ba giai đoạn kỹ thuật đã đóng, gắn nhãn git `research`, `baseline` và `write-safety`.
 Từ ngày 2026-12-01, dự án bắt đầu từ người dùng và giá trị kinh doanh.
 
 | | Trước | Bây giờ |
@@ -21,8 +21,8 @@ Từ ngày 2026-12-01, dự án bắt đầu từ người dùng và giá trị 
 | Câu hỏi chính | AI ghi vào phần mềm khác thế nào cho an toàn | Nhân viên có tự đóng gói nghiệp vụ và dám giao việc cho bot không |
 | Người đọc kết quả | Kỹ sư | Quản lý, chủ doanh nghiệp, mentor |
 | Thứ được đo | Ghi trùng, độ trễ, chi phí mô hình | Tỷ lệ tự đóng gói xong, thời gian, lỗi khai báo, mức tin tưởng |
-| Bản mẫu | Cổng kiểm soát chạy trong Thổ Thần | Trải nghiệm bấm thử được, thử với người thật |
-| Vai trò của [Lab](../../lab/README.md) | Sản phẩm chính | Mô-đun tham khảo, chỉ dùng khi demo cần chứng minh lời khai được thực thi thật |
+| Bản mẫu | Cổng kiểm soát chạy trong Thổ Thần | Bot thật trên MausBot gọi cổng Lab, đưa cho người thật dùng thử |
+| Vai trò của [Lab](../../lab/README.md) | Sản phẩm chính | Phần thực thi lời khai, hạn mức và bước duyệt của bản mẫu |
 
 Hướng này khớp hướng nghiên cứu đầu tiên mentor nêu: đóng gói, kết hợp và dùng lại năng lực AI cho nghiệp vụ.
 Nó cũng khớp "bản khai agent tối thiểu" trong [tài liệu chương trình](../../docs/program/Appota_AgentLize_Next_Gen_AI_RnD_8_Tuan_2026_Cap_Nhat.txt): vai trò, công cụ và quyền, điều kiện cần phê duyệt, người chịu trách nhiệm.
@@ -160,7 +160,7 @@ Có hai cách làm hôm nay, dùng làm mốc so sánh:
 - So sánh với Helpshift và Grok Bot dựa trên tài liệu công khai, chưa xem demo.
 - Nghiệm thu Track 01 vẫn có trong tài liệu chương trình; dự án đáp ứng bằng bằng chứng đã có ở mục 9 và cần mentor xác nhận cách này.
 
-**Kết luận:** rủi ro lớn nhất là không có người thật thử, nên việc tìm người thử đi trước việc dựng bản mẫu.
+**Kết luận:** rủi ro lớn nhất vẫn là thiếu người thật dùng thử, nên ngay khi bản mẫu chạy trọn kịch bản phải đưa vào thử với người dùng ngay.
 
 ## 9. Track 01 đáp ứng bằng bằng chứng đã có
 
@@ -169,21 +169,22 @@ Có hai cách làm hôm nay, dùng làm mốc so sánh:
 | So sánh ít nhất ba mô hình kiến trúc trước khi chọn | [So sánh năm cách nối](../../archive/research/option-comparison.md) |
 | Kiểm thử phân quyền, thao tác ghi, lỗi và chạy lại | [Nghiệm thu mốc 1](../../archive/baseline/milestone-1-tho-than.md), [mốc 2](../../archive/baseline/milestone-2-tho-than.md), [mốc 3](../../archive/baseline/milestone-3-tho-than.md); hàng đợi lệnh ghi đạt 300 trên 300 lần sập không ghi trùng ([giải thích phép đo](../evaluation/measurements-explained.md)); `npm run sr` trong `lab/` |
 | Agent khác dùng lại được công cụ | [Báo cáo hai trợ lý](../../archive/baseline/q2-assistants.md); MausBot nối cổng Lab qua OAuth ([tương thích client, mục 9](../../archive/write-safety/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187)) |
-| Số liệu thời gian, độ ổn định, chi phí, và khi nào không nên dùng MCP | MCP chậm hơn 5 tới 26 mili giây mỗi hội thoại, tiền gần bằng, 231 trên 240 hội thoại đúng; chỉ đáng dùng MCP khi có từ hai nơi gọi ([giai đoạn baseline](../../docs/milestones.md#2-giai-đoạn-baseline-bản-thử-đầu-và-số-đo-mốc)) |
+| Số liệu thời gian, độ ổn định, chi phí, và khi nào không nên dùng MCP | MCP chậm hơn 5 tới 26 mili giây mỗi hội thoại, tiền gần bằng, 231 trên 240 hội thoại đúng; chỉ đáng dùng MCP khi có từ hai nơi gọi ([báo cáo Q2](../../archive/baseline/q2-assistants.md)) |
 
 **Kết luận:** Track 01 không cần làm thêm; nếu mentor muốn thấy hai bot dùng chung một cổng ở giai đoạn này, ví dụ thứ hai ở mục 6 đáp ứng luôn.
 
 ## 10. Việc tiếp theo
 
-| Tuần | Việc |
-| --- | --- |
-| 4 (30/11 tới 6/12) | Cải tổ repo; persona và hành trình hôm nay của hai ví dụ; mổ xẻ cách Grok Bot, Helpshift, Copilot Studio và agent của Lark cho người dùng khai báo; tìm 5 tới 8 người thử; gửi tài liệu tổng hợp cho mentor |
-| 5 (7/12 tới 13/12) | Khái niệm sản phẩm, luồng màn hình, bản mẫu bấm thử được cho ví dụ game |
-| 6 (14/12 tới 20/12) | Thử với người dùng; chuyển sang ví dụ tài chính chỉ bằng lời khai |
-| 7 (21/12 tới 27/12) | Sửa theo kết quả thử; tình huống kinh doanh: ai mua, giá trị đo bằng gì, bán thế nào; video so sánh trước và sau |
-| 8 (28/12 tới 3/1) | Bảo vệ và bàn giao |
+Thứ tự triển khai đi theo hướng dựng nhanh [bản mẫu đóng gói](../design/packaging-prototype.md) rồi đo ngay với người dùng thật:
 
-**Kết luận:** việc gấp nhất tuần này là tìm người thử và viết persona, vì bản mẫu tuần 5 được thiết kế quanh họ.
+| Chặng | Việc |
+| --- | --- |
+| Ngay lúc này | Hoàn thiện các mảnh còn lại của bản mẫu game trên MausBot và cổng Lab (`#232` chế độ chấm thử và nhật ký can thiệp, `#233` trang bảng bậc, `#235` kỹ năng đóng gói và mẫu bot, `#224` chạy thử mốc M0 trên MausBot thật) để đi trọn kịch bản demo 10 phút, đạt mốc M1 (bản mẫu chạy trọn trên dữ liệu mô phỏng) |
+| Tiếp theo | Chạy phép đo đối đầu ba cách (`#234`) và mời người dùng không làm kỹ thuật đầu tiên tự đóng gói, đạt mốc M2 (người đầu tiên tự khai báo xong) |
+| Sau đó | Mở sang ví dụ đề nghị thanh toán ở phòng tài chính chỉ bằng đổi lời khai, và thử đủ 5 tới 8 người dùng thật, đạt mốc M3 (cơ chế chuyển sang lĩnh vực thứ hai và đủ mẫu người thử) |
+| Cuối cùng | Sửa theo kết quả thử, viết tình huống kinh doanh (business case: ai mua, ai dùng, đo giá trị thế nào, bán cho công ty khác ra sao), quay video so sánh trước và sau, rồi bàn giao |
+
+**Kết luận:** ưu tiên lúc này là nối trọn bản mẫu chạy thật từ MausBot tới cổng Lab để có thứ cụ thể đưa cho người dùng thử và đo.
 
 ## 11. Nguồn
 

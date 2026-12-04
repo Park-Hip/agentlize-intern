@@ -1,17 +1,17 @@
 # Trang điều khiển
 
-Trang cho người vận hành: xem cổng và các hệ thống giả có chạy không, sửa luật quyền, gọi thử tool, xem dữ liệu gốc và đọc vết.
+Trang cho người vận hành: xem cổng và bốn hệ thống giả (cùng trang điều khiển là sáu dịch vụ) có chạy không, sửa luật quyền, gọi thử tool, xem dữ liệu gốc và đọc vết.
 Mở `http://127.0.0.1:8793` sau `npm start`.
 
 ## Sáu màn hình
 
 | Màn hình | Cho thấy |
 | --- | --- |
-| Tổng quan | `/health` của cổng và bốn hệ thống giả, phiên bản file luật, các nhân vật và khách |
+| Tổng quan | `/health` của cổng và bốn hệ thống giả, phiên bản file luật, sáu nhân vật gốc, ba vai game và khách |
 | Tool | Danh mục tool của cổng: mô tả, tham số, nhãn "Chỉ đọc" hay "Soạn đề xuất" |
 | Quyền và trường | Vai nào được làm gì, xem trường nào, ai duyệt; ô thử quyết định |
 | Sân chơi | Gọi một tool qua cổng dưới tên một nhân vật, xem nguyên văn câu trả lời |
-| Dữ liệu gốc | Dữ liệu đúng như ba hệ thống giả đang lưu, góc nhìn mà AI không có |
+| Dữ liệu gốc | Dữ liệu đúng như bốn hệ thống giả đang lưu, góc nhìn mà AI không có |
 | Vết | Bảng vết của cổng, lọc theo người, task, đề xuất, cửa vào; tự làm mới mỗi 5 giây |
 
 Trang không có nút sửa bản ghi: mọi thay đổi nghiệp vụ đi qua cổng.
@@ -56,7 +56,7 @@ Link xác nhận mở trang của cổng và hỏi mật khẩu trang của nhâ
 Console không giữ mật khẩu trang, nên hãy dùng mật khẩu `trang_` mà `npm run seed-keys` đã in.
 
 **Khoá của sân chơi.**
-Lúc khởi động, console thu hồi mọi khoá cũ của nơi gọi `lab-console`, rồi cấp một khoá tool mới cho mỗi nhân vật và khách.
+Lúc khởi động, console thu hồi mọi khoá cũ của nơi gọi `lab-console`, rồi cấp một khoá tool mới cho sáu nhân vật gốc, ba vai game và khách.
 Khoá thô chỉ nằm trong bộ nhớ; khi console tắt, nó thu hồi các khoá đó.
 Nếu console bị giết ngang, lần khởi động sau thu hồi khoá cũ trước khi cấp khoá mới.
 

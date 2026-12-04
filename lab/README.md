@@ -47,7 +47,7 @@ Mở `http://127.0.0.1:8793` để xem trang điều khiển; sân chơi ở đ�
 | `fake-tasks` | Danh sách task giả 100 task | [fake-tasks/README.md](fake-tasks/README.md) |
 | `fake-leave` | Hệ thống đơn nghỉ phép giả: tạo đơn, chờ quản lý duyệt, tự chuyển trạng thái | [fake-leave/README.md](fake-leave/README.md) |
 | `fake-game` | Hệ thống game giả "Rồng Lửa": sự cố, người chơi, phiếu hỗ trợ, phát kim cương vào hộp thư, bộ phiếu chấm thử | [fake-game/README.md](fake-game/README.md) |
-| `shared` | Mã dùng chung: cổng mạng, mã lý do, sáu nhân vật, kiểm và che khoá dịch vụ | `shared/src/` |
+| `shared` | Mã dùng chung: cổng mạng, mã lý do, sáu nhân vật gốc của Lab (ba vai game nằm ở `fake-game`), kiểm và che khoá dịch vụ | `shared/src/` |
 | `tests` | Phép thử nhiều dịch vụ: phép thử khói, nghiệm thu đọc và ghi, client giả Thổ Thần | `tests/src/` |
 | `measure` | Lệnh đo chạy lại được: dựng cụm riêng, ghi mẫu thô và tóm tắt vào `rd/evaluation/results/` | [measure/README.md](measure/README.md) |
 | `assistants` | Hai trợ lý của Q2: bộ việc, câu lệnh hệ thống, vòng hội thoại, mô hình giả và lệnh chạy | [assistants/README.md](assistants/README.md) |
