@@ -13,3 +13,7 @@ lab/**/node_modules/
 .claude/
 .commandcode/
 draft_*/
+prototype/deploy/.env
+prototype/deploy/.env.*
+!prototype/deploy/.env.example
+prototype/deploy/.data/
