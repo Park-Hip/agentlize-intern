@@ -1,5 +1,5 @@
 import { clockFromEnv, PORT_ENV, readPublicBaseUrl, readServiceKey, startService, type RunningService } from '@lab/shared';
-import { ADAPTER_DECLARATIONS, createHttpAdapters, systemUrl, type ResourceAdapter } from './adapters/index.js';
+import { createHttpAdapters, systemUrl, type ResourceAdapter } from './adapters/index.js';
 import { createGatewayHandler } from './app.js';
 import { createAuthorizationRegistry, type AuthorizationRegistry } from './authorization/index.js';
 import { openGatewayDatabase, resolveDataDir } from './database.js';
@@ -131,11 +131,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
     }
 
     // One policy engine for the tool doors and the OAuth consent page, read from the same rule file.
-    const declarations = [
-      ...ADAPTER_DECLARATIONS.filter((declaration) => !adapters.some((adapter) => adapter.type === declaration.type)),
-      ...adapters,
-    ];
-    const policy = createPolicyEngine({ rulesPath, declarations });
+    const policy = createPolicyEngine({ rulesPath, declarations: adapters });
 
     const service = await startService({
       service: 'gateway',
