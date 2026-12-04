@@ -288,6 +288,7 @@ test('permissions: a save keeps the client profiles and data classes it does not
 test('permissions: a save keeps the pending limit it does not edit', async (t) => {
   const base = JSON.parse(rulesWithVersion(7)) as Record<string, unknown>;
   base['pending_limit'] = 3;
+  base['declaration_wait_minutes'] = 15;
   const fixture = await startFixture({ rulesText: JSON.stringify(base) });
   t.after(() => fixture.close());
 
@@ -301,6 +302,7 @@ test('permissions: a save keeps the pending limit it does not edit', async (t) =
   assert.equal(response.status, 303);
   const after = readRules(fixture.rulesPath);
   assert.equal(after['pending_limit'], 3, 'a rule-file key the screen does not show survives a save');
+  assert.equal(after['declaration_wait_minutes'], 15);
 });
 
 test('permissions: a broken form never reaches the file', async (t) => {

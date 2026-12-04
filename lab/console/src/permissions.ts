@@ -405,6 +405,7 @@ export function rulesFromForm(
     cumulative_window_minutes: windowMinutes,
     // The screen does not edit the pending cap yet, so a save copies the value it read.
     pending_limit: current.pending_limit,
+    declaration_wait_minutes: current.declaration_wait_minutes,
     clients: current.clients,
     resources,
   });

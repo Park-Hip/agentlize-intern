@@ -20,11 +20,21 @@ export {
   RULE_IDS,
 } from './engine.js';
 export type { PolicyEngine, PolicyEngineOptions, Requester } from './engine.js';
-export { RULES_FILE, resolveRulesPath, seedRulesFile } from './rules-file.js';
+export {
+  historyVersions,
+  loadRules,
+  resolveRulesPath,
+  RULES_FILE,
+  RULES_HISTORY_DIR,
+  seedRulesFile,
+  writeRules,
+} from './rules-file.js';
+export type { LoadedRules } from './rules-file.js';
 export {
   ACTIONS,
   APPROVER_MODES,
   createRulesSchema,
+  DEFAULT_DECLARATION_WAIT_MINUTES,
   DEFAULT_PENDING_LIMIT,
   READ_EMPLOYEE_FIELD,
   RESOURCE_ACTIONS,
