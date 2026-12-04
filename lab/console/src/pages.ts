@@ -48,10 +48,10 @@ function personaRows(personas: readonly PersonaRow[]): string {
 
 /** The overview: are the three services alive, which rules are applied, and who can call the lab. */
 export function overviewPage(view: OverviewView, active: NavKey): string {
-  const body = `<p class="sub">Trạng thái của ba dịch vụ, phiên bản luật cổng đang áp, và bảy danh tính nhận khoá: sáu nhân vật cố định cùng khách.</p>
+  const body = `<p class="sub">Cổng và các hệ thống giả có đang chạy không, cổng đang áp phiên bản luật nào, và những ai có khoá gọi cổng.</p>
 <div class="grid">
 <section class="panel">
-<h2>Ba dịch vụ</h2>
+<h2>Dịch vụ</h2>
 <div class="table-wrap">
 <table class="stack">
 <thead><tr><th scope="col">Dịch vụ</th><th scope="col">Cổng</th><th scope="col">Trạng thái</th></tr></thead>
@@ -66,8 +66,8 @@ ${serviceRows(view.services)}
 ${rulePanel(view.rule)}
 </section>
 <section class="panel wide">
-<h2>Sáu nhân vật và khách</h2>
-<p class="meta">Đọc từ danh bạ giả bằng khoá dịch vụ. Bảng chỉ giữ sáu nhân vật của kịch bản và khách, không liệt kê cả danh bạ.</p>
+<h2>Nhân vật và khách</h2>
+<p class="meta">Đọc từ danh bạ giả bằng khoá dịch vụ. Bảng chỉ giữ các nhân vật của kịch bản (văn phòng và ca hỗ trợ game) cùng khách, không liệt kê cả danh bạ.</p>
 <div class="table-wrap">
 <table class="stack">
 <thead><tr><th scope="col">Tên</th><th scope="col">Mã</th><th scope="col">Vai</th><th scope="col">Phòng</th></tr></thead>

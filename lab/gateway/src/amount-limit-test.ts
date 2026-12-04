@@ -85,6 +85,9 @@ test('amount limit: concurrent confirmation presses admit one proposal when thei
       proposals.push(id);
     }
     const sessions = await Promise.all(proposals.map((id) => browser(gateway.url, requester, password, id)));
+    const card = await (await fetch(`${gateway.url}/xac-nhan/${proposals[0]}`, { headers: { cookie: sessions[0]!.cookie } })).text();
+    assert.match(card, /Người duyệt: Chị Thu\./, 'the card names the shift lead the compensation rule asks, not the requester lead');
+    assert.doesNotMatch(card, /Trần Văn Quang/);
     const presses = await Promise.all(proposals.map((id, index) => fetch(`${gateway.url}/xac-nhan/${id}/gui`, {
       method: 'POST',
       redirect: 'manual',

@@ -26,7 +26,9 @@ test('console: overview shows the four services, the applied rule version and th
   const html = await response.text();
   assert.match(html, /<h1>Tổng quan<\/h1>/);
   assert.match(html, /Phiên bản 7/);
-  assert.equal(html.match(/Đang chạy/g)?.length, 4);
+  assert.match(html, /Hệ thống game giả/);
+  assert.equal(html.match(/Đang chạy/g)?.length, 5);
+  assert.match(html, /NV-21/);
   assert.match(html, /Nhân viên 02/);
   assert.match(html, /Nhân viên 01/);
   assert.match(html, /NV-99/);
@@ -86,8 +88,8 @@ test('console: overview still opens when the directory is off and says so', asyn
   assert.match(html, /Danh bạ giả/);
   assert.match(html, /Chưa đọc được/);
   assert.match(html, /NV-01/);
-  // The gateway, the task list and the leave system are still reported as running.
-  assert.equal(html.match(/Đang chạy/g)?.length, 3);
+  // The gateway, the task list, the leave system and the game are still reported as running.
+  assert.equal(html.match(/Đang chạy/g)?.length, 4);
   assert.equal(html.match(/Không chạy/g)?.length, 1);
 });
 
@@ -113,7 +115,7 @@ test('console: overview still opens when the task list is off and says so', asyn
   assert.match(html, /Task giả/);
   assert.match(html, /Không chạy/);
   assert.match(html, /Nhân viên 02/);
-  assert.equal(html.match(/Đang chạy/g)?.length, 3);
+  assert.equal(html.match(/Đang chạy/g)?.length, 4);
   assert.equal(html.match(/Không chạy/g)?.length, 1);
 });
 
@@ -364,7 +366,7 @@ test('console: trace groups one task chain by proposal, with every column, and n
   assert.match(html, new RegExp(`Đề xuất <code>${proposal}</code>`));
   assert.match(html, /3 dòng/);
   assert.match(html, /1 lệnh ghi/, 'the group says how many write commands it holds');
-  assert.match(html, /NV-02, task T-12/);
+  assert.match(html, /NV-02, đối tượng T-12/);
   // The chain reads oldest first inside its proposal; tool names carry break chances, so drop them to search.
   const text = html.replaceAll('<wbr>', '');
   const draft = text.indexOf('propose_task_change');

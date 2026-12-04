@@ -601,7 +601,8 @@ test('write: a batch at the bulk threshold waits for the lead, then the approval
 
     const browser = await signIn(f, HOA, id);
     const card = await openCard(f, id, browser.cookie);
-    assert.match(card.html, /cần trưởng nhóm duyệt/);
+    assert.match(card.html, /cần người duyệt đồng ý trước khi ghi/);
+    assert.match(card.html, /Người duyệt: Trần Văn Quang/);
 
     const pressed = await press(f, id, 'gui', { cookie: browser.cookie }, { csrf: browser.csrf });
     assert.equal(pressed.status, 303);

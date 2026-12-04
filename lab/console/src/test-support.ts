@@ -337,6 +337,7 @@ export interface FixtureOptions {
   readonly directory?: boolean;
   readonly tasks?: boolean;
   readonly leave?: boolean;
+  readonly game?: boolean;
   readonly rulesText?: string;
   /** The body the fake directory answers `/employees` with, instead of the default 20 people. */
   readonly employees?: unknown;
@@ -365,7 +366,8 @@ export async function startFixture(options: FixtureOptions = {}): Promise<Fixtur
   const rulesPath = join(dataDir, 'rules.json');
   writeFileSync(rulesPath, options.rulesText ?? rulesWithVersion(7));
 
-  const [gatewayPort, directoryPort, tasksPort, leavePort] = await Promise.all([
+  const [gatewayPort, directoryPort, tasksPort, leavePort, gamePort] = await Promise.all([
+    freePort(),
     freePort(),
     freePort(),
     freePort(),
@@ -495,6 +497,16 @@ export async function startFixture(options: FixtureOptions = {}): Promise<Fixtur
     );
   }
 
+  if (options.game !== false) {
+    servers.push(
+      await listen(gamePort, async (req, res, path) => {
+        if (req.headers.authorization !== `Bearer ${SERVICE_KEY}`) return json(res, 401, { error: 'unauthorized' });
+        if (path === '/health') return json(res, 200, { status: 'ok', service: 'game' });
+        json(res, 404, { error: 'not_found' });
+      }),
+    );
+  }
+
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     [SERVICE_KEY_ENV]: SERVICE_KEY,
@@ -504,6 +516,7 @@ export async function startFixture(options: FixtureOptions = {}): Promise<Fixtur
     [PORT_ENV.directory]: String(directoryPort),
     [PORT_ENV.tasks]: String(tasksPort),
     [PORT_ENV.leave]: String(leavePort),
+    [PORT_ENV.game]: String(gamePort),
   };
   if (options.testHooks === true) env[TEST_HOOKS_ENV] = '1';
 
