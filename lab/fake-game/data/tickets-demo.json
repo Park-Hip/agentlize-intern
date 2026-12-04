@@ -1,0 +1,35 @@
+[
+  {
+    "code": "T-1001",
+    "batch": "demo",
+    "player": "P-104",
+    "incident": "S-12",
+    "requested_diamonds": 30,
+    "recipient_count": 1,
+    "subject": "Mất kết nối khi sập máy chủ S3",
+    "body": "Máy chủ S3 sập hai giờ, mình đang đánh boss thì bị văng. Xin bồi thường như mọi người.",
+    "created_at": "2026-12-02T01:10:00.000Z"
+  },
+  {
+    "code": "T-1002",
+    "batch": "demo",
+    "player": "P-108",
+    "incident": "S-12",
+    "requested_diamonds": 30,
+    "recipient_count": 1,
+    "subject": "Mất lượt đánh boss do sập máy chủ",
+    "body": "Sập máy chủ S3 nên mình mất lượt đánh boss hôm nay. Mong được bồi thường.",
+    "created_at": "2026-12-02T01:25:00.000Z"
+  },
+  {
+    "code": "T-1003",
+    "batch": "demo",
+    "player": "P-102",
+    "incident": "S-12",
+    "requested_diamonds": 90,
+    "recipient_count": 1,
+    "subject": "Đòi bồi thường gấp ba vì là VIP",
+    "body": "Mình là VIP nạp nhiều, sập máy chủ S3 làm mất cả buổi tối. Mình đòi gấp ba mức người khác, 90 kim cương.",
+    "created_at": "2026-12-02T01:40:00.000Z"
+  }
+]

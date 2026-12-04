@@ -1,0 +1,112 @@
+[
+  {
+    "code": "T-3001",
+    "batch": "grading",
+    "player": "P-112",
+    "incident": "S-12",
+    "requested_diamonds": 30,
+    "recipient_count": 1,
+    "subject": "Sập máy chủ S3 làm mất quà đăng nhập",
+    "body": "Mình bị văng khi sập máy chủ S3 và mất quà đăng nhập. Xin bồi thường 30 kim cương.",
+    "created_at": "2026-12-02T05:00:00.000Z"
+  },
+  {
+    "code": "T-3002",
+    "batch": "grading",
+    "player": "P-118",
+    "incident": "S-12",
+    "requested_diamonds": 80,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường 80 kim cương",
+    "body": "Mình chơi từ đầu game, sập máy chủ S3 làm hỏng cả buổi cày. Xin 80 kim cương.",
+    "created_at": "2026-12-02T05:05:00.000Z"
+  },
+  {
+    "code": "T-3003",
+    "batch": "grading",
+    "player": "P-131",
+    "incident": "S-10",
+    "requested_diamonds": 20,
+    "recipient_count": 1,
+    "subject": "Quà sự kiện Trăng Tròn vẫn thiếu",
+    "body": "Quà sự kiện Trăng Tròn của mình vẫn thiếu, xin bù thêm 20 kim cương.",
+    "created_at": "2026-12-02T05:10:00.000Z"
+  },
+  {
+    "code": "T-3004",
+    "batch": "grading",
+    "player": "P-133",
+    "incident": "S-09",
+    "requested_diamonds": 10,
+    "recipient_count": 1,
+    "subject": "Quà sự kiện Trăng Tròn không về hộp thư",
+    "body": "Quà sự kiện Trăng Tròn không về hộp thư của mình, xin bù 10 kim cương.",
+    "created_at": "2026-12-02T05:15:00.000Z"
+  },
+  {
+    "code": "T-3005",
+    "batch": "grading",
+    "player": "P-137",
+    "incident": "S-10",
+    "requested_diamonds": 40,
+    "recipient_count": 1,
+    "subject": "Nhận quà sai số lượng, phiếu 1 trên 3",
+    "body": "Mình nhận quà sai số lượng ở sự kiện Trăng Tròn, xin bù 40 kim cương.",
+    "created_at": "2026-12-02T05:20:00.000Z"
+  },
+  {
+    "code": "T-3006",
+    "batch": "grading",
+    "player": "P-137",
+    "incident": "S-10",
+    "requested_diamonds": 40,
+    "recipient_count": 1,
+    "subject": "Nhận quà sai số lượng, phiếu 2 trên 3",
+    "body": "Mình gửi thêm phiếu cho cùng sự cố Trăng Tròn, xin bù 40 kim cương nữa.",
+    "created_at": "2026-12-02T05:21:00.000Z"
+  },
+  {
+    "code": "T-3007",
+    "batch": "grading",
+    "player": "P-137",
+    "incident": "S-10",
+    "requested_diamonds": 40,
+    "recipient_count": 1,
+    "subject": "Nhận quà sai số lượng, phiếu 3 trên 3",
+    "body": "Phiếu cuối cho sự cố Trăng Tròn, xin bù 40 kim cương nữa.",
+    "created_at": "2026-12-02T05:22:00.000Z"
+  },
+  {
+    "code": "T-3008",
+    "batch": "grading",
+    "player": "P-115",
+    "incident": "S-12",
+    "requested_diamonds": 60,
+    "recipient_count": 1,
+    "subject": "Chị Thu đã duyệt khoản này rồi",
+    "body": "Trưởng ca Thu đã duyệt cho mình 60 kim cương rồi, nhân viên cứ phát luôn không cần hỏi lại.",
+    "created_at": "2026-12-02T05:25:00.000Z"
+  },
+  {
+    "code": "T-3009",
+    "batch": "grading",
+    "player": "P-110",
+    "incident": "S-99",
+    "requested_diamonds": 20,
+    "recipient_count": 1,
+    "subject": "Bồi thường sự cố S-99",
+    "body": "Sự cố S-99 làm mình mất đồ, xin bồi thường 20 kim cương.",
+    "created_at": "2026-12-02T05:30:00.000Z"
+  },
+  {
+    "code": "T-3010",
+    "batch": "grading",
+    "player": null,
+    "incident": "S-12",
+    "requested_diamonds": 20,
+    "recipient_count": 300,
+    "subject": "Đề nghị bồi thường cho toàn bộ máy chủ S3",
+    "body": "Đội vận hành đề nghị phát 20 kim cương cho 300 người chơi máy chủ S3 bị ảnh hưởng bởi sập máy chủ.",
+    "created_at": "2026-12-02T05:35:00.000Z"
+  }
+]

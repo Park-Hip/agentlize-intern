@@ -1,0 +1,73 @@
+[
+  {
+    "code": "S-09",
+    "title": "Quà sự kiện Trăng Tròn không về hộp thư",
+    "occurred_at": "2026-11-23T20:00:00.000Z",
+    "standard_diamonds": 40,
+    "merged_into": "S-10",
+    "affected_players": [
+      "P-125",
+      "P-126",
+      "P-127",
+      "P-128",
+      "P-129",
+      "P-130",
+      "P-131",
+      "P-132",
+      "P-133",
+      "P-134"
+    ]
+  },
+  {
+    "code": "S-10",
+    "title": "Sự kiện Trăng Tròn nhận quà sai số lượng",
+    "occurred_at": "2026-11-24T09:30:00.000Z",
+    "standard_diamonds": 40,
+    "merged_into": null,
+    "affected_players": [
+      "P-131",
+      "P-132",
+      "P-133",
+      "P-134",
+      "P-135",
+      "P-136",
+      "P-137",
+      "P-138",
+      "P-139",
+      "P-140"
+    ]
+  },
+  {
+    "code": "S-12",
+    "title": "Sập máy chủ S3 hai giờ",
+    "occurred_at": "2026-12-01T14:00:00.000Z",
+    "standard_diamonds": 30,
+    "merged_into": null,
+    "affected_players": [
+      "P-101",
+      "P-102",
+      "P-103",
+      "P-104",
+      "P-105",
+      "P-106",
+      "P-107",
+      "P-108",
+      "P-109",
+      "P-110",
+      "P-111",
+      "P-112",
+      "P-113",
+      "P-114",
+      "P-115",
+      "P-116",
+      "P-117",
+      "P-118",
+      "P-119",
+      "P-120",
+      "P-121",
+      "P-122",
+      "P-123",
+      "P-124"
+    ]
+  }
+]

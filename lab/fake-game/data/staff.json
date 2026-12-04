@@ -1,0 +1,20 @@
+[
+  {
+    "id": "thu",
+    "name": "Chị Thu",
+    "role": "shift_lead",
+    "title": "Trưởng ca chăm sóc khách hàng, người giỏi, duyệt khoản từ 50 kim cương"
+  },
+  {
+    "id": "nam",
+    "name": "Anh Nam",
+    "role": "ops",
+    "title": "Vận hành, duyệt phát hàng loạt"
+  },
+  {
+    "id": "truc-ca",
+    "name": "Nhân viên trực ca",
+    "role": "on_duty",
+    "title": "Khoá giả lập riêng cho chạy thử, không duyệt được khoản nào"
+  }
+]

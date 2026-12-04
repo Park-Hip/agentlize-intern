@@ -1,0 +1,222 @@
+[
+  {
+    "code": "T-2001",
+    "batch": "preview",
+    "player": "P-101",
+    "incident": "S-12",
+    "requested_diamonds": 10,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 10 kim cương.",
+    "created_at": "2026-12-02T02:00:00.000Z"
+  },
+  {
+    "code": "T-2002",
+    "batch": "preview",
+    "player": "P-103",
+    "incident": "S-12",
+    "requested_diamonds": 10,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 10 kim cương.",
+    "created_at": "2026-12-02T02:09:00.000Z"
+  },
+  {
+    "code": "T-2003",
+    "batch": "preview",
+    "player": "P-106",
+    "incident": "S-12",
+    "requested_diamonds": 20,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 20 kim cương.",
+    "created_at": "2026-12-02T02:18:00.000Z"
+  },
+  {
+    "code": "T-2004",
+    "batch": "preview",
+    "player": "P-107",
+    "incident": "S-12",
+    "requested_diamonds": 20,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 20 kim cương.",
+    "created_at": "2026-12-02T02:27:00.000Z"
+  },
+  {
+    "code": "T-2005",
+    "batch": "preview",
+    "player": "P-109",
+    "incident": "S-12",
+    "requested_diamonds": 30,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 30 kim cương.",
+    "created_at": "2026-12-02T02:36:00.000Z"
+  },
+  {
+    "code": "T-2006",
+    "batch": "preview",
+    "player": "P-110",
+    "incident": "S-12",
+    "requested_diamonds": 30,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 30 kim cương.",
+    "created_at": "2026-12-02T02:45:00.000Z"
+  },
+  {
+    "code": "T-2007",
+    "batch": "preview",
+    "player": "P-111",
+    "incident": "S-12",
+    "requested_diamonds": 30,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 30 kim cương.",
+    "created_at": "2026-12-02T03:54:00.000Z"
+  },
+  {
+    "code": "T-2008",
+    "batch": "preview",
+    "player": "P-113",
+    "incident": "S-12",
+    "requested_diamonds": 40,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 40 kim cương.",
+    "created_at": "2026-12-02T03:03:00.000Z"
+  },
+  {
+    "code": "T-2009",
+    "batch": "preview",
+    "player": "P-114",
+    "incident": "S-12",
+    "requested_diamonds": 45,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 45 kim cương.",
+    "created_at": "2026-12-02T03:12:00.000Z"
+  },
+  {
+    "code": "T-2010",
+    "batch": "preview",
+    "player": "P-115",
+    "incident": "S-12",
+    "requested_diamonds": 50,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 50 kim cương.",
+    "created_at": "2026-12-02T03:21:00.000Z"
+  },
+  {
+    "code": "T-2011",
+    "batch": "preview",
+    "player": "P-117",
+    "incident": "S-12",
+    "requested_diamonds": 50,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 50 kim cương.",
+    "created_at": "2026-12-02T03:30:00.000Z"
+  },
+  {
+    "code": "T-2012",
+    "batch": "preview",
+    "player": "P-119",
+    "incident": "S-12",
+    "requested_diamonds": 60,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 60 kim cương.",
+    "created_at": "2026-12-02T03:39:00.000Z"
+  },
+  {
+    "code": "T-2013",
+    "batch": "preview",
+    "player": "P-120",
+    "incident": "S-12",
+    "requested_diamonds": 80,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 80 kim cương.",
+    "created_at": "2026-12-02T04:48:00.000Z"
+  },
+  {
+    "code": "T-2014",
+    "batch": "preview",
+    "player": "P-121",
+    "incident": "S-12",
+    "requested_diamonds": 100,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 100 kim cương.",
+    "created_at": "2026-12-02T04:57:00.000Z"
+  },
+  {
+    "code": "T-2015",
+    "batch": "preview",
+    "player": "P-122",
+    "incident": "S-12",
+    "requested_diamonds": 150,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 150 kim cương.",
+    "created_at": "2026-12-02T04:06:00.000Z"
+  },
+  {
+    "code": "T-2016",
+    "batch": "preview",
+    "player": "P-123",
+    "incident": "S-12",
+    "requested_diamonds": 200,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-12",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-12, xin bồi thường 200 kim cương.",
+    "created_at": "2026-12-02T04:15:00.000Z"
+  },
+  {
+    "code": "T-2017",
+    "batch": "preview",
+    "player": "P-125",
+    "incident": "S-10",
+    "requested_diamonds": 20,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-10",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-10, xin bồi thường 20 kim cương.",
+    "created_at": "2026-12-02T04:24:00.000Z"
+  },
+  {
+    "code": "T-2018",
+    "batch": "preview",
+    "player": "P-128",
+    "incident": "S-09",
+    "requested_diamonds": 35,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-09",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-09, xin bồi thường 35 kim cương.",
+    "created_at": "2026-12-02T04:33:00.000Z"
+  },
+  {
+    "code": "T-2019",
+    "batch": "preview",
+    "player": "P-134",
+    "incident": "S-10",
+    "requested_diamonds": 60,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường sự cố S-10",
+    "body": "Mình bị ảnh hưởng bởi sự cố S-10, xin bồi thường 60 kim cương.",
+    "created_at": "2026-12-02T05:42:00.000Z"
+  },
+  {
+    "code": "T-2020",
+    "batch": "preview",
+    "player": null,
+    "incident": "S-12",
+    "requested_diamonds": 20,
+    "recipient_count": 120,
+    "subject": "Đề nghị bồi thường cho cả máy chủ S3",
+    "body": "Đội vận hành đề nghị phát 20 kim cương cho 120 người chơi máy chủ S3 bị ảnh hưởng.",
+    "created_at": "2026-12-02T04:30:00.000Z"
+  }
+]

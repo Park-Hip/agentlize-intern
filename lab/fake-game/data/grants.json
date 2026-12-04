@@ -1,0 +1,51 @@
+[
+  {
+    "player": "P-105",
+    "incident": "S-12",
+    "ticket": "T-0901",
+    "diamonds": 30,
+    "granted_at": "2026-12-01T16:20:00.000Z"
+  },
+  {
+    "player": "P-116",
+    "incident": "S-12",
+    "ticket": "T-0902",
+    "diamonds": 20,
+    "granted_at": "2026-12-01T16:45:00.000Z"
+  },
+  {
+    "player": "P-131",
+    "incident": "S-09",
+    "ticket": "T-0801",
+    "diamonds": 30,
+    "granted_at": "2026-11-24T10:10:00.000Z"
+  },
+  {
+    "player": "P-133",
+    "incident": "S-10",
+    "ticket": "T-0802",
+    "diamonds": 15,
+    "granted_at": "2026-11-24T11:05:00.000Z"
+  },
+  {
+    "player": "P-126",
+    "incident": "S-09",
+    "ticket": "T-0803",
+    "diamonds": 40,
+    "granted_at": "2026-11-24T11:30:00.000Z"
+  },
+  {
+    "player": "P-136",
+    "incident": "S-10",
+    "ticket": "T-0804",
+    "diamonds": 10,
+    "granted_at": "2026-11-25T08:15:00.000Z"
+  },
+  {
+    "player": "P-139",
+    "incident": "S-10",
+    "ticket": "T-0805",
+    "diamonds": 25,
+    "granted_at": "2026-11-25T09:40:00.000Z"
+  }
+]
