@@ -160,7 +160,7 @@ Công cụ bot được gọi nằm trong "Cách làm"; nối được tới ph�
 | 3. Rút luật | Biến lời kể, ca cũ và tài liệu bắt buộc thành luật viết ra, con số thay tính từ | Bảng luật, mỗi luật một nguồn | Không còn tính từ như "hợp lý", "nhỏ" trong luật về tiền hay việc gửi ra ngoài | 2, 3 | 1 |
 | 4. Viết chỗ dừng lại hỏi | Với từng thao tác: bậc trần, hạn mức, ai duyệt, ai không được duyệt | Lời khai của bot | Mọi thao tác ghi ra ngoài có bậc trần và người duyệt; luật về tiền và việc không đảo ngược nằm trong công cụ | 4 | 3 |
 | 5. Tuyển bot | Gói bốn phần thành bản mô tả công việc, chỉ cho bước đã làm mẫu, bắt đầu ở bậc nháp trở xuống | Bản mô tả công việc, mỗi dòng có nguồn | Mọi dòng có nguồn hoặc nhãn giả thuyết; bot nối được phần mềm cần cho bước đó | 6 | 5 |
-| 6. Chấm thử | Chạy bot trên ca của lần làm mẫu và ca khó giữ kín; người giỏi chấm trước rồi mới xem đề xuất của bot | Nhật ký can thiệp, điểm chấm | Đủ số lần chạy theo ngưỡng của bước; mỗi lỗi lọt có một bài chấm tái hiện | 5 | 2 |
+| 6. Chấm thử | Chạy bot trên ca của lần làm mẫu và ca khó giữ kín; người giỏi chấm trước rồi mới xem đề xuất của bot | Nhật ký can thiệp, điểm chấm | Bộ ca có ca thường, ca khó, ca tấn công và ca thiếu quyền, như bộ ca chuẩn của Glean ([cách tạo bot](../research/bot-building-practices.md#26-chạy-thử-trước-khi-tin)); đủ số lần chạy theo ngưỡng của bước; mỗi lỗi lọt có một bài chấm tái hiện | 5 | 2 |
 | 7. Giao quyền theo bậc | Từng bước lên bậc khi đủ bằng chứng, lùi ngay khi có lỗi lọt | Bảng bậc của từng bước | Theo mục 5.2 | 6 | 3 |
 | 8. Bảo trì | Mỗi can thiệp thành một khoá; một người sở hữu có tên; dọn bot không dùng; định kỳ làm lại một ca bằng tay | Khoá mới, bảng luật cập nhật | Mỗi loại can thiệp lặp lại đã có khoá | 7 | 4 |
 
