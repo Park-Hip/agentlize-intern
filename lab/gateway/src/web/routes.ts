@@ -429,6 +429,7 @@ async function handleDecision(
           if (decided.status === 'confirmed') deps.commands.createForProposal(decided);
         },
         (stored) => {
+          let compensationNeedsApproval = false;
           if (stored.recordType === 'compensation') {
             const gameItem = stored.items[0];
             const player = String(gameItem?.changes['player'] ?? '');
@@ -440,6 +441,8 @@ async function handleDecision(
               routed = { kind: 'refuse', reason: limit.effect === 'allow' ? 'NOT_PERMITTED' : 'POLICY_UNAVAILABLE' };
               return routed;
             }
+            compensationNeedsApproval =
+              diamonds >= limit.approvalThreshold || committed + diamonds >= limit.approvalThreshold;
           }
           const recheck = checkWrite({
             proposal: stored,
@@ -457,7 +460,7 @@ async function handleDecision(
             };
             return routed;
           }
-          if (!recheck.requiresApproval) {
+          if (!recheck.requiresApproval && !stored.requiresApproval && !compensationNeedsApproval) {
             routed = { kind: 'write', ruleId: recheck.ruleId, policyVersion: recheck.policyVersion };
             return routed;
           }
