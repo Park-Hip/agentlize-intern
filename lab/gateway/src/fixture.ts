@@ -71,6 +71,9 @@ export function seedEmployees(): EmployeeRecord[] {
     employee('NV-06', 'Phạm Thị Nhung', 'Vận hành', 'hr'),
     employee('NV-11', 'Phan Gia Minh', 'Kinh doanh', 'staff'),
     employee('NV-12', 'Hồ Thanh Mai', 'Kinh doanh', 'lead'),
+    employee('NV-21', 'Chị Thu', 'Vận hành', 'shift_lead'),
+    employee('NV-22', 'Anh Nam', 'Vận hành', 'ops'),
+    employee('NV-23', 'Nhân viên trực ca', 'Vận hành', 'on_duty'),
   ];
 }
 

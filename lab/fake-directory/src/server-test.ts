@@ -14,6 +14,7 @@ import {
   type PersonaName,
 } from '@lab/shared';
 import { startDirectory, type RunningDirectory } from './server.js';
+import { SEED_EMPLOYEES } from './seed.js';
 
 interface Harness {
   readonly running: RunningDirectory;
@@ -124,28 +125,28 @@ test('directory: refuses to start without a service key', async () => {
   await assert.rejects(startDirectory({ port: 0, env: {} }), /LAB_SERVICE_KEY/);
 });
 
-test('directory: seed has 20 people in two departments with one lead each', async (t) => {
+test('directory: seed has its declared people in two departments with one lead each', async (t) => {
   const { call } = await start(t);
   const all = await employees(await call('/employees'));
 
-  assert.equal(all.length, 20);
-  assert.equal(new Set(ids(all)).size, 20);
+  assert.equal(all.length, SEED_EMPLOYEES.length);
+  assert.equal(new Set(ids(all)).size, SEED_EMPLOYEES.length);
 
   for (const employee of all) {
     assert.match(String(employee['employee_id']), EMPLOYEE_ID_PATTERN);
     assert.equal(employee['version'], 1);
-    assert.match(String(employee['work_email']), /^[a-z.]+@lab\.example$/);
+    assert.match(String(employee['work_email']), /^[a-z.-]+@lab\.example$/);
     assert.match(String(employee['personal_phone']), /^0900 555 0\d{2}$/);
     assert.ok(String(employee['home_address']).length > 0);
   }
 
   for (const department of DEPARTMENTS) {
     const members = all.filter((employee) => employee['department'] === department);
-    assert.equal(members.length, 10, department);
+    assert.equal(members.length, SEED_EMPLOYEES.filter((employee) => employee.document.department === department).length, department);
     assert.equal(members.filter((employee) => employee['role'] === 'lead').length, 1, `${department} lead`);
   }
   assert.equal(all.filter((employee) => employee['role'] === 'hr').length, 1);
-  assert.equal(new Set(all.map((employee) => employee['work_email'])).size, 20);
+  assert.equal(new Set(all.map((employee) => employee['work_email'])).size, SEED_EMPLOYEES.length);
 });
 
 test('directory: the six personas keep the codes, departments and roles declared in shared', async (t) => {
@@ -182,11 +183,11 @@ test('directory: filters by department, alone or together with a name', async (t
   const { call } = await start(t);
 
   const sales = await employees(await call(`/employees?department=${encodeURIComponent('Kinh doanh')}`));
-  assert.equal(sales.length, 10);
+  assert.equal(sales.length, SEED_EMPLOYEES.filter((employee) => employee.document.department === 'Kinh doanh').length);
   assert.ok(sales.every((employee) => employee['department'] === 'Kinh doanh'));
 
   const operations = await employees(await call('/employees?department=van%20hanh'));
-  assert.equal(operations.length, 10);
+  assert.equal(operations.length, SEED_EMPLOYEES.filter((employee) => employee.document.department === 'Vận hành').length);
 
   assert.deepEqual(
     ids(await employees(await call(`/employees?name=Minh&department=${encodeURIComponent('Kinh doanh')}`))),
@@ -484,7 +485,7 @@ test('directory: /admin/reset restores the seed and every version', async (t) =>
   assert.equal(hoa['role'], PERSONAS.hoa.role);
   assert.equal(hoa['work_email'], 'hoa.nguyen@lab.example');
   assert.equal(hoa['badge'], undefined);
-  assert.equal((await employees(await call('/employees'))).length, 20);
+  assert.equal((await employees(await call('/employees'))).length, SEED_EMPLOYEES.length);
 });
 
 test('directory: /admin/add-field adds one field to every employee and keeps old data', async (t) => {
@@ -492,10 +493,10 @@ test('directory: /admin/add-field adds one field to every employee and keeps old
 
   const response = await call('/admin/add-field', { method: 'POST', body: { field: 'badge_color', value: 'xanh' } });
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { status: 'added', field: 'badge_color', employees: 20 });
+  assert.deepEqual(await response.json(), { status: 'added', field: 'badge_color', employees: SEED_EMPLOYEES.length });
 
   const all = await employees(await call('/employees'));
-  assert.equal(all.length, 20);
+  assert.equal(all.length, SEED_EMPLOYEES.length);
   assert.ok(all.every((employee) => employee['badge_color'] === 'xanh'));
   assert.ok(all.every((employee) => employee['version'] === 2), 'a changed document gets a new version');
   assert.ok(all.every((employee) => typeof employee['personal_phone'] === 'string'));

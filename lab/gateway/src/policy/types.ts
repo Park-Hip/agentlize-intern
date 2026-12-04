@@ -2,7 +2,7 @@ import type { DenyReason } from '@lab/shared';
 import type { ClientClass, DataClass } from './data-classes.js';
 
 /** What the policy engine decides. `needs_approval` stops the command until a lead approves. */
-export type PolicyEffect = 'allow' | 'deny' | 'needs_approval';
+export type PolicyEffect = 'allow' | 'allow_direct' | 'deny' | 'needs_approval';
 
 /**
  * Why the engine decided so. `ALLOWED` is the only code that is not a refusal;
@@ -58,6 +58,11 @@ export interface WindowDecision extends PolicyDecision {
 /** How many proposals one person may leave waiting; 0 whenever the engine cannot read the file. */
 export interface PendingLimitDecision extends PolicyDecision {
   readonly limit: number;
+}
+
+export interface AmountLimitDecision extends PolicyDecision {
+  readonly limit: number;
+  readonly approvalThreshold: number;
 }
 
 /** One person the directory knows, as the approval question needs them. */

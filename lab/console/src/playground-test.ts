@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LOOPBACK_HOST, PORT_ENV } from '@lab/shared';
-import { CONSOLE_CALLER } from '@lab/gateway';
+import { CONSOLE_CALLER, SEED_IDENTITIES } from '@lab/gateway';
 import { startConsole } from './server.js';
 import { csrfFrom, freePort, postForm, startFixture, type Fixture } from './test-support.js';
 
@@ -57,11 +57,11 @@ test('playground: startup revokes stale console keys, then issues one per person
   t.after(() => fixture.close());
 
   const consoleRows = fixture.keyRows().filter((row) => row.caller === CONSOLE_CALLER);
-  assert.equal(consoleRows.length, 7);
-  assert.equal(consoleRows.filter((row) => row.revoked_at === null).length, 7);
+  assert.equal(consoleRows.length, SEED_IDENTITIES.length);
+  assert.equal(consoleRows.filter((row) => row.revoked_at === null).length, SEED_IDENTITIES.length);
   assert.deepEqual(
     consoleRows.map((row) => row.employee_id).sort(),
-    ['NV-01', 'NV-02', 'NV-03', 'NV-04', 'NV-05', 'NV-06', 'NV-99'],
+    ['NV-01', 'NV-02', 'NV-03', 'NV-04', 'NV-05', 'NV-06', 'NV-21', 'NV-22', 'NV-23', 'NV-99'],
   );
   for (const row of consoleRows) {
     // Only the hash and the six-character prefix reach the disk; no raw key does.
@@ -251,11 +251,11 @@ test('playground: closing the console revokes every key it issued', async (t) =>
   const fixture = await startFixture();
   t.after(() => fixture.close());
 
-  assert.equal(activeConsoleKeys(fixture), 7);
+  assert.equal(activeConsoleKeys(fixture), SEED_IDENTITIES.length);
   await fixture.stopConsole();
 
   const after = fixture.keyRows().filter((row) => row.caller === CONSOLE_CALLER);
-  assert.equal(after.length, 7);
+  assert.equal(after.length, SEED_IDENTITIES.length);
   assert.equal(after.filter((row) => row.revoked_at === null).length, 0);
 });
 
@@ -279,15 +279,15 @@ test('playground: a console killed sideways leaves keys that the next start revo
   try {
     await waitForHealth(child, port);
     const firstRun = fixture.keyRows().filter((row) => row.revoked_at === null && row.caller === CONSOLE_CALLER);
-    assert.equal(firstRun.length, 7, 'the second console revoked the first console keys and issued its own');
+    assert.equal(firstRun.length, SEED_IDENTITIES.length, 'the second console revoked the first console keys and issued its own');
 
     // A sideways kill runs no signal handler, so the keys stay active.
     await killChild(child);
-    assert.equal(activeConsoleKeys(fixture), 7);
+    assert.equal(activeConsoleKeys(fixture), SEED_IDENTITIES.length);
 
     restarted = await startConsole({ port: 0, env });
     const active = fixture.keyRows().filter((row) => row.revoked_at === null && row.caller === CONSOLE_CALLER);
-    assert.equal(active.length, 7);
+    assert.equal(active.length, SEED_IDENTITIES.length);
     assert.deepEqual(
       active.map((row) => row.key_id).filter((keyId) => firstRun.some((row) => row.key_id === keyId)),
       [],

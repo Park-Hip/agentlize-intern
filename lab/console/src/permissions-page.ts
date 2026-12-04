@@ -6,6 +6,7 @@ import {
   APPROVER_LABEL,
   EFFECTS,
   EFFECT_LABEL,
+  roleColumns,
   SCOPES,
   SCOPE_LABEL,
   type DecisionForm,
@@ -17,6 +18,7 @@ import {
 
 const EFFECT_CLASS: Readonly<Record<PolicyEffect, string>> = {
   allow: 'ok',
+  allow_direct: 'ok',
   needs_approval: 'warn',
   deny: 'bad',
 };
@@ -52,7 +54,8 @@ function scopeOptions(selected: ReadScope): string {
   ).join('');
 }
 
-function bulkOptions(selected: PolicyEffect | undefined): string {
+function bulkOptions(selected: PolicyEffect | undefined, forcedApproval: boolean): string {
+  if (forcedApproval) return `<option value="needs_approval" selected>${esc(EFFECT_LABEL.needs_approval)}</option>`;
   const inherit = `<option value=""${selected === undefined ? ' selected' : ''}>Theo hiệu lực</option>`;
   return (
     inherit +
@@ -69,7 +72,7 @@ function approverOptions(selected: ApproverMode): string {
 }
 
 function readRow(view: PermissionsPageView, resource: ResourceView): string {
-  const cells = view.roles
+  const cells = roleColumns(view.rules, resource.type)
     .map((role) => {
       const scope = view.rules.resources[resource.type]?.read[role.role] ?? 'own_department';
       return `<td data-label="${esc(role.label)}"><select name="read.${esc(resource.type)}.${esc(role.role)}" aria-label="Phạm vi đọc ${esc(resource.label)} cho ${esc(role.label)}">${scopeOptions(scope)}</select></td>`;
@@ -82,7 +85,7 @@ ${cells}
 }
 
 function actionRow(view: PermissionsPageView, resource: ResourceView, action: ResourceView['actions'][number]): string {
-  const cells = view.roles
+  const cells = roleColumns(view.rules, resource.type)
     .map((role) => {
       const cell = view.rules.resources[resource.type]?.actions[action]?.[role.role];
       const name = `cell.${resource.type}.${action}.${role.role}`;
@@ -94,7 +97,7 @@ function actionRow(view: PermissionsPageView, resource: ResourceView, action: Re
 <span class="code">Phạm vi</span>
 <select name="${esc(name)}.scope" aria-label="${esc(label)} cho ${esc(role.label)}: phạm vi">${scopeOptions(cell?.scope ?? 'own_department')}</select>
 <span class="code">Hàng loạt</span>
-<select name="${esc(name)}.bulk" aria-label="${esc(label)} cho ${esc(role.label)}: hàng loạt">${bulkOptions(cell?.bulk)}</select>
+<select name="${esc(name)}.bulk" aria-label="${esc(label)} cho ${esc(role.label)}: hàng loạt">${bulkOptions(cell?.bulk, resource.type === 'compensation')}</select>
 ${badge}
 </td>`;
     })
@@ -106,7 +109,8 @@ ${cells}
 }
 
 function matrix(view: PermissionsPageView, resource: ResourceView): string {
-  const head = view.roles.map((role) => `<th scope="col">${esc(role.label)}</th>`).join('');
+  const roles = roleColumns(view.rules, resource.type);
+  const head = roles.map((role) => `<th scope="col">${esc(role.label)}</th>`).join('');
   const body = [readRow(view, resource), ...resource.actions.map((action) => actionRow(view, resource, action))].join('\n');
 
   return `<div class="table-wrap">
@@ -120,7 +124,7 @@ ${body}
 }
 
 function fieldGrid(view: PermissionsPageView, type: string, choices: readonly FieldChoice[]): string {
-  const cards = view.roles
+  const cards = roleColumns(view.rules, type)
     .map((role) => {
       const checked = new Set(view.rules.resources[type]?.fields[role.role] ?? []);
       const rows = choices

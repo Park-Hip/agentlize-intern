@@ -27,4 +27,4 @@ export { DIRECTORY_KEY, EMPLOYEE_FIELD_LABELS } from './adapters/directory.js';
 export { TASK_FIELDS } from './adapters/tasks.js';
 export type { TaskField } from './adapters/tasks.js';
 export { esc, PAGE_SECURITY_HEADERS } from './web/html.js';
-export { readForm } from './web/form.js';
+export { MAX_FORM_BYTES, readForm } from './web/form.js';

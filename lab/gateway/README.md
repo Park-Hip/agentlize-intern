@@ -20,7 +20,7 @@ Cổng nghe ở `127.0.0.1:8790`.
 | `action_status` | đọc | Tên thứ hai của `get_request_status`, cùng handler và cùng câu trả lời |
 | `propose_task_change` | soạn đề xuất | Một nhóm thay đổi cho 1 tới 50 task; trả link xác nhận, chưa ghi gì |
 | `propose_employee_change` | soạn đề xuất | Đổi email công việc của một nhân viên; trả link xác nhận, chưa ghi gì |
-| `propose_compensation` | soạn đề xuất | Một khoản kim cương cho một người chơi, gắn phiếu và sự cố; trả link xác nhận, chưa phát gì |
+| `propose_compensation` | soạn đề xuất | Một khoản kim cương cho một người chơi, gắn phiếu và sự cố; khoản dưới ngưỡng có thể được ghi trực tiếp, khoản cần duyệt mở trang xác nhận |
 
 ## Hai cửa vào
 

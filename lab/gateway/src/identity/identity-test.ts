@@ -281,11 +281,11 @@ test('identity: seed-keys issues one key per persona plus the guest, once, and r
 
   seedKeys(f.store, f.pagePasswords, io);
   const rows = lines.filter((line) => line.includes('lab_') && line.includes('trang_'));
-  assert.equal(rows.length, 7);
-  assert.equal(SEED_IDENTITIES.length, 7);
+  assert.equal(rows.length, 10);
+  assert.equal(SEED_IDENTITIES.length, 10);
   assert.ok(SEED_IDENTITIES.some((identity) => identity.name === 'khach'));
-  assert.equal(new Set(f.store.list().map((record) => record.employeeId)).size, 7);
-  assert.equal(f.pagePasswords.list().length, 7);
+  assert.equal(new Set(f.store.list().map((record) => record.employeeId)).size, 10);
+  assert.equal(f.pagePasswords.list().length, 10);
 
   const printed = new Map<string, { key: string; password: string }>();
   for (const row of rows) {
@@ -303,7 +303,7 @@ test('identity: seed-keys issues one key per persona plus the guest, once, and r
   }
 
   assert.throws(() => seedKeys(f.store, f.pagePasswords, io), /--rotate/);
-  assert.equal(f.store.list().length, 7);
+  assert.equal(f.store.list().length, 10);
 
   seedKeys(f.store, f.pagePasswords, { out: () => undefined }, { rotate: true });
   assert.deepEqual(await f.provider.authenticate(bearer(printed.get('hoa')?.key ?? '')), {
@@ -311,8 +311,8 @@ test('identity: seed-keys issues one key per persona plus the guest, once, and r
     reason: 'KEY_REVOKED',
   });
   assert.notEqual(f.pagePasswords.findByRawPassword(printed.get('hoa')?.password ?? '')?.revokedAt, null);
-  assert.equal(f.store.list().length, 14);
-  assert.equal(f.pagePasswords.list().length, 14);
+  assert.equal(f.store.list().length, 20);
+  assert.equal(f.pagePasswords.list().length, 20);
   f.close();
 });
 
@@ -373,8 +373,8 @@ test('identity: the console keys do not block seed-keys while the console is ope
 
   assert.equal(f.store.list().filter((record) => record.caller === CONSOLE_CALLER && record.revokedAt === null).length, 1);
   assert.equal(f.store.findById(consoleKey.record.keyId)?.revokedAt, null);
-  assert.equal(f.store.list().length, 8);
-  assert.equal(f.pagePasswords.list().length, 7);
+  assert.equal(f.store.list().length, SEED_IDENTITIES.length + 1);
+  assert.equal(f.pagePasswords.list().length, SEED_IDENTITIES.length);
   f.close();
 });
 

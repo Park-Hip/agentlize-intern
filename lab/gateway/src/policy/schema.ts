@@ -27,7 +27,7 @@ export const ACTIONS: readonly string[] = [READ_EMPLOYEE_FIELD, ...TABLE_ACTIONS
 export type TableAction = string;
 export type PolicyAction = string;
 
-const effectSchema = z.enum(['allow', 'deny', 'needs_approval']);
+const effectSchema = z.enum(['allow', 'allow_direct', 'deny', 'needs_approval']);
 const scopeSchema = z.enum(['own_department', 'any']);
 const dataClassSchema = z.enum(DATA_CLASSES);
 const clientClassSchema = z.enum(CLIENT_CLASSES);
@@ -54,6 +54,8 @@ const cellSchema = z
     effect: effectSchema,
     scope: scopeSchema.optional(),
     bulk: effectSchema.optional(),
+    approver_roles: z.array(z.string().min(1)).optional(),
+    bulk_approver_roles: z.array(z.string().min(1)).optional(),
   })
   .refine((cell) => cell.effect === 'deny' || cell.scope !== undefined, {
     message: 'an allow or needs_approval cell must declare its scope',
@@ -68,6 +70,8 @@ const resourceSchema = z
      * gets `requester_lead`, so its old answer does not change (issue #148).
      */
     approver: approverModeSchema.default('requester_lead'),
+    amount_limit_diamonds: z.number().int().positive().optional(),
+    approval_threshold_diamonds: z.number().int().positive().optional(),
     read: z.record(z.string().min(1), scopeSchema),
     fields: z.record(z.string().min(1), z.array(z.string().min(1))),
     /**
@@ -85,6 +89,14 @@ const resourceSchema = z
       return readRoles.length === fieldRoles.length && readRoles.every((role, i) => role === fieldRoles[i]);
     },
     { message: 'read and fields must list the same roles' },
+  )
+  .refine(
+    (resource) => resource.amount_limit_diamonds === undefined || resource.approval_threshold_diamonds !== undefined,
+    { message: 'an amount limit must declare an approval threshold' },
+  )
+  .refine(
+    (resource) => resource.amount_limit_diamonds === undefined || (resource.approval_threshold_diamonds ?? 0) <= resource.amount_limit_diamonds,
+    { message: 'the approval threshold must not exceed the amount limit' },
   )
   .refine(
     (resource) => {
@@ -132,7 +144,7 @@ export function createRulesSchema(declarations: readonly RecordDeclaration[] = A
         return;
       }
 
-      let roleSet: readonly string[] | undefined;
+      const roleSet = new Set<string>();
       for (const type of types) {
         const resource = rules.resources[type];
         if (resource === undefined) continue;
@@ -161,17 +173,29 @@ export function createRulesSchema(declarations: readonly RecordDeclaration[] = A
           }
         }
 
-        const roles = Object.keys(resource.read).sort();
-        if (roleSet === undefined) {
-          roleSet = roles;
-        } else if (roleSet.length !== roles.length || !roleSet.every((role, i) => role === roles[i])) {
-          ctx.addIssue({ code: 'custom', message: 'every record type must list the same roles', path });
-        }
+        for (const role of Object.keys(resource.read)) roleSet.add(role);
       }
 
       for (const role of rules.approval.approver_roles) {
-        if (roleSet !== undefined && !roleSet.includes(role)) {
+        if (!roleSet.has(role)) {
           ctx.addIssue({ code: 'custom', message: `approver role "${role}" is not a role of the file`, path: ['approval', 'approver_roles'] });
+        }
+      }
+      for (const [type, resource] of Object.entries(rules.resources)) {
+        for (const [action, cells] of Object.entries(resource.actions)) {
+          for (const [role, cell] of Object.entries(cells)) {
+            for (const approver of [...(cell.approver_roles ?? []), ...(cell.bulk_approver_roles ?? [])]) {
+              if (!roleSet.has(approver)) {
+                ctx.addIssue({ code: 'custom', message: `unknown approver role "${approver}"`, path: ['resources', type, 'actions', action, role] });
+              }
+            }
+            if (type === 'compensation' && cell.bulk !== 'needs_approval') {
+              ctx.addIssue({ code: 'custom', message: 'compensation bulk writes must require approval', path: ['resources', type, 'actions', action, role, 'bulk'] });
+            }
+            if (type === 'compensation' && (cell.bulk_approver_roles?.join(',') !== 'ops')) {
+              ctx.addIssue({ code: 'custom', message: 'compensation bulk approval must use the ops role', path: ['resources', type, 'actions', action, role, 'bulk_approver_roles'] });
+            }
+          }
         }
       }
     });

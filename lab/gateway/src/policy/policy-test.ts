@@ -70,6 +70,7 @@ const LEAVE_MATRIX: Readonly<Record<LeaveAction, Readonly<Record<Role, CellExpec
 
 const REASON_OF: Record<PolicyEffect, string> = {
   allow: 'ALLOWED',
+  allow_direct: 'ALLOWED',
   needs_approval: 'NEEDS_APPROVAL',
   deny: 'NOT_PERMITTED',
 };
@@ -266,7 +267,7 @@ test('policy file: every cell of every record type is declared and matches the t
     }
   }
   const compensation = resources['compensation']?.actions?.['propose_compensation'];
-  assert.deepEqual(Object.keys(compensation ?? {}).sort(), [...ROLES].sort());
+  assert.deepEqual(Object.keys(compensation ?? {}).sort(), [...ROLES, 'shift_lead', 'ops', 'on_duty'].sort());
   assert.equal(compensation?.['intern']?.effect, 'needs_approval');
   assert.equal(compensation?.['staff']?.effect, 'needs_approval');
   assert.equal(compensation?.['lead']?.effect, 'allow');
@@ -275,9 +276,11 @@ test('policy file: every cell of every record type is declared and matches the t
 
 test('policy file: the file declares read scope and fields for every role of every record type', () => {
   const rules = shippedRules();
+  const gameRoles = [...ROLES, 'shift_lead', 'ops', 'on_duty'].sort();
   for (const [type, resource] of Object.entries(rules.resources ?? {})) {
-    assert.deepEqual(Object.keys(resource.read ?? {}).sort(), [...ROLES].sort(), `${type}.read`);
-    assert.deepEqual(Object.keys(resource.fields ?? {}).sort(), [...ROLES].sort(), `${type}.fields`);
+    const expected = ['ticket', 'incident', 'player', 'compensation'].includes(type) ? gameRoles : [...ROLES].sort();
+    assert.deepEqual(Object.keys(resource.read ?? {}).sort(), expected, `${type}.read`);
+    assert.deepEqual(Object.keys(resource.fields ?? {}).sort(), expected, `${type}.fields`);
   }
   const task = rules.resources?.['task'];
   const employee = rules.resources?.['employee'];
@@ -286,6 +289,8 @@ test('policy file: the file declares read scope and fields for every role of eve
     assert.equal(employee?.read?.[role], 'any', `employee read ${role}`);
     assert.deepEqual(task?.fields?.[role], ['id', 'title', 'description', 'department', 'assignee', 'status', 'due']);
   }
+  assert.equal(shipped.readScope('on_duty', 'task').effect, 'deny');
+  assert.equal(shipped.readScope('on_duty', 'task').ruleId, 'task.read.on_duty.undeclared');
 });
 
 test('policy vocabulary: the schema actions are the actions the adapters declare', () => {

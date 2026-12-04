@@ -20,10 +20,11 @@ import { roleLabel, type PersonaChoice } from './data.js';
 import type { Employee } from './upstream.js';
 
 /** The effect words the gateway's schema accepts, in the order the console offers them. */
-export const EFFECTS = ['allow', 'deny', 'needs_approval'] as const;
+export const EFFECTS = ['allow', 'allow_direct', 'deny', 'needs_approval'] as const;
 
 export const EFFECT_LABEL: Readonly<Record<PolicyEffect, string>> = {
   allow: 'Được',
+  allow_direct: 'Tự ghi trực tiếp',
   deny: 'Không được',
   needs_approval: 'Cần duyệt',
 };
@@ -73,9 +74,10 @@ function orderFields(fields: Iterable<string>): readonly string[] {
 }
 
 /** Every role the file declares, with the four known roles first and any other role after them. */
-export function ruleRoles(rules: Rules): readonly string[] {
+export function ruleRoles(rules: Rules, type?: string): readonly string[] {
   const roles = new Set<string>();
-  for (const resource of Object.values(rules.resources)) {
+  const resources = type === undefined ? Object.values(rules.resources) : [rules.resources[type]].filter((resource) => resource !== undefined);
+  for (const resource of resources) {
     for (const role of Object.keys(resource.read)) roles.add(role);
   }
   const known: readonly string[] = ROLES;
@@ -169,8 +171,8 @@ export interface RoleColumn {
   readonly label: string;
 }
 
-export function roleColumns(rules: Rules): readonly RoleColumn[] {
-  return ruleRoles(rules).map((role) => ({ role, label: roleLabel(role) }));
+export function roleColumns(rules: Rules, type?: string): readonly RoleColumn[] {
+  return ruleRoles(rules, type).map((role) => ({ role, label: roleLabel(role) }));
 }
 
 export interface ResourceView {
@@ -264,12 +266,14 @@ export function rulesFromForm(
   form: URLSearchParams,
   fields: readonly string[],
 ): BuiltRules {
-  const roles = ruleRoles(current);
+  const approverRoles = ruleRoles(current);
   const resources: Record<
     string,
     {
       bulk_threshold: number;
       approver: ApproverMode;
+      amount_limit_diamonds?: number;
+      approval_threshold_diamonds?: number;
       read: Record<string, ReadScope>;
       fields: Record<string, string[]>;
       data_classes: Record<string, string>;
@@ -278,6 +282,7 @@ export function rulesFromForm(
   > = {};
 
   for (const [type] of Object.entries(current.resources)) {
+    const roles = ruleRoles(current, type);
     const threshold = positiveNumber(form, `bulk_threshold.${type}`);
     if (!Number.isInteger(threshold) || threshold < 1) {
       return { ok: false, detail: `Ngưỡng hàng loạt của ${RESOURCE_LABEL[type] ?? type} phải là số nguyên từ 1.` };
@@ -350,7 +355,12 @@ export function rulesFromForm(
           }
           cell = { ...cell, bulk };
         }
-        cells[role] = cell;
+        const configured = current.resources[type]?.actions[action]?.[role];
+        cells[role] = {
+          ...cell,
+          ...(configured?.approver_roles === undefined ? {} : { approver_roles: configured.approver_roles }),
+          ...(configured?.bulk_approver_roles === undefined ? {} : { bulk_approver_roles: configured.bulk_approver_roles }),
+        };
       }
       actions[action] = cells;
     }
@@ -360,6 +370,8 @@ export function rulesFromForm(
     resources[type] = {
       bulk_threshold: threshold,
       approver,
+      ...(current.resources[type]?.amount_limit_diamonds === undefined ? {} : { amount_limit_diamonds: current.resources[type].amount_limit_diamonds }),
+      ...(current.resources[type]?.approval_threshold_diamonds === undefined ? {} : { approval_threshold_diamonds: current.resources[type].approval_threshold_diamonds }),
       read,
       fields: fieldLists,
       data_classes: current.resources[type]?.data_classes ?? {},
@@ -368,8 +380,8 @@ export function rulesFromForm(
   }
 
   const wantedApprovers = form.getAll('approver_roles');
-  const approverRoles = roles.filter((role) => wantedApprovers.includes(role));
-  if (approverRoles.length === 0) {
+  const selectedApprovers = approverRoles.filter((role) => wantedApprovers.includes(role));
+  if (selectedApprovers.length === 0) {
     return { ok: false, detail: 'Cần chọn ít nhất một vai được duyệt.' };
   }
 
@@ -386,7 +398,7 @@ export function rulesFromForm(
     schema: 2,
     version: current.version + 1,
     approval: {
-      approver_roles: approverRoles,
+      approver_roles: selectedApprovers,
       same_department: form.get('approval_same_department') === 'true',
       wait_minutes: waitMinutes,
     },

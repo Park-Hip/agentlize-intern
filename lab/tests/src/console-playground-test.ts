@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { DATA_DIR_ENV, LOOPBACK_HOST, PORT_ENV, RULES_PATH_ENV, SERVICE_KEY_ENV } from '@lab/shared';
+import { SEED_IDENTITIES } from '@lab/gateway';
 import { runCli, traceTable } from './cli.js';
 import { freePorts, spawnBuiltService, stopChild, waitForHealth, type SpawnedService } from './process.js';
 
@@ -113,8 +114,8 @@ test('console playground: scenario A drafts a proposal through the real gateway 
   // One key per persona plus the guest is active while the console runs, and no raw key reaches the log.
   const keys = runCli('keys-main.js', ['list'], env);
   const consoleKeys = keys.split('\n').filter((line) => line.includes('lab-console'));
-  assert.equal(consoleKeys.length, 7);
-  assert.equal(consoleKeys.filter((line) => line.includes('active')).length, 7);
+  assert.equal(consoleKeys.length, SEED_IDENTITIES.length);
+  assert.equal(consoleKeys.filter((line) => line.includes('active')).length, SEED_IDENTITIES.length);
 
   const logs = started.map((service) => service.output()).join('\n');
   assert.equal(/lab_[A-Za-z0-9_-]{10,}/.test(logs), false, 'no raw key in any service log');

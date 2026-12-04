@@ -1,7 +1,7 @@
 import type { PolicyDecision, PolicyEffect } from './types.js';
 
 /** Higher is stricter. Mirrors the engine: "no" beats "needs approval" beats "yes". */
-const STRICTNESS: Readonly<Record<PolicyEffect, number>> = { allow: 0, needs_approval: 1, deny: 2 };
+const STRICTNESS: Readonly<Record<PolicyEffect, number>> = { allow: 0, allow_direct: 0, needs_approval: 1, deny: 2 };
 
 /**
  * The strictest of several policy answers. A broken rule file wins over
