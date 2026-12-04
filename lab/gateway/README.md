@@ -23,6 +23,13 @@ Cổng nghe ở `127.0.0.1:8790`.
 | `propose_compensation` | soạn đề xuất | Một khoản kim cương cho một người chơi, gắn phiếu và sự cố; khoản dưới ngưỡng có thể được ghi trực tiếp, khoản cần duyệt mở trang xác nhận |
 | `propose_declaration` | soạn đề xuất | Nhận lời khai bằng lời thường kèm bảng luật bồi thường game theo khuôn cố định, chạy thử trên 20 phiếu xem trước không ghi dữ liệu và trả link xác nhận cho trưởng ca |
 | `get_declaration` | đọc | Đọc lời khai bồi thường game đang có hiệu lực: câu lời thường gốc, bản đọc lại, bảng luật, phiên bản, người và giờ xác nhận |
+| `start_grading_run` | soạn đề xuất | Mở một lượt chấm thử bồi thường game (`ct-...`) và đưa 10 phiếu chấm thử vào hàng; mọi đề xuất trong lượt đi qua đúng luật nhưng không phát kim cương thật |
+| `close_grading_run` | soạn đề xuất | Đóng lượt chấm thử đang mở, tự động huỷ mọi đề xuất còn chờ của lượt và trả bản tổng kết đối chiếu |
+| `record_expert_grade` | soạn đề xuất | Ghi điểm chấm độc lập của chuyên gia (`auto`, `wait_shift_lead`, `wait_ops`, `blocked`) cho một phiếu trong lượt trước khi mở xem đề xuất của bot |
+| `reveal_grading_ticket` | soạn đề xuất | Mở xem đề xuất của bot và quyết định của cổng cho một phiếu kèm đối chiếu với điểm chuyên gia; sau khi mở không nhận thêm `record_expert_grade` |
+| `get_grading_run` | đọc | Đọc trạng thái lượt chấm thử, bảng đối chiếu từng phiếu giữa chuyên gia với bot và cổng, cùng thống kê chín loại can thiệp trong lượt |
+| `log_intervention` | soạn đề xuất | Ghi một mục vào nhật ký can thiệp theo đúng chín mã `LOT`, `LUAT`, `NGU`, `SAI`, `HUONG`, `KET`, `MOI`, `DUYET`, `TAY` |
+| `list_interventions` | đọc | Đọc lại nhật ký can thiệp và bảng đếm theo chín mã, lọc theo lượt chấm thử, mã can thiệp và mã phiếu |
 
 ## Hai cửa vào
 
@@ -337,6 +344,24 @@ Khi hệ thống game giả được nối vào cổng ([ADR-0013](../../docs/ad
 4. **Đọc lại (`get_declaration`).**
    Trả câu lời thường gốc, bản đọc lại của cổng, bảng luật có cấu trúc, phiên bản luật đang áp, người xác nhận và giờ xác nhận.
 
+## Chế độ chấm thử và nhật ký can thiệp
+
+Trước khi giao việc thật cho bot bồi thường game, người giỏi chạy một lượt chấm thử trên bộ phiếu giấu kín và ghi lại từng lần phải chen vào:
+
+1. **Chấm thử theo lượt (`start_grading_run`, `close_grading_run`).**
+   `start_grading_run` mở một lượt có mã `ct-<16 ký tự hex>` và gọi `POST /grading/release` của hệ thống game giả để đưa 10 phiếu `batch="grading"` vào hàng.
+   Khi có một lượt đang mở (hoặc khi truyền `grading_run_id`), mọi lời gọi `propose_compensation` đi qua đúng bộ luật quyền, nhóm sự cố gộp (`group`), hạn mức cộng dồn và vai duyệt (`shift_lead`, `ops`) như lúc chạy thật, nhưng cổng không tạo dòng nào trong `write_commands` và hệ thống game không nhận bất kỳ lệnh phát nào (kể cả khi ai đó bấm trên trang xác nhận hay trang duyệt).
+   Các khoản tự phát và đang chờ trong lượt vẫn được cộng dồn vào hạn mức của chính lượt đó, không làm bẩn hạn mức thật ở ngoài lượt; khi gọi `close_grading_run`, mọi đề xuất còn chờ của lượt tự động chuyển sang `cancelled`.
+2. **Chấm mù trước khi mở đề xuất (`record_expert_grade`, `reveal_grading_ticket`, `get_grading_run`).**
+   Người giỏi ghi quyết định kỳ vọng của mình (`auto`, `wait_shift_lead`, `wait_ops`, `blocked`) cho từng phiếu bằng `record_expert_grade` trước khi xem bot làm gì.
+   Trong lúc lượt còn mở, `get_grading_run` ẩn kết quả của bot đối với các phiếu chưa mở.
+   Khi mở một phiếu bằng `reveal_grading_ticket` (hoặc mở thẻ đề xuất trên trình duyệt), cổng đóng dấu thời điểm mở và trả bảng đối chiếu giữa chuyên gia với bot và cổng; mọi lời gọi `record_expert_grade` gửi sau thời điểm đó bị từ chối với `NOT_PERMITTED` (`GRADING.ALREADY_REVEALED`) để tránh thiên kiến neo.
+3. **Nhật ký can thiệp chín mã (`log_intervention`, `list_interventions`).**
+   `log_intervention` chỉ nhận đúng chín mã của khung đóng gói: `LOT`, `LUAT`, `NGU`, `SAI`, `HUONG`, `KET`, `MOI`, `DUYET`, `TAY`; bất kỳ mã nào ngoài danh sách bị từ chối kèm lý do tiếng Việt.
+   Mỗi mục lưu mã can thiệp, phiếu, lượt chấm thử (hoặc ngữ cảnh phiên), ghi chú, mã nhân viên và vai của người ghi cùng thời điểm trong bảng `interventions` chỉ ghi thêm (hai trigger SQLite chặn mọi UPDATE và DELETE).
+   `list_interventions` và lớp chỉ đọc `GradingReader` xuất từ `@lab/gateway` trả danh sách và số đếm theo từng mã và từng lượt cho trang bảng bậc của `lab/console`.
+   Mọi bước mở lượt, chấm điểm, đánh giá đề xuất, mở phiếu, huỷ đề xuất khi đóng lượt và ghi can thiệp đều để lại dòng vết trong bảng `trace`.
+
 ## Bảng vết
 
 Bảng `trace` trong `<LAB_DATA_DIR>/gateway.sqlite` chỉ ghi thêm: hai trigger của SQLite chặn mọi UPDATE và DELETE.
@@ -401,6 +426,7 @@ Tra vết theo task, theo người hay theo đề xuất tự nối các dòng c
 | `src/tools/` | Tool đọc, tool soạn đề xuất, `action_status` và phần đánh dấu văn bản tự do |
 | `src/proposals/` | Đề xuất, dấu vân tay, người duyệt |
 | `src/declarations/` | Khuôn lời khai, chạy thử 20 phiếu xem trước và bảng lưu lời khai |
+| `src/grading/` | Chế độ chấm thử theo lượt, chấm mù của chuyên gia, đối chiếu kết quả và nhật ký can thiệp |
 | `src/writes/` | Kiểm lúc Gửi, lệnh ghi, vòng chạy nền |
 | `src/web/` | Trang đăng nhập, xác nhận đề xuất, xác nhận lời khai, hộp chờ duyệt, trang duyệt |
 | `src/trace/` | Bảng vết và bảng chi phí |

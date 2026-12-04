@@ -4,6 +4,7 @@ import { createGatewayHandler } from './app.js';
 import { createAuthorizationRegistry, type AuthorizationRegistry } from './authorization/index.js';
 import { openGatewayDatabase, resolveDataDir } from './database.js';
 import { DeclarationStore, registerDeclarationRuntime } from './declarations/index.js';
+import { GradingStore, registerGradingRuntime } from './grading/index.js';
 import { KeyStore, PagePasswordStore } from './identity/index.js';
 import { createOAuthSurface, type OAuthSurface } from './oauth/http.js';
 import { oauthClientsFromEnv } from './oauth/clients/external.js';
@@ -22,8 +23,9 @@ import { ProposalStore, type ProposalExecutor } from './proposals/index.js';
 import { PROPOSE_TOOLS } from './tools/propose-tools.js';
 import { READ_TOOLS } from './tools/read-tools.js';
 import { GAME_READ_TOOLS } from './tools/game-read-tools.js';
-import { GAME_PROPOSE_TOOLS } from './tools/propose-game-tools.js';
+import { createGameProposeTools } from './tools/propose-game-tools.js';
 import { createDeclarationTools } from './tools/declaration-tools.js';
+import { createGradingTools } from './tools/grading-tools.js';
 import type { RegisteredTool } from './tools/types.js';
 import { TraceStore } from './trace/index.js';
 import { SessionStore } from './web/session-store.js';
@@ -57,6 +59,7 @@ export interface GatewayOptions {
   readonly executor?: ProposalExecutor;
   /** The OAuth side: issuer, registered clients and the interaction handler. Defaults to the two Lab clients. */
   readonly oauth?: OAuthGatewayOptions;
+  readonly releaseGradingTickets?: () => Promise<number>;
 }
 
 export interface RunningGateway extends RunningService {
@@ -67,6 +70,7 @@ export interface RunningGateway extends RunningService {
   readonly trace: TraceStore;
   readonly proposals: ProposalStore;
   readonly declarations: DeclarationStore;
+  readonly grading: GradingStore;
   readonly sessions: SessionStore;
   readonly commands: CommandStore;
   /** The OAuth surface: discovery, the provider and the stable grants; null until the listen address is known. */
@@ -99,18 +103,36 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
     const proposals = new ProposalStore(db, now);
     const declarations = new DeclarationStore(db, trace, now);
     registerDeclarationRuntime(trace, { declarations, rulesPath });
+    const grading = new GradingStore(db, trace, now);
     const sessions = new SessionStore(db, now);
     const commands = new CommandStore(db, now);
     const publicBaseUrl = readPublicBaseUrl(env);
     // Without `LAB_PUBLIC_BASE_URL` the links use the address the gateway listens on, known once it is listening.
     let listeningUrl = '';
+    const defaultGameUrl =
+      options.adapters === undefined && env[PORT_ENV.game] !== undefined ? systemUrl('game', env) : undefined;
+    const releaseGradingTickets =
+      options.releaseGradingTickets ??
+      (defaultGameUrl === undefined
+        ? undefined
+        : async (): Promise<number> => {
+            const response = await fetch(`${defaultGameUrl}/grading/release`, {
+              method: 'POST',
+              headers: { authorization: `Bearer ${serviceKey}` },
+              signal: AbortSignal.timeout(5_000),
+            });
+            if (!response.ok) return 0;
+            const payload = (await response.json()) as { tickets?: unknown };
+            return typeof payload.tickets === 'number' ? payload.tickets : 0;
+          });
+    registerGradingRuntime(trace, { grading, releaseGradingTickets });
     const adapters =
       options.adapters ??
       createHttpAdapters({
         directoryUrl: systemUrl('directory', env),
         tasksUrl: systemUrl('tasks', env),
         leaveUrl: systemUrl('leave', env),
-        ...(env[PORT_ENV.game] === undefined ? {} : { gameUrl: systemUrl('game', env) }),
+        ...(defaultGameUrl === undefined ? {} : { gameUrl: defaultGameUrl }),
         serviceKey,
       });
 
@@ -153,9 +175,14 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
           ...READ_TOOLS,
           ...(adapters.some((adapter) => adapter.type === 'compensation') ? GAME_READ_TOOLS : []),
           ...PROPOSE_TOOLS,
-          ...(adapters.some((adapter) => adapter.type === 'compensation') ? GAME_PROPOSE_TOOLS : []),
+          ...(adapters.some((adapter) => adapter.type === 'compensation')
+            ? createGameProposeTools({ grading, trace })
+            : []),
           ...(adapters.some((adapter) => adapter.type === 'compensation')
             ? createDeclarationTools({ declarations, trace, rulesPath })
+            : []),
+          ...(adapters.some((adapter) => adapter.type === 'compensation')
+            ? createGradingTools({ grading, trace, releaseGradingTickets })
             : []),
           ...(options.extraTools ?? []),
         ],
@@ -219,6 +246,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
       trace,
       proposals,
       declarations,
+      grading,
       sessions,
       commands,
       oauth,

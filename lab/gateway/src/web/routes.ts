@@ -9,6 +9,7 @@ import {
   type AuthorizationGrant,
 } from '../authorization/index.js';
 import { TraceUnavailableError, type GatewayDeps } from '../call.js';
+import { gradingRuntimeOf } from '../grading/index.js';
 import { grantOfSource } from '../trace/index.js';
 import { formatMoment, itemLabel, itemRows, personLabel, traceObjectId } from '../proposals/card.js';
 import {
@@ -168,6 +169,7 @@ async function handleCard(deps: GatewayDeps, req: IncomingMessage, res: ServerRe
   if (proposal.requester !== active.session.employeeId) {
     return refusalPage(res, 403, 'NOT_PERMITTED', 'Đề xuất này của người khác nên bạn không xem được. Hãy đăng nhập đúng nhân vật đã nhờ AI soạn.');
   }
+  gradingRuntimeOf(deps.trace)?.grading.markProposalRevealed(proposal.proposalId, active.session.employeeId);
 
   const commands = new Map(
     deps.commands.listByProposal(proposal.proposalId).map((command) => [command.position, command]),
@@ -376,6 +378,9 @@ async function handleDecision(
   const session = verifySessionPassword(deps, active);
   if (!session.ok) return refused(401, session.code, session.ruleId, session.sentence);
 
+  const grading = gradingRuntimeOf(deps.trace)?.grading;
+  const isGrading = PROPOSAL_ID_PATTERN.test(proposalId) && (grading?.isGradingProposal(proposalId) ?? false);
+
   // Pressing Gửi checks both credentials, the person, the rule file and the task again; only then does the proposal move.
   if (decision === 'confirm') {
     const proposal = PROPOSAL_ID_PATTERN.test(proposalId) ? deps.proposals.get(proposalId) : undefined;
@@ -441,7 +446,7 @@ async function handleDecision(
             policyVersion: routed !== undefined && routed.kind !== 'refuse' ? routed.policyVersion : checked.policyVersion,
           });
           // The command exists from the same transaction as the confirmation; a press that waits for a lead creates none.
-          if (decided.status === 'confirmed') deps.commands.createForProposal(decided);
+          if (decided.status === 'confirmed' && !isGrading) deps.commands.createForProposal(decided);
         },
         (stored) => {
           if (stored.recordType === 'compensation') {
@@ -450,7 +455,10 @@ async function handleDecision(
             const incident = String(gameItem?.changes['incident'] ?? '');
             const diamonds = Number(gameItem?.changes['diamonds'] ?? 0);
             const limit = deps.policy.amountLimit('compensation');
-            const committed = deps.proposals.gameAmount(player, incident, false, stored.proposalId);
+            const committed =
+              !isGrading && grading !== undefined
+                ? grading.liveCommittedDiamonds(player, [incident], false, stored.proposalId)
+                : deps.proposals.gameAmount(player, incident, false, stored.proposalId);
             if (limit.effect !== 'allow' || (committed > 0 && committed + diamonds >= limit.limit)) {
               routed = { kind: 'refuse', reason: limit.effect === 'allow' ? 'NOT_PERMITTED' : 'POLICY_UNAVAILABLE' };
               return routed;
@@ -472,7 +480,7 @@ async function handleDecision(
             };
             return routed;
           }
-          if (!recheck.requiresApproval) {
+          if (!recheck.requiresApproval && !stored.requiresApproval) {
             routed = { kind: 'write', ruleId: recheck.ruleId, policyVersion: recheck.policyVersion };
             return routed;
           }
@@ -501,7 +509,7 @@ async function handleDecision(
         return refused(status, code, ruleId, DECIDE_SENTENCE[sent.reason], sent.proposal);
       }
       // A waiting proposal has no command; only a confirmed one wakes the background loop.
-      if (sent.proposal.status === 'confirmed') await deps.executor.execute(sent.proposal);
+      if (sent.proposal.status === 'confirmed' && !isGrading) await deps.executor.execute(sent.proposal);
       return redirect(res, `/xac-nhan/${sent.proposal.proposalId}`);
     }
   }
@@ -521,7 +529,7 @@ async function handleDecision(
       policyVersion: decided.policyVersion,
     });
     // The command exists from the same transaction as the confirmation, so a crash cannot leave a confirmed proposal with no way to run.
-    if (decision === 'confirm') deps.commands.createForProposal(decided);
+    if (decision === 'confirm' && !isGrading) deps.commands.createForProposal(decided);
   });
 
   if (!result.ok) {
@@ -530,7 +538,7 @@ async function handleDecision(
   }
 
   // The commands already exist from the confirmation transaction; this only wakes the background loop and answers.
-  if (decision === 'confirm') await deps.executor.execute(result.proposal);
+  if (decision === 'confirm' && !isGrading) await deps.executor.execute(result.proposal);
   redirect(res, `/xac-nhan/${result.proposal.proposalId}`);
 }
 
@@ -566,6 +574,42 @@ export async function handleWeb(deps: GatewayDeps, req: IncomingMessage, res: Se
       return true;
     }
     if (await handleConnections(deps, req, res, path)) return true;
+    const gradingApprovalMatch = /^\/duyet\/([^/]+?)(?:\/(duyet|tu-choi))?$/.exec(path);
+    if (gradingApprovalMatch !== null) {
+      const targetProposalId = gradingApprovalMatch[1] ?? '';
+      const approvalAction = gradingApprovalMatch[2];
+      const grading = gradingRuntimeOf(deps.trace)?.grading;
+      if (
+        grading !== undefined &&
+        PROPOSAL_ID_PATTERN.test(targetProposalId) &&
+        grading.isGradingProposal(targetProposalId) &&
+        approvalAction === 'duyet' &&
+        req.method === 'POST'
+      ) {
+        const started = performance.now();
+        const active = currentSession(deps, req);
+        const storedProposal = deps.proposals.get(targetProposalId);
+        traceStep(deps, started, {
+          tool: 'proposal_approve',
+          requester: active?.session.employeeId ?? null,
+          caller: callerOfProposal(deps, targetProposalId),
+          taskId: traceObjectId(storedProposal),
+          proposalId: targetProposalId,
+          grantId: grantOfSource(storedProposal?.authorization),
+          outcome: 'refused',
+          reasonCode: 'NOT_PERMITTED',
+          ruleId: 'GRADING.NO_LIVE_WRITE',
+          policyVersion: storedProposal?.policyVersion ?? null,
+        });
+        refusalPage(
+          res,
+          409,
+          'NOT_PERMITTED',
+          'Đề xuất này thuộc lượt chấm thử nên cổng không phát lệnh ghi thật vào hệ thống game.',
+        );
+        return true;
+      }
+    }
     return await handleApprovalPages(deps, req, res, path);
   } catch (error) {
     if (!(error instanceof TraceUnavailableError)) throw error;

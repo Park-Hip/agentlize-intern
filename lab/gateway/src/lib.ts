@@ -19,6 +19,7 @@ export * from './identity/index.js';
 export * from './policy/index.js';
 export * from './trace/index.js';
 export * from './declarations/index.js';
+export * from './grading/index.js';
 export { PROPOSAL_ID_PATTERN } from './proposals/proposal-store.js';
 export { startGateway } from './server.js';
 export type { GatewayOptions, RunningGateway } from './server.js';
