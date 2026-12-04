@@ -1,7 +1,7 @@
 import type { IncomingMessage } from 'node:http';
 
 /** A form here holds a few short fields; anything larger is not one of ours. */
-export const MAX_FORM_BYTES = 8 * 1024;
+export const MAX_FORM_BYTES = 16 * 1024;
 
 /**
  * Read a browser form (`application/x-www-form-urlencoded`). Returns undefined

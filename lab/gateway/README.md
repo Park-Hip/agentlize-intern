@@ -12,10 +12,15 @@ Cổng nghe ở `127.0.0.1:8790`.
 | `find_employee` | đọc | Tìm nhân viên theo tên hoặc phòng |
 | `get_task` | đọc | Một task, chỉ các trường vai của người hỏi được xem |
 | `list_tasks` | đọc | Task trong phạm vi đọc, lọc theo người, phòng, trạng thái |
+| `list_tickets` | đọc | Phiếu hỗ trợ game, lọc theo bộ phiếu, sự cố, người chơi |
+| `get_ticket` | đọc | Chi tiết phiếu hỗ trợ game theo mã |
+| `get_incident` | đọc | Sự cố game, mức chuẩn và danh sách người bị ảnh hưởng theo quyền |
+| `get_player` | đọc | Hồ sơ người chơi game và các khoản đã nhận theo quyền |
 | `get_request_status` | đọc | Một đề xuất của chính mình đang ở bước nào, từng mục ra sao |
 | `action_status` | đọc | Tên thứ hai của `get_request_status`, cùng handler và cùng câu trả lời |
 | `propose_task_change` | soạn đề xuất | Một nhóm thay đổi cho 1 tới 50 task; trả link xác nhận, chưa ghi gì |
 | `propose_employee_change` | soạn đề xuất | Đổi email công việc của một nhân viên; trả link xác nhận, chưa ghi gì |
+| `propose_compensation` | soạn đề xuất | Một khoản kim cương cho một người chơi, gắn phiếu và sự cố; trả link xác nhận, chưa phát gì |
 
 ## Hai cửa vào
 
