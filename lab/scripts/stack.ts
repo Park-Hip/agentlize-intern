@@ -24,10 +24,11 @@ const PACKAGE_DIR: Readonly<Record<ServiceName, string>> = {
   directory: 'fake-directory',
   tasks: 'fake-tasks',
   leave: 'fake-leave',
+  game: 'fake-game',
   console: 'console',
 };
 
-const START_ORDER = ['directory', 'tasks', 'leave'] as const;
+const START_ORDER = ['directory', 'tasks', 'leave', 'game'] as const;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
@@ -159,8 +160,9 @@ async function waitForHealth(
 
 /**
  * Start the lab services on loopback and wait until each answers `/health`.
- * The gateway, the fake directory, the fake task list, the fake leave system
- * and, unless the caller opts out, the operator console start here. The caller
+ * The gateway, the fake directory, the fake task list, the fake leave system,
+ * the fake game system and, unless the caller opts out, the operator console
+ * start here. The caller
  * owns the returned stack and must call `stop()`. The service key is generated
  * here when the environment has none and is never printed.
  */
@@ -174,14 +176,15 @@ export async function startStack(options: StartStackOptions = {}): Promise<LabSt
   const startedServices: readonly ServiceName[] = includeGateway
     ? includeConsole
       ? SERVICES
-      : ['gateway', 'directory', 'tasks', 'leave']
-    : ['directory', 'tasks', 'leave'];
+      : ['gateway', 'directory', 'tasks', 'leave', 'game']
+    : ['directory', 'tasks', 'leave', 'game'];
 
   const ports: Record<ServiceName, number> = {
     gateway: resolvePort('gateway', env),
     directory: resolvePort('directory', env),
     tasks: resolvePort('tasks', env),
     leave: resolvePort('leave', env),
+    game: resolvePort('game', env),
     console: resolvePort('console', env),
   };
 

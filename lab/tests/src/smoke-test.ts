@@ -7,15 +7,16 @@ import test from 'node:test';
 import { DATA_DIR_ENV, LOOPBACK_HOST, PORT_ENV, RULES_PATH_ENV, SERVICE_KEY_ENV, type ServiceName } from '@lab/shared';
 import { freePorts, spawnBuiltService, stopChild, waitForHealth, type SpawnedService } from './process.js';
 
-test('smoke: five services start on temporary ports and answer /health', async (t) => {
+test('smoke: six services start on temporary ports and answer /health', async (t) => {
   const key = randomBytes(32).toString('base64url');
   const dataDir = await mkdtemp(join(tmpdir(), 'agentlize-lab-'));
-  const [directoryPort, tasksPort, leavePort, gatewayPort, consolePort] = await freePorts(5);
+  const [directoryPort, tasksPort, leavePort, gamePort, gatewayPort, consolePort] = await freePorts(6);
 
   const ports: Readonly<Record<ServiceName, number>> = {
     directory: directoryPort ?? 0,
     tasks: tasksPort ?? 0,
     leave: leavePort ?? 0,
+    game: gamePort ?? 0,
     gateway: gatewayPort ?? 0,
     console: consolePort ?? 0,
   };
@@ -28,6 +29,7 @@ test('smoke: five services start on temporary ports and answer /health', async (
     [PORT_ENV.directory]: String(ports.directory),
     [PORT_ENV.tasks]: String(ports.tasks),
     [PORT_ENV.leave]: String(ports.leave),
+    [PORT_ENV.game]: String(ports.game),
     [PORT_ENV.gateway]: String(ports.gateway),
     [PORT_ENV.console]: String(ports.console),
   };
@@ -50,6 +52,10 @@ test('smoke: five services start on temporary ports and answer /health', async (
   started.push(leave);
   await waitForHealth(leave, ports.leave, key);
 
+  const game = spawnBuiltService('fake-game', env);
+  started.push(game);
+  await waitForHealth(game, ports.game, key);
+
   const gateway = spawnBuiltService('gateway', env);
   started.push(gateway);
   await waitForHealth(gateway, ports.gateway, key);
@@ -61,6 +67,7 @@ test('smoke: five services start on temporary ports and answer /health', async (
   const expected: ReadonlyArray<[ServiceName, number]> = [
     ['tasks', ports.tasks],
     ['leave', ports.leave],
+    ['game', ports.game],
     ['gateway', ports.gateway],
     ['console', ports.console],
   ];

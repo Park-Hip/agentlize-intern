@@ -70,10 +70,16 @@ async function startFakeCloudflared(dataDir: string): Promise<ChildProcess> {
 }
 
 async function tunnelEnv(dataDir: string, configuredPublicBaseUrl?: string): Promise<NodeJS.ProcessEnv> {
-  const ports = await freePorts(4);
-  const [gatewayPort, directoryPort, tasksPort, leavePort] = ports;
-  if (gatewayPort === undefined || directoryPort === undefined || tasksPort === undefined || leavePort === undefined) {
-    throw new Error('the test could not reserve four ports');
+  const ports = await freePorts(5);
+  const [gatewayPort, directoryPort, tasksPort, leavePort, gamePort] = ports;
+  if (
+    gatewayPort === undefined ||
+    directoryPort === undefined ||
+    tasksPort === undefined ||
+    leavePort === undefined ||
+    gamePort === undefined
+  ) {
+    throw new Error('the test could not reserve five ports');
   }
 
   const env: NodeJS.ProcessEnv = {
@@ -84,6 +90,7 @@ async function tunnelEnv(dataDir: string, configuredPublicBaseUrl?: string): Pro
     [PORT_ENV.directory]: String(directoryPort),
     [PORT_ENV.tasks]: String(tasksPort),
     [PORT_ENV.leave]: String(leavePort),
+    [PORT_ENV.game]: String(gamePort),
   };
   // A value inherited from the developer's shell would hide the tunnel address.
   delete env[PUBLIC_BASE_URL_ENV];
