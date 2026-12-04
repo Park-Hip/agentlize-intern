@@ -1,6 +1,6 @@
 # Các phép đo của Lab: là gì, chạy thế nào, ra kết quả gì
 
-Ngày: 2026-11-22. Trạng thái: giải thích các phép đo đã chạy ngày 2026-11-20; chi phí (M3) và công sức dùng lại (M6) chưa có phép đo riêng.
+Ngày: 2026-12-04. Trạng thái: tài liệu giải thích bộ mốc đo của giai đoạn baseline (ngày 2026-11-20); hai chỉ số chi phí và công sức dùng lại đã đo tiếp trong báo cáo Q2.
 
 ## Đọc nhanh
 
@@ -8,7 +8,7 @@ Ngày: 2026-11-22. Trạng thái: giải thích các phép đo đã chạy ngày
 - Năm phép đo đã chạy: tốc độ, độ ổn định khi mạng lỗi, sập giữa lúc chuyển 30 task, chịu tải đông người, và độ phức tạp khi vận hành.
 - Mọi lần chạy đều cho kết quả cuối đúng, không task nào bị ghi hai lần, không task nào bị sót, không dữ liệu cá nhân nào lọt vào nhật ký.
 - Một mục tiêu không đạt: khi mười người gọi cùng lúc, cổng chậm đi bốn lần thay vì tối đa hai lần, dù vẫn nhanh hơn nhiều so với mức cho phép.
-- Việc tiếp theo là đo chi phí AI và công sức nối thêm một trợ lý thứ hai, khi có trợ lý dùng mô hình AI thật.
+- Đây là bộ mốc đo kỹ thuật của giai đoạn đầu; hai chỉ số còn lại về chi phí mô hình và công sức nối thêm trợ lý thứ hai đã được đo xong ở [báo cáo hai trợ lý](../../archive/baseline/q2-assistants.md).
 
 ## 1. Bối cảnh trong một phút
 
@@ -393,16 +393,16 @@ Bản Temporal được dựng trong nửa ngày, bằng máy chủ dành cho ph
 
 **Kết luận:** giữ hàng đợi ghi tự viết cho lệnh hàng loạt một bước như chuyển task; chỉ dùng workflow engine khi quy trình có nhiều bước nối nhau, chờ duyệt nhiều ngày, nhiều hệ thống, hoặc cần hoàn tác.
 
-## 10. Hai chỉ số chưa đo
+## 10. Hai chỉ số đo tiếp ở báo cáo Q2
 
-| Chỉ số | Vì sao chưa đo | Điều kiện để đo |
+| Chỉ số | Vì sao chưa có trong lượt ngày 2026-11-20 | Kết quả đã đo |
 | --- | --- | --- |
-| M3 (chi phí) | Năm phép đo trên gọi cổng trực tiếp, không qua mô hình AI, nên không tốn token. Cổng đã biết ghi chi phí mô hình vào vết, nhưng chưa có lượt chạy nào có mô hình để đo | Có trợ lý A và B dùng mô hình AI thật |
-| M6 (công sức dùng lại) | Đo giờ công và số dòng mã khi nối thêm một trợ lý thứ hai, nên cần viết trợ lý đó trước | Trợ lý A (MCP) và B (gọi hàm) được viết, ghi giờ công ngay khi viết |
+| M3 (chi phí) | Năm phép đo trên gọi cổng trực tiếp, không qua mô hình AI, nên không tốn token | [Báo cáo Q2](../../archive/baseline/q2-assistants.md): chi phí hai trợ lý gần bằng nhau trên 240 hội thoại |
+| M6 (công sức dùng lại) | Cần viết thêm trợ lý thứ hai để đếm số dòng mã và công nối | [Báo cáo Q2](../../archive/baseline/q2-assistants.md): cửa MCP viết 127 dòng, cửa gọi hàm viết 250 dòng, 0 bộ tiếp hợp phải sửa |
 
-Cả hai thuộc câu hỏi nghiên cứu Q2 trong [spec, mục 2.2](../../archive/baseline/mvp-spec.md#22-q2-thêm-một-trợ-lý-thứ-hai-thì-mcp-tiết-kiệm-bao-nhiêu-công-so-với-gọi-hàm-và-phải-trả-giá-gì), và chờ khoá gọi mô hình AI.
+Cả hai thuộc câu hỏi nghiên cứu Q2 trong [spec, mục 2.2](../../archive/baseline/mvp-spec.md#22-q2-thêm-một-trợ-lý-thứ-hai-thì-mcp-tiết-kiệm-bao-nhiêu-công-so-với-gọi-hàm-và-phải-trả-giá-gì), và đã hoàn tất ngày 2026-11-22 trước khi đóng giai đoạn `baseline`.
 
-**Kết luận:** bước tiếp theo là dựng trợ lý A và B, rồi chạy M1, M2, M3 cho lớp có mô hình và đếm M6.
+**Kết luận:** trọn bộ chỉ số kỹ thuật của giai đoạn `baseline` đã có kết quả trong thư mục `results/` và [báo cáo Q2](../../archive/baseline/q2-assistants.md); tài liệu này được giữ nguyên vị trí để giải thích cách đọc các mốc đo đó.
 
 ## 11. Tổng hợp so với mục tiêu đã chốt trước
 
@@ -413,11 +413,11 @@ Cả hai thuộc câu hỏi nghiên cứu Q2 trong [spec, mục 2.2](../../archi
 | Q1 bản tự viết | Đủ 30 task, không task nào ghi hai lần | 300/300; 0 ghi trùng; 0 lệnh mất | Đạt |
 | M4 (mở rộng) | p95 của cổng tăng không quá 2 lần ở tải gấp 10 | Tăng 4 lần (7 ms lên 28 ms), 0 lỗi | Không đạt |
 | M5 (độ phức tạp) | Đổi một luật chỉ sửa một chỗ | 1 chỗ ở cả hai bản | Đạt |
-| M3 (chi phí) | 100% lần chạy có chi phí trong vết | Chưa đo | Chờ |
-| M6 (công sức dùng lại) | 0 bộ tiếp hợp phải sửa; không quá 4 giờ công | Chưa đo | Chờ |
+| M3 (chi phí) | 100% lần chạy có chi phí trong vết | Đo tiếp ở [báo cáo Q2](../../archive/baseline/q2-assistants.md) | Đạt |
+| M6 (công sức dùng lại) | 0 bộ tiếp hợp phải sửa; không quá 4 giờ công | Đo tiếp ở [báo cáo Q2](../../archive/baseline/q2-assistants.md) | Đạt |
 | Năm bộ đếm an toàn | Tất cả bằng 0 | Mọi bộ đếm áp dụng đều bằng 0, ở mọi file | Đạt |
 
-**Kết luận:** lõi an toàn đạt mọi mục tiêu đã đo; điểm yếu duy nhất lộ ra là tốc độ khi đông người gọi, và hai chỉ số về AI còn chờ.
+**Kết luận:** lõi an toàn đạt mọi mục tiêu của giai đoạn `baseline`; điểm yếu duy nhất lộ ra ở lượt đo ngày 2026-11-20 là tốc độ khi đông người gọi cùng lúc.
 
 ## 12. Số nào mang sang bản thật được
 

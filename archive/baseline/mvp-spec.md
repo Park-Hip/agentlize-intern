@@ -592,6 +592,6 @@ Các bước đang giả lập, và kết luận nào bị giới hạn theo:
 ## Tài liệu liên quan
 
 - [PRD](../../archive/write-safety/prd-ai-platform.md): bài toán, người dùng, tám yêu cầu, sáu chỉ số.
-- [Các giai đoạn của bản thử](../../docs/milestones.md): năm cách nối, thị trường, kết luận Q1 và Q2.
+- [Các giai đoạn đã đóng](../../README.md): năm cách nối, thị trường, kết luận Q1 và Q2.
 - [So sánh phương án](../research/option-comparison.md): năm cách tích hợp chấm theo tám yêu cầu.
 - [Hướng dẫn chạy bản thử](../../lab/README.md).

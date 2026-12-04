@@ -3,7 +3,7 @@
 Ngày: 2026-11-17. Trạng thái: khảo sát qua tài liệu công bố, chưa chạy thử sản phẩm nào; giá là giá niêm yết.
 
 Đây là hồ sơ bằng chứng: bảng chấm, trích dẫn và nguồn.
-Bài học và kết luận rút gọn nằm ở [bài học từ thị trường](market-lessons.md); hướng đi chung nằm ở [các giai đoạn của bản thử](../../docs/milestones.md).
+Bài học và kết luận rút gọn nằm ở [bài học từ thị trường](market-lessons.md); hướng đi chung nằm ở [README](../../README.md).
 
 ## Đọc nhanh
 

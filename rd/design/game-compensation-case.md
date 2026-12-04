@@ -1,6 +1,6 @@
 # Ca tham chiếu: bồi thường người chơi sau sự cố
 
-Ngày: 2026-12-03. Trạng thái: ca mục tiêu cho bản mẫu; cột "với bot" là mục tiêu, chưa đo.
+Ngày: 2026-12-04. Trạng thái: ca mục tiêu cho bản mẫu; dữ liệu mô phỏng và hạn mức cổng đã dựng xong, cột "với bot" đang chờ số đo.
 
 ## Đọc nhanh
 
@@ -149,12 +149,12 @@ Các con số dưới đây do hãng tự công bố, chưa ai kiểm độc l�
 
 ## 9. Việc tiếp theo
 
-1. Đo lần làm mẫu của chị Thu để có cột "hôm nay" về thời gian.
-2. Chạy bộ phiếu mẫu và bộ phiếu tấn công qua ba cách ở mục 6.
-3. Buổi thử với 5 tới 8 người không làm kỹ thuật cho ba chỉ số về khai báo và tin tưởng.
-4. Thay chữ "mục tiêu" bằng số đo, rồi đưa ca này vào doc Lark gửi mentor.
+1. Ngay khi hoàn tất chế độ chấm thử của cổng (`#232`), chạy tự động bộ phiếu mẫu và bộ phiếu tấn công qua ba cách ở mục 6 (`#234`) để có trước các con số về hỏi duyệt và chặn gian lận.
+2. Đo lần làm mẫu của chị Thu trên [bản mẫu đóng gói](packaging-prototype.md) để điền cột "hôm nay" về thời gian xử lý phiếu.
+3. Đưa bản mẫu cho 5 tới 8 người không làm kỹ thuật dùng thử để đo ba chỉ số về tự khai báo, thời gian khai báo và mức tin tưởng.
+4. Thay chữ "mục tiêu" bằng số đo thật, rồi đưa ca này vào doc Lark gửi mentor.
 
-**Kết luận:** ca này là thước đo của bản mẫu; nó chỉ thành case study khi mọi ô đã có số đo thật.
+**Kết luận:** phép đo ba cách (`#234`) chạy được ngay khi cổng xong chế độ chấm thử, còn toàn bộ ca chỉ thành case study khi đã điền đủ số đo từ lần làm mẫu và 5 tới 8 người dùng thật.
 
 ## 10. Giới hạn
 

@@ -1,6 +1,6 @@
 # Các nền tảng khuyên tạo bot giữ một việc thế nào
 
-Ngày: 2026-12-03. Trạng thái: nghiên cứu xong trong khung một ngày; hai báo cáo độc lập được đối chiếu chéo, câu trích được kiểm lại.
+Ngày: 2026-12-04. Trạng thái: nghiên cứu xong, đã cập nhật mục 5 của bài toán và đặc tả bản mẫu đóng gói trên MausBot.
 
 ## Đọc nhanh
 
@@ -8,7 +8,7 @@ Ngày: 2026-12-03. Trạng thái: nghiên cứu xong trong khung một ngày; ha
 - Cách rút tri thức của người giỏi khác nhau: Grok Bot ghi lại người làm mẫu trên màn hình rồi soạn bản nháp; MausBot hỏi chuyện để dựng bot và biến một cuộc chat làm việc thành skill; MausBot không học bằng cách xem.
 - Chỗ dừng lại hỏi đã có ở nhiều nơi: Grok Bot cho viết luật "hỏi trước" bằng lời thường, Lindy và Relevance AI cho đặt duyệt theo từng công cụ.
 - Trong tài liệu đã đọc, chưa nơi nào cho người không làm kỹ thuật đặt hạn mức bằng con số cho một thao tác và chỉ định người duyệt khác chính người dùng bot; MausBot nói thẳng skill không phải là quyền.
-- Việc tiếp theo: viết lại spec bản mẫu trên MausBot, dùng cách hỏi chuyện và skill của MausBot cho phần đóng gói, và để hạn mức cùng người duyệt ở cổng kiểm soát của Lab.
+- Kết quả này đã được đưa vào mục 5 của [bài toán](../problem/problem-statement.md#5-thị-trường-đã-làm-gì) và [bản mẫu đóng gói](../design/packaging-prototype.md); việc tiếp theo là kiểm chứng các bước hỏi chuyện và rút kỹ năng trên máy chủ thật.
 
 ## 1. Câu hỏi và cách làm
 
@@ -68,7 +68,7 @@ Việc kiểm lại bắt được một nhận định sai của báo cáo Code
 
 - Grok Bot chạy bằng tài khoản của người dùng: bot "has no account or credentials of its own" ([How Grok Bot works](https://docs.grok.com/grok-bot/how-grok-bot-works)); kho mật khẩu không khoá riêng cho một bot: "you can't limit an item to one Bot" ([Vault](https://docs.grok.com/grok-bot/vault)).
 - MausBot nói rõ hướng dẫn không phải quyền: "Skills are instructions, not permissions." ([Skills](https://docs.openmausbot.com/docs/features/skills)); quyền dùng một công cụ phủ cả mọi tài khoản của dịch vụ đó: "a grant covers every account of that service on the installation" ([Multiple accounts](https://docs.openmausbot.com/docs/connected-apps/multiple-accounts)).
-- MausBot nối công cụ ngoài qua máy chủ MCP; cổng Lab đã nối với MausBot thật qua OAuth ngày 2026-11-29 ([các giai đoạn](../../docs/milestones.md)).
+- MausBot nối công cụ ngoài qua máy chủ MCP; cổng Lab đã nối với MausBot thật qua OAuth ngày 2026-11-29 ([tương thích client, mục 9](../../archive/write-safety/oauth-client-compatibility.md#9-nghiệm-thu-https-từ-trong-container-issue-187)).
 
 **Kết luận:** quyền và hạn mức phải nằm ở cổng đứng trước hệ thống game, vì cả hai nền tảng đều không tách quyền theo bot đủ hẹp.
 
@@ -135,7 +135,7 @@ Mức duyệt của MausBot là cho cả bot, không cho từng thao tác; luậ
 | Luật "hỏi trước" bằng lời thường đã có ở Grok Bot | Mục 5 bài toán: "chưa thấy sản phẩm nào cho khai bằng lời thường" | Thu hẹp chỗ hở: hạn mức bằng số, cộng dồn, người duyệt có thẩm quyền khác người dùng, giữ được trên bot dùng chung |
 | Có người chủ là điều kiện ở mọi nền tảng | Chặng 8 có "một người sở hữu có tên" | Giữ |
 
-**Kết luận:** câu về chỗ hở ở mục 5 của bài toán cần sửa cho hẹp lại; việc này làm trong PR viết lại spec, không sửa ở đây.
+**Kết luận:** câu về chỗ hở ở mục 5 của [bài toán](../problem/problem-statement.md#5-thị-trường-đã-làm-gì) và đặc tả [bản mẫu đóng gói](../design/packaging-prototype.md) đã được thu hẹp theo đúng bảng này.
 
 ## 5. Áp vào bản mẫu
 
@@ -153,7 +153,7 @@ Mức duyệt của MausBot là cho cả bot, không cho từng thao tác; luậ
 - Ba trang hướng dẫn trên grok.com chặn lệnh tải tự động; câu trích của chúng được kiểm bằng trình duyệt thật và ghi là BROWSER trong script.
 - "Chưa thấy nơi nào cho đặt hạn mức bằng số" chỉ đúng trong mười nền tảng đã đọc; nó không có nghĩa là không có.
 
-**Kết luận:** việc cần làm trước khi khoá spec là chạy thử `Set me up` và `/learn` trên MausBot thật.
+**Kết luận:** phần kiểm chứng còn lại trên MausBot thật là chạy thử `Set me up` và `/learn` ở mốc M0 (`#224`) của [bản mẫu đóng gói](../design/packaging-prototype.md#7-mốc).
 
 ## 7. Nguồn
 

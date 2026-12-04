@@ -106,4 +106,4 @@ npm test -w @lab/fake-game
 ## Liên quan
 
 - Mẫu của gói: [fake-leave/README.md](../fake-leave/README.md).
-- Cổng mở rộng cho hệ thống này (công cụ MCP, luật theo người chơi và sự cố) thuộc issue sau, không thuộc gói này.
+- Phần mở rộng ở cổng cho hệ thống này (công cụ đọc và đề xuất bồi thường `#226`, hạn mức cộng dồn theo người chơi và sự cố `#227`, lời khai bằng lời thường `#231`) đã hoàn tất; xem [gateway/README.md](../gateway/README.md).
