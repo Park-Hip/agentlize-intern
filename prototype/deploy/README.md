@@ -97,36 +97,32 @@ Cách bật HTTPS thật trên máy chủ dùng chung với MausBot:
 
 ### Máy chủ không mở cổng 443
 
-Đường hầm có tên (named tunnel) của Cloudflare giữ địa chỉ công khai ổn định sau khi dịch vụ khởi động lại.
-Cloudflare nhận HTTPS từ người dùng và chuyển yêu cầu qua đường hầm tới Caddy trên máy chủ.
+Tailscale Funnel cấp địa chỉ HTTPS công khai cố định mà không cần tên miền riêng hay mở cổng 80 và 443 trên máy chủ.
+Funnel nhận HTTPS từ người dùng và chuyển yêu cầu tới Caddy trên máy chủ.
 Caddy ngoài chuyển tiếp tới Caddy trong vùng chứa bằng chứng chỉ nội bộ, đồng thời giữ đúng tên miền và giao thức HTTPS cho OAuth.
 Caddy ngoài bỏ qua kiểm tra chứng chỉ nội bộ vì chứng chỉ do Caddy tự cấp; kết nối đó chỉ đi qua địa chỉ cục bộ của máy chủ.
-Giữ lớp chuyển tiếp này theo cấu hình hiện có vì chưa kiểm chứng cách nối thẳng cloudflared tới vùng chứa với OAuth.
+Giữ lớp chuyển tiếp này theo cấu hình hiện có để chuyển đúng tên miền và giao thức cho cổng kiểm soát.
 
-Người có tài khoản Cloudflare và tên miền thực hiện các bước sau:
+Người có tài khoản Tailscale và người vận hành máy chủ thực hiện các bước sau:
 
-1. Trong Cloudflare Zero Trust, tạo đường hầm được quản lý từ xa và thêm tên miền công khai `<ten-mien-cong>` trỏ tới dịch vụ `http://127.0.0.1:18443`.
-2. Lấy token của đường hầm, chuyển riêng tới máy chủ và lưu vào một tệp chỉ người vận hành được đọc, ngoài kho mã.
-3. Cài `cloudflared` tại `/usr/local/bin/cloudflared`, cài Caddy trên máy chủ và cấu hình Caddy nạp các site từ `/etc/caddy/sites.d/`.
-4. Trên máy chủ, từ thư mục `prototype/deploy/`, chạy lệnh sau với đường dẫn tới tệp token:
-
-   Thay các phần trong dấu ngoặc nhọn bằng giá trị thật và bỏ dấu ngoặc.
+1. Cài Caddy trên máy chủ và cấu hình Caddy nạp các site từ `/etc/caddy/sites.d/`.
+2. Trên máy chủ, từ thư mục `prototype/deploy/`, chạy lệnh sau:
 
    ```bash
-   sudo bash tunnel/setup-tunnel.sh <ten-mien-cong> <tep-token>
+   sudo bash tunnel/setup-funnel.sh
    ```
 
-   Script chép token vào `/etc/lab-tunnel/token` với quyền `0600`, cấu hình địa chỉ và cổng nội bộ, thay dịch vụ đường hầm cũ và khởi động lại các dịch vụ cần thiết.
-   Chạy lại lệnh với cùng tên miền và token giữ nguyên cấu hình.
-5. Kiểm tra `curl https://<ten-mien-cong>/.well-known/oauth-authorization-server` trả mã 200 và trường `issuer` là `https://<ten-mien-cong>`.
-   Khởi động lại `lab-tunnel`, kiểm lại kết quả, rồi kiểm thêm sau khi khởi động lại máy chủ.
+   Script cài Tailscale nếu cần và giữ nguyên thiết lập DNS, tuyến mạng và SSH của máy chủ.
+   Khi lệnh in liên kết đăng nhập, người có tài khoản mở liên kết để duyệt máy rồi chạy lại lệnh.
+   Nếu lệnh in liên kết bật HTTPS hoặc Funnel cho mạng Tailscale, người có tài khoản mở liên kết để bật rồi chạy lại lệnh.
+   Script giữ đường hầm tạm cho đến khi địa chỉ mới trả đúng trường `issuer`.
+   Chạy lại lệnh giữ nguyên cấu hình đã cài.
+3. Kiểm tra `curl https://<ten-mien-cong>/.well-known/oauth-authorization-server` trả mã 200 và trường `issuer` là `https://<ten-mien-cong>`.
+   Khởi động lại `tailscaled`, kiểm lại kết quả, rồi kiểm thêm sau khi khởi động lại máy chủ.
    Kiểm tra `/cho-duyet` chuyển tới `https://<ten-mien-cong>/dang-nhap?next=%2Fcho-duyet`.
-6. Nối lại MausBot theo mục 5 và kiểm tra công cụ vẫn hoạt động sau khi khởi động lại đường hầm.
+4. Nối lại MausBot theo mục 5 và kiểm tra công cụ vẫn hoạt động sau khi khởi động lại Tailscale.
 
-Lệnh cài thay ngay dịch vụ đường hầm tạm hiện tại, nên chỉ chạy khi tên miền, đường hầm và token mới đã sẵn sàng.
-Giữ tệp token nguồn ở nơi an toàn hoặc xóa nó sau khi cài thành công.
-
-**Kết luận:** máy chủ mở cổng 443 có thể dùng chứng chỉ công khai trực tiếp; máy chủ không mở cổng dùng đường hầm có tên để giữ địa chỉ ổn định.
+**Kết luận:** máy chủ mở cổng 443 có thể dùng chứng chỉ công khai trực tiếp; máy chủ không mở cổng dùng Tailscale Funnel để giữ địa chỉ ổn định.
 
 ## 4. Tạo không gian làm việc "Đóng gói" trên MausBot
 
