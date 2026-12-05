@@ -1,6 +1,6 @@
 # Ca tham chiếu: bồi thường người chơi sau sự cố
 
-Ngày: 2026-12-04. Trạng thái: ca mục tiêu cho bản mẫu; dữ liệu mô phỏng và hạn mức cổng đã dựng xong, cột "với bot" đang chờ số đo.
+Ngày: 2026-12-05. Trạng thái: ca mục tiêu cho bản mẫu; dữ liệu mô phỏng và hạn mức cổng đã dựng xong, cột "với bot" chờ số đo của v0.2.
 
 ## Đọc nhanh
 
@@ -71,7 +71,7 @@ Chị Thu đóng gói việc xét bồi thường thành một bot, theo [khung 
 1. **Làm mẫu.** Chị tự xử lý vài phiếu thật trong chat với bot đóng gói, và trả lời "vì sao" sau mỗi quyết định.
 2. **Rút luật.** Lời kể thành luật viết ra; mỗi luật ghi nguồn, và chữ mơ hồ như "hợp lý" phải đổi thành con số.
 3. **Khai chỗ dừng lại hỏi.** Chị nói bằng lời thường bot được làm gì, tới mức nào, ai duyệt.
-4. **Chạy thử.** Bot xử lý bộ phiếu giấu kín; chị chấm trước rồi mới xem đề xuất của bot.
+4. **Thử việc.** Bot xét lại phiếu chị đã giải quyết, rồi chạy bóng trên phiếu mới; chị quyết trước rồi mới xem đề xuất của bot. Bản v0.1 bỏ bước này: bot làm ngay hàng đợi hôm nay, cổng giữ hạn mức.
 
 Lời khai của chị cho từng thao tác:
 
@@ -149,12 +149,12 @@ Các con số dưới đây do hãng tự công bố, chưa ai kiểm độc l�
 
 ## 9. Việc tiếp theo
 
-1. Ngay khi hoàn tất chế độ chấm thử của cổng (`#232`), chạy tự động bộ phiếu mẫu và bộ phiếu tấn công qua ba cách ở mục 6 (`#234`) để có trước các con số về hỏi duyệt và chặn gian lận.
+1. Ở v0.2, khi cổng có chế độ giữ đề xuất (`#232`), chạy bộ phiếu cũ đã có quyết định của trưởng ca qua ba cách ở mục 6 (`#234`) để có các con số về hỏi duyệt và chặn gian lận.
 2. Đo lần làm mẫu của chị Thu trên [bản mẫu đóng gói](packaging-prototype.md) để điền cột "hôm nay" về thời gian xử lý phiếu.
 3. Đưa bản mẫu cho 5 tới 8 người không làm kỹ thuật dùng thử để đo ba chỉ số về tự khai báo, thời gian khai báo và mức tin tưởng.
 4. Thay chữ "mục tiêu" bằng số đo thật, rồi đưa ca này vào doc Lark gửi mentor.
 
-**Kết luận:** phép đo ba cách (`#234`) chạy được ngay khi cổng xong chế độ chấm thử, còn toàn bộ ca chỉ thành case study khi đã điền đủ số đo từ lần làm mẫu và 5 tới 8 người dùng thật.
+**Kết luận:** phép đo ba cách (`#234`) chạy ở v0.2, sau khi người hướng dẫn bấm thử v0.1 và chốt hướng, còn toàn bộ ca chỉ thành case study khi đã điền đủ số đo từ lần làm mẫu và 5 tới 8 người dùng thật.
 
 ## 10. Giới hạn
 

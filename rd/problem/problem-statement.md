@@ -1,6 +1,6 @@
 # Bài toán: nhân viên tự đóng gói nghiệp vụ thành bot và dám giao việc cho nó
 
-Ngày: 2026-12-04. Trạng thái: bài toán đã chốt tạm; đang dựng nhanh bản mẫu trên MausBot và cổng Lab để đưa cho người dùng thật thử.
+Ngày: 2026-12-05. Trạng thái: bài toán đã chốt tạm; đang đưa bản mẫu v0.1 trên MausBot và cổng Lab lên máy chủ để người hướng dẫn bấm thử.
 
 ## Đọc nhanh
 
@@ -179,12 +179,12 @@ Thứ tự triển khai đi theo hướng dựng nhanh [bản mẫu đóng gói]
 
 | Chặng | Việc |
 | --- | --- |
-| Ngay lúc này | Hoàn thiện các mảnh còn lại của bản mẫu game trên MausBot và cổng Lab (`#232` chế độ chấm thử và nhật ký can thiệp, `#233` trang bảng bậc, `#235` kỹ năng đóng gói và mẫu bot, `#224` chạy thử mốc M0 trên MausBot thật) để đi trọn kịch bản demo 10 phút, đạt mốc M1 (bản mẫu chạy trọn trên dữ liệu mô phỏng) |
-| Tiếp theo | Chạy phép đo đối đầu ba cách (`#234`) và mời người dùng không làm kỹ thuật đầu tiên tự đóng gói, đạt mốc M2 (người đầu tiên tự khai báo xong) |
-| Sau đó | Mở sang ví dụ đề nghị thanh toán ở phòng tài chính chỉ bằng đổi lời khai, và thử đủ 5 tới 8 người dùng thật, đạt mốc M3 (cơ chế chuyển sang lĩnh vực thứ hai và đủ mẫu người thử) |
+| Ngay lúc này | Đưa v0.1 lên máy chủ: người hướng dẫn đóng vai trưởng ca, kể việc, nói giới hạn bằng một câu, giao hàng đợi phiếu của hôm nay rồi duyệt khoản lớn, trong khoảng 5 phút ([mốc v0.1](../design/packaging-prototype.md#7-mốc)) |
+| Tiếp theo | Sau khi người hướng dẫn chốt hướng, làm v0.2: bot thử việc trên phiếu cũ và chạy bóng trên phiếu mới (`#232`), trang bảng bậc (`#233`), đo ba cách (`#234`), và mời người dùng không làm kỹ thuật đầu tiên tự đóng gói |
+| Sau đó | Mở sang ví dụ đề nghị thanh toán ở phòng tài chính chỉ bằng đổi lời khai, và thử đủ 5 tới 8 người dùng thật (mốc v0.3) |
 | Cuối cùng | Sửa theo kết quả thử, viết tình huống kinh doanh (business case: ai mua, ai dùng, đo giá trị thế nào, bán cho công ty khác ra sao), quay video so sánh trước và sau, rồi bàn giao |
 
-**Kết luận:** ưu tiên lúc này là nối trọn bản mẫu chạy thật từ MausBot tới cổng Lab để có thứ cụ thể đưa cho người dùng thử và đo.
+**Kết luận:** ưu tiên lúc này là để người hướng dẫn tự bấm v0.1 trên máy chủ và chốt hướng, trước khi đầu tư vào thử việc và đo với người dùng thật.
 
 ## 11. Nguồn
 

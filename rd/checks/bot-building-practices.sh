@@ -83,6 +83,11 @@ check "https://dust.tt/blog/how-to-write-ai-agent-instructions" "If your instruc
 check "https://docs.glean.com/agents/agent-development-lifecycle/evaluate-agent-quality" "a curated collection of representative prompts paired with their ideal outcomes" "Glean: bộ ca chuẩn"
 check "https://docs.glean.com/agents/agent-development-lifecycle/evaluate-agent-quality" "Permission testing is mandatory for any agent shared beyond a personal scope" "Glean: kiểm quyền bắt buộc"
 check "https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/agent-design-canvas-framework" "Ownership differs across teams" "Copilot Studio: tách khi người chủ khác"
+check "https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent" "automatically generate up to 50 questions based on your most recent customer conversations" "Intercom: ca thử sinh từ hội thoại gần đây"
+check "https://decagon.ai/blog/decagon-simulations" "Upload historical transcripts from conversations where AI or human agents struggled and turn them into grounded test cases" "Decagon: ca thử từ hội thoại cũ"
+check "https://sierra.ai/blog/simulations-the-secret-behind-every-great-agent" "Historical coaching transcripts" "Sierra: ca thử từ lịch sử hướng dẫn"
+check "https://support.freshdesk.com/support/solutions/articles/50000014350-deploy-email-ai-agent-in-shadow-mode" "adds the generated response as a private note for agents to review" "Freshdesk: chạy bóng thành ghi chú nội bộ"
+check "https://support.zendesk.com/hc/en-us/articles/9462994470810-Testing-an-AI-agent-before-publishing-it-for-customers-Legacy" "When testing your AI agent, real tickets are created" "Zendesk: chạy thử tạo phiếu thật"
 
 echo
 echo "Kết quả: $PASS đạt, $FAIL chưa đạt."

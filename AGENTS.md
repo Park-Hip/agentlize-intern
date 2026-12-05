@@ -13,7 +13,7 @@ R&D repository for **AgentLize Next Gen AI 2026** (Appota Group), an 8 week inte
 - **This repo's problem.** A non-technical employee says in plain words what a shared bot may do, up to what limit, and who approves, so colleagues dare to hand it real work.
   The full statement, the market and the measures are in `rd/problem/problem-statement.md`.
 - **Central question of the current phase.** Can non-technical employees package a multi-step job into a bot, share it, and trust it with real work; what stops them, and what must the product do about it?
-- **The Lab is the prototype's execution backend.** `lab/` holds the control gateway built in the earlier phases and has been reopened to enforce plain-language declarations for the packaging prototype (`fake-game`, ADR-0012, ADR-0013, and issues `#232`-`#234`).
+- **The Lab is the prototype's execution backend.** `lab/` holds the control gateway built in the earlier phases and has been reopened to enforce plain-language declarations for the packaging prototype (`fake-game`, ADR-0012 and ADR-0013).
   Work in `lab/` serves the prototype and user-facing questions, not standalone infrastructure R&D.
 - **Lark docs are the official record; the repo is internal.** Mentors read only Lark docs.
   Documents in this repo are the intern's working notes: drafts, evidence and analysis behind the Lark docs.
@@ -25,11 +25,11 @@ The authoritative program source is `docs/program/Appota_AgentLize_Next_Gen_AI_R
 
 ## 2. Current state
 
-The current phase is `product`, moving fast to build a working packaging prototype on MausBot plus the Lab gateway and put it in front of real non-technical users:
+The current phase is `product`, building fast in small versions: v0.1 lets the mentor package a bot on MausBot plus the Lab gateway in about five minutes, and the next version starts only after the mentor confirms the direction:
 
 - **Problem:** `rd/problem/problem-statement.md` (the problem, five bottlenecks, market, two simulated examples and measures), `rd/problem/business-pain.md` and `rd/problem/glossary.md`.
 - **Research:** `rd/research/enterprise-ai-platforms.md`, `rd/research/agent-action-safety.md`, `rd/research/knowledge-packaging.md` and `rd/research/bot-building-practices.md`.
-- **Design and prototype:** `rd/design/packaging-framework.md`, `rd/design/game-compensation-case.md` and `rd/design/packaging-prototype.md`, backed by `prototype/` (HTTPS stack, skills and bot templates) and `lab/` (`fake-game`, ADR-0012, ADR-0013 and issues `#232`-`#234`).
+- **Design and prototype:** `rd/design/packaging-framework.md`, `rd/design/game-compensation-case.md` and `rd/design/packaging-prototype.md`, backed by `prototype/` (HTTPS stack, skills and bot templates) and `lab/` (`fake-game`, ADR-0012 and ADR-0013); the v0.1 scope and what moves to v0.2 are in section 3 of `rd/design/packaging-prototype.md`.
 
 The examples are simulated: game customer support granting items and compensation (the demo story), and a payment request in finance (the test that the mechanism moves to another domain by declaration only).
 Overlap with existing products in the example is fine; the contribution is the plain-language declaration and its enforcement, not the bot itself.
@@ -104,7 +104,7 @@ for f in rd/checks/*.sh; do bash "$f"; done
 
 ### Lab module
 
-`lab/` has been reopened as the execution backend for the packaging prototype (`fake-game`, ADR-0012, ADR-0013, and issues `#232`-`#234`); run these whenever a change touches `lab/`.
+`lab/` has been reopened as the execution backend for the packaging prototype (`fake-game`, ADR-0012 and ADR-0013); run these whenever a change touches `lab/`.
 It is an npm workspace and needs Node 22 or newer.
 
 ```

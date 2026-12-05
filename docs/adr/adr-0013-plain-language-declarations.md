@@ -8,7 +8,7 @@ Ngày: 2026-12-05. Trạng thái: đã chấp nhận (cập nhật: bỏ bước
 - Quyết định: trợ lý gửi câu lời thường kèm bảng luật theo khuôn cố định lên cổng kiểm soát.
 - Cổng kiểm khuôn, giữ khóa trần phát hàng loạt, rồi trả bản đọc lại bằng lời thường kèm link xác nhận.
 - Chỉ trưởng ca (`shift_lead`) mới thấy và gọi được `propose_declaration`, và chỉ trưởng ca đăng nhập trang xác nhận mới áp dụng được lời khai thành phiên bản luật mới.
-- Việc tiếp theo: nối lời khai này với chế độ chấm thử 10 phiếu giấu kín và nhật ký can thiệp.
+- Việc tiếp theo: ở v0.2, nối lời khai này với chế độ giữ đề xuất để bot thử việc trên phiếu cũ, kèm nhật ký can thiệp.
 
 ## 1. Bối cảnh
 

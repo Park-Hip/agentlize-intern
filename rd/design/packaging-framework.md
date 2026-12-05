@@ -1,6 +1,6 @@
 # Khung đóng gói tri thức của người giỏi thành bot
 
-Ngày: 2026-12-04. Trạng thái: khung đề xuất gộp ba nguồn; đang triển khai thành bản mẫu đóng gói cho ví dụ chăm sóc khách hàng game.
+Ngày: 2026-12-05. Trạng thái: khung đề xuất gộp ba nguồn; bản mẫu v0.1 làm chặng 1 tới 5 ở dạng gọn, chặng 6 và 7 để v0.2.
 
 ## Đọc nhanh
 
@@ -8,7 +8,7 @@ Ngày: 2026-12-04. Trạng thái: khung đề xuất gộp ba nguồn; đang tri
 - Khung gộp chúng thành một vòng đời tám chặng, mở đầu bằng việc người giỏi tự làm trọn một lần và kể lại từng quyết định.
 - Quyền được giao cho từng bước việc, không cho cả con bot: người làm, bot đọc, bot soạn nháp, bot xin xác nhận, bot tự làm trong hạn mức; bot lên bậc khi có bằng chứng, không theo lịch tuần.
 - Mỗi dòng trong bản mô tả công việc của bot ghi rõ nó đến từ đâu, nên đếm được bao nhiêu tri thức thật đã vào bot và bao nhiêu chỉ là phỏng đoán.
-- Việc tiếp theo: đưa bảy chặng đầu của khung vào [bản mẫu đóng gói](packaging-prototype.md) đang triển khai cho ví dụ chăm sóc khách hàng game, rồi đo với người dùng thật.
+- Việc tiếp theo: [bản mẫu đóng gói](packaging-prototype.md) v0.1 cho người hướng dẫn đi gọn chặng 1 tới 5; chấm thử trên phiếu cũ và giao quyền theo bậc vào v0.2, rồi đo với người dùng thật.
 
 ## 1. Ba nguồn và chỗ chúng lệch nhau
 
@@ -160,7 +160,7 @@ Công cụ bot được gọi nằm trong "Cách làm"; nối được tới ph�
 | 3. Rút luật | Biến lời kể, ca cũ và tài liệu bắt buộc thành luật viết ra, con số thay tính từ | Bảng luật, mỗi luật một nguồn | Không còn tính từ như "hợp lý", "nhỏ" trong luật về tiền hay việc gửi ra ngoài | 2, 3 | 1 |
 | 4. Viết chỗ dừng lại hỏi | Với từng thao tác: bậc trần, hạn mức, ai duyệt, ai không được duyệt | Lời khai của bot | Mọi thao tác ghi ra ngoài có bậc trần và người duyệt; luật về tiền và việc không đảo ngược nằm trong công cụ | 4 | 3 |
 | 5. Tuyển bot | Gói bốn phần thành bản mô tả công việc, chỉ cho bước đã làm mẫu, bắt đầu ở bậc nháp trở xuống | Bản mô tả công việc, mỗi dòng có nguồn | Mọi dòng có nguồn hoặc nhãn giả thuyết; bot nối được phần mềm cần cho bước đó | 6 | 5 |
-| 6. Chấm thử | Chạy bot trên ca của lần làm mẫu và ca khó giữ kín; người giỏi chấm trước rồi mới xem đề xuất của bot | Nhật ký can thiệp, điểm chấm | Bộ ca có ca thường, ca khó, ca tấn công và ca thiếu quyền, như bộ ca chuẩn của Glean ([cách tạo bot](../research/bot-building-practices.md#26-chạy-thử-trước-khi-tin)); đủ số lần chạy theo ngưỡng của bước; mỗi lỗi lọt có một bài chấm tái hiện | 5 | 2 |
+| 6. Chấm thử | Chạy bot trên phiếu cũ người giỏi đã giải quyết, rồi chạy bóng trên phiếu mới; người giỏi quyết trước rồi mới xem đề xuất của bot | Nhật ký can thiệp, điểm chấm | Ca lấy từ phiếu thật, như cách các sản phẩm chăm sóc khách hàng làm ([cách tạo bot](../research/bot-building-practices.md#26-chạy-thử-trước-khi-tin)); ca tấn công và ca thiếu quyền do nền tảng tự chạy, người giỏi không phải soạn; đủ số lần chạy theo ngưỡng của bước; mỗi lỗi lọt có một bài chấm tái hiện | 5 | 2 |
 | 7. Giao quyền theo bậc | Từng bước lên bậc khi đủ bằng chứng, lùi ngay khi có lỗi lọt | Bảng bậc của từng bước | Theo mục 5.2 | 6 | 3 |
 | 8. Bảo trì | Mỗi can thiệp thành một khoá; một người sở hữu có tên; dọn bot không dùng; định kỳ làm lại một ca bằng tay | Khoá mới, bảng luật cập nhật | Mỗi loại can thiệp lặp lại đã có khoá | 7 | 4 |
 
