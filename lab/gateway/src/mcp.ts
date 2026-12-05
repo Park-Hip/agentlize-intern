@@ -16,6 +16,7 @@ import {
   performCall,
   TraceUnavailableError,
   UNKNOWN_TOOL,
+  visibleToolsForIdentity,
   type GatewayDeps,
 } from './call.js';
 import type { Identity, IdentityResult } from './identity/index.js';
@@ -114,28 +115,24 @@ function traceScopeRefusal(
   });
 }
 
-/** The same entries as `GET /v1/tools`, with the key MCP expects for the parameter schema. */
-function mcpCatalog(deps: GatewayDeps): Tool[] {
-  return catalogEntries(deps.tools).map((entry) => ({
+async function mcpCatalogFor(deps: GatewayDeps, identity: Identity): Promise<Tool[]> {
+  const visible = await visibleToolsForIdentity(deps, identity);
+  return catalogEntries(visible).map((entry) => ({
     name: entry.name,
     description: entry.description,
     inputSchema: entry.input_schema as Tool['inputSchema'],
   }));
 }
 
-/**
- * One MCP server for one request. Nothing outlives the request: the key is
- * checked before this is built, every `tools/call` is checked again from the
- * key's person, and every line of state is in the gateway's tables (ADR-0004).
- */
 function buildServer(
   deps: GatewayDeps,
   req: IncomingMessage,
-  authenticated: IdentityResult,
-  tools: Tool[],
+  authenticated: Extract<IdentityResult, { readonly ok: true }>,
 ): Server {
   const server = new Server(SERVER_INFO, { capabilities: { tools: {} } });
-  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }));
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({
+    tools: await mcpCatalogFor(deps, authenticated.identity),
+  }));
   server.setRequestHandler(CallToolRequestSchema, async (request): Promise<CallToolResult> => {
     const { name, arguments: args } = request.params;
     try {
@@ -240,7 +237,7 @@ export async function handleMcp(deps: GatewayDeps, req: IncomingMessage, res: Se
     }
   }
 
-  const server = buildServer(deps, req, authenticated, mcpCatalog(deps));
+  const server = buildServer(deps, req, authenticated);
   const transport = new StreamableHTTPServerTransport({ enableJsonResponse: true });
   res.once('close', () => {
     void transport.close();

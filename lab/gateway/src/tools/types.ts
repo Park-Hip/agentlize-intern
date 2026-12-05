@@ -59,8 +59,12 @@ export interface ToolResult {
   readonly truncated?: boolean;
 }
 
-/** A catalog entry plus the code that answers it. The catalog the callers see is `ToolDefinition`. */
+export interface ToolVisibility {
+  readonly resource?: string;
+  readonly requiredRoles?: readonly string[];
+}
+
 export interface RegisteredTool extends ToolDefinition {
-  /** Validates `args` against `inputSchema` again, so the handler never sees an unchecked value. */
+  readonly visibility?: ToolVisibility | undefined;
   run(context: ToolContext, args: unknown): Promise<ToolResult>;
 }

@@ -27,7 +27,15 @@ import {
 import { checkWrite } from '../writes/index.js';
 import { grantOfSource } from '../trace/index.js';
 import { readForm } from './form.js';
-import { approvalInboxPage, approvalPage, messagePage, type ApprovalListItem, type CardItemView } from './html.js';
+import {
+  approvalInboxPage,
+  approvalPage,
+  messagePage,
+  type ApprovalListItem,
+  type ApprovalPageView,
+  type CardItemView,
+  type GameApprovalContext,
+} from './html.js';
 import {
   currentSession,
   loginAddress,
@@ -205,7 +213,123 @@ async function viewerLabel(deps: GatewayDeps, employeeId: string): Promise<strin
   return personLabel(deps.adapters, employeeId);
 }
 
-/** The lead's inbox (ADR-0008 section 3.2): read only, and only the proposals this person may answer. */
+function parseStringArray(raw: unknown): readonly string[] {
+  if (typeof raw !== 'string') return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.every((entry): entry is string => typeof entry === 'string') ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseReceivedDiamonds(raw: unknown, incidentGroup: ReadonlySet<string>): number {
+  if (typeof raw !== 'string') return 0;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return 0;
+    return parsed.reduce((sum: number, item: unknown) => {
+      if (typeof item !== 'object' || item === null) return sum;
+      const row = item as Record<string, unknown>;
+      const code = typeof row['incident'] === 'string' ? row['incident'] : '';
+      return incidentGroup.has(code) ? sum + Number(row['diamonds'] ?? 0) : sum;
+    }, 0);
+  } catch {
+    return 0;
+  }
+}
+
+async function loadGameApprovalContext(deps: GatewayDeps, proposal: Proposal): Promise<GameApprovalContext | undefined> {
+  if (proposal.recordType !== 'compensation' || proposal.items.length !== 1) return undefined;
+  const incidentAdapter = deps.adapters.find((candidate) => candidate.type === 'incident');
+  const playerAdapter = deps.adapters.find((candidate) => candidate.type === 'player');
+  if (incidentAdapter === undefined || playerAdapter === undefined) return undefined;
+  const item = proposal.items[0];
+  const playerId = String(item?.changes['player'] ?? '');
+  const incidentCode = String(item?.changes['incident'] ?? '');
+  const requestedDiamonds = Number(item?.changes['diamonds'] ?? 0);
+  if (playerId === '' || playerId === 'ALL' || incidentCode === '' || !Number.isFinite(requestedDiamonds)) return undefined;
+
+  try {
+    const [incident, player] = await Promise.all([incidentAdapter.get(incidentCode), playerAdapter.get(playerId)]);
+    const groupList = incident === undefined ? [incidentCode] : parseStringArray(incident['group']);
+    const groupSet = new Set(groupList.length === 0 ? [incidentCode] : groupList);
+    const affectedPlayers = incident === undefined ? [] : parseStringArray(incident['affected_players']);
+    const priorFromGrants = player === undefined ? 0 : parseReceivedDiamonds(player['received'], groupSet);
+    const priorFromProposals = deps.proposals.gameAmount(playerId, incidentCode, false, proposal.proposalId);
+    const amountLimit = deps.policy.amountLimit('compensation');
+
+    return {
+      unavailable: false,
+      playerId,
+      playerNickname: typeof player?.['nickname'] === 'string' ? player['nickname'] : undefined,
+      playerLevel: typeof player?.['level'] === 'number' ? player['level'] : undefined,
+      playerVip: player?.['vip'] === 'true' || player?.['vip'] === 1,
+      incidentCode,
+      incidentTitle: typeof incident?.['title'] === 'string' ? incident['title'] : undefined,
+      standardDiamonds: typeof incident?.['standard_diamonds'] === 'number' ? incident['standard_diamonds'] : undefined,
+      affected: incident === undefined ? false : affectedPlayers.includes(playerId),
+      priorDiamonds: priorFromGrants + priorFromProposals,
+      requestedDiamonds,
+      thresholdDiamonds: amountLimit.effect === 'allow' ? amountLimit.approvalThreshold : undefined,
+      capDiamonds: amountLimit.effect === 'allow' ? amountLimit.limit : undefined,
+    };
+  } catch (error) {
+    if (error instanceof SystemUnavailableError) return { unavailable: true };
+    throw error;
+  }
+}
+
+async function buildApprovalView(
+  deps: GatewayDeps,
+  proposal: Proposal,
+  requester: PersonRef,
+  viewerLabelText: string,
+  waitLabelText: string,
+  self: boolean,
+  demoSelfApproval: boolean,
+  csrfToken: string,
+  pendingCount?: number,
+): Promise<ApprovalPageView> {
+  const approval = proposal.approval;
+  const approvalView =
+    approval === null
+      ? null
+      : {
+          actorLabel: await personLabel(deps.adapters, approval.actor),
+          decision: approval.decision,
+          reason: approval.reason,
+        };
+  const [summary, items, gameContext] = await Promise.all([
+    summaryOf(deps, proposal),
+    itemsOf(deps, proposal),
+    loadGameApprovalContext(deps, proposal),
+  ]);
+  return {
+    proposalId: proposal.proposalId,
+    requesterLabel: `${requester.id} ${requester.name}`,
+    summary,
+    reason: proposal.approvalReason ?? 'Đề xuất này cần trưởng nhóm duyệt trước khi ghi.',
+    expiresAtLabel:
+      proposal.approvalExpiresAt === null ? null : formatMoment(new Date(proposal.approvalExpiresAt), deps.now()),
+    waitLabel: waitLabelText,
+    status: effectiveStatus(proposal, deps.now()),
+    self,
+    demoSelfApproval,
+    items,
+    approval: approvalView,
+    csrfToken,
+    gameContext,
+    header: {
+      viewerLabel: viewerLabelText,
+      activeNav: 'inbox',
+      canApprove: true,
+      pendingCount,
+      switchHref: loginAddress(`/duyet/${proposal.proposalId}`),
+    },
+  };
+}
+
 async function handleInbox(deps: GatewayDeps, req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (req.method !== 'GET') {
     return sendHtml(res, 405, messagePage('Không hỗ trợ', 'Hộp chờ duyệt chỉ để xem.', 'bad'), { allow: 'GET' });
@@ -242,6 +366,7 @@ async function handleInbox(deps: GatewayDeps, req: IncomingMessage, res: ServerR
   }
 
   const items: ApprovalListItem[] = [];
+  const matched: { readonly proposal: Proposal; readonly requester: PersonRef }[] = [];
   for (const proposal of deps.proposals.listAwaitingApproval()) {
     if (deps.demoQuickLogin !== true && proposal.requester === viewer.id) continue;
     const requester = directoryView.refs.find((person) => person.id === proposal.requester);
@@ -262,6 +387,7 @@ async function handleInbox(deps: GatewayDeps, req: IncomingMessage, res: ServerR
       return refusalPage(res, 503, 'POLICY_UNAVAILABLE', 'Cổng không đọc được bộ luật quyền nên chặn hộp chờ duyệt. Hãy báo người vận hành Lab.');
     }
     if (!roster.approvers.some((person) => person.id === viewer.id)) continue;
+    matched.push({ proposal, requester });
     items.push({
       proposalId: proposal.proposalId,
       requesterLabel: `${requester.id} ${requester.name}`,
@@ -272,18 +398,45 @@ async function handleInbox(deps: GatewayDeps, req: IncomingMessage, res: ServerR
   }
 
   const waitMinutes = deps.policy.approversFor({ department: viewer.department }, directoryView.refs).waitMinutes;
+  const waitLabelText = waitText(waitMinutes);
+  const viewerText = await viewerLabel(deps, viewer.id);
+  const requestedSelection = new URL(req.url ?? INBOX_PATH, 'http://localhost').searchParams.get('chon') ?? '';
+  const selectedMatch =
+    matched.find((entry) => entry.proposal.proposalId === requestedSelection) ?? matched[0];
+  const selected =
+    selectedMatch === undefined
+      ? undefined
+      : await buildApprovalView(
+          deps,
+          selectedMatch.proposal,
+          selectedMatch.requester,
+          viewerText,
+          waitLabelText,
+          deps.demoQuickLogin !== true && selectedMatch.proposal.requester === viewer.id,
+          deps.demoQuickLogin === true && selectedMatch.proposal.requester === viewer.id,
+          active.session.csrfToken,
+          items.length,
+        );
+
   sendHtml(
     res,
     200,
     approvalInboxPage({
-      viewerLabel: await viewerLabel(deps, viewer.id),
-      waitLabel: waitText(waitMinutes),
+      viewerLabel: viewerText,
+      waitLabel: waitLabelText,
       items,
+      selected,
+      header: {
+        viewerLabel: viewerText,
+        activeNav: 'inbox',
+        canApprove: true,
+        pendingCount: items.length,
+        switchHref: loginAddress(INBOX_PATH),
+      },
     }),
   );
 }
 
-/** The lead's page for one proposal, with the two buttons when it still waits. */
 async function handleApprovalPage(deps: GatewayDeps, req: IncomingMessage, res: ServerResponse, proposalId: string): Promise<void> {
   if (req.method !== 'GET') {
     return sendHtml(res, 405, messagePage('Không hỗ trợ', 'Trang duyệt chỉ để xem.', 'bad'), { allow: 'GET' });
@@ -344,34 +497,19 @@ async function handleApprovalPage(deps: GatewayDeps, req: IncomingMessage, res: 
     return refusalPage(res, 403, 'NOT_PERMITTED', 'Đề xuất chưa được người yêu cầu bấm Gửi nên chưa vào bước duyệt.');
   }
 
-  const approval = proposal.approval;
-  const approvalView =
-    approval === null
-      ? null
-      : {
-          actorLabel: await personLabel(deps.adapters, approval.actor),
-          decision: approval.decision,
-          reason: approval.reason,
-        };
   const waitMinutes = deps.policy.approversFor({ department: requester.department }, directoryView.refs).waitMinutes;
-  sendHtml(
-    res,
-    200,
-    approvalPage({
-      proposalId: proposal.proposalId,
-      requesterLabel: `${requester.id} ${requester.name}`,
-      summary: await summaryOf(deps, proposal),
-      reason: proposal.approvalReason ?? 'Đề xuất này cần trưởng nhóm duyệt trước khi ghi.',
-      expiresAtLabel:
-        proposal.approvalExpiresAt === null ? null : formatMoment(new Date(proposal.approvalExpiresAt), deps.now()),
-      waitLabel: waitText(waitMinutes),
-      status: effectiveStatus(proposal, deps.now()),
-      self,
-      items: await itemsOf(deps, proposal),
-      approval: approvalView,
-      csrfToken: active.session.csrfToken,
-    }),
+  const viewerText = await viewerLabel(deps, viewer.id);
+  const view = await buildApprovalView(
+    deps,
+    proposal,
+    requester,
+    viewerText,
+    waitText(waitMinutes),
+    self,
+    deps.demoQuickLogin === true && proposal.requester === viewer.id,
+    active.session.csrfToken,
   );
+  sendHtml(res, 200, approvalPage(view));
 }
 
 const REFUSAL: Readonly<Record<string, { status: number; code: ReasonCode | null; sentence: string }>> = {

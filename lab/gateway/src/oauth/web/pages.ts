@@ -87,20 +87,22 @@ export interface ConsentPageView {
 export function consentPage(view: ConsentPageView): string {
   const scopes =
     view.scopes.length === 0
-      ? '<tr><td colspan="2">Ứng dụng không xin phạm vi nào ngoài đăng nhập.</td></tr>'
-      : view.scopes
-          .map(
-            (scope) =>
-              `<tr><td class="code" data-label="Phạm vi"><code>${esc(scope.scope)}</code></td><td class="v" data-label="Nghĩa"><strong>${esc(scope.label)}</strong>. ${esc(scope.description)}</td></tr>`,
-          )
-          .join('\n');
+      ? '<p class="meta">Ứng dụng không xin phạm vi nào ngoài đăng nhập.</p>'
+      : `<ul class="scope-list">
+${view.scopes
+  .map(
+    (scope) =>
+      `<li class="scope-item"><strong data-label="Nghĩa">${esc(scope.label)}</strong><span class="pill lock" data-label="Phạm vi"><code>${esc(scope.scope)}</code></span><p>${esc(scope.description)}</p></li>`,
+  )
+  .join('\n')}
+</ul>`;
 
   const ceilingBody = view.ceiling.unavailable
-    ? '<p>Cổng chưa đọc được danh bạ nên chưa nêu được trần dữ liệu chi tiết. Trần vẫn áp dụng khi gọi công cụ.</p>'
+    ? '<p class="meta">Cổng chưa đọc được danh bạ nên chưa nêu được trần dữ liệu chi tiết. Trần vẫn áp dụng khi gọi công cụ.</p>'
     : view.ceiling.excludedFields.length === 0
-      ? '<p>Với trần này, ứng dụng nhận được mọi trường mà vai của bạn được xem.</p>'
-      : `<p>Ứng dụng không nhận được các trường sau vì vượt trần dữ liệu:</p>
-<ul>
+      ? '<p class="meta">Với trần này, ứng dụng nhận được mọi trường mà vai của bạn được xem.</p>'
+      : `<p class="meta" style="margin:.4rem 0 0">Ứng dụng không nhận được các trường sau vì vượt trần dữ liệu:</p>
+<ul class="chip-list">
 ${view.ceiling.excludedFields.map((field) => `<li>${esc(field)}</li>`).join('\n')}
 </ul>`;
 
@@ -108,21 +110,18 @@ ${view.ceiling.excludedFields.map((field) => `<li>${esc(field)}</li>`).join('\n'
     'Cho phép kết nối',
     `<h1>Cho phép kết nối</h1>
 <p class="sub">Ứng dụng <strong>${esc(view.clientName)}</strong> xin phép gọi công cụ của Lab thay nhân vật <strong>${esc(view.accountName)} (<span class="nowrap">${esc(view.accountCode)}</span>)</strong>.</p>
-<section class="panel">
-<h2>Phạm vi xin cấp</h2>
-<table>
-<thead><tr><th scope="col">Phạm vi</th><th scope="col">Nghĩa</th></tr></thead>
-<tbody>
+<article class="slip pending">
+<section class="slip-body">
+<p class="band-label">Phạm vi xin cấp</p>
 ${scopes}
-</tbody>
-</table>
 </section>
-<section class="panel">
-<h2>Trần dữ liệu</h2>
-<p>Ứng dụng thuộc lớp <strong>${esc(view.ceiling.clientClassLabel)}</strong> nên chỉ nhận được tối đa <strong>${esc(view.ceiling.ceilingLabel)}</strong>.</p>
+<section class="slip-body slip-section">
+<p class="band-label">Trần dữ liệu</p>
+<p style="margin:0">Ứng dụng thuộc lớp <strong>${esc(view.ceiling.clientClassLabel)}</strong> nên chỉ nhận được tối đa <strong>${esc(view.ceiling.ceilingLabel)}</strong>.</p>
 ${ceilingBody}
 </section>
-<div class="banner" role="status">Đồng ý chỉ mở quyền gọi công cụ. Không có thay đổi nghiệp vụ nào được ghi, và mọi lần ghi vẫn phải được bạn xác nhận rồi trưởng nhóm duyệt khi luật đòi.</div>
+<section class="slip-foot">
+<div class="banner neutral" role="status" style="margin:0 0 .9rem">Đồng ý chỉ mở quyền gọi công cụ. Không có thay đổi nghiệp vụ nào được ghi, và mọi lần ghi vẫn phải được bạn xác nhận rồi trưởng nhóm duyệt khi luật đòi.</div>
 <div class="actions">
 <form method="post" action="${esc(view.action)}">
 <input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
@@ -135,6 +134,8 @@ ${ceilingBody}
 <button type="submit" class="secondary">Từ chối</button>
 </form>
 </div>
-<p class="meta">Bấm Từ chối để trả lời ứng dụng rằng bạn không đồng ý; không có quyền nào được cấp.</p>`,
+<p class="meta">Bấm Từ chối để trả lời ứng dụng rằng bạn không đồng ý; không có quyền nào được cấp.</p>
+</section>
+</article>`,
   );
 }

@@ -224,3 +224,109 @@ test('amount limit: single large and bulk compensation proposals stay awaiting a
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('amount limit: bulk compensation works without player_id and writes via bulk grant after ops approval', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lab-amount-bulk-'));
+  const serviceKey = randomBytes(32).toString('hex');
+  const env = { ...process.env, [SERVICE_KEY_ENV]: serviceKey, [TEST_HOOKS_ENV]: '1' };
+  const game = await startGame(0, join(dir, 'game.sqlite'), env);
+  await fetch(`${game.url}/grading/release`, { method: 'POST', headers: { authorization: `Bearer ${serviceKey}` } });
+  const systems = new StubSystems();
+  const gateway = await startGateway({
+    port: 0,
+    env: { ...env, [DATA_DIR_ENV]: join(dir, 'gateway') },
+    adapters: [...systems.adapters, ...createGameAdapters({ url: game.url, serviceKey })],
+    now: () => new Date(FIXED_NOW),
+  });
+  const onDutyKey = gateway.keys.issue({ employeeId: 'NV-23', caller: 'test' }).rawKey;
+  const onDutyPass = gateway.pagePasswords.issue({ employeeId: 'NV-23' }).rawPassword;
+  const opsPass = gateway.pagePasswords.issue({ employeeId: 'NV-22' }).rawPassword;
+  try {
+    const proposed = await fetch(`${gateway.url}/v1/tools/propose_compensation`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${onDutyKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ incident_id: 'S-12', ticket_id: 'T-3010', diamonds: 20, recipient_count: 300 }),
+    });
+    assert.equal(proposed.status, 200);
+    const body = (await proposed.json()) as { text: string; reason_code: string | null };
+    assert.equal(body.reason_code, 'NEEDS_APPROVAL');
+    assert.match(body.text, /hàng loạt 300 người chơi/);
+    const id = /dx-[0-9a-f]{16}/.exec(body.text)?.[0];
+    assert.ok(id);
+
+    const requesterSession = await browser(gateway.url, 'NV-23', onDutyPass, id);
+    const sent = await fetch(`${gateway.url}/xac-nhan/${id}/gui`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { cookie: requesterSession.cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ csrf: requesterSession.csrf }).toString(),
+    });
+    assert.equal(sent.status, 303);
+
+    const opsView = await browserAt(gateway.url, 'NV-22', opsPass, `/duyet/${id}`);
+    assert.equal(opsView.status, 200);
+    const approved = await fetch(`${gateway.url}/duyet/${id}/duyet`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { cookie: opsView.cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ csrf: opsView.csrf, reason: 'Duyệt phát hàng loạt' }).toString(),
+    });
+    assert.equal(approved.status, 303);
+    assert.equal(gateway.proposals.get(id)?.status, 'confirmed');
+
+    const grants = (await (await fetch(`${game.url}/grants?incident=S-12`, {
+      headers: { authorization: `Bearer ${serviceKey}` },
+    })).json()) as { grants: Array<{ ticket: string; player: string; diamonds: number }> };
+    const bulkGrant = grants.grants.find((entry) => entry.ticket === 'T-3010');
+    assert.ok(bulkGrant !== undefined);
+    assert.equal(bulkGrant.player, 'ALL');
+    assert.equal(bulkGrant.diamonds, 20);
+  } finally {
+    await gateway.close();
+    await game.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('amount limit: demo quick-login shows an explicit self-approval warning on /duyet/:id', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lab-demo-self-warn-'));
+  const serviceKey = randomBytes(32).toString('hex');
+  const env = { ...process.env, [SERVICE_KEY_ENV]: serviceKey, [TEST_HOOKS_ENV]: '1', LAB_DEMO_QUICK_LOGIN: '1' };
+  const game = await startGame(0, join(dir, 'game.sqlite'), env);
+  await fetch(`${game.url}/grading/release`, { method: 'POST', headers: { authorization: `Bearer ${serviceKey}` } });
+  const systems = new StubSystems();
+  const gateway = await startGateway({
+    port: 0,
+    env: { ...env, [DATA_DIR_ENV]: join(dir, 'gateway') },
+    adapters: [...systems.adapters, ...createGameAdapters({ url: game.url, serviceKey })],
+    now: () => new Date(FIXED_NOW),
+  });
+  const thuKey = gateway.keys.issue({ employeeId: 'NV-21', caller: 'test' }).rawKey;
+  const thuPass = gateway.pagePasswords.issue({ employeeId: 'NV-21' }).rawPassword;
+  try {
+    const proposed = await fetch(`${gateway.url}/v1/tools/propose_compensation`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${thuKey}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ player_id: 'P-118', incident_id: 'S-12', ticket_id: 'T-3002', diamonds: 80 }),
+    });
+    assert.equal(proposed.status, 200);
+    const id = /dx-[0-9a-f]{16}/.exec(((await proposed.json()) as { text: string }).text)?.[0];
+    assert.ok(id);
+
+    const session = await browser(gateway.url, 'NV-21', thuPass, id);
+    await fetch(`${gateway.url}/xac-nhan/${id}/gui`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { cookie: session.cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ csrf: session.csrf }).toString(),
+    });
+
+    const pageHtml = await (await fetch(`${gateway.url}/duyet/${id}`, { headers: { cookie: session.cookie } })).text();
+    assert.match(pageHtml, /LAB_DEMO_QUICK_LOGIN=1/);
+    assert.match(pageHtml, /cho phép tự duyệt để chạy thử/);
+  } finally {
+    await gateway.close();
+    await game.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

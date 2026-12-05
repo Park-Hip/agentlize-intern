@@ -1,19 +1,15 @@
-import { performance } from 'node:perf_hooks';
-import { badRequest, refuse, TraceUnavailableError } from '../call.js';
+import { badRequest, refuse } from '../call.js';
 import {
-  applyDeclarationToRules,
   extractDeclarationFromRules,
   formatDeclarationReadback,
-  formatSummaryLine,
   getDeclarationInputSchema,
   proposeDeclarationInputSchema,
-  runDeclarationPreview,
   validateDeclarationInput,
   type DeclarationStore,
 } from '../declarations/index.js';
 import { loadRules, RULE_IDS } from '../policy/index.js';
 import { formatMoment, personLabel } from '../proposals/card.js';
-import { grantOfSource, newTraceId, type TraceEntry, type TraceStore } from '../trace/index.js';
+import type { TraceEntry, TraceStore } from '../trace/index.js';
 import { wrapSystemData } from './block.js';
 import { clipUntrustedText } from './free-text.js';
 import type { RegisteredTool, ToolContext, ToolResult } from './types.js';
@@ -41,11 +37,12 @@ export function createDeclarationTools(options: DeclarationToolsOptions): readon
   const proposeDeclaration: RegisteredTool = {
     name: 'propose_declaration',
     description:
-      'Gửi một lời khai bằng lời thường kèm bảng luật có khuôn cố định cho bồi thường game. Cổng kiểm khuôn, chạy thử trên 20 phiếu xem trước mà không ghi gì, rồi trả mã lời khai, bản đọc lại bằng lời thường và link trang xác nhận cho trưởng ca.',
+      'Gửi một lời khai bằng lời thường kèm bảng luật có khuôn cố định cho bồi thường game. Cổng kiểm khuôn, giữ khóa trần phát hàng loạt, rồi trả mã lời khai, bản đọc lại bằng lời thường và link trang xác nhận cho trưởng ca.',
     kind: 'propose',
     inputSchema: proposeDeclarationInputSchema,
+    visibility: { resource: 'compensation', requiredRoles: ['shift_lead'] },
     async run(context, rawArgs): Promise<ToolResult> {
-      const { actor, adapters, policy } = context;
+      const { actor, policy } = context;
       const entry = entryOfContext(context);
 
       options.declarations.expireDue(entry);
@@ -58,20 +55,30 @@ export function createDeclarationTools(options: DeclarationToolsOptions): readon
         };
       }
 
-      for (const type of ['ticket', 'incident', 'player', 'compensation']) {
-        const scope = policy.readScope(actor.rolesFor(type), type);
-        if (scope.effect !== 'allow') {
-          return scope.reasonCode === 'POLICY_UNAVAILABLE'
-            ? refuse('POLICY_UNAVAILABLE', scope.ruleId)
-            : {
-                ...refuse(
-                  'NOT_PERMITTED',
-                  scope.ruleId,
-                  'Bộ luật quyền chưa cho vai của bạn đọc dữ liệu game để chạy thử lời khai.',
-                ),
-                policyVersion: scope.policyVersion,
-              };
-        }
+      if (!actor.rolesFor('compensation').includes('shift_lead')) {
+        const wait = policy.declarationWait();
+        return {
+          ...refuse(
+            'NOT_PERMITTED',
+            'DECLARATION.ROLE_REQUIRED',
+            'Chỉ trưởng ca (shift_lead) mới được đề xuất thay đổi lời khai giới hạn.',
+          ),
+          policyVersion: wait.policyVersion,
+        };
+      }
+
+      const compRead = policy.readScope(actor.rolesFor('compensation'), 'compensation');
+      if (compRead.effect !== 'allow') {
+        return compRead.reasonCode === 'POLICY_UNAVAILABLE'
+          ? refuse('POLICY_UNAVAILABLE', compRead.ruleId)
+          : {
+              ...refuse(
+                'NOT_PERMITTED',
+                compRead.ruleId,
+                'Bộ luật quyền chưa cho vai của bạn truy cập cấu hình bồi thường game.',
+              ),
+              policyVersion: compRead.policyVersion,
+            };
       }
 
       const waitDecision = policy.declarationWait();
@@ -94,16 +101,6 @@ export function createDeclarationTools(options: DeclarationToolsOptions): readon
         return invalidDeclaration(validated.reason, currentRules.version);
       }
 
-      const candidateRules = applyDeclarationToRules(
-        currentRules,
-        validated.value.rules,
-        currentRules.version + 1,
-      );
-
-      const previewStarted = performance.now();
-      const preview = await runDeclarationPreview(adapters, currentRules, candidateRules, actor.role);
-      const previewDurationMs = performance.now() - previewStarted;
-
       const stored = options.declarations.create({
         requester: actor.employeeId,
         caller: actor.identity.caller,
@@ -111,36 +108,10 @@ export function createDeclarationTools(options: DeclarationToolsOptions): readon
         plainText: validated.value.plainText,
         readback: validated.value.readback,
         rules: validated.value.rules,
-        preview,
         baseVersion: currentRules.version,
         ttlMinutes: waitDecision.minutes,
       });
 
-      try {
-        options.trace.append({
-          traceId: newTraceId(),
-          requester: actor.employeeId,
-          caller: actor.identity.caller,
-          entry,
-          tool: 'declaration_preview',
-          objectId: stored.declarationId,
-          outcome: 'ok',
-          reasonCode: null,
-          outOfScope: false,
-          ruleId: 'DECLARATION.PREVIEW',
-          policyVersion: currentRules.version,
-          hostUser: null,
-          proposalId: null,
-          grantId: grantOfSource(actor.identity.authorization),
-          durationMs: previewDurationMs,
-        });
-      } catch {
-        throw new TraceUnavailableError();
-      }
-
-      const changedCodes = preview.rows.filter((row) => row.changed).map((row) => row.ticket);
-      const changedDetail =
-        changedCodes.length === 0 ? '' : ` (${changedCodes.join(', ')})`;
       const confirmationUrl = `${context.publicBaseUrl}/xac-nhan/loi-khai/${stored.declarationId}`;
       const lines =
         context.demoQuickLogin === true
@@ -154,11 +125,7 @@ export function createDeclarationTools(options: DeclarationToolsOptions): readon
           : [
               `Đã ghi nhận lời khai ${stored.declarationId} trên phiên bản luật ${currentRules.version}. Chưa có luật nào đổi và chưa ghi gì vào hệ thống game.`,
               `Bản đọc lại bằng lời thường: ${stored.readback}`,
-              `Chạy thử trên ${preview.total} phiếu xem trước:`,
-              `- Luật đang có hiệu lực (phiên bản ${currentRules.version}): ${formatSummaryLine(preview.currentSummary)}.`,
-              `- Luật mới đề xuất: ${formatSummaryLine(preview.proposedSummary)}.`,
-              `- Số phiếu đổi kết quả: ${preview.changedCount}/${preview.total}${changedDetail}.`,
-              `Lời khai hết hạn lúc ${formatMoment(new Date(stored.expiresAt), context.now())} (${waitDecision.minutes} phút). Người có vai trưởng ca (shift_lead) mở link để xem bảng so sánh 20 phiếu và bấm xác nhận.`,
+              `Lời khai hết hạn lúc ${formatMoment(new Date(stored.expiresAt), context.now())} (${waitDecision.minutes} phút). Người có vai trưởng ca (shift_lead) mở link để rà lại 3 mức giới hạn và bấm xác nhận.`,
               'Link xác nhận:',
               confirmationUrl,
             ];
@@ -181,6 +148,7 @@ export function createDeclarationTools(options: DeclarationToolsOptions): readon
       'Đọc lời khai bồi thường game đang có hiệu lực: câu lời thường gốc, bản đọc lại bằng lời thường, bảng luật có cấu trúc, phiên bản luật, người xác nhận và giờ xác nhận.',
     kind: 'read',
     inputSchema: getDeclarationInputSchema,
+    visibility: { resource: 'compensation' },
     async run(context): Promise<ToolResult> {
       const { actor, adapters, policy } = context;
       const entry = entryOfContext(context);

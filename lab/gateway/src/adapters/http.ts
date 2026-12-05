@@ -178,6 +178,38 @@ export class HttpSystem {
     };
   }
 
+  async postJson(
+    path: string,
+    payload: unknown,
+    acceptedStatuses: readonly number[] = [200],
+  ): Promise<{ readonly status: number; readonly body: unknown }> {
+    let response: Response;
+    let text: string;
+    try {
+      response = await this.doFetch(`${this.options.url}${path}`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${this.options.serviceKey}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      text = await response.text();
+    } catch (error) {
+      const reason = error instanceof Error ? error.name : 'error';
+      throw new SystemUnavailableError(this.service, `request failed (${reason})`);
+    }
+    if (!acceptedStatuses.includes(response.status)) {
+      throw new SystemUnavailableError(this.service, `HTTP ${response.status}`);
+    }
+    try {
+      return { status: response.status, body: JSON.parse(text) as unknown };
+    } catch {
+      throw new SystemUnavailableError(this.service, 'reply is not JSON');
+    }
+  }
+
   parse<S extends z.ZodType>(schema: S, body: unknown): z.infer<S> {
     const parsed = schema.safeParse(body);
     if (!parsed.success) throw new SystemUnavailableError(this.service, 'reply has an unexpected shape');

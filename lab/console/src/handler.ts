@@ -14,6 +14,8 @@ import {
   type TraceFilter,
   type TraceRow,
 } from '@lab/gateway';
+import { CONSOLE_CLIENT_JS } from './client-script.js';
+import { CsrfTokens, sameConsoleOrigin } from './csrf.js';
 import {
   personaChoices,
   personaRows,
@@ -22,13 +24,17 @@ import {
   toolRows,
   type PersonaOption,
 } from './data.js';
-import { CsrfTokens, sameConsoleOrigin } from './csrf.js';
 import type { Notice } from './layout.js';
 import { dataPage } from './pages-data.js';
-import { errorPage, overviewPage, playgroundDownPage, playgroundPage, toolsPage } from './pages.js';
 import { traceGroups, tracePage } from './pages-trace.js';
-import { paginate, parsePage } from './source-data.js';
-import { parseTraceQuery, TRACE_LIMIT } from './trace-view.js';
+import {
+  errorPage,
+  overviewPage,
+  playgroundDownPage,
+  playgroundPage,
+  toolsPage,
+  type PlaygroundExtraStep,
+} from './pages.js';
 import {
   decisionForm,
   fieldChoices,
@@ -41,9 +47,17 @@ import {
   type FieldChoice,
 } from './permissions.js';
 import { brokenPermissionsPage, permissionsPage } from './permissions-page.js';
-import { argsToFormValues, formFields, formValues, readArgs } from './schema-form.js';
-import { scenarioByKey } from './scenarios.js';
 import { historyVersions, loadRules, writeRules } from './rules.js';
+import { gameScenarioByKey, scenarioByKey } from './scenarios.js';
+import { argsToFormValues, formFields, formValues, readArgs } from './schema-form.js';
+import { paginate, parsePage } from './source-data.js';
+import { parseTraceQuery, TRACE_LIMIT } from './trace-view.js';
+import {
+  fetchGameSnapshot,
+  readActiveDeclaration,
+  releaseGameGrading,
+  resetGameSystem,
+} from './upstream-game.js';
 import {
   callTool,
   confirmationLinkIn,
@@ -64,36 +78,28 @@ import {
 export interface ConsoleDeps {
   readonly endpoints: ServiceEndpoints;
   readonly serviceKey: string;
-  /** The same file the gateway reads; an edit applies to the next request. */
   readonly rulesPath: string;
-  /** Holds `gateway.sqlite`; the trace screen opens the file there, read-only. */
   readonly dataDir: string;
-  /** The same `LAB_TEST_HOOKS` value the fake systems got, so the buttons exist exactly when they work. */
   readonly testHooks: boolean;
-  /** Hands out the persona's key for one call. Raw keys never reach a page or a log. */
   readonly rawKeyFor: (employeeId: string) => string | undefined;
-  /** The gateway's trace table. Only `list` is reachable from here: the console never appends a line. */
   readonly trace: Pick<TraceReader, 'list'>;
 }
 
-/** The person the playground opens on: the main character of scenario A. */
 const DEFAULT_PERSONA = PERSONAS.hoa.employeeId;
 const DEFAULT_TOOL = 'find_employee';
 
-/** The console's own deps plus the gateway's decision function, bound to the same rule file. */
 interface ConsoleContext extends ConsoleDeps {
   readonly decide: (input: unknown) => PolicyDecision;
 }
 
-/** Everything except the script source, which is added only on the page that has one. */
-const BASE_CSP = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+const BASE_CSP =
+  "default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 
 function cspWithScript(nonce: string): string {
-  return `${BASE_CSP}; script-src 'nonce-${nonce}'; connect-src 'self'`;
+  return `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}' 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`;
 }
 
 interface HtmlOptions {
-  /** The nonce the page's own script carries; its presence opens `script-src` for that value only. */
   readonly nonce?: string;
   readonly headers?: Readonly<Record<string, string>>;
 }
@@ -103,11 +109,20 @@ function sendHtml(res: ServerResponse, status: number, html: string, options: Ht
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
     ...PAGE_SECURITY_HEADERS,
-    ...(options.nonce === undefined ? {} : { 'content-security-policy': cspWithScript(options.nonce) }),
+    'content-security-policy': options.nonce === undefined ? BASE_CSP : cspWithScript(options.nonce),
     ...options.headers,
   };
   res.writeHead(status, headers);
   res.end(html);
+}
+
+function sendScript(res: ServerResponse): void {
+  res.writeHead(200, {
+    'content-type': 'text/javascript; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  });
+  res.end(CONSOLE_CLIENT_JS);
 }
 
 function sendText(res: ServerResponse, status: number, text: string): void {
@@ -123,16 +138,10 @@ function redirect(res: ServerResponse, location: string): void {
   res.end();
 }
 
-/** A fresh nonce per response; the script tag carries the same value. */
 function newNonce(): string {
   return randomBytes(16).toString('base64');
 }
 
-/**
- * ADR-0006 section 3.1: only the two names a person types on this machine may
- * reach the console. A page on another site that rebinds DNS to 127.0.0.1
- * carries its own Host, so it stops here.
- */
 function hostAllowed(req: IncomingMessage): boolean {
   const host = req.headers.host?.toLowerCase();
   const port = req.socket.localPort;
@@ -175,8 +184,10 @@ async function sendOverview(deps: ConsoleDeps, res: ServerResponse): Promise<voi
       {
         services: serviceStatuses(deps.endpoints, outcomes),
         rule: readRuleInfo(deps.rulesPath),
+        activeDeclaration: readActiveDeclaration(deps.dataDir),
         personas: personaRows(employees),
         notices,
+        gatewayUrl: deps.endpoints.gateway.url,
       },
       'overview',
     ),
@@ -199,6 +210,7 @@ async function sendTools(deps: ConsoleDeps, res: ServerResponse): Promise<void> 
               tone: 'bad',
             },
           ],
+          gatewayUrl: deps.endpoints.gateway.url,
         },
         'tools',
       ),
@@ -216,6 +228,7 @@ async function sendTools(deps: ConsoleDeps, res: ServerResponse): Promise<void> 
           tools: undefined,
           endpoints: deps.endpoints,
           notices: [{ text: `Không đọc được danh mục tool từ cổng (${catalog.detail}).`, tone: 'bad' }],
+          gatewayUrl: deps.endpoints.gateway.url,
         },
         'tools',
       ),
@@ -226,24 +239,33 @@ async function sendTools(deps: ConsoleDeps, res: ServerResponse): Promise<void> 
   sendHtml(
     res,
     200,
-    toolsPage({ tools: toolRows(catalog.tools), endpoints: deps.endpoints, notices: [] }, 'tools'),
+    toolsPage(
+      {
+        tools: toolRows(catalog.tools),
+        endpoints: deps.endpoints,
+        notices: [],
+        gatewayUrl: deps.endpoints.gateway.url,
+      },
+      'tools',
+    ),
   );
 }
 
-/** What each test action is called when it lands back on the page. */
 const ACTION_DONE: ReadonlyMap<string, string> = new Map([
   ['/data/directory/reset', 'directory-reset'],
   ['/data/tasks/reset', 'tasks-reset'],
   ['/data/tasks/faults', 'tasks-faults'],
+  ['/data/game/reset', 'game-reset'],
 ]);
 
 const DONE_TEXT: Readonly<Record<string, string>> = {
   'directory-reset': 'Đã gửi lệnh đặt lại danh bạ.',
   'tasks-reset': 'Đã gửi lệnh đặt lại danh sách task.',
   'tasks-faults': 'Đã bật lỗi mất phản hồi cho lần ghi kế tiếp của task giả.',
+  'game-reset': 'Đã gửi lệnh đặt lại hệ thống game Rồng Lửa.',
+  'game-release': 'Đã mở 10 phiếu kiểm thử (T-3001..T-3010) trên hệ thống game giả.',
 };
 
-/** The sentence after a test button, from a fixed list so nothing typed in the URL reaches the page. */
 function doneNotice(done: string | null, ok: string | null): Notice | undefined {
   if (done === null) return undefined;
   const text = DONE_TEXT[done];
@@ -272,10 +294,11 @@ async function sendData(deps: ConsoleDeps, res: ServerResponse, url: URL, csrf: 
   const done = doneNotice(url.searchParams.get('done'), url.searchParams.get('ok'));
   if (done !== undefined) notices.push(done);
 
-  const [directory, tasks, leave] = await Promise.all([
+  const [directory, tasks, leave, game] = await Promise.all([
     fetchEmployees(deps.endpoints.directory, deps.serviceKey, department),
     fetchTasks(deps.endpoints.tasks, deps.serviceKey, department),
     fetchLeaveRequests(deps.endpoints.leave, deps.serviceKey, department),
+    fetchGameSnapshot(deps.endpoints.game, deps.serviceKey),
   ]);
 
   if (!directory.ok) {
@@ -307,8 +330,11 @@ async function sendData(deps: ConsoleDeps, res: ServerResponse, url: URL, csrf: 
         tasks: tasks.ok ? tasks.tasks : undefined,
         page: tasks.ok ? paginate(tasks.tasks, parsePage(url.searchParams.get('page'))) : undefined,
         leaves: leave.ok ? leave.requests : undefined,
+        game: game.ok ? game : undefined,
         notices,
         csrfToken: deps.testHooks ? csrf.issue() : undefined,
+        actionCsrfToken: game.ok ? csrf.issue() : undefined,
+        gatewayUrl: deps.endpoints.gateway.url,
       },
       'data',
     ),
@@ -375,6 +401,8 @@ async function sendPermissions(deps: ConsoleContext, csrf: CsrfTokens, url: URL,
         notices,
         savedVersion,
         restoredVersion,
+        activeDeclaration: readActiveDeclaration(deps.dataDir),
+        gatewayUrl: deps.endpoints.gateway.url,
       },
       'permissions',
     ),
@@ -461,7 +489,6 @@ async function handlePermissionsPost(
     }
     const built = rulesFromForm(current.rules, form, catalog);
     if (!built.ok) {
-      // A broken form never reaches the file: the message names the field, the file keeps its bytes.
       sendHtml(
         res,
         400,
@@ -487,7 +514,6 @@ async function handlePermissionsPost(
     return;
   }
 
-  // Restore also works when the live file is broken, which is the case that needs it most.
   if (current.ok && current.rules.version !== version) {
     sendHtml(
       res,
@@ -524,12 +550,6 @@ async function handlePermissionsPost(
   }
 }
 
-/**
- * One press of a test button: the only `POST` of the console (ADR-0006 section
- * 3.1). It needs the feature flag, our own `Origin`, the token the page drew
- * and the service key the fake system asks for; a press never edits a record,
- * it calls the `/admin/*` route the fake system already has.
- */
 async function handleDataAction(
   deps: ConsoleDeps,
   req: IncomingMessage,
@@ -541,7 +561,6 @@ async function handleDataAction(
   if (done === undefined) return;
 
   if (!deps.testHooks) {
-    // The buttons are not drawn, and the route is not there either.
     sendHtml(res, 404, errorPage({ text: 'Nút này chỉ có khi LAB_TEST_HOOKS=1.' }, null));
     return;
   }
@@ -570,9 +589,38 @@ async function handleDataAction(
       ? await resetDirectory(deps.endpoints.directory, deps.serviceKey)
       : path === '/data/tasks/reset'
         ? await resetTasks(deps.endpoints.tasks, deps.serviceKey)
-        : await injectLostResponseFault(deps.endpoints.tasks, deps.serviceKey);
+        : path === '/data/game/reset'
+          ? await resetGameSystem(deps.endpoints.game, deps.serviceKey)
+          : await injectLostResponseFault(deps.endpoints.tasks, deps.serviceKey);
 
   redirect(res, `/data?done=${done}&ok=${outcome.ok ? '1' : '0'}`);
+}
+
+async function handleReleaseGrading(
+  deps: ConsoleDeps,
+  req: IncomingMessage,
+  res: ServerResponse,
+  csrf: CsrfTokens,
+): Promise<void> {
+  if (req.method !== 'POST') {
+    sendHtml(res, 405, errorPage({ text: 'Nút này chỉ nhận POST.' }, null), { headers: { allow: 'POST' } });
+    return;
+  }
+  if (!sameConsoleOrigin(req.headers.origin, req.headers.host)) {
+    sendHtml(res, 403, errorPage({ text: 'Yêu cầu đến từ một trang khác nên bị từ chối.' }, null));
+    return;
+  }
+  const form = await readForm(req);
+  if (form === undefined || !csrf.check(form.get('csrf') ?? '')) {
+    sendHtml(
+      res,
+      403,
+      errorPage({ text: 'Thiếu hoặc sai mã chống giả mạo. Hãy tải lại màn hình dữ liệu gốc rồi bấm lại.' }, null),
+    );
+    return;
+  }
+  const outcome = await releaseGameGrading(deps.endpoints.game, deps.serviceKey);
+  redirect(res, `/data?done=game-release&ok=${outcome.ok ? '1' : '0'}`);
 }
 
 interface TraceRead {
@@ -580,7 +628,6 @@ interface TraceRead {
   readonly total: number;
 }
 
-/** Open, read and close in one request, so the console keeps no handle on the gateway's file. */
 function readTrace(dataDir: string, filter: TraceFilter): TraceRead {
   const db = openGatewayDatabaseReadOnly(dataDir);
   try {
@@ -618,12 +665,18 @@ async function sendTrace(deps: ConsoleDeps, res: ServerResponse, url: URL): Prom
   }
 
   const nonce = newNonce();
-  sendHtml(res, 200, tracePage({ query, rows, total, limit: TRACE_LIMIT, notices, error }, 'trace', nonce), {
-    nonce,
-  });
+  sendHtml(
+    res,
+    200,
+    tracePage(
+      { query, rows, total, limit: TRACE_LIMIT, notices, error, gatewayUrl: deps.endpoints.gateway.url },
+      'trace',
+      nonce,
+    ),
+    { nonce },
+  );
 }
 
-/** The same table without the page around it, fetched by the page's own refresh loop. */
 async function sendTraceRows(deps: ConsoleDeps, res: ServerResponse, url: URL): Promise<void> {
   const query = parseTraceQuery(url.searchParams);
   let rows: readonly TraceRow[] = [];
@@ -654,10 +707,6 @@ type DraftResult =
   | { readonly ok: true; readonly draft: CallDraft }
   | { readonly ok: false; readonly status: number; readonly problem: string };
 
-/**
- * What one press of "Gọi" asks for: either a fixed scenario or the fields of
- * the form. Both end with the persona's own key and the exact JSON arguments.
- */
 function draftOf(
   scenarioKey: string | null,
   form: URLSearchParams,
@@ -763,6 +812,7 @@ async function handlePlayground(
           values: new Map<string, string>(),
           csrfToken: csrf.issue(),
           result: null,
+          gatewayUrl: deps.endpoints.gateway.url,
         },
         'playground',
       ),
@@ -784,6 +834,88 @@ async function handlePlayground(
       res,
       403,
       errorPage({ text: 'Thiếu hoặc sai mã chống giả mạo. Hãy tải lại sân chơi rồi bấm lại.' }, 'playground'),
+    );
+    return;
+  }
+
+  const gameScenarioKey = form.get('game_scenario');
+  if (gameScenarioKey !== null) {
+    const scenario = gameScenarioByKey(gameScenarioKey);
+    if (scenario === undefined) {
+      sendHtml(res, 400, errorPage({ text: `Không có ca game "${gameScenarioKey}".` }, 'playground'));
+      return;
+    }
+    const firstStep = scenario.steps[0];
+    if (firstStep === undefined) {
+      sendHtml(res, 400, errorPage({ text: 'Ca game không có bước chạy nào.' }, 'playground'));
+      return;
+    }
+    const tool = tools.find((candidate) => candidate.name === firstStep.tool);
+    if (tool === undefined) {
+      sendHtml(
+        res,
+        409,
+        errorPage({ text: `Ca game này cần tool ${firstStep.tool}, mà cổng không công bố tool đó.` }, 'playground'),
+      );
+      return;
+    }
+    const personas = playgroundPersonas();
+    const persona = personas.find((candidate) => candidate.employeeId === scenario.employeeId);
+    const rawKey = deps.rawKeyFor(scenario.employeeId);
+    if (persona === undefined || rawKey === undefined) {
+      sendHtml(
+        res,
+        409,
+        errorPage({ text: `Console chưa có khoá cho ${scenario.employeeId}. Hãy khởi động lại console.` }, 'playground'),
+      );
+      return;
+    }
+
+    await releaseGameGrading(deps.endpoints.game, deps.serviceKey);
+    const firstCall = await callTool(deps.endpoints.gateway, rawKey, firstStep.tool, firstStep.args);
+    const extraSteps: PlaygroundExtraStep[] = [];
+    for (const step of scenario.steps.slice(1)) {
+      const nextCall = await callTool(deps.endpoints.gateway, rawKey, step.tool, step.args);
+      extraSteps.push({
+        label: step.label,
+        call: nextCall,
+        link: confirmationLinkIn(nextCall.text) ?? null,
+      });
+    }
+
+    let trace: TraceRow | null = null;
+    if (firstCall.traceId !== null) {
+      try {
+        trace = deps.trace.list({ traceId: firstCall.traceId, limit: 1 })[0] ?? null;
+      } catch (error) {
+        console.error(`[console] trace read failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+
+    sendHtml(
+      res,
+      200,
+      playgroundPage(
+        {
+          personas,
+          tools,
+          personaId: persona.employeeId,
+          tool,
+          fields: formFields(tool.inputSchema),
+          values: argsToFormValues(formFields(tool.inputSchema), firstStep.args),
+          csrfToken: csrf.issue(),
+          gatewayUrl: deps.endpoints.gateway.url,
+          result: {
+            personaLabel: persona.label,
+            toolName: firstStep.tool,
+            call: firstCall,
+            trace,
+            link: confirmationLinkIn(firstCall.text) ?? null,
+            extraSteps,
+          },
+        },
+        'playground',
+      ),
     );
     return;
   }
@@ -819,6 +951,7 @@ async function handlePlayground(
         fields: formFields(tool.inputSchema),
         values,
         csrfToken: csrf.issue(),
+        gatewayUrl: deps.endpoints.gateway.url,
         result: {
           personaLabel: persona.label,
           toolName: tool.name,
@@ -832,14 +965,8 @@ async function handlePlayground(
   );
 }
 
-/** The screens that answer GET and share the navigation. */
 const PAGES = new Set(['/', '/tools', '/data', '/trace']);
 
-/**
- * The console's routes. Every request first passes the Host check, including
- * `/health`. A failing page still returns a readable page with a banner, so one
- * broken service never hides the other data.
- */
 export function createConsoleHandler(deps: ConsoleDeps): RequestHandler {
   const policy = createPolicyEngine({ rulesPath: deps.rulesPath });
   const context: ConsoleContext = { ...deps, decide: (input: unknown): PolicyDecision => policy.decide(input) };
@@ -853,7 +980,6 @@ export function createConsoleHandler(deps: ConsoleDeps): RequestHandler {
     }
 
     const url = new URL(req.url ?? '/', `http://${LOOPBACK_HOST}`);
-    // `/trace/` and `/trace` are the same page, so a copied address still works.
     const path = url.pathname === '/trace/' ? '/trace' : url.pathname;
     const method = req.method ?? 'GET';
 
@@ -863,6 +989,20 @@ export function createConsoleHandler(deps: ConsoleDeps): RequestHandler {
         return;
       }
       sendJson(res, 200, { status: 'ok', service: 'console' });
+      return;
+    }
+
+    if (path === '/assets/console.js') {
+      if (method !== 'GET') {
+        sendText(res, 405, 'Tệp này chỉ nhận GET.');
+        return;
+      }
+      sendScript(res);
+      return;
+    }
+
+    if (path === '/data/game/release-grading') {
+      await handleReleaseGrading(deps, req, res, csrf);
       return;
     }
 
@@ -893,7 +1033,9 @@ export function createConsoleHandler(deps: ConsoleDeps): RequestHandler {
         }
         return;
       }
-      sendHtml(res, 405, errorPage({ text: 'Màn hình này nhận GET và POST.' }, 'permissions'), { headers: { allow: 'GET, POST' } });
+      sendHtml(res, 405, errorPage({ text: 'Màn hình này nhận GET và POST.' }, 'permissions'), {
+        headers: { allow: 'GET, POST' },
+      });
       return;
     }
 

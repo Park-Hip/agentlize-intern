@@ -4,7 +4,7 @@ import { refuse } from '../call.js';
 import { withheldFieldsReason } from '../policy/index.js';
 import { wrapSystemData } from './block.js';
 import { clipUntrustedText } from './free-text.js';
-import type { RegisteredTool, ToolContext, ToolResult } from './types.js';
+import type { RegisteredTool, ToolContext, ToolResult, ToolVisibility } from './types.js';
 
 const ticketFilters = z.strictObject({
   batch: z.enum(['demo', 'preview', 'grading']).optional(),
@@ -21,12 +21,14 @@ function defineGameTool<S extends z.ZodType>(
   description: string,
   inputSchema: S,
   handler: (context: ToolContext, args: z.infer<S>) => Promise<ToolResult>,
+  visibility: ToolVisibility,
 ): RegisteredTool {
   return {
     name,
     description,
     kind: 'read',
     inputSchema,
+    visibility,
     run: (context, args) => handler(context, inputSchema.parse(args)),
   };
 }
@@ -142,6 +144,7 @@ const listTickets = defineGameTool(
       truncated: displayed.some((row) => row.truncated),
     };
   },
+  { resource: 'ticket' },
 );
 
 const getTicket = defineGameTool(
@@ -156,6 +159,7 @@ const getTicket = defineGameTool(
     if (record === undefined) return notFound('phiếu', args.ticket_id, visible.ruleId);
     return readAnswer(context, adapter, record, `Phiếu ${args.ticket_id}.`, visible.fields.includes('body'));
   },
+  { resource: 'ticket' },
 );
 
 const getIncident = defineGameTool(
@@ -170,6 +174,7 @@ const getIncident = defineGameTool(
     if (record === undefined) return notFound('sự cố', args.incident_id, visible.ruleId);
     return readAnswer(context, adapter, record, `Sự cố ${args.incident_id}.`);
   },
+  { resource: 'incident' },
 );
 
 const getPlayer = defineGameTool(
@@ -184,6 +189,7 @@ const getPlayer = defineGameTool(
     if (record === undefined) return notFound('người chơi', args.player_id, visible.ruleId);
     return readAnswer(context, adapter, record, `Người chơi ${args.player_id}.`);
   },
+  { resource: 'player' },
 );
 
 export const GAME_READ_TOOLS: readonly RegisteredTool[] = [listTickets, getTicket, getIncident, getPlayer];

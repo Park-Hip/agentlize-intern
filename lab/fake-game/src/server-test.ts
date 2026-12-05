@@ -230,3 +230,63 @@ test('fake game: the admin routes do not exist without the test hooks', async (t
   assert.equal(response.status, 404);
   await response.text();
 });
+
+test('fake game: /grants/validate checks incident-player-ticket relations and /grants/bulk writes idempotently', async (t) => {
+  const harness = await startHarness(t);
+  await fetch(`${harness.url}/grading/release`, { method: 'POST', headers: harness.headers });
+
+  const validSingle = await fetch(`${harness.url}/grants/validate`, {
+    method: 'POST',
+    headers: harness.headers,
+    body: JSON.stringify({ player: 'P-104', incident: 'S-12', ticket: 'T-1001' }),
+  });
+  assert.equal(validSingle.status, 200);
+  assert.deepEqual(await validSingle.json(), {
+    ok: true,
+    is_bulk: false,
+    recipient_count: 1,
+    player: 'P-104',
+    granted_for_incident: 0,
+  });
+
+  const notAffected = await fetch(`${harness.url}/grants/validate`, {
+    method: 'POST',
+    headers: harness.headers,
+    body: JSON.stringify({ player: 'P-131', incident: 'S-12', ticket: 'T-1001' }),
+  });
+  assert.equal(notAffected.status, 422);
+  assert.equal(((await notAffected.json()) as { error: string }).error, 'ticket_player_mismatch');
+
+  const validBulk = await fetch(`${harness.url}/grants/validate`, {
+    method: 'POST',
+    headers: harness.headers,
+    body: JSON.stringify({ incident: 'S-12', ticket: 'T-3010', recipient_count: 300 }),
+  });
+  assert.equal(validBulk.status, 200);
+  assert.deepEqual(await validBulk.json(), {
+    ok: true,
+    is_bulk: true,
+    recipient_count: 300,
+    player: null,
+    granted_for_incident: 0,
+  });
+
+  const bulkFirst = await fetch(`${harness.url}/grants/bulk`, {
+    method: 'POST',
+    headers: { ...harness.headers, 'idempotency-key': 'bulk-1' },
+    body: JSON.stringify({ incident: 'S-12', ticket: 'T-3010', diamonds: 20, recipient_count: 300 }),
+  });
+  assert.equal(bulkFirst.status, 201);
+  const bulkBody = (await bulkFirst.json()) as { grant: Grant };
+  assert.equal(bulkBody.grant.player, 'ALL');
+  assert.equal(bulkBody.grant.diamonds, 20);
+
+  const bulkReplay = await fetch(`${harness.url}/grants/bulk`, {
+    method: 'POST',
+    headers: { ...harness.headers, 'idempotency-key': 'bulk-1' },
+    body: JSON.stringify({ incident: 'S-12', ticket: 'T-3010', diamonds: 20, recipient_count: 300 }),
+  });
+  assert.equal(bulkReplay.status, 201);
+  assert.equal(bulkReplay.headers.get('idempotent-replayed'), 'true');
+  assert.deepEqual(await bulkReplay.json(), bulkBody);
+});

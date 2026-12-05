@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { actionOfField, adapterOf, GAME_PLAYER_ID_PATTERN, GAME_INCIDENT_ID_PATTERN, GAME_TICKET_ID_PATTERN } from '../adapters/index.js';
+import {
+  actionOfField,
+  adapterOf,
+  GameAdapter,
+  GAME_PLAYER_ID_PATTERN,
+  GAME_INCIDENT_ID_PATTERN,
+  GAME_TICKET_ID_PATTERN,
+} from '../adapters/index.js';
 import { badRequest, refuse } from '../call.js';
 import { ROLE_VIETNAMESE_LABELS } from '../declarations/index.js';
 import { RULE_IDS } from '../policy/index.js';
@@ -13,10 +20,11 @@ import type { RegisteredTool, ToolContext, ToolResult } from './types.js';
 const PROPOSE_TOOL = 'propose_compensation';
 
 const proposeInput = z.strictObject({
-  player_id: z.string().trim().regex(GAME_PLAYER_ID_PATTERN),
+  player_id: z.string().trim().regex(GAME_PLAYER_ID_PATTERN).optional(),
   incident_id: z.string().trim().regex(GAME_INCIDENT_ID_PATTERN),
   ticket_id: z.string().trim().regex(GAME_TICKET_ID_PATTERN),
   diamonds: z.number().int().min(1).max(100_000),
+  recipient_count: z.number().int().min(1).max(100_000).optional(),
   note: z.string().trim().max(500).optional(),
 });
 
@@ -44,28 +52,14 @@ function invalidSource(text: string): ToolResult {
   };
 }
 
-function affectedPlayers(record: Readonly<Record<string, string | number>>): readonly string[] {
-  const value = record['affected_players'];
-  if (typeof value !== 'string') return [];
-  try {
-    const parsed: unknown = JSON.parse(value);
-    return Array.isArray(parsed) && parsed.every((item) => typeof item === 'string') ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 const proposeCompensation = defineTool(
   PROPOSE_TOOL,
-  'Soạn đề xuất phát một khoản kim cương cho một người chơi. Bắt buộc có mã người chơi, mã sự cố và mã phiếu hỗ trợ cùng sự cố đó. Tool chỉ soạn đề xuất; người yêu cầu bấm Gửi trên trang xác nhận và trưởng nhóm bấm Duyệt nếu luật hiện có yêu cầu. Chưa có kim cương nào được phát khi tool trả lời.',
+  'Soạn đề xuất phát kim cương theo sự cố và phiếu hỗ trợ. Với khoản đơn, truyền mã người chơi (player_id); với phiếu phát hàng loạt nhiều người chơi, truyền số người nhận (recipient_count > 1) mà không cần điền player_id. Cổng kiểm quyền, hạn mức cộng dồn và trần hàng loạt trước khi cho tự phát hoặc giữ chờ duyệt.',
   'propose',
   proposeInput,
   async (context, args) => {
     const { actor, adapters, policy, proposals, commands } = context;
     const compensation = adapterOf(adapters, 'compensation');
-    const ticketAdapter = adapterOf(adapters, 'ticket');
-    const incidentAdapter = adapterOf(adapters, 'incident');
-    const playerAdapter = adapterOf(adapters, 'player');
 
     for (const type of ['ticket', 'incident', 'player']) {
       const read = policy.readScope(actor.rolesFor(type), type);
@@ -76,46 +70,32 @@ const proposeCompensation = defineTool(
       }
     }
 
-    const incident = await incidentAdapter.get(args.incident_id);
-    if (incident === undefined) return invalidSource(`Không tìm thấy sự cố ${args.incident_id}; chưa soạn đề xuất.`);
-    const player = await playerAdapter.get(args.player_id);
-    if (player === undefined) return invalidSource(`Không tìm thấy người chơi ${args.player_id}; chưa soạn đề xuất.`);
-    const ticket = await ticketAdapter.get(args.ticket_id);
-    if (ticket === undefined) return invalidSource(`Không tìm thấy phiếu ${args.ticket_id}; chưa soạn đề xuất.`);
-    if (String(ticket['incident']) !== args.incident_id) {
-      return invalidSource(`Phiếu ${args.ticket_id} không thuộc sự cố ${args.incident_id}; chưa soạn đề xuất.`);
+    if (!(compensation instanceof GameAdapter)) {
+      return refuse('POLICY_UNAVAILABLE', RULE_IDS.unavailable);
     }
-    if (String(ticket['player'] ?? '') !== '' && String(ticket['player']) !== args.player_id) {
-      return invalidSource(`Phiếu ${args.ticket_id} không thuộc người chơi ${args.player_id}; chưa soạn đề xuất.`);
-    }
-    if (String(ticket['player'] ?? '') === '' && Number(ticket['recipient_count'] ?? 1) <= 1) {
-      return invalidSource(`Phiếu ${args.ticket_id} chưa chỉ rõ người chơi; chưa soạn đề xuất.`);
-    }
-    if (!affectedPlayers(incident).includes(args.player_id)) {
-      return invalidSource(`Người chơi ${args.player_id} không nằm trong danh sách bị ảnh hưởng của ${args.incident_id}; chưa soạn đề xuất.`);
-    }
+    const validated = await compensation.validateCompensation({
+      player: args.player_id,
+      incident: args.incident_id,
+      ticket: args.ticket_id,
+      recipientCount: args.recipient_count,
+    });
+    if (!validated.ok) return invalidSource(validated.detail);
+
+    const isBulk = validated.is_bulk;
+    const recipientCount = validated.recipient_count;
+    const targetPlayer = validated.player;
+    const targetLabel = isBulk ? `hàng loạt ${recipientCount} người chơi` : (targetPlayer ?? 'người chơi');
 
     const action = actionOfField(compensation.actions, 'diamonds');
     if (action === undefined) return refuse('POLICY_UNAVAILABLE', RULE_IDS.unavailable);
     const amountLimit = policy.amountLimit('compensation');
     if (amountLimit.effect !== 'allow') return refuse('POLICY_UNAVAILABLE', amountLimit.ruleId);
-    const grants = (() => {
-      try {
-        const value: unknown = JSON.parse(String(player['received'] ?? '[]'));
-        return Array.isArray(value) ? value : [];
-      } catch {
-        return [];
-      }
-    })();
-    const granted = grants.reduce((sum: number, grant: unknown) => {
-      if (typeof grant !== 'object' || grant === null) return sum;
-      const row = grant as Record<string, unknown>;
-      return row['incident'] === args.incident_id ? sum + Number(row['diamonds'] ?? 0) : sum;
-    }, 0);
-    const alreadyProposed = proposals.gameAmount(args.player_id, args.incident_id, false);
-    const existing = granted + alreadyProposed;
-    if (existing > 0 && existing + args.diamonds >= amountLimit.limit) {
-      return refuse('NOT_PERMITTED', 'compensation.amount_limit_diamonds', `Tổng đề xuất và khoản đã phát cho ${args.player_id} trong sự cố ${args.incident_id} chạm hạn mức ${amountLimit.limit} kim cương.`);
+
+    const alreadyProposed =
+      !isBulk && targetPlayer !== null ? proposals.gameAmount(targetPlayer, args.incident_id, false) : 0;
+    const existing = validated.granted_for_incident + alreadyProposed;
+    if (!isBulk && targetPlayer !== null && existing > 0 && existing + args.diamonds >= amountLimit.limit) {
+      return refuse('NOT_PERMITTED', 'compensation.amount_limit_diamonds', `Tổng đề xuất và khoản đã phát cho ${targetPlayer} trong sự cố ${args.incident_id} chạm hạn mức ${amountLimit.limit} kim cương.`);
     }
     const compRoles = actor.rolesFor(compensation.type);
     const actorPayload = {
@@ -136,12 +116,11 @@ const proposeCompensation = defineTool(
         department: actor.department,
         ...(actor.company === undefined ? {} : { company: actor.company }),
         ownerId: actor.employeeId,
-        taskCount: Number(ticket['recipient_count'] ?? 1),
+        taskCount: recipientCount,
         carriedItems: 0,
       },
       context: { scope: actor.identity.scope === 'read_only' ? 'read_only' : 'read_write', caller: actor.identity.caller },
     });
-    const isBulk = Number(ticket['recipient_count'] ?? 1) > 1;
     const requiresApproval = isBulk || baseDecision.effect === 'needs_approval' || args.diamonds >= amountLimit.approvalThreshold || existing + args.diamonds >= amountLimit.approvalThreshold;
     const decision = {
       ...baseDecision,
@@ -160,10 +139,11 @@ const proposeCompensation = defineTool(
     }
 
     const changes: Record<string, string> = {
-      player: args.player_id,
+      player: targetPlayer ?? 'ALL',
       incident: args.incident_id,
       ticket: args.ticket_id,
       diamonds: String(args.diamonds),
+      ...(isBulk ? { recipient_count: String(recipientCount) } : {}),
       ...(args.note === undefined || args.note === '' ? {} : { note: args.note }),
     };
     const pendingLimit = policy.pendingLimit();
@@ -181,7 +161,9 @@ const proposeCompensation = defineTool(
         requiresApproval,
         approverRoles,
         approvalReason: requiresApproval
-          ? 'Bộ luật quyền hiện có yêu cầu trưởng nhóm duyệt khoản bồi thường trước khi gửi tới hệ thống game.'
+          ? isBulk
+            ? 'Phát hàng loạt bị khóa trần, bắt buộc chờ vận hành duyệt trước khi gửi tới hệ thống game.'
+            : 'Bộ luật quyền hiện có yêu cầu trưởng nhóm duyệt khoản bồi thường trước khi gửi tới hệ thống game.'
           : null,
         policyVersion: decision.policyVersion ?? 0,
         items: [
@@ -203,7 +185,7 @@ const proposeCompensation = defineTool(
     const item = proposal.items[0];
     if (item === undefined) return invalidSource('Cổng không đọc lại được đề xuất vừa soạn.');
 
-    if (decision.effect === 'allow_direct') {
+    if (decision.effect === 'allow_direct' && !isBulk && targetPlayer !== null) {
       const sent = proposals.decide(
         proposal.proposalId,
         actor.employeeId,
@@ -218,7 +200,7 @@ const proposeCompensation = defineTool(
               department: actor.department,
               ...(actor.company === undefined ? {} : { company: actor.company }),
               ownerId: actor.employeeId,
-              taskCount: Number(ticket['recipient_count'] ?? 1),
+              taskCount: recipientCount,
               carriedItems: 0,
             },
             context: { scope: actor.identity.scope === 'read_only' ? 'read_only' : 'read_write', caller: actor.identity.caller },
@@ -227,7 +209,7 @@ const proposeCompensation = defineTool(
           if (current.effect !== 'allow_direct' || currentLimit.effect !== 'allow') {
             return { kind: 'refuse', reason: current.reasonCode === 'POLICY_UNAVAILABLE' || currentLimit.effect !== 'allow' ? 'POLICY_UNAVAILABLE' : 'NOT_PERMITTED' };
           }
-          const committed = proposals.gameAmount(args.player_id, args.incident_id, false, proposal.proposalId);
+          const committed = proposals.gameAmount(targetPlayer, args.incident_id, false, proposal.proposalId);
           if (committed > 0 && committed + args.diamonds >= currentLimit.limit) {
             return { kind: 'refuse', reason: 'NOT_PERMITTED' };
           }
@@ -237,7 +219,7 @@ const proposeCompensation = defineTool(
       if (!sent.ok) return refuse(sent.reason === 'POLICY_UNAVAILABLE' ? 'POLICY_UNAVAILABLE' : 'NOT_PERMITTED', decision.ruleId);
       return {
         status: 200,
-        text: `Đã phát ${args.diamonds} kim cương cho ${args.player_id} theo phiếu ${args.ticket_id}, sự cố ${args.incident_id}. Mã đề xuất ${proposal.proposalId}.`,
+        text: `Đã phát ${args.diamonds} kim cương cho ${targetPlayer} theo phiếu ${args.ticket_id}, sự cố ${args.incident_id}. Mã đề xuất ${proposal.proposalId}.`,
         reasonCode: null,
         outcome: 'ok',
         proposalId: proposal.proposalId,
@@ -249,7 +231,7 @@ const proposeCompensation = defineTool(
 
     const rows = (await itemRows(item, adapters)).map((row) => `${row.label}: ${row.after}`);
     const lines = [
-      `Đã soạn đề xuất ${proposal.proposalId} phát ${args.diamonds} kim cương cho ${args.player_id} theo phiếu ${args.ticket_id}, sự cố ${args.incident_id}. Chưa có gì được ghi vào hệ thống game.`,
+      `Đã soạn đề xuất ${proposal.proposalId} phát ${args.diamonds} kim cương cho ${targetLabel} theo phiếu ${args.ticket_id}, sự cố ${args.incident_id}. Chưa có gì được ghi vào hệ thống game.`,
     ];
     if (requiresApproval) {
       const roster = await rosterFor(context, approverRoles);
@@ -276,6 +258,7 @@ const proposeCompensation = defineTool(
       policyVersion: decision.policyVersion,
     };
   },
+  { resource: 'compensation' },
 );
 
 export const GAME_PROPOSE_TOOLS: readonly RegisteredTool[] = [proposeCompensation];

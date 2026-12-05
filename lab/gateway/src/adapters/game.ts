@@ -58,6 +58,7 @@ export const GAME_COMPENSATION_FIELDS = [
   { name: 'incident', label: 'Mã sự cố' },
   { name: 'ticket', label: 'Mã phiếu' },
   { name: 'diamonds', label: 'Kim cương' },
+  { name: 'recipient_count', label: 'Số người nhận' },
   { name: 'note', label: 'Ghi chú' },
   { name: 'request_key', label: 'Mã chống ghi trùng' },
   { name: 'granted_at', label: 'Phát lúc' },
@@ -68,7 +69,7 @@ export const GAME_COMPENSATION_ACTIONS: readonly ActionSpec[] = [
     name: 'propose_compensation',
     label: 'Đề xuất phát kim cương',
     phrase: 'đề xuất phát kim cương',
-    fields: ['player', 'incident', 'ticket', 'diamonds', 'note'],
+    fields: ['player', 'incident', 'ticket', 'diamonds', 'recipient_count', 'note'],
   },
 ];
 
@@ -160,6 +161,23 @@ const grantSchema = z.object({
   request_key: z.string(),
   granted_at: z.string(),
 });
+
+const validateGrantResponseSchema = z.discriminatedUnion('ok', [
+  z.object({
+    ok: z.literal(true),
+    is_bulk: z.boolean(),
+    recipient_count: z.number().int().min(1),
+    player: z.string().nullable(),
+    granted_for_incident: z.number().int().min(0),
+  }),
+  z.object({
+    ok: z.literal(false),
+    error: z.string(),
+    detail: z.string(),
+  }),
+]);
+
+export type GameCompensationValidation = z.infer<typeof validateGrantResponseSchema>;
 
 function query(filter: Filter, keys: readonly string[]): string {
   const search = new URLSearchParams();
@@ -276,9 +294,44 @@ export class GameAdapter implements ResourceAdapter {
     return Promise.resolve({ kind: 'rejected', status: 405, error: 'updates_not_supported' });
   }
 
+  async validateCompensation(input: {
+    readonly player?: string | undefined;
+    readonly incident: string;
+    readonly ticket: string;
+    readonly recipientCount?: number | undefined;
+  }): Promise<GameCompensationValidation> {
+    const reply = await this.http.postJson(
+      '/grants/validate',
+      {
+        ...(input.player === undefined ? {} : { player: input.player }),
+        incident: input.incident,
+        ticket: input.ticket,
+        ...(input.recipientCount === undefined ? {} : { recipient_count: input.recipientCount }),
+      },
+      [200, 422],
+    );
+    return this.http.parse(validateGrantResponseSchema, reply.body);
+  }
+
   async create(write: AdapterCreate): Promise<ApplyResult> {
     const player = write.changes['player'];
-    if (player === undefined) return { kind: 'rejected', status: 400, error: 'player_required' };
+    const recipientCount = Number(write.changes['recipient_count'] ?? 1);
+    if (recipientCount > 1 || player === undefined || player === '' || player === 'ALL') {
+      return this.http.post(
+        '/grants/bulk',
+        {
+          ...(player !== undefined && player !== '' && player !== 'ALL' ? { player } : {}),
+          incident: write.changes['incident'],
+          ticket: write.changes['ticket'],
+          diamonds: Number(write.changes['diamonds']),
+          recipient_count: Math.max(2, recipientCount),
+          ...(write.changes['note'] === undefined ? {} : { note: write.changes['note'] }),
+        },
+        write.idempotencyKey,
+        grantOf,
+        codeOf,
+      );
+    }
     return this.http.post(
       `/players/${encodeURIComponent(player)}/grants`,
       {

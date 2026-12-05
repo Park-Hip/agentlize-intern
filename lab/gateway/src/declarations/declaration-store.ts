@@ -3,7 +3,6 @@ import { isAuthorizationKind, type AuthorizationRef } from '../authorization/ind
 import type { GatewayDatabase } from '../database.js';
 import type { Caller } from '../identity/index.js';
 import { grantOfSource, newTraceId, type TraceEntry, type TraceStore } from '../trace/index.js';
-import type { DeclarationPreview } from './preview.js';
 import type { DeclarationRules } from './schema.js';
 
 export const DECLARATION_ID_PATTERN = /^lk-[0-9a-f]{16}$/;
@@ -19,7 +18,6 @@ export interface StoredDeclaration {
   readonly plainText: string;
   readonly readback: string;
   readonly rules: DeclarationRules;
-  readonly preview: DeclarationPreview;
   readonly baseVersion: number;
   readonly appliedVersion: number | null;
   readonly status: DeclarationStatus;
@@ -36,7 +34,6 @@ export interface NewDeclaration {
   readonly plainText: string;
   readonly readback: string;
   readonly rules: DeclarationRules;
-  readonly preview: DeclarationPreview;
   readonly baseVersion: number;
   readonly ttlMinutes: number;
 }
@@ -104,7 +101,6 @@ function toDeclaration(row: DeclarationRow): StoredDeclaration {
     plainText: row.plain_text,
     readback: row.readback,
     rules: JSON.parse(row.rules_json) as DeclarationRules,
-    preview: JSON.parse(row.preview_json) as DeclarationPreview,
     baseVersion: row.base_version,
     appliedVersion: row.applied_version,
     status: row.status,
@@ -137,7 +133,7 @@ export class DeclarationStore {
       plain_text: input.plainText,
       readback: input.readback,
       rules_json: JSON.stringify(input.rules),
-      preview_json: JSON.stringify(input.preview),
+      preview_json: 'null',
       base_version: input.baseVersion,
       applied_version: null,
       status: 'pending',

@@ -160,6 +160,7 @@ async function authorize(personJar, employeeId) {
         body: body.toString(),
       });
       keepCookies(personJar, posted);
+      await posted.text();
       const target = posted.headers.get('location');
       if (target === null) throw new Error(`login answered ${posted.status} without redirect`);
       next = new URL(target, next).toString();
@@ -178,6 +179,7 @@ async function authorize(personJar, employeeId) {
         body: body.toString(),
       });
       keepCookies(personJar, posted);
+      await posted.text();
       const target = posted.headers.get('location');
       if (target === null) throw new Error(`consent answered ${posted.status} without redirect`);
       next = new URL(target, next).toString();
@@ -250,6 +252,7 @@ async function gatewayPageSession(employeeId) {
     body: new URLSearchParams({ employee: employeeId, password }).toString(),
   });
   const cookie = (response.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
+  await response.text();
   if (cookie === '') throw new Error(`gateway login set no cookie (HTTP ${response.status})`);
   secret(cookie);
   return cookie;
@@ -272,6 +275,7 @@ async function disconnectOnPage(employeeId) {
     },
     body: new URLSearchParams({ csrf }).toString(),
   });
+  await posted.text();
   return posted.status === 303;
 }
 
@@ -359,6 +363,7 @@ async function main() {
     });
     const consoleJar = new Map();
     keepCookies(consoleJar, goodConsoleLogin);
+    await goodConsoleLogin.text();
     const authedTools = await tlsFetch(`${ISSUER}/tools`, { headers: { cookie: jarOf(consoleJar) } });
     const authedToolsHtml = await authedTools.text();
     add(

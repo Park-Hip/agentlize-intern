@@ -467,6 +467,7 @@ const proposeTaskChange = defineTool(
       ...writeBase,
     };
   },
+  { resource: 'task' },
 );
 
 const STATUS_SENTENCE: Readonly<Record<'cancelled' | 'expired', string>> = {
