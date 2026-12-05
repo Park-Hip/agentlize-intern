@@ -23,6 +23,7 @@ export { PROPOSAL_ID_PATTERN } from './proposals/proposal-store.js';
 export { startGateway } from './server.js';
 export type { GatewayOptions, RunningGateway } from './server.js';
 export { ADAPTER_DECLARATIONS, actionsByType } from './adapters/registry.js';
+export { createGameAdapters } from './adapters/game.js';
 export type { ActionSpec, RecordDeclaration } from './adapters/types.js';
 export { DIRECTORY_KEY, EMPLOYEE_FIELD_LABELS } from './adapters/directory.js';
 export { TASK_FIELDS } from './adapters/tasks.js';

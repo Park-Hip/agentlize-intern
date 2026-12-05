@@ -186,7 +186,18 @@ async function handleCard(deps: GatewayDeps, req: IncomingMessage, res: ServerRe
   const proposal = PROPOSAL_ID_PATTERN.test(proposalId) ? deps.proposals.get(proposalId) : undefined;
   if (proposal === undefined) return refusalPage(res, 404, null, `Không tìm thấy đề xuất ${proposalId}.`);
   if (proposal.requester !== active.session.employeeId) {
-    return refusalPage(res, 403, 'NOT_PERMITTED', 'Đề xuất này của người khác nên bạn không xem được. Hãy đăng nhập đúng nhân vật đã nhờ AI soạn.');
+    const viewerLabel = await personLabel(deps.adapters, active.session.employeeId);
+    const switchHref = loginAddress(`/xac-nhan/${proposalId}`);
+    return refusalPage(
+      res,
+      403,
+      'NOT_PERMITTED',
+      'Đề xuất này của người khác nên bạn không xem được. Hãy đăng nhập đúng nhân vật đã nhờ AI soạn.',
+      {
+        link: { href: switchHref, label: 'Đổi vai để mở đề xuất này' },
+        header: { viewerLabel, activeNav: 'proposal', canApprove: true, switchHref },
+      },
+    );
   }
 
   const commands = new Map(
@@ -206,12 +217,13 @@ async function handleCard(deps: GatewayDeps, req: IncomingMessage, res: ServerRe
     proposal.approvalExpiresAt === null
       ? formatMoment(new Date(proposal.expiresAt), deps.now())
       : (approval.approvalExpiresAtLabel ?? formatMoment(new Date(proposal.approvalExpiresAt), deps.now()));
+  const requesterLabel = await personLabel(deps.adapters, proposal.requester);
   sendHtml(
     res,
     200,
     cardPage({
       proposalId: proposal.proposalId,
-      requesterLabel: await personLabel(deps.adapters, proposal.requester),
+      requesterLabel,
       items,
       expiresAtLabel: deadline,
       status,
@@ -221,6 +233,12 @@ async function handleCard(deps: GatewayDeps, req: IncomingMessage, res: ServerRe
       approvalExpiresAtLabel: approval.approvalExpiresAtLabel,
       approval: approval.approval,
       csrfToken: active.session.csrfToken,
+      header: {
+        viewerLabel: requesterLabel,
+        activeNav: 'proposal',
+        canApprove: true,
+        switchHref: loginAddress(`/xac-nhan/${proposal.proposalId}`),
+      },
     }),
   );
 }

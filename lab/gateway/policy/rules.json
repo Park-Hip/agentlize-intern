@@ -201,17 +201,17 @@
       "approval_threshold_diamonds": 50,
       "read": { "intern": "any", "staff": "any", "lead": "any", "hr": "any", "shift_lead": "any", "ops": "any", "on_duty": "any" },
       "fields": {
-        "intern": ["player", "incident", "ticket", "diamonds"],
-        "staff": ["player", "incident", "ticket", "diamonds", "note"],
-        "lead": ["player", "incident", "ticket", "diamonds"],
-        "hr": ["player", "incident", "ticket", "diamonds"],
-        "shift_lead": ["player", "incident", "ticket", "diamonds", "note"],
-        "ops": ["player", "incident", "ticket", "diamonds"],
-        "on_duty": ["player", "incident", "ticket", "diamonds", "note"]
+        "intern": ["player", "incident", "ticket", "diamonds", "recipient_count"],
+        "staff": ["player", "incident", "ticket", "diamonds", "recipient_count", "note"],
+        "lead": ["player", "incident", "ticket", "diamonds", "recipient_count"],
+        "hr": ["player", "incident", "ticket", "diamonds", "recipient_count"],
+        "shift_lead": ["player", "incident", "ticket", "diamonds", "recipient_count", "note"],
+        "ops": ["player", "incident", "ticket", "diamonds", "recipient_count"],
+        "on_duty": ["player", "incident", "ticket", "diamonds", "recipient_count", "note"]
       },
       "data_classes": {
         "player": "internal_general", "incident": "internal_general", "ticket": "internal_general", "diamonds": "internal_general",
-        "note": "internal_general", "request_key": "internal_general", "granted_at": "internal_general"
+        "recipient_count": "internal_general", "note": "internal_general", "request_key": "internal_general", "granted_at": "internal_general"
       },
       "actions": {
         "propose_compensation": {

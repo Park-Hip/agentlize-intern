@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { adapterOf, SystemUnavailableError, type ResourceAdapter } from './adapters/index.js';
 import type { AuthorizationRegistry } from './authorization/index.js';
 import type {
+  Identity,
   IdentityHeaders,
   IdentityProvider,
   IdentityResult,
@@ -26,7 +27,7 @@ import {
 } from './policy/index.js';
 import type { ProposalExecutor, ProposalStore } from './proposals/index.js';
 import type { CommandStore } from './writes/index.js';
-import type { RegisteredTool, ToolResult } from './tools/types.js';
+import type { Actor, RegisteredTool, ToolResult } from './tools/types.js';
 import type { SessionStore } from './web/session-store.js';
 import { newTraceId, grantOfSource, readTurnId, type TraceEntry, type TraceStore } from './trace/index.js';
 import type { LabGrant } from './oauth/grants/index.js';
@@ -166,6 +167,105 @@ function describeInputProblem(error: z.ZodError): string {
  * Check one call and run it. `readArgs` supplies the arguments only after the
  * key and the tool name have passed, so a refused call never reads a body.
  */
+async function resolveActor(
+  deps: GatewayDeps,
+  identity: Identity,
+): Promise<{ readonly ok: true; readonly actor: Actor } | { readonly ok: false; readonly result: ToolResult }> {
+  const directory = adapterOf(deps.adapters, 'employee');
+  const employee = await directory.get(identity.employeeId);
+  if (employee === undefined) {
+    return { ok: false, result: refuse('KEY_INVALID', 'IDENTITY.NOT_IN_DIRECTORY') };
+  }
+  if (!isEmployeeActive(employee)) {
+    return {
+      ok: false,
+      result: refuse(
+        'NOT_PERMITTED',
+        RULE_IDS.actorInactive,
+        'Tài khoản nhân sự này đang bị tạm khóa hoặc đã nghỉ việc nên cổng chặn mọi yêu cầu.',
+      ),
+    };
+  }
+  const role = employee['role'];
+  const department = employee['department'];
+  if (typeof role !== 'string' || typeof department !== 'string') {
+    return { ok: false, result: refuse('NOT_PERMITTED', RULE_IDS.roleUnknown) };
+  }
+  const departments = employeeDepartmentsOf(employee);
+  const company = employeeCompanyOf(employee);
+  const leaderId = employeeLeaderOf(employee);
+  const status = employeeStatusOf(employee);
+  const employeeType = employeeTypeOf(employee);
+  const allRoles = [
+    ...new Set([role, ...(deps.userRoles?.activeRolesFor(identity.employeeId) ?? [])]),
+  ];
+  const rolesFor = (type: string, target?: { readonly company?: string; readonly department?: string }): readonly string[] => {
+    const extra =
+      deps.userRoles?.activeRolesFor(identity.employeeId, {
+        namespace: namespaceOfResource(type),
+        ...(target?.company === undefined ? (company === undefined ? {} : { company }) : { company: target.company }),
+        ...(target?.department === undefined ? {} : { department: target.department }),
+      }) ?? [];
+    return [...new Set([role, ...extra])];
+  };
+
+  const roleDecision = deps.policy.knownRole(allRoles);
+  if (roleDecision.effect !== 'allow') {
+    const code = roleDecision.reasonCode === 'POLICY_UNAVAILABLE' ? 'POLICY_UNAVAILABLE' : 'NOT_PERMITTED';
+    return { ok: false, result: { ...refuse(code, roleDecision.ruleId), policyVersion: roleDecision.policyVersion } };
+  }
+
+  return {
+    ok: true,
+    actor: {
+      identity,
+      employeeId: identity.employeeId,
+      role,
+      roles: allRoles,
+      department,
+      departments: departments.length > 0 ? departments : [department],
+      company,
+      leaderId,
+      status,
+      employeeType,
+      rolesFor,
+    },
+  };
+}
+
+export async function visibleToolsForIdentity(
+  deps: GatewayDeps,
+  identity: Identity,
+): Promise<readonly RegisteredTool[]> {
+  let resolved: Awaited<ReturnType<typeof resolveActor>>;
+  try {
+    resolved = await resolveActor(deps, identity);
+  } catch (error) {
+    if (error instanceof SystemUnavailableError) return [];
+    throw error;
+  }
+  if (!resolved.ok) return [];
+  const { actor } = resolved;
+  const canPropose =
+    identity.scope !== 'read_only' &&
+    (identity.oauthScopes === undefined || identity.oauthScopes.includes('mcp:propose'));
+
+  return deps.tools.filter((tool) => {
+    if (tool.kind === 'propose' && !canPropose) return false;
+    const visibility = tool.visibility;
+    if (visibility === undefined) return true;
+    const roles = visibility.resource === undefined ? actor.roles : actor.rolesFor(visibility.resource);
+    if (visibility.resource !== undefined) {
+      const read = deps.policy.readScope(roles, visibility.resource);
+      if (read.effect !== 'allow') return false;
+    }
+    if (visibility.requiredRoles !== undefined) {
+      if (!visibility.requiredRoles.some((needed) => roles.includes(needed))) return false;
+    }
+    return true;
+  });
+}
+
 async function answerCall(
   deps: GatewayDeps,
   authenticated: IdentityResult,
@@ -201,63 +301,14 @@ async function answerCall(
     return badRequest(400, describeInputProblem(parsed.error));
   }
 
-  const directory = adapterOf(deps.adapters, 'employee');
-  const employee = await directory.get(identity.employeeId);
-  if (employee === undefined) {
-    return refuse('KEY_INVALID', 'IDENTITY.NOT_IN_DIRECTORY');
-  }
-  if (!isEmployeeActive(employee)) {
-    return refuse(
-      'NOT_PERMITTED',
-      RULE_IDS.actorInactive,
-      'Tài khoản nhân sự này đang bị tạm khóa hoặc đã nghỉ việc nên cổng chặn mọi yêu cầu.',
-    );
-  }
-  const role = employee['role'];
-  const department = employee['department'];
-  if (typeof role !== 'string' || typeof department !== 'string') {
-    return refuse('NOT_PERMITTED', RULE_IDS.roleUnknown);
-  }
-  const departments = employeeDepartmentsOf(employee);
-  const company = employeeCompanyOf(employee);
-  const leaderId = employeeLeaderOf(employee);
-  const status = employeeStatusOf(employee);
-  const employeeType = employeeTypeOf(employee);
-  const allRoles = [
-    ...new Set([role, ...(deps.userRoles?.activeRolesFor(identity.employeeId) ?? [])]),
-  ];
-  const rolesFor = (type: string, target?: { readonly company?: string; readonly department?: string }): readonly string[] => {
-    const extra =
-      deps.userRoles?.activeRolesFor(identity.employeeId, {
-        namespace: namespaceOfResource(type),
-        ...(target?.company === undefined ? (company === undefined ? {} : { company }) : { company: target.company }),
-        ...(target?.department === undefined ? {} : { department: target.department }),
-      }) ?? [];
-    return [...new Set([role, ...extra])];
-  };
-
-  const roleDecision = deps.policy.knownRole(allRoles);
-  if (roleDecision.effect !== 'allow') {
-    const code = roleDecision.reasonCode === 'POLICY_UNAVAILABLE' ? 'POLICY_UNAVAILABLE' : 'NOT_PERMITTED';
-    return { ...refuse(code, roleDecision.ruleId), policyVersion: roleDecision.policyVersion };
-  }
-  const rules = deps.policy.allowedFields(rolesFor('employee'), 'employee', identity.caller);
+  const resolved = await resolveActor(deps, identity);
+  if (!resolved.ok) return resolved.result;
+  const { actor } = resolved;
+  const rules = deps.policy.allowedFields(actor.rolesFor('employee'), 'employee', identity.caller);
 
   return tool.run(
     {
-      actor: {
-        identity,
-        employeeId: identity.employeeId,
-        role,
-        roles: allRoles,
-        department,
-        departments: departments.length > 0 ? departments : [department],
-        company,
-        leaderId,
-        status,
-        employeeType,
-        rolesFor,
-      },
+      actor,
       adapters: deps.adapters,
       policy: deps.policy,
       proposals: deps.proposals,

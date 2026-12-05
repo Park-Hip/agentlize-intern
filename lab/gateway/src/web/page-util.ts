@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ReasonCode } from '@lab/shared';
 import { newTrail, writeTrace, type GatewayDeps } from '../call.js';
 import type { ToolResult } from '../tools/types.js';
-import { messagePage, PAGE_SECURITY_HEADERS } from './html.js';
+import { messagePage, PAGE_SECURITY_HEADERS, type GatewayHeader } from './html.js';
 import { DEMO_SESSION_TTL_MS, SESSION_TTL_MS, type Session } from './session-store.js';
 
 /** The single page that opens a session; every other page asks it first. */
@@ -36,9 +36,19 @@ export function redirect(res: ServerResponse, location: string, headers: Readonl
   res.end();
 }
 
-export function refusalPage(res: ServerResponse, status: number, code: ReasonCode | null, sentence: string): void {
+export function refusalPage(
+  res: ServerResponse,
+  status: number,
+  code: ReasonCode | null,
+  sentence: string,
+  options?: { readonly link?: { href: string; label: string }; readonly header?: GatewayHeader },
+): void {
   const text = code === null ? sentence : `CHƯA THỰC HIỆN [${code}] ${sentence}`;
-  sendHtml(res, status, messagePage(status === 404 ? 'Không tìm thấy' : 'Chưa thực hiện', text, 'bad'));
+  sendHtml(
+    res,
+    status,
+    messagePage(status === 404 ? 'Không tìm thấy' : 'Chưa thực hiện', text, 'bad', options?.link, options?.header),
+  );
 }
 
 export function readCookie(req: IncomingMessage, name: string): string | undefined {

@@ -8,7 +8,6 @@ import {
   applyDeclarationToRules,
   DECLARATION_ID_PATTERN,
   declarationRuntimeOf,
-  formatSummaryLine,
   ROLE_VIETNAMESE_LABELS,
   roleLabelWithCode,
   type StoredDeclaration,
@@ -65,6 +64,8 @@ function hasShiftLeadRole(viewer: PersonRef): boolean {
   return [viewer.role, ...(viewer.roles ?? [])].includes('shift_lead');
 }
 
+const LOCK_SVG = '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.8" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
 function renderRulesSummary(declaration: StoredDeclaration, demoQuickLogin: boolean): string {
   const { rules } = declaration;
   const approverLabel = demoQuickLogin
@@ -73,47 +74,24 @@ function renderRulesSummary(declaration: StoredDeclaration, demoQuickLogin: bool
   const bulkApproverLabel = demoQuickLogin
     ? (ROLE_VIETNAMESE_LABELS[rules.bulk_approver_role] ?? rules.bulk_approver_role)
     : roleLabelWithCode(rules.bulk_approver_role);
-  const underRule =
+  const underDetail =
     rules.amount_limit_diamonds === rules.approval_threshold_diamonds
-      ? `Dưới <strong>${esc(String(rules.approval_threshold_diamonds))} kim cương</strong>: tự phát ngay (cộng dồn tối đa ${esc(String(rules.amount_limit_diamonds))} kim cương / người chơi / sự cố).`
-      : `Dưới <strong>${esc(String(rules.approval_threshold_diamonds))} kim cương</strong>: tự phát ngay; chặn cộng dồn từ <strong>${esc(String(rules.amount_limit_diamonds))} kim cương</strong>.`;
-  return `<ul class="summary-list">
-<li>${underRule}</li>
-<li>Từ <strong>${esc(String(rules.approval_threshold_diamonds))} kim cương</strong> trở lên: dừng chờ <strong>${esc(approverLabel)}</strong> duyệt.</li>
-<li><strong>Phát hàng loạt:</strong> luôn chờ <strong>${esc(bulkApproverLabel)}</strong> duyệt (khóa cứng).</li>
-</ul>`;
-}
-
-function renderPreviewDetails(declaration: StoredDeclaration, activeVersion: number): string {
-  const { preview } = declaration;
-  const rows = preview.rows
-    .map((row) => {
-      const target = row.recipientCount > 1 ? `${row.recipientCount} người chơi` : (row.player ?? row.resolvedPlayer ?? '-');
-      const amount = row.recipientCount > 1 ? `${row.diamonds} (x${row.recipientCount})` : String(row.diamonds);
-      const diffText = row.changed ? 'Đổi kết quả' : 'Giữ nguyên';
-      return `<tr${row.changed ? ' class="changed"' : ''}>
-<td class="code" data-label="Phiếu">${esc(row.ticket)}</td>
-<td class="nowrap" data-label="Người nhận">${esc(target)}</td>
-<td class="code" data-label="Sự cố">${esc(row.incident)}</td>
-<td class="nowrap" data-label="Kim cương">${esc(amount)}</td>
-<td class="v" data-label="Luật cũ">${esc(row.current.label)}</td>
-<td class="v" data-label="Luật mới">${row.changed ? `<strong>${esc(row.proposed.label)}</strong>` : esc(row.proposed.label)}</td>
-<td class="nowrap" data-label="So sánh">${row.changed ? `<strong>${esc(diffText)}</strong>` : esc(diffText)}</td>
-</tr>`;
-    })
-    .join('\n');
-
-  const summary = `Xem chi tiết chạy thử ${preview.total} phiếu mẫu: ${formatSummaryLine(preview.proposedSummary)} (đổi ${preview.changedCount}/${preview.total} phiếu)`;
-  return `<details class="all-items">
-<summary>${esc(summary)}</summary>
-<p class="meta">Luật cũ (bản ${esc(String(activeVersion))}): ${esc(formatSummaryLine(preview.currentSummary))}. Không ghi gì vào hệ thống game khi chạy thử.</p>
-<table class="preview">
-<thead><tr><th scope="col">Phiếu</th><th scope="col">Người nhận</th><th scope="col">Sự cố</th><th scope="col">Kim cương</th><th scope="col">Luật cũ</th><th scope="col">Luật mới</th><th scope="col">So sánh</th></tr></thead>
-<tbody>
-${rows}
-</tbody>
-</table>
-</details>`;
+      ? `Bot tự phát ngay vào hộp thư. Cổng cộng dồn tối đa ${rules.amount_limit_diamonds} kim cương cho mỗi người chơi trong cùng sự cố.`
+      : `Bot tự phát ngay; chặn cộng dồn từ ${rules.amount_limit_diamonds} kim cương trở lên cho mỗi người chơi trong cùng sự cố.`;
+  return `<div class="tier-list">
+<div class="tier-row">
+<span class="pill ok"><span class="dot"></span>Tự phát ngay</span>
+<div class="tier-detail"><strong>Dưới ${esc(String(rules.approval_threshold_diamonds))} kim cương</strong><span>${esc(underDetail)}</span></div>
+</div>
+<div class="tier-row">
+<span class="pill warn"><span class="dot"></span>Dừng chờ duyệt</span>
+<div class="tier-detail"><strong>Từ ${esc(String(rules.approval_threshold_diamonds))} kim cương trở lên</strong><span>Chuyển sang hộp Chờ tôi duyệt của <strong>${esc(approverLabel)}</strong> trước khi phát.</span></div>
+</div>
+<div class="tier-row">
+<span class="pill lock">${LOCK_SVG}Khóa cứng</span>
+<div class="tier-detail"><strong>Phát hàng loạt</strong><span>Luôn chờ <strong>${esc(bulkApproverLabel)}</strong> duyệt (khóa trần, không thể hạ mức).</span></div>
+</div>
+</div>`;
 }
 
 function renderDeclarationPage(view: DeclarationPageView): string {
@@ -125,10 +103,11 @@ function renderDeclarationPage(view: DeclarationPageView): string {
   if (view.state === 'confirmed') {
     const who = view.confirmerLabel ?? declaration.confirmedBy ?? 'Trưởng ca';
     const when = view.confirmedAtLabel === null ? '' : ` lúc ${view.confirmedAtLabel}`;
-    statusBanner = banner(
+    statusBanner = `${banner(
       `Đã áp dụng giới hạn mới (${who} xác nhận${when}). Bạn có thể quay lại khung chat để tiếp tục.`,
       'ok',
-    );
+    )}
+<div class="actions" style="margin:0 0 1rem"><a class="btn secondary" href="/cho-duyet">Mở hộp Chờ tôi duyệt</a></div>`;
   } else if (view.state === 'expired') {
     statusBanner = banner(
       'CHƯA THỰC HIỆN [APPROVAL_EXPIRED] Lời khai đã hết hạn xác nhận nên giới hạn cũ giữ nguyên. Hãy nhờ bot gửi lại link mới.',
@@ -141,6 +120,7 @@ function renderDeclarationPage(view: DeclarationPageView): string {
     );
   } else {
     actionBlock = `<div class="slip-foot">
+<div class="slip-foot-row">
 <div class="actions">
 <form method="post" action="/xac-nhan/loi-khai/${esc(declaration.declarationId)}/xac-nhan">
 <input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
@@ -149,30 +129,38 @@ function renderDeclarationPage(view: DeclarationPageView): string {
 </div>
 <p class="meta">Áp dụng ngay sau khi bấm · Hết hạn lúc ${esc(view.expiresAtLabel)}.</p>
 </div>
+</div>
 `;
   }
 
-  const previewSection = view.demoQuickLogin
-    ? ''
-    : `<section class="slip-body slip-section">
-${renderPreviewDetails(declaration, view.activePolicyVersion)}
-<p class="meta">Mã lời khai <code>${esc(declaration.declarationId)}</code> · Bản luật ${esc(String(declaration.baseVersion))}.</p>
+  const metaSection = `<section class="slip-body slip-section">
+<p class="meta">Mã lời khai <code>${esc(declaration.declarationId)}</code> · Bản luật gốc ${esc(String(declaration.baseVersion))}.</p>
 </section>`;
 
+  const currentPath = `/xac-nhan/loi-khai/${declaration.declarationId}`;
   return layout(
     title,
     `<h1>${esc(title)}</h1>
-<p class="sub">Đang xem với vai ${esc(view.viewerLabel)}.</p>
+<p class="sub">Đang xem với vai ${esc(view.viewerLabel)}. Giới hạn chỉ có hiệu lực sau khi bạn bấm xác nhận.</p>
 ${statusBanner}
 <article class="slip ${view.state === 'pending' ? 'pending' : view.state === 'confirmed' ? 'done' : 'stopped'}">
 <section class="slip-body">
+<p class="band-label">Lời khai bạn vừa nói với bot</p>
 <blockquote class="said">${esc(declaration.plainText)}</blockquote>
+</section>
+<section class="slip-body slip-section">
+<p class="band-label">Cổng sẽ thực thi cứng ba mức</p>
 ${renderRulesSummary(declaration, view.demoQuickLogin)}
 </section>
-${actionBlock}${previewSection}
-</article>`,
+${metaSection}${actionBlock}</article>`,
     undefined,
-    !view.demoQuickLogin,
+    false,
+    {
+      viewerLabel: view.viewerLabel,
+      activeNav: 'declaration',
+      canApprove: true,
+      switchHref: loginAddress(currentPath),
+    },
   );
 }
 

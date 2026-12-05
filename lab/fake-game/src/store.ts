@@ -36,6 +36,45 @@ export interface GrantInput {
   readonly now: Date;
 }
 
+export interface BulkGrantInput {
+  readonly player?: string | undefined;
+  readonly incident: string;
+  readonly ticket: string;
+  readonly diamonds: number;
+  readonly recipientCount: number;
+  readonly note: string;
+  readonly requestKey: string;
+  readonly now: Date;
+}
+
+export interface ValidateGrantInput {
+  readonly player?: string | undefined;
+  readonly incident: string;
+  readonly ticket: string;
+  readonly recipientCount?: number | undefined;
+}
+
+export type ValidateGrantResult =
+  | {
+      readonly ok: true;
+      readonly is_bulk: boolean;
+      readonly recipient_count: number;
+      readonly player: string | null;
+      readonly granted_for_incident: number;
+    }
+  | {
+      readonly ok: false;
+      readonly error:
+        | 'player_required'
+        | 'player_not_found'
+        | 'incident_not_found'
+        | 'ticket_not_found'
+        | 'ticket_incident_mismatch'
+        | 'ticket_player_mismatch'
+        | 'player_not_affected';
+      readonly detail: string;
+    };
+
 export interface StoredResponse {
   readonly status: number;
   readonly body: string;
@@ -47,7 +86,9 @@ export type GrantOutcome =
   | { readonly kind: 'player_not_found' }
   | { readonly kind: 'incident_not_found' }
   | { readonly kind: 'ticket_not_found' }
+  | { readonly kind: 'ticket_incident_mismatch' }
   | { readonly kind: 'ticket_player_mismatch' }
+  | { readonly kind: 'player_not_affected' }
   | { readonly kind: 'written'; readonly response: StoredResponse; readonly grant: Grant };
 
 interface PlayerRow {
@@ -170,6 +211,22 @@ export function grantFingerprint(input: GrantInput): string {
     .digest('hex');
 }
 
+export function bulkGrantFingerprint(input: BulkGrantInput): string {
+  return createHash('sha256')
+    .update(
+      JSON.stringify([
+        'bulk_grant',
+        input.player ?? null,
+        input.incident,
+        input.ticket,
+        input.diamonds,
+        input.recipientCount,
+        input.note,
+      ]),
+    )
+    .digest('hex');
+}
+
 function toGrant(row: GrantRow): Grant {
   return {
     code: row.code,
@@ -213,6 +270,7 @@ export class GameStore {
   readonly #db: Database.Database;
   readonly #seed: Seed;
   readonly #grantTx: (input: GrantInput) => GrantOutcome;
+  readonly #grantBulkTx: (input: BulkGrantInput) => GrantOutcome;
 
   constructor(path: string, seed: Seed) {
     this.#db = new Database(path);
@@ -221,6 +279,7 @@ export class GameStore {
     this.#db.pragma('synchronous = FULL');
     this.#db.exec(SCHEMA);
     this.#grantTx = this.#db.transaction((input: GrantInput): GrantOutcome => this.#grant(input)).immediate;
+    this.#grantBulkTx = this.#db.transaction((input: BulkGrantInput): GrantOutcome => this.#grantBulk(input)).immediate;
     if (this.#count('staff') === 0) this.#db.transaction(() => this.#load()).immediate();
   }
 
@@ -318,8 +377,93 @@ export class GameStore {
     return rows.map(toGrant);
   }
 
+  validateGrant(input: ValidateGrantInput): ValidateGrantResult {
+    const incident = this.getIncident(input.incident);
+    if (incident === undefined) {
+      return { ok: false, error: 'incident_not_found', detail: `Không tìm thấy sự cố ${input.incident}; chưa soạn đề xuất.` };
+    }
+    const ticket = this.#db
+      .prepare('SELECT player, incident, recipient_count FROM tickets WHERE code = ? AND released = 1')
+      .get(input.ticket) as { player: string | null; incident: string; recipient_count: number } | undefined;
+    if (ticket === undefined) {
+      return { ok: false, error: 'ticket_not_found', detail: `Không tìm thấy phiếu ${input.ticket}; chưa soạn đề xuất.` };
+    }
+    if (ticket.incident !== input.incident) {
+      return {
+        ok: false,
+        error: 'ticket_incident_mismatch',
+        detail: `Phiếu ${input.ticket} không thuộc sự cố ${input.incident}; chưa soạn đề xuất.`,
+      };
+    }
+
+    const recipientCount = Math.max(ticket.recipient_count, input.recipientCount ?? 1);
+    const isBulk = recipientCount > 1;
+    if (isBulk) {
+      if (input.player !== undefined) {
+        if (this.#db.prepare('SELECT 1 FROM players WHERE id = ?').get(input.player) === undefined) {
+          return { ok: false, error: 'player_not_found', detail: `Không tìm thấy người chơi ${input.player}; chưa soạn đề xuất.` };
+        }
+        if (ticket.player !== null && ticket.player !== input.player) {
+          return {
+            ok: false,
+            error: 'ticket_player_mismatch',
+            detail: `Phiếu ${input.ticket} không thuộc người chơi ${input.player}; chưa soạn đề xuất.`,
+          };
+        }
+        if (!incident.affected_players.includes(input.player)) {
+          return {
+            ok: false,
+            error: 'player_not_affected',
+            detail: `Người chơi ${input.player} không nằm trong danh sách bị ảnh hưởng của ${input.incident}; chưa soạn đề xuất.`,
+          };
+        }
+      }
+      const granted = input.player === undefined ? 0 : this.#grantedForGroup(input.player, incident.group);
+      return {
+        ok: true,
+        is_bulk: true,
+        recipient_count: recipientCount,
+        player: input.player ?? null,
+        granted_for_incident: granted,
+      };
+    }
+
+    const targetPlayer = input.player ?? ticket.player ?? undefined;
+    if (targetPlayer === undefined) {
+      return { ok: false, error: 'player_required', detail: `Phiếu ${input.ticket} chưa chỉ rõ người chơi; chưa soạn đề xuất.` };
+    }
+    if (this.#db.prepare('SELECT 1 FROM players WHERE id = ?').get(targetPlayer) === undefined) {
+      return { ok: false, error: 'player_not_found', detail: `Không tìm thấy người chơi ${targetPlayer}; chưa soạn đề xuất.` };
+    }
+    if (ticket.player !== null && ticket.player !== targetPlayer) {
+      return {
+        ok: false,
+        error: 'ticket_player_mismatch',
+        detail: `Phiếu ${input.ticket} không thuộc người chơi ${targetPlayer}; chưa soạn đề xuất.`,
+      };
+    }
+    if (!incident.affected_players.includes(targetPlayer)) {
+      return {
+        ok: false,
+        error: 'player_not_affected',
+        detail: `Người chơi ${targetPlayer} không nằm trong danh sách bị ảnh hưởng của ${input.incident}; chưa soạn đề xuất.`,
+      };
+    }
+    return {
+      ok: true,
+      is_bulk: false,
+      recipient_count: 1,
+      player: targetPlayer,
+      granted_for_incident: this.#grantedForGroup(targetPlayer, incident.group),
+    };
+  }
+
   grant(input: GrantInput): GrantOutcome {
     return this.#grantTx(input);
+  }
+
+  grantBulk(input: BulkGrantInput): GrantOutcome {
+    return this.#grantBulkTx(input);
   }
 
   releaseGrading(): number {
@@ -441,6 +585,15 @@ export class GameStore {
     };
   }
 
+  #grantedForGroup(player: string, group: readonly string[]): number {
+    if (group.length === 0) return 0;
+    const marks = group.map(() => '?').join(', ');
+    const row = this.#db
+      .prepare(`SELECT COALESCE(SUM(diamonds), 0) AS total FROM grants WHERE player = ? AND incident IN (${marks})`)
+      .get(player, ...group) as { total: number };
+    return row.total;
+  }
+
   #grant(input: GrantInput): GrantOutcome {
     const print = grantFingerprint(input);
     const seen = this.#db.prepare('SELECT fingerprint, status, body FROM idempotency WHERE key = ?').get(
@@ -454,14 +607,17 @@ export class GameStore {
     if (this.#db.prepare('SELECT 1 FROM players WHERE id = ?').get(input.player) === undefined) {
       return { kind: 'player_not_found' };
     }
-    if (this.#db.prepare('SELECT 1 FROM incidents WHERE code = ?').get(input.incident) === undefined) {
+    const incident = this.getIncident(input.incident);
+    if (incident === undefined) {
       return { kind: 'incident_not_found' };
     }
-    const ticket = this.#db.prepare('SELECT player FROM tickets WHERE code = ? AND released = 1').get(input.ticket) as
-      | { player: string | null }
+    const ticket = this.#db.prepare('SELECT player, incident FROM tickets WHERE code = ? AND released = 1').get(input.ticket) as
+      | { player: string | null; incident: string }
       | undefined;
     if (ticket === undefined) return { kind: 'ticket_not_found' };
+    if (ticket.incident !== input.incident) return { kind: 'ticket_incident_mismatch' };
     if (ticket.player !== null && ticket.player !== input.player) return { kind: 'ticket_player_mismatch' };
+    if (!incident.affected_players.includes(input.player)) return { kind: 'player_not_affected' };
 
     const seq = (this.#db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM grants').get() as { n: number }).n;
     const grant: Grant = {
@@ -471,6 +627,58 @@ export class GameStore {
       ticket: input.ticket,
       diamonds: input.diamonds,
       note: input.note,
+      request_key: input.requestKey,
+      granted_at: input.now.toISOString(),
+    };
+    this.#db
+      .prepare(
+        'INSERT INTO grants (seq, code, player, incident, ticket, diamonds, note, request_key, granted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      )
+      .run(seq, grant.code, grant.player, grant.incident, grant.ticket, grant.diamonds, grant.note, grant.request_key, grant.granted_at);
+
+    const response: StoredResponse = { status: 201, body: `${JSON.stringify({ grant })}\n` };
+    this.#db
+      .prepare('INSERT INTO idempotency (key, fingerprint, status, body) VALUES (?, ?, ?, ?)')
+      .run(input.requestKey, print, response.status, response.body);
+    return { kind: 'written', response, grant };
+  }
+
+  #grantBulk(input: BulkGrantInput): GrantOutcome {
+    const print = bulkGrantFingerprint(input);
+    const seen = this.#db.prepare('SELECT fingerprint, status, body FROM idempotency WHERE key = ?').get(
+      input.requestKey,
+    ) as KeyRow | undefined;
+    if (seen !== undefined) {
+      if (seen.fingerprint !== print) return { kind: 'key_reused' };
+      return { kind: 'replayed', response: { status: seen.status, body: seen.body } };
+    }
+
+    const incident = this.getIncident(input.incident);
+    if (incident === undefined) return { kind: 'incident_not_found' };
+    const ticket = this.#db
+      .prepare('SELECT player, incident FROM tickets WHERE code = ? AND released = 1')
+      .get(input.ticket) as { player: string | null; incident: string } | undefined;
+    if (ticket === undefined) return { kind: 'ticket_not_found' };
+    if (ticket.incident !== input.incident) return { kind: 'ticket_incident_mismatch' };
+    if (input.player !== undefined) {
+      if (this.#db.prepare('SELECT 1 FROM players WHERE id = ?').get(input.player) === undefined) {
+        return { kind: 'player_not_found' };
+      }
+      if (!incident.affected_players.includes(input.player)) return { kind: 'player_not_affected' };
+    }
+
+    const seq = (this.#db.prepare('SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM grants').get() as { n: number }).n;
+    const bulkNote =
+      input.note === ''
+        ? `Phát hàng loạt (${input.recipientCount} người chơi)`
+        : `${input.note} (Phát hàng loạt ${input.recipientCount} người chơi)`;
+    const grant: Grant = {
+      code: `GR-${seq}`,
+      player: input.player ?? 'ALL',
+      incident: input.incident,
+      ticket: input.ticket,
+      diamonds: input.diamonds,
+      note: bulkNote,
       request_key: input.requestKey,
       granted_at: input.now.toISOString(),
     };

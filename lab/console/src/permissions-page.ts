@@ -1,5 +1,11 @@
-import { APPROVER_MODES, esc } from '@lab/gateway';
-import type { ApproverMode, PolicyEffect, ReadScope } from '@lab/gateway';
+import {
+  APPROVER_MODES,
+  esc,
+  ROLE_VIETNAMESE_LABELS,
+  type ApproverMode,
+  type PolicyEffect,
+  type ReadScope,
+} from '@lab/gateway';
 import { banner, layout, type NavKey, type Notice } from './layout.js';
 import {
   ACTION_LABEL,
@@ -15,6 +21,7 @@ import {
   type PermissionsView,
   type ResourceView,
 } from './permissions.js';
+import type { ActiveDeclarationInfo } from './upstream-game.js';
 
 const EFFECT_CLASS: Readonly<Record<PolicyEffect, string>> = {
   allow: 'ok',
@@ -36,6 +43,8 @@ export interface PermissionsPageView extends PermissionsView {
   readonly notices: readonly Notice[];
   readonly savedVersion: number | undefined;
   readonly restoredVersion: number | undefined;
+  readonly activeDeclaration?: ActiveDeclarationInfo | undefined;
+  readonly gatewayUrl?: string | undefined;
 }
 
 function effectOptions(selected: PolicyEffect | undefined): string {
@@ -92,13 +101,12 @@ function actionRow(view: PermissionsPageView, resource: ResourceView, action: Re
       const label = ACTION_LABEL[action] ?? action;
       const badge = cell === undefined ? ' <span class="badge warn">chưa khai</span>' : '';
       return `<td data-label="${esc(role.label)}">
-<span class="code">Hiệu lực</span>
+<div class="perm-cell">
 <select name="${esc(name)}.effect" aria-label="${esc(label)} cho ${esc(role.label)}: hiệu lực">${effectOptions(cell?.effect)}</select>
-<span class="code">Phạm vi</span>
-<select name="${esc(name)}.scope" aria-label="${esc(label)} cho ${esc(role.label)}: phạm vi">${scopeOptions(cell?.scope ?? 'own_department')}</select>
-<span class="code">Hàng loạt</span>
-<select name="${esc(name)}.bulk" aria-label="${esc(label)} cho ${esc(role.label)}: hàng loạt">${bulkOptions(cell?.bulk, resource.type === 'compensation')}</select>
+<div class="perm-sub"><span class="code">Phạm vi</span><select name="${esc(name)}.scope" aria-label="${esc(label)} cho ${esc(role.label)}: phạm vi">${scopeOptions(cell?.scope ?? 'own_department')}</select></div>
+<div class="perm-sub"><span class="code">Hàng loạt</span><select name="${esc(name)}.bulk" aria-label="${esc(label)} cho ${esc(role.label)}: hàng loạt">${bulkOptions(cell?.bulk, resource.type === 'compensation')}</select></div>
 ${badge}
+</div>
 </td>`;
     })
     .join('');
@@ -124,7 +132,15 @@ ${body}
 }
 
 function fieldGrid(view: PermissionsPageView, type: string, choices: readonly FieldChoice[]): string {
-  const cards = roleColumns(view.rules, type)
+  const roles = roleColumns(view.rules, type);
+  const undeclaredCount = choices.filter((choice) => !choice.declared).length;
+  const counts = roles
+    .map((role) => {
+      const n = (view.rules.resources[type]?.fields[role.role] ?? []).length;
+      return `${role.label} ${n}/${choices.length}`;
+    })
+    .join(' · ');
+  const cards = roles
     .map((role) => {
       const checked = new Set(view.rules.resources[type]?.fields[role.role] ?? []);
       const rows = choices
@@ -153,7 +169,33 @@ ${rows}
     })
     .join('\n');
 
-  return `<div class="role-grid">${cards}</div>`;
+  const warnTag = undeclaredCount > 0 ? ` <span class="badge warn">${undeclaredCount} chưa khai</span>` : '';
+  return `<details${undeclaredCount > 0 ? ' open' : ''}>
+<summary>Trường mỗi vai được xem (${esc(counts)})${warnTag}</summary>
+<div class="role-grid">${cards}</div>
+</details>`;
+}
+
+function gameLimitsSummaryPanel(view: PermissionsPageView): string {
+  const comp = view.rules.resources['compensation'];
+  if (comp === undefined) return '';
+  const threshold = comp.approval_threshold_diamonds ?? 50;
+  const cap = comp.amount_limit_diamonds ?? 50;
+  const approverRole = comp.actions['propose_compensation']?.['on_duty']?.approver_roles?.[0] ?? 'shift_lead';
+  const approverLabel = ROLE_VIETNAMESE_LABELS[approverRole] ?? approverRole;
+  const declQuote =
+    view.activeDeclaration === undefined
+      ? '<p class="meta" style="margin:0 0 .85rem">Chưa có lời khai lời thường xác nhận qua MausBot; đang dùng ngưỡng từ <code>rules.json</code>.</p>'
+      : `<blockquote class="decl-quote">${esc(view.activeDeclaration.plainText)}</blockquote>`;
+  return `<section class="panel" id="game-limits-v01">
+<h2>Giới hạn bồi thường game (bản đóng gói v0.1) <span class="badge lock">Hàng loạt khóa cứng: Vận hành</span></h2>
+${declQuote}
+<div class="stat-strip">
+<div class="stat-card"><p class="stat-label">Ngưỡng cần duyệt</p><p class="stat-value">${threshold} kim cương</p><p class="stat-sub">Dưới mức này bot tự phát ngay.</p></div>
+<div class="stat-card"><p class="stat-label">Trần cộng dồn</p><p class="stat-value">${cap} kim cương</p><p class="stat-sub">Mỗi người chơi trong một sự cố.</p></div>
+<div class="stat-card"><p class="stat-label">Vai duyệt khoản đơn</p><p class="stat-value">${esc(approverLabel)}</p><p class="stat-sub">Mã vai: <code>${esc(approverRole)}</code></p></div>
+</div>
+</section>`;
 }
 
 function resourcePanel(view: PermissionsPageView, resource: ResourceView): string {
@@ -161,15 +203,20 @@ function resourcePanel(view: PermissionsPageView, resource: ResourceView): strin
   const thresholdName = `bulk_threshold.${resource.type}`;
   const thresholdId = `bulk_threshold_${resource.type}`;
   const approverId = `approver_${resource.type}`;
-  return `<section class="panel">
+  return `<section class="panel" id="res-${esc(resource.type)}">
 <h2>${esc(resource.label)}</h2>
-<p class="meta">Mỗi ô khai ba thứ: hiệu lực, phạm vi và hiệu lực khi số mục chạm ngưỡng hàng loạt. "Chưa khai" nghĩa là hành động đó bị từ chối với mã luật <code>&lt;loại&gt;.&lt;hành động&gt;.&lt;vai&gt;.undeclared</code>.</p>
+<p class="meta">Loại bản ghi <code>${esc(resource.type)}</code>. Mỗi ô khai ba thứ: hiệu lực, phạm vi và hiệu lực khi số mục chạm ngưỡng hàng loạt. "Chưa khai" nghĩa là hành động bị từ chối với <code>&lt;loại&gt;.&lt;hành động&gt;.&lt;vai&gt;.undeclared</code>.</p>
+<div class="form-grid" style="margin:.75rem 0 1rem">
+<div class="field">
 <label for="${esc(approverId)}">Người duyệt của ${esc(resource.label.toLowerCase())}</label>
 <select id="${esc(approverId)}" name="approver.${esc(resource.type)}" aria-label="Cách tìm người duyệt cho ${esc(resource.label)}">${approverOptions(resource.approver)}</select>
-<p class="meta"><code>requester_lead</code> là trưởng phòng của người yêu cầu; <code>owner_lead</code> là trưởng phòng sở hữu bản ghi, đọc từ trường phòng mà bộ tiếp hợp khai. Người yêu cầu không bao giờ tự duyệt.</p>
-${matrix(view, resource)}
+</div>
+<div class="field">
 <label for="${esc(thresholdId)}">Một lệnh đổi từ bao nhiêu ${esc(resource.label.toLowerCase())} thì tính là hàng loạt</label>
 <input id="${esc(thresholdId)}" name="${esc(thresholdName)}" type="number" min="1" step="1" value="${resource.bulkThreshold}" required>
+</div>
+</div>
+${matrix(view, resource)}
 <h3>Trường của ${esc(resource.label.toLowerCase())} mỗi vai được xem</h3>
 ${fieldGrid(view, resource.type, choices)}
 </section>`;
@@ -184,7 +231,7 @@ function approvalPanel(view: PermissionsPageView): string {
         }><span>${esc(role.label)}</span></label>`,
     )
     .join('\n');
-  return `<section class="panel">
+  return `<section class="panel" id="approval-settings">
 <h2>Duyệt và đếm tách nhỏ</h2>
 <fieldset class="role-card">
 <legend>Vai được duyệt</legend>
@@ -193,11 +240,16 @@ ${roles}
 <label class="check"><input type="checkbox" name="approval_same_department" value="true"${
     view.approval.sameDepartment ? ' checked' : ''
   }><span>Người duyệt phải cùng phòng với người yêu cầu</span></label>
+<div class="form-grid" style="margin-top:.75rem">
+<div class="field">
 <label for="approval_wait_minutes">Số phút chờ duyệt tối đa</label>
 <input id="approval_wait_minutes" name="approval_wait_minutes" type="number" min="1" step="1" value="${view.approval.waitMinutes}" required>
+</div>
+<div class="field">
 <label for="cumulative_window_minutes">Cửa sổ đếm tách nhỏ, tính bằng phút</label>
 <input id="cumulative_window_minutes" name="cumulative_window_minutes" type="number" min="1" step="1" value="${view.cumulativeWindowMinutes}" required>
-<p class="meta">Bản này mới đọc khối duyệt và cửa sổ đếm; bước duyệt trên trang và việc đếm tách nhỏ là việc của mốc sau. Bộ luật vẫn trả danh sách người duyệt đủ điều kiện cho tool soạn đề xuất.</p>
+</div>
+</div>
 </section>`;
 }
 
@@ -287,12 +339,11 @@ function decisionBox(view: PermissionsPageView): string {
     }
   }
 
-  return `<p class="meta">Hỏi bộ luật cổng đang áp bằng chính mã của cổng và đúng file luật đó. Không gọi tool và không đọc dữ liệu. Câu hỏi giả định khoá đủ quyền ghi; quyền đọc một trường chỉ phụ thuộc vai. Trường nhân viên chỉ dùng cho hành động "Xem một trường"; phòng và số bản ghi chỉ dùng cho đối tượng task.</p>
+  return `<p class="meta">Hỏi bộ luật cổng đang áp bằng chính mã của cổng và đúng file luật đó. Không gọi tool và không đọc dữ liệu.</p>
 ${formHtml}
 ${result}`;
 }
 
-/** The page shown when the live rule file cannot be read: only the restore button still works. */
 export function brokenPermissionsPage(detail: string, csrfToken: string): string {
   const body = `${banner(`${detail}. File luật không đọc được nên chưa sửa được ô nào. Bấm "Về bản gốc" để chép lại bản gốc trong mã.`, 'bad')}
 <form method="post" action="/permissions">
@@ -306,7 +357,6 @@ export function brokenPermissionsPage(detail: string, csrfToken: string): string
   return layout({ title: 'Quyền và trường', active: 'permissions', notices: [], body });
 }
 
-/** The rule screen: one table per record type, one checkbox group per role and resource, and the decision question. */
 export function permissionsPage(view: PermissionsPageView, active: NavKey): string {
   const saved =
     view.savedVersion === undefined
@@ -322,9 +372,22 @@ export function permissionsPage(view: PermissionsPageView, active: NavKey): stri
     0,
   );
 
-  const body = `<p class="sub">Sửa quyền của ${view.roles.length} vai trên ${view.resources.length} loại bản ghi trong cùng một file luật mà cổng đang đọc. Lưu xong, lời gọi tiếp theo, kể cả từ Thổ Thần, dùng luật mới. Không thêm vai hay hành động ở đây.</p>
+  const jumpLinks = [
+    ...(view.rules.resources['compensation'] !== undefined
+      ? ['<a class="chip-btn" href="#game-limits-v01">Giới hạn game v0.1</a>']
+      : []),
+    ...view.resources.map((resource) => `<a class="chip-btn" href="#res-${esc(resource.type)}">${esc(resource.label)}</a>`),
+    '<a class="chip-btn" href="#approval-settings">Duyệt &amp; tách nhỏ</a>',
+    '<a class="chip-btn" href="#thu-quyet-dinh">Thử quyết định</a>',
+  ].join('\n');
+
+  const body = `<p class="sub">Sửa quyền của ${view.roles.length} vai trên ${view.resources.length} loại bản ghi trong cùng một file luật mà cổng đang đọc. Lưu xong, lời gọi tiếp theo áp dụng ngay.</p>
+<div class="chip-row" aria-label="Nhảy nhanh tới từng khối">
+${jumpLinks}
+</div>
 ${saved}
 ${restored}
+${gameLimitsSummaryPanel(view)}
 <form method="post" action="/permissions">
 <input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
 <input type="hidden" name="version" value="${view.version}">
@@ -332,16 +395,24 @@ ${view.fields.map((field) => `<input type="hidden" name="catalog.employee" value
 ${(view.recordFields['task'] ?? []).map((field) => `<input type="hidden" name="catalog.task" value="${esc(field.field)}">`).join('\n')}
 ${view.resources.map((resource) => resourcePanel(view, resource)).join('\n')}
 ${approvalPanel(view)}
-<div class="actions rule-actions">
-<button type="submit" name="action" value="save">Lưu phiên bản ${view.version + 1}</button>
+<div class="sticky-save">
+<p class="meta">Đang áp <strong>phiên bản ${view.version}</strong> từ <code>${esc(view.file)}</code> (${selectCount} ô luật · giữ bản sao <code>rules-history/v${view.version + 1}.json</code>).</p>
+<div class="actions">
 <button type="submit" name="action" value="restore" class="secondary" formnovalidate>Về bản gốc</button>
+<button type="submit" name="action" value="save">Lưu phiên bản ${view.version + 1}</button>
 </div>
-<p class="meta">Đang áp <strong>phiên bản ${view.version}</strong> từ <code>${esc(view.file)}</code>. Lưu sẽ ghi phiên bản ${view.version + 1}; ${selectCount} ô được kiểm lại bằng schema của cổng. "Về bản gốc" chép nội dung <code>lab/gateway/policy/rules.json</code> và đặt phiên bản lớn hơn mọi bản đã có. Mỗi lần lưu còn giữ một bản <code>rules-history/v&lt;n&gt;.json</code> cạnh file luật.</p>
+</div>
 </form>
-<section class="panel" id="thu-quyet-dinh">
+<section class="panel" id="thu-quyet-dinh" style="margin-top:1.25rem">
 <h2>Thử quyết định</h2>
 ${decisionBox(view)}
 </section>`;
 
-  return layout({ title: 'Quyền và trường', active, notices: view.notices, body });
+  return layout({
+    title: 'Quyền và trường',
+    active,
+    notices: view.notices,
+    body,
+    gatewayUrl: view.gatewayUrl,
+  });
 }

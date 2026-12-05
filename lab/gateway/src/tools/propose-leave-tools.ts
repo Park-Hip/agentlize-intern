@@ -255,6 +255,7 @@ const proposeLeave = defineTool(
       policyVersion: decision.policyVersion,
     };
   },
+  { resource: 'leave' },
 );
 
 /** The leave tool of the write path. It drafts; the page creates after a person presses Gửi. */

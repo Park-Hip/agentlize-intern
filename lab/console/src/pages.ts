@@ -1,24 +1,37 @@
-import { esc, type TraceRow } from '@lab/gateway';
+import { esc, ROLE_VIETNAMESE_LABELS, type TraceRow } from '@lab/gateway';
 import type { PersonaOption, PersonaRow, RuleView, ServiceStatus, ToolRow } from './data.js';
 import { banner, layout, type NavKey, type Notice } from './layout.js';
-import { SCENARIOS, type Scenario } from './scenarios.js';
+import { GAME_SCENARIOS, SCENARIOS, type GameScenario, type Scenario } from './scenarios.js';
 import { formFieldName, type FormField } from './schema-form.js';
 import type { ServiceEndpoints, ToolCallResult, ToolEntry } from './upstream.js';
+import type { ActiveDeclarationInfo } from './upstream-game.js';
 
 export interface OverviewView {
   readonly services: readonly ServiceStatus[];
   readonly rule: RuleView;
   readonly personas: readonly PersonaRow[];
   readonly notices: readonly Notice[];
+  readonly activeDeclaration?: ActiveDeclarationInfo | undefined;
+  readonly gatewayUrl?: string | undefined;
 }
+
+const V01_GAME_TOOLS = new Set([
+  'list_tickets',
+  'get_ticket',
+  'get_incident',
+  'get_player',
+  'propose_compensation',
+  'propose_declaration',
+  'get_declaration',
+]);
 
 function serviceRows(services: readonly ServiceStatus[]): string {
   return services
     .map(
       (service) => `<tr>
 <th scope="row">${esc(service.label)}</th>
-<td class="num" data-label="Cổng">${service.port}</td>
-<td data-label="Trạng thái"><span class="state ${service.ok ? 'ok' : 'bad'}">${service.ok ? 'Đang chạy' : 'Không chạy'}</span><span class="detail">${esc(service.detail)}</span></td>
+<td class="num" data-label="Cổng"><code>${service.port}</code></td>
+<td data-label="Trạng thái"><span class="state ${service.ok ? 'ok' : 'bad'}"><span class="dot"></span>${service.ok ? 'Đang chạy' : 'Không chạy'}</span><span class="detail">${esc(service.detail)}</span></td>
 </tr>`,
     )
     .join('\n');
@@ -33,22 +46,76 @@ function rulePanel(rule: RuleView): string {
 <p class="meta">File đang đọc: <code>${esc(rule.file)}</code>.</p>`;
 }
 
+function declarationPanel(decl: ActiveDeclarationInfo | undefined): string {
+  if (decl === undefined) {
+    return `<section class="panel wide">
+<h2>Lời khai giới hạn đang áp (bản đóng gói v0.1)</h2>
+<p class="meta" style="margin:0">Chưa có lời khai bằng lời thường nào được xác nhận qua cổng; hệ thống đang áp bộ luật mặc định từ <code>rules.json</code>. Trưởng ca có thể xác nhận lời khai từ MausBot hoặc kiểm tra giới hạn tại <a href="/permissions">Quyền và trường</a>.</p>
+</section>`;
+  }
+  const approver = ROLE_VIETNAMESE_LABELS[decl.approverRole] ?? decl.approverRole;
+  const metaParts = [
+    decl.appliedVersion === null ? undefined : `Áp ở phiên bản ${decl.appliedVersion}`,
+    decl.confirmedBy === null ? undefined : `Xác nhận bởi ${decl.confirmedBy}`,
+    decl.confirmedAt === null ? undefined : decl.confirmedAt,
+  ].filter((part): part is string => part !== undefined);
+  return `<section class="panel wide">
+<h2>Lời khai giới hạn đang áp <span class="badge ok"><span class="dot"></span>Đã xác nhận</span></h2>
+<blockquote class="decl-quote">${esc(decl.plainText)}</blockquote>
+<div class="chips">
+<span class="chip">Tự phát: <strong>dưới ${decl.approvalThreshold} kim cương</strong></span>
+<span class="chip">Trần cộng dồn: <strong>${decl.amountLimit} kim cương</strong></span>
+<span class="chip">Duyệt khoản lớn: <strong>${esc(approver)}</strong></span>
+<span class="chip">Hàng loạt: <strong>Vận hành (khóa cứng)</strong></span>
+</div>
+<p class="meta">Mã lời khai <code>${esc(decl.declarationId)}</code>${metaParts.length === 0 ? '' : ` · ${esc(metaParts.join(' · '))}`}. <a href="/permissions">Xem trong Quyền và trường</a></p>
+</section>`;
+}
+
 function personaRows(personas: readonly PersonaRow[]): string {
-  return personas
-    .map(
-      (persona) => `<tr>
-<td data-label="Tên">${esc(persona.name)}${persona.guest ? '<span class="guest">Không có trong danh bạ; khoá hợp lệ nhưng mọi lời gọi bị từ chối.</span>' : ''}</td>
+  const gamePeople = personas.filter((persona) => persona.employeeId.startsWith('NV-2'));
+  const officePeople = personas.filter((persona) => !persona.employeeId.startsWith('NV-2'));
+  const renderRow = (persona: PersonaRow): string => `<tr>
+<td data-label="Tên"><strong>${esc(persona.name)}</strong>${persona.guest ? '<span class="guest">Không có trong danh bạ; khoá hợp lệ nhưng mọi lời gọi bị từ chối.</span>' : ''}</td>
 <td class="num" data-label="Mã"><code>${esc(persona.employeeId)}</code></td>
 <td data-label="Vai">${esc(persona.role)}</td>
 <td data-label="Phòng">${esc(persona.department)}</td>
-</tr>`,
-    )
-    .join('\n');
+</tr>`;
+
+  const blocks: string[] = [];
+  if (gamePeople.length > 0) {
+    blocks.push('<tr class="group-row"><td colspan="4">Ca hỗ trợ game (Rồng Lửa)</td></tr>');
+    blocks.push(...gamePeople.map(renderRow));
+  }
+  if (officePeople.length > 0) {
+    blocks.push('<tr class="group-row"><td colspan="4">Văn phòng và khách</td></tr>');
+    blocks.push(...officePeople.map(renderRow));
+  }
+  return blocks.join('\n');
 }
 
-/** The overview: are the three services alive, which rules are applied, and who can call the lab. */
 export function overviewPage(view: OverviewView, active: NavKey): string {
-  const body = `<p class="sub">Cổng và các hệ thống giả có đang chạy không, cổng đang áp phiên bản luật nào, và những ai có khoá gọi cổng.</p>
+  const runningCount = view.services.filter((service) => service.ok).length;
+  const totalCount = view.services.length;
+  const body = `<p class="sub">Cổng và các hệ thống giả có sẵn sàng không, cổng đang áp phiên bản luật nào, và những ai có khoá gọi cổng.</p>
+<div class="stat-strip">
+<div class="stat-card">
+<span class="stat-label">Dịch vụ nội bộ</span>
+<span class="stat-val">${runningCount} / ${totalCount}</span>
+<span class="stat-foot">${runningCount === totalCount ? 'Tất cả phản hồi /health trên 127.0.0.1' : `${totalCount - runningCount} dịch vụ chưa phản hồi`}</span>
+</div>
+<div class="stat-card">
+<span class="stat-label">Luật đang áp</span>
+<span class="stat-val">${view.rule.ok ? `Phiên bản ${view.rule.version}` : 'Lỗi file luật'}</span>
+<span class="stat-foot"><a href="/permissions">Mở bảng Quyền và trường</a></span>
+</div>
+<div class="stat-card">
+<span class="stat-label">Danh tính nhận khoá</span>
+<span class="stat-val">${view.personas.length}</span>
+<span class="stat-foot"><a href="/playground">Mở Sân chơi thử lệnh</a></span>
+</div>
+</div>
+${declarationPanel(view.activeDeclaration)}
 <div class="grid">
 <section class="panel">
 <h2>Dịch vụ</h2>
@@ -67,7 +134,7 @@ ${rulePanel(view.rule)}
 </section>
 <section class="panel wide">
 <h2>Nhân vật và khách</h2>
-<p class="meta">Đọc từ danh bạ giả bằng khoá dịch vụ. Bảng chỉ giữ các nhân vật của kịch bản (văn phòng và ca hỗ trợ game) cùng khách, không liệt kê cả danh bạ.</p>
+<p class="meta">Đọc từ danh bạ giả bằng khoá dịch vụ. Bảng giữ các nhân vật kịch bản (hỗ trợ game và văn phòng) cùng khách.</p>
 <div class="table-wrap">
 <table class="stack">
 <thead><tr><th scope="col">Tên</th><th scope="col">Mã</th><th scope="col">Vai</th><th scope="col">Phòng</th></tr></thead>
@@ -79,19 +146,20 @@ ${personaRows(view.personas)}
 </section>
 </div>`;
 
-  return layout({ title: 'Tổng quan', active, notices: view.notices, body });
+  return layout({ title: 'Tổng quan', active, notices: view.notices, body, gatewayUrl: view.gatewayUrl });
 }
 
 export interface ToolsView {
   readonly tools: readonly ToolRow[] | undefined;
   readonly endpoints: ServiceEndpoints;
   readonly notices: readonly Notice[];
+  readonly gatewayUrl?: string | undefined;
 }
 
 function kindBadge(kind: ToolRow['kind']): string {
   return kind === 'propose'
-    ? '<span class="badge warn">Soạn đề xuất</span>'
-    : '<span class="badge ok">Chỉ đọc</span>';
+    ? '<span class="badge warn"><span class="dot"></span>Soạn đề xuất</span>'
+    : '<span class="badge ok"><span class="dot"></span>Chỉ đọc</span>';
 }
 
 function paramRows(tool: ToolRow): string {
@@ -116,34 +184,52 @@ ${rows}
 }
 
 function toolCard(tool: ToolRow): string {
-  return `<section class="panel tool">
-<h2><code>${esc(tool.name)}</code> ${kindBadge(tool.kind)}</h2>
+  const scopeTag = V01_GAME_TOOLS.has(tool.name) ? ' <span class="badge lock">v0.1 Game</span>' : '';
+  return `<section class="panel tool" data-tool-card="${tool.kind}">
+<h2><code>${esc(tool.name)}</code> ${kindBadge(tool.kind)}${scopeTag}</h2>
 <p class="description">${esc(tool.description)}</p>
 ${tool.params.length === 0 ? '<p class="meta">Tool này không có tham số.</p>' : paramRows(tool)}
 </section>`;
 }
 
-/** The tool screen: exactly the catalog the gateway publishes for `/mcp`, with its parameters. */
 export function toolsPage(view: ToolsView, active: NavKey): string {
-  const body = `<p class="sub">Danh mục lấy từ <code>GET ${esc(view.endpoints.gateway.url)}/v1/tools</code>, cùng nguồn với cửa <code>/mcp</code>. Chỉ đọc không đổi dữ liệu; soạn đề xuất tạo một đề xuất chờ người bấm Gửi, chưa ghi gì.</p>
-${
-  view.tools === undefined
-    ? ''
-    : `<p class="meta">${view.tools.length} tool. Tham số của object con được ghi dưới dạng <code>cha.con</code>.</p>
-${view.tools.map(toolCard).join('\n')}`
-}`;
+  let content = '';
+  if (view.tools !== undefined) {
+    const readCount = view.tools.filter((tool) => tool.kind === 'read').length;
+    const proposeCount = view.tools.filter((tool) => tool.kind === 'propose').length;
+    content = `<div class="chip-row" role="group" aria-label="Lọc loại tool">
+<button type="button" class="chip-btn active" data-tool-filter="all" aria-pressed="true">Tất cả (${view.tools.length})</button>
+<button type="button" class="chip-btn" data-tool-filter="read" aria-pressed="false">Chỉ đọc (${readCount})</button>
+<button type="button" class="chip-btn" data-tool-filter="propose" aria-pressed="false">Soạn đề xuất (${proposeCount})</button>
+</div>
+<p class="meta" style="margin:0 0 1rem">${view.tools.length} tool. Tham số của object con được ghi dưới dạng <code>cha.con</code>.</p>
+${view.tools.map(toolCard).join('\n')}`;
+  }
+  const body = `<p class="sub">Danh mục lấy từ <code>GET ${esc(view.endpoints.gateway.url)}/v1/tools</code>, cùng nguồn với cửa <code>/mcp</code>. Chỉ đọc không đổi dữ liệu; soạn đề xuất tạo một đề xuất chờ người bấm Gửi hoặc duyệt.</p>
+${content}`;
 
-  return layout({ title: 'Tool', active, notices: view.notices, body });
+  return layout({
+    title: 'Tool',
+    active,
+    notices: view.notices,
+    body,
+    gatewayUrl: view.endpoints.gateway.url,
+  });
+}
+
+export interface PlaygroundExtraStep {
+  readonly label: string;
+  readonly call: ToolCallResult;
+  readonly link: string | null;
 }
 
 export interface PlaygroundResult {
   readonly personaLabel: string;
   readonly toolName: string;
   readonly call: ToolCallResult;
-  /** The trace line of this call, read from the gateway's table; null when it could not be read. */
   readonly trace: TraceRow | null;
-  /** The clickable confirmation link found in the answer, if there is one. */
   readonly link: string | null;
+  readonly extraSteps?: readonly PlaygroundExtraStep[] | undefined;
 }
 
 export interface PlaygroundView {
@@ -155,6 +241,7 @@ export interface PlaygroundView {
   readonly values: ReadonlyMap<string, string>;
   readonly csrfToken: string;
   readonly result: PlaygroundResult | null;
+  readonly gatewayUrl?: string | undefined;
 }
 
 function option(value: string, label: string, selected: string): string {
@@ -170,7 +257,6 @@ function labelOf(field: FormField): string {
   return `<label for="${esc(fieldId(field))}">${esc(field.name)}${required}</label>`;
 }
 
-/** One input whose kind follows the JSON schema type, so a date looks like a date and an enum becomes a select. */
 function controlOf(field: FormField, values: ReadonlyMap<string, string>): string {
   const id = esc(fieldId(field));
   const name = esc(formFieldName(field));
@@ -224,6 +310,56 @@ ${hint}
 </div>`;
 }
 
+function scenarioCard(scenario: Scenario, csrfToken: string): string {
+  return `<form class="scenario" method="post" action="/playground">
+<input type="hidden" name="csrf" value="${esc(csrfToken)}">
+<input type="hidden" name="scenario" value="${esc(scenario.key)}">
+<h3>${esc(scenario.title)}</h3>
+<p>${esc(scenario.summary)}</p>
+<button type="submit" class="secondary compact" aria-label="Chạy: ${esc(scenario.title)}">Chạy</button>
+</form>`;
+}
+
+function gameScenarioCard(scenario: GameScenario, csrfToken: string): string {
+  return `<form class="scenario" method="post" action="/playground">
+<input type="hidden" name="csrf" value="${esc(csrfToken)}">
+<input type="hidden" name="game_scenario" value="${esc(scenario.key)}">
+<span class="badge lock">${esc(scenario.ticket)}</span>
+<h3>${esc(scenario.title)}</h3>
+<p>${esc(scenario.summary)}</p>
+<p class="meta" style="margin:0">Kỳ vọng: <strong>${esc(scenario.expected)}</strong></p>
+<button type="submit" class="secondary compact" aria-label="Chạy: ${esc(scenario.title)}">Chạy ca này</button>
+</form>`;
+}
+
+function scenariosPanel(csrfToken: string, hasGameTool: boolean): string {
+  const gameBlock = hasGameTool
+    ? `<div data-scen-pane="game">
+<p class="meta" style="margin:0 0 .5rem">Năm tình huống kiểm chứng trong bản đóng gói v0.1 (tự mở 10 phiếu kiểm thử trên hệ thống game nếu chưa mở, gọi bằng vai Nhân viên trực ca NV-23).</p>
+<div class="scenario-grid">
+${GAME_SCENARIOS.map((scenario) => gameScenarioCard(scenario, csrfToken)).join('\n')}
+</div>
+</div>`
+    : '';
+  const tabBar = hasGameTool
+    ? `<div class="chip-row" role="group" aria-label="Chọn bộ kịch bản mẫu">
+<button type="button" class="chip-btn active" data-scen-tab="game" aria-pressed="true">Ca game v0.1 (${GAME_SCENARIOS.length})</button>
+<button type="button" class="chip-btn" data-scen-tab="office" aria-pressed="false">Ca văn phòng gốc (${SCENARIOS.length})</button>
+</div>`
+    : '';
+  return `<section class="panel">
+<h2>Kịch bản mẫu (chạy 1 chạm)</h2>
+${tabBar}
+${gameBlock}
+<div data-scen-pane="office"${hasGameTool ? ' style="display:none"' : ''}>
+<p class="meta" style="margin:0 0 .5rem">Mỗi nút gọi đúng tool với đúng nhân vật và tham số đã cài. Kết quả hiện ngay phía trên cùng, kèm dòng vết và link xác nhận nếu có.</p>
+<div class="scenario-grid">
+${SCENARIOS.map((scenario) => scenarioCard(scenario, csrfToken)).join('\n')}
+</div>
+</div>
+</section>`;
+}
+
 function chooserPanel(view: PlaygroundView): string {
   const personas = view.personas
     .map((persona) => option(persona.employeeId, persona.label, view.personaId))
@@ -234,7 +370,7 @@ function chooserPanel(view: PlaygroundView): string {
     )
     .join('\n');
   return `<section class="panel">
-<h2>Chọn nhân vật và tool</h2>
+<h2>Gọi thủ công: chọn nhân vật và tool</h2>
 <form method="get" action="/playground">
 <div class="form-grid">
 <div class="field"><label for="persona">Nhân vật</label><select id="persona" name="persona">${personas}</select></div>
@@ -242,26 +378,6 @@ function chooserPanel(view: PlaygroundView): string {
 </div>
 <div class="actions form-actions"><button type="submit" class="secondary">Mở form gọi</button></div>
 </form>
-</section>`;
-}
-
-function scenarioCard(scenario: Scenario, csrfToken: string): string {
-  return `<form class="scenario" method="post" action="/playground">
-<input type="hidden" name="csrf" value="${esc(csrfToken)}">
-<input type="hidden" name="scenario" value="${esc(scenario.key)}">
-<h3>${esc(scenario.title)}</h3>
-<p>${esc(scenario.summary)}</p>
-<button type="submit" class="secondary" aria-label="Chạy: ${esc(scenario.title)}">Chạy</button>
-</form>`;
-}
-
-function scenariosPanel(csrfToken: string): string {
-  return `<section class="panel">
-<h2>Kịch bản mẫu</h2>
-<p class="meta">Mỗi nút gọi đúng tool với đúng nhân vật và tham số đã cài. Kết quả hiện ở trên cùng, kèm dòng vết và link xác nhận nếu có.</p>
-<div class="scenario-grid">
-${SCENARIOS.map((scenario) => scenarioCard(scenario, csrfToken)).join('\n')}
-</div>
 </section>`;
 }
 
@@ -331,7 +447,22 @@ function resultPanel(result: PlaygroundResult): string {
       ? ''
       : `<div class="actions form-actions"><a class="btn" href="${esc(result.link)}">Mở thẻ xác nhận</a></div>
 <p class="link"><code>${esc(result.link)}</code></p>
-<p class="meta">Link mở trang của cổng và hỏi mật khẩu trang của nhân vật. Console không giữ mật khẩu trang, nên hãy dùng mật khẩu <code>trang_</code> mà <code>npm run seed-keys</code> đã in; khoá công cụ <code>lab_</code> không mở được trang này.</p>`;
+<p class="meta">Link mở trang của cổng. Trong chế độ thử nhanh chỉ cần bấm chọn vai; ở chế độ thường cổng hỏi mật khẩu trang của nhân vật (mật khẩu <code>trang_</code> từ <code>npm run seed-keys</code>).</p>`;
+  const extra =
+    result.extraSteps === undefined || result.extraSteps.length === 0
+      ? ''
+      : result.extraSteps
+          .map(
+            (step) => `<h3>${esc(step.label)}</h3>
+<div class="chips">
+<span class="badge ${step.call.status !== null && step.call.status < 300 ? 'ok' : 'bad'}">${step.call.status === null ? 'Lỗi' : `HTTP ${step.call.status}`}</span>
+<span class="chip">Mã lý do: <strong>${esc(step.call.reasonCode ?? '-')}</strong></span>
+<span class="chip">Thời gian: <strong>${step.call.elapsedMs} ms</strong></span>
+</div>
+<pre class="verbatim">${esc(step.call.text)}</pre>
+${step.link === null ? '' : `<div class="actions"><a class="btn secondary" href="${esc(step.link)}">Mở thẻ xác nhận</a></div>`}`,
+          )
+          .join('\n');
 
   return `<section class="panel call-result">
 <h2>Kết quả</h2>
@@ -346,32 +477,25 @@ ${problem}
 <h3>Nguyên văn chữ AI nhận</h3>
 ${text}
 ${link}
-<h3>Dòng vết của lời gọi này</h3>
+${extra}
+<details open><summary>Dòng vết của lời gọi này</summary>
 ${traceTable(result.trace, call.traceId)}
+</details>
 </section>`;
 }
 
-/**
- * The playground: choose a persona and a tool, fill the form built from the
- * tool's own schema, and see exactly what the gateway answers (ADR-0006 3.2,
- * 3.3). Every value on the page goes through `esc`.
- */
 export function playgroundPage(view: PlaygroundView, active: NavKey): string {
   const personaLabel = view.personas.find((persona) => persona.employeeId === view.personaId)?.label ?? view.personaId;
-  const body = `<p class="sub">Mỗi lời gọi đi qua cổng bằng khoá riêng của nhân vật, nên kết quả đúng như AI trong Thổ Thần nhận. Sân chơi chỉ gọi khi bạn bấm, không tự gọi thay AI.</p>
+  const hasGameTool = view.tools.some((tool) => tool.name === 'propose_compensation');
+  const body = `<p class="sub">Mỗi lời gọi đi qua cổng bằng khoá riêng của nhân vật, nên kết quả đúng như AI nhận qua MCP. Sân chơi chỉ gọi khi bạn bấm.</p>
 ${view.result === null ? '' : resultPanel(view.result)}
+${scenariosPanel(view.csrfToken, hasGameTool)}
 ${chooserPanel(view)}
-${callPanel(view, personaLabel)}
-${scenariosPanel(view.csrfToken)}`;
+${callPanel(view, personaLabel)}`;
 
-  return layout({ title: 'Sân chơi', active, notices: [], body });
+  return layout({ title: 'Sân chơi', active, notices: [], body, gatewayUrl: view.gatewayUrl });
 }
 
-/**
- * The playground before the gateway answers: the form comes from the gateway
- * catalog, so without it there is nothing to show. The page says what is
- * missing instead of rendering an empty form that cannot work.
- */
 export function playgroundDownPage(text: string): string {
   return layout({
     title: 'Sân chơi',

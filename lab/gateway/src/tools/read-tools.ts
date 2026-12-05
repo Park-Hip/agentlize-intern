@@ -13,7 +13,7 @@ import {
 } from '../policy/index.js';
 import { wrapSystemData } from './block.js';
 import { clipUntrustedText, MAX_UNTRUSTED_TEXT } from './free-text.js';
-import type { RegisteredTool, ToolContext, ToolResult } from './types.js';
+import type { RegisteredTool, ToolContext, ToolResult, ToolVisibility } from './types.js';
 
 /** A list longer than this is cut and the answer says so. */
 export const MAX_ROWS = 50;
@@ -108,8 +108,16 @@ export function defineTool<S extends z.ZodType>(
   kind: ToolDefinition['kind'],
   inputSchema: S,
   handler: (context: ToolContext, args: z.infer<S>) => Promise<ToolResult>,
+  visibility?: ToolVisibility,
 ): RegisteredTool {
-  return { name, description, kind, inputSchema, run: (context, args) => handler(context, inputSchema.parse(args)) };
+  return {
+    name,
+    description,
+    kind,
+    inputSchema,
+    ...(visibility === undefined ? {} : { visibility }),
+    run: (context, args) => handler(context, inputSchema.parse(args)),
+  };
 }
 
 function employeeLine(
@@ -240,6 +248,7 @@ const findEmployee = defineTool(
       ...base,
     };
   },
+  { resource: 'employee' },
 );
 
 const getTask = defineTool(
@@ -298,6 +307,7 @@ const getTask = defineTool(
       ...base,
     };
   },
+  { resource: 'task' },
 );
 
 const listTasks = defineTool(
@@ -352,6 +362,7 @@ const listTasks = defineTool(
       ...base,
     };
   },
+  { resource: 'task' },
 );
 
 /** The three read tools. No tool in this list confirms, approves or writes. */

@@ -371,20 +371,49 @@ test('declarations: unknown keys, adjectives, out-of-range numbers, unknown role
   }
 });
 
-test('declarations: dry-run preview evaluates all 20 preview tickets without writes and renders the side-by-side table', async () => {
+test('declarations: propose_declaration returns clean readback without static 20-ticket preview and enforces shift_lead visibility', async () => {
   const h = await startHarness();
   try {
     const thuKey = h.gateway.keys.issue({ employeeId: SHIFT_LEAD, caller: 'test' }).rawKey;
+    const onDutyKey = h.gateway.keys.issue({ employeeId: ON_DUTY, caller: 'test' }).rawKey;
+    const opsKey = h.gateway.keys.issue({ employeeId: OPS, caller: 'test' }).rawKey;
     const thuPassword = h.gateway.pagePasswords.issue({ employeeId: SHIFT_LEAD }).rawPassword;
+
+    const thuMcp = await connectMcp(h.gateway.url, thuKey);
+    const onDutyMcp = await connectMcp(h.gateway.url, onDutyKey);
+    const opsMcp = await connectMcp(h.gateway.url, opsKey);
+    try {
+      const thuTools = (await thuMcp.listTools()).tools.map((tool) => tool.name);
+      const onDutyTools = (await onDutyMcp.listTools()).tools.map((tool) => tool.name);
+      const opsTools = (await opsMcp.listTools()).tools.map((tool) => tool.name);
+
+      assert.ok(thuTools.includes('propose_declaration'));
+      assert.ok(thuTools.includes('propose_compensation'));
+      assert.ok(!thuTools.includes('find_employee'));
+      assert.ok(!thuTools.includes('get_task'));
+      assert.ok(!thuTools.includes('propose_leave_request'));
+
+      assert.ok(!onDutyTools.includes('propose_declaration'));
+      assert.ok(onDutyTools.includes('propose_compensation'));
+      assert.ok(onDutyTools.includes('get_declaration'));
+      assert.ok(!onDutyTools.includes('find_employee'));
+
+      assert.ok(!opsTools.includes('propose_declaration'));
+      assert.ok(!opsTools.includes('list_tasks'));
+    } finally {
+      await Promise.all([thuMcp.close(), onDutyMcp.close(), opsMcp.close()]);
+    }
+
+    const onDutyRefused = await h.callRest('propose_declaration', validDeclarationArgs(80, 80), onDutyKey);
+    assert.equal(onDutyRefused.status, 403);
+    assert.equal(onDutyRefused.body.reason_code, 'NOT_PERMITTED');
 
     const proposed = await h.callRest('propose_declaration', validDeclarationArgs(80, 80), thuKey);
     assert.equal(proposed.status, 200, proposed.body.text);
     const id = declarationIdIn(proposed.body.text);
 
     assert.match(proposed.body.text, /Bản đọc lại bằng lời thường: Khoản đơn dưới 80 kim cương/);
-    assert.match(proposed.body.text, /11 tự phát, 8 chờ trưởng ca \(shift_lead\) duyệt, 1 chờ vận hành \(ops\) duyệt, 0 bị chặn/);
-    assert.match(proposed.body.text, /15 tự phát, 4 chờ trưởng ca \(shift_lead\) duyệt, 1 chờ vận hành \(ops\) duyệt, 0 bị chặn/);
-    assert.match(proposed.body.text, /Số phiếu đổi kết quả: 4\/20 \(T-2010, T-2011, T-2012, T-2019\)/);
+    assert.doesNotMatch(proposed.body.text, /20 phiếu/);
     assert.match(proposed.body.text, new RegExp(`/xac-nhan/loi-khai/${id}$`, 'm'));
 
     assert.equal(await h.writtenCount(), 0);
@@ -407,31 +436,10 @@ test('declarations: dry-run preview evaluates all 20 preview tickets without wri
     const cookie = (loginRes.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
 
     const { html } = await csrfFromPage(h.gateway.url, pagePath, cookie);
-    for (let i = 1; i <= 20; i += 1) {
-      const code = `T-${2000 + i}`;
-      assert.match(html, new RegExp(code), `preview table includes ${code}`);
-    }
-    assert.match(html, /Tự phát/);
-    assert.match(html, /Chờ trưởng ca \(shift_lead\) duyệt/);
-    assert.match(html, /Chờ vận hành \(ops\) duyệt/);
-    assert.match(html, /Đổi kết quả/);
-
-    const blockedPreview = await h.callRest(
-      'propose_declaration',
-      {
-        plain_text: 'Tạm khóa trực ca phát kim cương.',
-        rules: {
-          ...(validDeclarationArgs(50, 50)['rules'] as Record<string, unknown>),
-          role_effects: { on_duty: 'deny' },
-        },
-      },
-      thuKey,
-    );
-    assert.equal(blockedPreview.status, 200, blockedPreview.body.text);
-    assert.match(blockedPreview.body.text, /0 tự phát, 20 bị chặn/);
-    const blockedId = declarationIdIn(blockedPreview.body.text);
-    const { html: blockedHtml } = await csrfFromPage(h.gateway.url, `/xac-nhan/loi-khai/${blockedId}`, cookie);
-    assert.match(blockedHtml, /<strong>Bị chặn<\/strong>/);
+    assert.match(html, /Dưới 80 kim cương/);
+    assert.match(html, /trưởng ca \(shift_lead\)/);
+    assert.match(html, /vận hành \(ops\)/);
+    assert.doesNotMatch(html, /20 phiếu mẫu/);
     assert.equal(await h.writtenCount(), 0);
   } finally {
     await h.close();
@@ -654,17 +662,12 @@ test('declarations: raising threshold from 50 to 80 via MCP and confirming as sh
 
       const traces = h.gateway.trace.list({ limit: 200 });
       const proposeTrace = traces.find((row) => row.tool === 'propose_declaration' && row.objectId === declId);
-      const previewTrace = traces.find((row) => row.tool === 'declaration_preview' && row.objectId === declId);
       const confirmTrace = traces.find((row) => row.tool === 'declaration_confirm' && row.objectId === declId && row.outcome === 'ok');
       const getTrace = traces.find((row) => row.tool === 'get_declaration' && row.objectId === declId);
 
       assert.ok(proposeTrace !== undefined);
       assert.equal(proposeTrace.entry, 'mcp');
       assert.equal(proposeTrace.policyVersion, 1);
-
-      assert.ok(previewTrace !== undefined);
-      assert.equal(previewTrace.ruleId, 'DECLARATION.PREVIEW');
-      assert.equal(previewTrace.policyVersion, 1);
 
       assert.ok(confirmTrace !== undefined);
       assert.equal(confirmTrace.entry, 'web');

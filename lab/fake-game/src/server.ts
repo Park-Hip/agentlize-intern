@@ -16,7 +16,7 @@ import {
   type RunningService,
 } from '@lab/shared';
 import { loadSeed } from './seed.js';
-import { GameStore, type GrantInput, type StoredResponse } from './store.js';
+import { GameStore, type BulkGrantInput, type GrantInput, type StoredResponse } from './store.js';
 import {
   INCIDENT_CODE_PATTERN,
   PLAYER_ID_PATTERN,
@@ -39,6 +39,22 @@ const grantBodySchema = z.strictObject({
   ticket: z.string().regex(TICKET_CODE_PATTERN),
   diamonds: z.number().int().min(1).max(MAX_DIAMONDS),
   note: z.string().trim().max(MAX_NOTE).optional(),
+});
+
+const bulkGrantBodySchema = z.strictObject({
+  player: z.string().regex(PLAYER_ID_PATTERN).optional(),
+  incident: z.string().regex(INCIDENT_CODE_PATTERN),
+  ticket: z.string().regex(TICKET_CODE_PATTERN),
+  diamonds: z.number().int().min(1).max(MAX_DIAMONDS),
+  recipient_count: z.number().int().min(2).max(100_000),
+  note: z.string().trim().max(MAX_NOTE).optional(),
+});
+
+const validateGrantBodySchema = z.strictObject({
+  player: z.string().regex(PLAYER_ID_PATTERN).optional(),
+  incident: z.string().regex(INCIDENT_CODE_PATTERN),
+  ticket: z.string().regex(TICKET_CODE_PATTERN),
+  recipient_count: z.number().int().min(1).max(100_000).optional(),
 });
 
 export interface GameServerOptions {
@@ -217,6 +233,24 @@ export function createGameHandler(options: {
       return grantDiamonds(store, clock, id, req, res);
     }
 
+    if (path === '/grants/validate') {
+      if (method !== 'POST') return methodNotAllowed(res, 'POST');
+      const body = await parseBody(req, validateGrantBodySchema);
+      const checked = store.validateGrant({
+        player: body.player,
+        incident: body.incident,
+        ticket: body.ticket,
+        recipientCount: body.recipient_count,
+      });
+      sendJson(res, checked.ok ? 200 : 422, checked);
+      return;
+    }
+
+    if (path === '/grants/bulk') {
+      if (method !== 'POST') return methodNotAllowed(res, 'POST');
+      return grantBulkDiamonds(store, clock, req, res);
+    }
+
     if (path === '/grants') {
       if (method !== 'GET') return methodNotAllowed(res, 'GET');
       readFilters(url, GRANT_PARAMS);
@@ -314,8 +348,58 @@ async function grantDiamonds(
       throw new HttpError(422, 'incident_not_found');
     case 'ticket_not_found':
       throw new HttpError(422, 'ticket_not_found');
+    case 'ticket_incident_mismatch':
+      throw new HttpError(422, 'ticket_incident_mismatch', 'The ticket belongs to another incident');
     case 'ticket_player_mismatch':
       throw new HttpError(422, 'ticket_player_mismatch', 'The ticket belongs to another player');
+    case 'player_not_affected':
+      throw new HttpError(422, 'player_not_affected', 'The player is not affected by this incident');
+  }
+}
+
+async function grantBulkDiamonds(
+  store: GameStore,
+  clock: Clock,
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
+  const key = req.headers['idempotency-key'];
+  if (typeof key !== 'string' || !KEY_PATTERN.test(key)) {
+    throw new HttpError(400, 'invalid_idempotency_key', 'Idempotency-Key header is required');
+  }
+  const body = await parseBody(req, bulkGrantBodySchema);
+  const input: BulkGrantInput = {
+    player: body.player,
+    incident: body.incident,
+    ticket: body.ticket,
+    diamonds: body.diamonds,
+    recipientCount: body.recipient_count,
+    note: body.note ?? '',
+    requestKey: key,
+    now: clock.now(),
+  };
+  const outcome = store.grantBulk(input);
+  switch (outcome.kind) {
+    case 'replayed':
+      sendStored(res, outcome.response, { 'idempotent-replayed': 'true' });
+      return;
+    case 'written':
+      sendStored(res, outcome.response);
+      return;
+    case 'key_reused':
+      throw new HttpError(422, 'idempotency_key_reused', 'This key was used with different content');
+    case 'player_not_found':
+      throw new HttpError(404, 'player_not_found');
+    case 'incident_not_found':
+      throw new HttpError(422, 'incident_not_found');
+    case 'ticket_not_found':
+      throw new HttpError(422, 'ticket_not_found');
+    case 'ticket_incident_mismatch':
+      throw new HttpError(422, 'ticket_incident_mismatch', 'The ticket belongs to another incident');
+    case 'ticket_player_mismatch':
+      throw new HttpError(422, 'ticket_player_mismatch', 'The ticket belongs to another player');
+    case 'player_not_affected':
+      throw new HttpError(422, 'player_not_affected', 'The player is not affected by this incident');
   }
 }
 

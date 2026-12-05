@@ -122,17 +122,18 @@ export function connectionsPage(view: {
   readonly connections: readonly ConnectionView[];
   readonly csrfToken: string;
 }): string {
+  const statusTone = (status: ConnectionView['status']): string =>
+    status === 'active' ? 'ok' : status === 'disabled' ? 'bad' : 'lock';
+
   const rows =
     view.connections.length === 0
-      ? '<section class="panel"><p>Bạn chưa kết nối ứng dụng nào. Khi một ứng dụng xin quyền gọi công cụ, kết nối đó hiện ở đây.</p></section>'
-      : `<section class="panel">
+      ? '<section class="panel"><p><strong>Bạn chưa kết nối ứng dụng nào.</strong></p><p class="meta">Khi một ứng dụng như MausBot xin quyền gọi công cụ của Lab, kết nối đó hiện ở đây để bạn theo dõi hoặc ngắt quyền.</p></section>'
+      : `<section class="panel" style="padding:0;overflow:hidden">
 <table>
 <thead><tr><th scope="col">Ứng dụng</th><th scope="col">Phạm vi</th><th scope="col">Kết nối lúc</th><th scope="col">Hết hạn</th><th scope="col">Trạng thái</th><th scope="col">Ngắt</th></tr></thead>
 <tbody>
 ${view.connections
   .map((connection) => {
-    // A known scope shows its everyday word and keeps the code beside it; an
-    // unknown one shows its own name, escaped, and no invented meaning.
     const scopes =
       connection.scopes.length === 0
         ? '(không có)'
@@ -152,11 +153,11 @@ ${view.connections
 </form>`
         : '<span class="meta">Không còn hiệu lực</span>';
     return `<tr>
-<td data-label="Ứng dụng">${esc(connection.clientName)}<br><span class="meta nowrap" title="${esc(connection.grantId)}"><code>${esc(shortGrantId(connection.grantId))}</code></span></td>
+<td data-label="Ứng dụng"><strong>${esc(connection.clientName)}</strong><br><span class="meta nowrap" title="${esc(connection.grantId)}"><code>${esc(shortGrantId(connection.grantId))}</code></span></td>
 <td class="v" data-label="Phạm vi">${scopes}</td>
 <td class="nowrap" data-label="Kết nối lúc">${esc(connection.createdAtLabel)}</td>
 <td class="nowrap" data-label="Hết hạn">${esc(connection.expiresAtLabel)}</td>
-<td class="nowrap" data-label="Trạng thái"><strong>${esc(STATUS_WORDS[connection.status])}</strong></td>
+<td class="nowrap" data-label="Trạng thái"><span class="pill ${statusTone(connection.status)}"><span class="dot"></span>${esc(STATUS_WORDS[connection.status])}</span></td>
 <td class="nowrap" data-label="Ngắt">${button}</td>
 </tr>`;
   })
@@ -173,6 +174,12 @@ ${rows}
 <p class="meta">Ngắt kết nối thu hồi lần cấp quyền đó và mọi thẻ truy cập của nó. Một đề xuất đã soạn bằng kết nối đó sẽ không gửi, không duyệt hay ghi tiếp được; lệnh đã phát đi giữ nguyên kết quả thật. Kết nối lại tạo một lần cấp quyền mới, không mở lại đề xuất cũ.</p>`,
     undefined,
     true,
+    {
+      viewerLabel: view.viewerLabel,
+      activeNav: 'connections',
+      canApprove: true,
+      switchHref: loginAddress(CONNECTIONS_PATH),
+    },
   );
 }
 

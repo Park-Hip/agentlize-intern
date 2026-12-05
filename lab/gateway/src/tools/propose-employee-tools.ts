@@ -284,6 +284,7 @@ const proposeEmployeeChange = defineTool(
       policyVersion: decision.policyVersion,
     };
   },
+  { resource: 'employee' },
 );
 
 /** The employee tool of the write path. It drafts; the page writes after a person presses Gửi. */
