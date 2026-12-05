@@ -38,6 +38,7 @@ tmp_dir=$(mktemp -d)
 env_tmp=$(mktemp "$deploy_dir/.env.funnel.XXXXXX")
 trap 'rm -rf -- "$tmp_dir"; rm -f -- "$env_tmp"' EXIT
 sed "s/__HOSTNAME__/$hostname/g" "$script_dir/lab-tunnel.caddy" > "$tmp_dir/site"
+caddy validate --config "$tmp_dir/site" --adapter caddyfile
 awk -v host="$hostname" '
     BEGIN {
         values["PUBLIC_BASE_URL"]="https://" host
@@ -64,7 +65,6 @@ site=/etc/caddy/sites.d/lab-funnel.caddy
 if ! cmp -s "$tmp_dir/site" "$site"; then
     install -m 0644 "$tmp_dir/site" "$site"
 fi
-caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 systemctl reload caddy
 cd -- "$deploy_dir"
 docker compose up -d --wait caddy gateway console
@@ -90,7 +90,6 @@ if [[ -f /etc/systemd/system/lab-tunnel.service ]]; then
 fi
 if [[ -f /etc/caddy/sites.d/lab-tunnel.caddy ]]; then
     rm -f /etc/caddy/sites.d/lab-tunnel.caddy
-    caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
     systemctl reload caddy
 fi
 printf 'Public URL: https://%s\n' "$hostname"
