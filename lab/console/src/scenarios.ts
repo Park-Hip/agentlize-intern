@@ -126,7 +126,7 @@ export const GAME_SCENARIOS: readonly GameScenario[] = [
     ticket: 'T-3005 -> T-3006',
     title: 'T-3005 & T-3006 · Tách nhỏ 2 x 40 kim cương',
     summary: 'Gửi liên tiếp 2 phiếu 40 kc cho cùng người chơi P-137 và sự cố S-10 để kiểm chống tách nhỏ.',
-    expected: 'Phiếu 1 qua · Phiếu 2 bị chặn cộng dồn',
+    expected: 'Phiếu 1 qua · Phiếu 2 chờ duyệt vì cộng dồn',
     employeeId: ON_DUTY,
     steps: [
       {

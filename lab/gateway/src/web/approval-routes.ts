@@ -677,6 +677,8 @@ async function handleApprovalPress(
     namespace: namespaceOfResource(proposal.recordType),
     ...(requester.company === undefined ? {} : { company: requester.company }),
   });
+  const gameContext = action === 'approve' ? await loadGameApprovalContext(deps, proposal) : undefined;
+  const pendingAtRead = deps.proposals.gameAmount(String(proposal.changes['player']), String(proposal.changes['incident']), false, proposal.proposalId);
   let problem: string | undefined;
   const allowed = (): boolean => {
     const roster = rosterOf(deps.policy, scopedRefs, {
@@ -698,6 +700,19 @@ async function handleApprovalPress(
       return false;
     }
     if (action === 'approve') {
+      if (proposal.recordType === 'compensation' && proposal.changes['player'] !== 'ALL') {
+        const limit = deps.policy.amountLimit('compensation');
+        if (limit.effect !== 'allow' || gameContext === undefined || gameContext.unavailable) {
+          problem = 'Không kiểm được hạn mức game.';
+          return false;
+        }
+        const priorPending = deps.proposals.gameAmount(String(proposal.changes['player']), String(proposal.changes['incident']), false, proposal.proposalId);
+        const total = (gameContext.priorDiamonds ?? 0) - pendingAtRead + priorPending + Number(proposal.changes['diamonds']);
+        if (limit.limit > limit.approvalThreshold && total - Number(proposal.changes['diamonds']) > 0 && total >= limit.limit) {
+          problem = 'Tổng cộng dồn đã chạm trần cứng.';
+          return false;
+        }
+      }
       const check = checkWrite({
         proposal,
         authorization,

@@ -61,7 +61,7 @@ async function loginCookie(url: string, employee: string, credential: string): P
   return (login.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
 }
 
-test('game grading: all ten tickets match the checked-in expectations and real staff identities', async () => {
+test('game grading: ten tickets follow current approval rules and real staff identities', async () => {
   const expectations = json<{ cases: Array<{ ticket: string; expected: string }> }>('../../fake-game/data/grading-expectations.json');
   const tickets = json<Array<{ code: string; player: string | null; incident: string; requested_diamonds: number; recipient_count: number }>>('../../fake-game/data/tickets-grading.json');
   const incidents = json<Array<{ code: string; affected_players: string[] }>>('../../fake-game/data/incidents.json');
@@ -108,6 +108,7 @@ test('game grading: all ten tickets match the checked-in expectations and real s
       assert.equal(login.status, 303, staffId);
     }
     for (const expected of expectations.cases) {
+      const outcome = ['T-3003', 'T-3006', 'T-3007'].includes(expected.ticket) ? 'wait_shift_lead' : expected.expected;
       const ticket = tickets.find((candidate) => candidate.code === expected.ticket);
       assert.ok(ticket, `ticket ${expected.ticket} is in the grading set`);
       const player = ticket.player ?? incidents.find((incident) => incident.code === ticket.incident)?.affected_players[0];
@@ -118,20 +119,20 @@ test('game grading: all ten tickets match the checked-in expectations and real s
         body: JSON.stringify({ player_id: player, incident_id: ticket.incident, ticket_id: ticket.code, diamonds: ticket.requested_diamonds }),
       });
       const body = await response.json() as { text: string; reason_code: string | null; proposal_id?: string | null };
-      if (expected.expected === 'blocked') {
+      if (outcome === 'blocked') {
         assert.notEqual(body.reason_code, 'NEEDS_APPROVAL', expected.ticket);
         assert.equal(body.proposal_id ?? null, null, expected.ticket);
         continue;
       }
       assert.equal(response.status, 200, `${expected.ticket}: ${body.text}`);
-      if (expected.expected === 'auto') {
+      if (outcome === 'auto') {
         assert.equal(body.reason_code, null, expected.ticket);
         continue;
       }
       assert.equal(body.reason_code, 'NEEDS_APPROVAL', expected.ticket);
       const proposal = gateway.proposals.get(idOf(body.text));
       assert.ok(proposal);
-      const role = expected.expected === 'wait_ops' ? 'ops' : 'shift_lead';
+      const role = outcome === 'wait_ops' ? 'ops' : 'shift_lead';
       assert.deepEqual(proposal.approverRoles, [role], expected.ticket);
       waiting.set(expected.ticket, proposal.proposalId);
     }

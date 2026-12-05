@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { EMPLOYEE_ID_PATTERN, GAME_PERSONAS, type ReasonCode } from '@lab/shared';
-import { adapterOf, SystemUnavailableError, type RecordData } from '../adapters/index.js';
+import { adapterOf, GameAdapter, SystemUnavailableError, type RecordData } from '../adapters/index.js';
 import {
   authorizationRefusal,
   callerOfAuthorization,
@@ -461,6 +461,14 @@ async function handleDecision(
       // already counted in the window, so two presses cannot both pass under
       // the threshold. A press that now needs a lead waits instead of failing
       // (ADR-0007 section 3.4).
+      let granted = 0;
+      if (proposal.recordType === 'compensation' && proposal.changes['player'] !== 'ALL') {
+        const game = adapterOf(deps.adapters, 'compensation');
+        if (!(game instanceof GameAdapter)) return refused(503, 'POLICY_UNAVAILABLE', 'WEB.POLICY_UNAVAILABLE', 'Không kiểm được hạn mức game.', proposal);
+        const validated = await game.validateCompensation({ player: proposal.changes['player'], incident: proposal.changes['incident'] ?? '', ticket: proposal.changes['ticket'] ?? '' });
+        if (!validated.ok) return refused(403, 'NOT_PERMITTED', 'compensation.amount_limit_diamonds', validated.detail, proposal);
+        granted = validated.granted_for_incident;
+      }
       let routed: ConfirmRoute | undefined;
       const sent = deps.proposals.decide(
         proposal.proposalId,
@@ -491,12 +499,12 @@ async function handleDecision(
             const diamonds = Number(gameItem?.changes['diamonds'] ?? 0);
             const limit = deps.policy.amountLimit('compensation');
             const committed = deps.proposals.gameAmount(player, incident, false, stored.proposalId);
-            if (limit.effect !== 'allow' || (committed > 0 && committed + diamonds >= limit.limit)) {
+            if (limit.effect !== 'allow' || (limit.limit > limit.approvalThreshold && committed + granted > 0 && committed + granted + diamonds >= limit.limit)) {
               routed = { kind: 'refuse', reason: limit.effect === 'allow' ? 'NOT_PERMITTED' : 'POLICY_UNAVAILABLE' };
               return routed;
             }
             compensationNeedsApproval =
-              diamonds >= limit.approvalThreshold || committed + diamonds >= limit.approvalThreshold;
+              diamonds >= limit.approvalThreshold || committed + granted + diamonds >= limit.approvalThreshold;
           }
           const recheck = checkWrite({
             proposal: stored,
@@ -532,7 +540,7 @@ async function handleDecision(
               : recheck.ruleId.endsWith('.bulk')
                 ? `Đề xuất có ${stored.items.length} mục, chạm ngưỡng duyệt hàng loạt nên cần trưởng nhóm duyệt trước khi ghi.`
                 : (stored.approvalReason ?? 'Đề xuất này cần trưởng nhóm duyệt trước khi ghi.'),
-            ruleId: recheck.ruleId,
+            ruleId: compensationNeedsApproval && stored.recordType === 'compensation' && Number(stored.changes['diamonds']) < deps.policy.amountLimit('compensation').approvalThreshold ? `${recheck.ruleId}.cumulative` : recheck.ruleId,
             policyVersion: recheck.policyVersion,
           };
           return routed;
