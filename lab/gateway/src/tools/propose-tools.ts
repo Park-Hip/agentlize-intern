@@ -88,11 +88,6 @@ function fold(text: string): string {
     .toLowerCase();
 }
 
-/**
- * The people the rule file lets approve this request, read from the directory.
- * The rule decides which roles count and whether they must share the
- * requester's department; the directory only supplies the people.
- */
 async function rosterFor(
   context: ToolContext,
   recordType: string,
@@ -102,8 +97,12 @@ async function rosterFor(
   return approvalRoster(adapters, policy, {
     employeeId: actor.employeeId,
     department: actor.department,
+    departments: actor.departments,
+    company: actor.company,
+    leaderId: actor.leaderId,
     recordType,
     ownerDepartments,
+    userRoles: context.userRoles,
   });
 }
 
@@ -224,14 +223,13 @@ const proposeTaskChange = defineTool(
     const tasks = adapterOf(adapters, 'task');
     const requested = [...new Set(args.task_ids)];
 
-    // The rule file decides how far this role reads tasks, not a constant in the tool.
-    const read = policy.readScope(actor.role, tasks.type);
+    const taskRoles = actor.rolesFor(tasks.type);
+    const read = policy.readScope(taskRoles, tasks.type);
     if (read.effect !== 'allow') {
       if (read.reasonCode === 'POLICY_UNAVAILABLE') return refuse('POLICY_UNAVAILABLE', read.ruleId);
       return notFoundTask(requested[0] ?? '', read.ruleId);
     }
 
-    // One list call reads every requested task, so 50 codes still answer well inside the host's 60 seconds.
     const all = await tasks.list({});
     const byId = new Map(all.map((task) => [String(task['id']), task]));
     const found: { readonly id: string; readonly task: RecordData }[] = [];
@@ -242,7 +240,11 @@ const proposeTaskChange = defineTool(
         notFound.push({ id, outOfScope: false });
         continue;
       }
-      if (read.scope === 'own_department' && String(task[tasks.ownerField]) !== actor.department) {
+      const taskDept = String(task[tasks.ownerField] ?? '');
+      const outOfScope =
+        (read.scope === 'self' && String(task['assignee'] ?? '') !== actor.employeeId) ||
+        (read.scope === 'own_department' && !actor.departments.includes(taskDept));
+      if (outOfScope) {
         notFound.push({ id, outOfScope: true });
         continue;
       }
@@ -337,10 +339,20 @@ const proposeTaskChange = defineTool(
       since: new Date(context.now().getTime() - windowMinutes * 60_000),
       includeAwaitingPress: true,
     });
-    const decisions = built.flatMap((item) =>
-      actions.map((action) =>
+    const decisions = built.flatMap((item) => {
+      const scopedRoles = actor.rolesFor(tasks.type, { department: item.department });
+      return actions.map((action) =>
         policy.decide({
-          actor: { id: actor.employeeId, role: actor.role, department: actor.department },
+          actor: {
+            id: actor.employeeId,
+            role: actor.role,
+            roles: [...scopedRoles],
+            department: actor.department,
+            departments: [...actor.departments],
+            ...(actor.company === undefined ? {} : { company: actor.company }),
+            status: actor.status,
+            ...(actor.employeeType === undefined ? {} : { employeeType: actor.employeeType }),
+          },
           action,
           object: {
             kind: tasks.type,
@@ -350,8 +362,8 @@ const proposeTaskChange = defineTool(
           },
           context: { scope: actor.identity.scope === 'read_only' ? 'read_only' : 'read_write', caller: actor.identity.caller },
         }),
-      ),
-    );
+      );
+    });
     const decision = strictestOf(decisions);
     if (decision === undefined || decision.effect === 'deny') {
       const refused: PolicyDecision = decision ?? {

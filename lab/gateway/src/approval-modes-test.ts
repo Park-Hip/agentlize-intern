@@ -223,9 +223,10 @@ test('approval mode owner_lead: the owner department comes from the adapter owne
 for (const mode of APPROVER_MODES) {
   test(`approval mode ${mode}: the right lead approves, self approval is blocked, and a moved lead loses the proposal`, async () => {
     await withGateway(mode, async (f, h) => {
-      const right = mode === 'requester_lead'
-        ? { id: QUANG, name: 'Trần Văn Quang' }
-        : { id: MAI, name: 'Hồ Thanh Mai' };
+      const right =
+        mode === 'owner_lead'
+          ? { id: MAI, name: 'Hồ Thanh Mai' }
+          : { id: QUANG, name: 'Trần Văn Quang' };
       const wrong = right.id === QUANG ? MAI : QUANG;
 
       // Who may approve: a cross-department email change names the right lead and only that lead sees it.
@@ -273,13 +274,15 @@ for (const mode of APPROVER_MODES) {
       assert.equal(f.gateway.proposals.get(self.id)?.status, 'awaiting_approval');
       assert.equal(f.gateway.commands.listByProposal(self.id).length, 0);
 
-      // A moved lead: the same person is no longer in the department the rule file names.
       const moved = await waitingEmployeeProposal(f, 'minh.moi2@lab.example');
       const movedBrowser = await signInForApproval(f, right.id, moved.id);
       const movedTo = right.id === QUANG ? 'Kinh doanh' : 'Vận hành';
-      f.systems.employees = f.systems.employees.map((person) =>
-        String(person['employee_id']) === right.id ? { ...person, department: movedTo } : person,
-      );
+      f.systems.employees = f.systems.employees.map((person) => {
+        if (mode === 'direct_manager' && String(person['employee_id']) === NHUNG) {
+          return { ...person, leader_id: wrong };
+        }
+        return String(person['employee_id']) === right.id ? { ...person, department: movedTo } : person;
+      });
       const afterMove = await fetch(`${f.gateway.url}/duyet/${moved.id}`, { headers: { cookie: movedBrowser.cookie } });
       assert.equal(afterMove.status, 403);
       const afterMovePress = await pressApproval(f, moved.id, 'duyet', movedBrowser);

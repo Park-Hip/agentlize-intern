@@ -1,6 +1,18 @@
 import { authorizationRefusal, type AuthorizationResolution } from '../authorization/index.js';
 import { actionOfField, type RecordData, type ResourceAdapter } from '../adapters/index.js';
-import { RULE_IDS, strictestOf, type PolicyDecision, type PolicyEngine } from '../policy/index.js';
+import type { UserRoleStore } from '../identity/index.js';
+import {
+  employeeCompanyOf,
+  employeeDepartmentsOf,
+  employeeStatusOf,
+  employeeTypeOf,
+  isEmployeeActive,
+  namespaceOfResource,
+  RULE_IDS,
+  strictestOf,
+  type PolicyDecision,
+  type PolicyEngine,
+} from '../policy/index.js';
 import type { Proposal } from '../proposals/index.js';
 
 /** The checks that must pass again at the moment a person presses Gửi (ADR-0002 section 3 point 4). */
@@ -17,9 +29,9 @@ export interface WriteCheckInput {
   readonly adapter: ResourceAdapter;
   /** The records as they are now, in item order; every department is part of the policy question. */
   readonly records: readonly (RecordData | undefined)[];
-  /** Items of the same action already counted in the cumulative window, by action name. */
   readonly carriedItems?: Readonly<Record<string, number>>;
   readonly policy: PolicyEngine;
+  readonly userRoles?: UserRoleStore | undefined;
 }
 
 export type WriteCheck =
@@ -68,7 +80,7 @@ function codeList(proposal: Proposal, missing: readonly number[]): string {
  * Time and content are checked by the proposal store in the same transaction.
  */
 export function checkWrite(input: WriteCheckInput): WriteCheck {
-  const { proposal, authorization, employee, adapter, records, carriedItems = {}, policy } = input;
+  const { proposal, authorization, employee, adapter, records, carriedItems = {}, policy, userRoles } = input;
 
   if (!authorization.ok) {
     const refusal = authorizationRefusal(authorization.reason);
@@ -82,12 +94,24 @@ export function checkWrite(input: WriteCheckInput): WriteCheck {
   if (employee === undefined) {
     return denied('KEY_INVALID', 401, 'WRITE.NOT_IN_DIRECTORY', 'Người của khoá này không còn trong danh bạ nên cổng không ghi. Hãy hỏi người đã cấp khoá cho bạn.');
   }
+  if (!isEmployeeActive(employee)) {
+    return denied(
+      'NOT_PERMITTED',
+      403,
+      RULE_IDS.actorInactive,
+      'Tài khoản nhân sự này đang bị tạm khóa hoặc đã nghỉ việc nên cổng chặn lệnh ghi.',
+    );
+  }
 
   const role = employee['role'];
   const department = employee['department'];
   if (typeof role !== 'string' || typeof department !== 'string') {
     return denied('NOT_PERMITTED', 403, RULE_IDS.roleUnknown, 'Danh bạ không cho biết vai và phòng của bạn nên cổng không ghi. Hãy báo người quản lý danh bạ.');
   }
+  const departments = employeeDepartmentsOf(employee);
+  const company = employeeCompanyOf(employee);
+  const status = employeeStatusOf(employee);
+  const employeeType = employeeTypeOf(employee);
 
   const missing = proposal.items.flatMap((item, index) =>
     item.kind === 'update' && records[index] === undefined ? [index] : [],
@@ -112,20 +136,49 @@ export function checkWrite(input: WriteCheckInput): WriteCheck {
   ];
   const decisions: PolicyDecision[] = [];
   for (const [index, item] of proposal.items.entries()) {
-    // A create has no record yet. The policy question is about the new record's
-    // owner, which is the requester, so their department answers it.
+    const record = records[index];
     const recordDepartment =
       item.kind === 'create'
         ? department
-        : String(records[index]?.[adapter.ownerField] ?? '');
+        : String(record?.[adapter.ownerField] ?? '');
+    const recordCompany = item.kind === 'create' ? company : employeeCompanyOf(record);
+    const ownerId =
+      item.kind === 'create'
+        ? grant.employeeId
+        : typeof record?.['employee'] === 'string'
+          ? record['employee']
+          : typeof record?.['employee_id'] === 'string'
+            ? record['employee_id']
+            : undefined;
+    const scopedRoles = [
+      ...new Set([
+        role,
+        ...(userRoles?.activeRolesFor(grant.employeeId, {
+          namespace: namespaceOfResource(adapter.type),
+          ...(recordCompany === undefined ? (company === undefined ? {} : { company }) : { company: recordCompany }),
+          ...(recordDepartment === '' ? {} : { department: recordDepartment }),
+        }) ?? []),
+      ]),
+    ];
     for (const action of actions) {
       decisions.push(
         policy.decide({
-          actor: { id: grant.employeeId, role, department },
+          actor: {
+            id: grant.employeeId,
+            role,
+            roles: scopedRoles,
+            department,
+            departments: departments.length > 0 ? [...departments] : [department],
+            ...(company === undefined ? {} : { company }),
+            status,
+            ...(employeeType === undefined ? {} : { employeeType }),
+          },
           action,
           object: {
             kind: adapter.type,
             department: recordDepartment,
+            ...(recordCompany === undefined ? {} : { company: recordCompany }),
+            ...(ownerId === undefined ? {} : { ownerId }),
             taskCount: proposal.items.length,
             carriedItems: carriedItems[action] ?? 0,
           },

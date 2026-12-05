@@ -100,6 +100,27 @@ export function normalize(text: string): string {
     .trim();
 }
 
+function departmentsOf(document: EmployeeDocument): readonly string[] {
+  const result = new Set<string>();
+  if (document.department !== undefined && document.department !== '') {
+    result.add(document.department);
+  }
+  const raw = document.department_ids;
+  if (raw !== undefined && raw !== '') {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (typeof item === 'string' && item !== '') result.add(item);
+        }
+      }
+    } catch {
+      return [...result];
+    }
+  }
+  return [...result];
+}
+
 function toEmployee(row: Row): Employee {
   return { employeeId: row.employee_id, version: row.version, document: JSON.parse(row.doc) as EmployeeDocument };
 }
@@ -156,7 +177,8 @@ export class DirectoryStore {
       if (name !== '' && !` ${normalize(employee.document.full_name ?? '')} `.includes(` ${name} `)) {
         return false;
       }
-      return department === '' || normalize(employee.document.department ?? '') === department;
+      if (department === '') return true;
+      return departmentsOf(employee.document).some((candidate) => normalize(candidate) === department);
     });
   }
 

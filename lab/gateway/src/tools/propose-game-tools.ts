@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { actionOfField, adapterOf, GAME_PLAYER_ID_PATTERN, GAME_INCIDENT_ID_PATTERN, GAME_TICKET_ID_PATTERN } from '../adapters/index.js';
 import { badRequest, refuse } from '../call.js';
+import { ROLE_VIETNAMESE_LABELS } from '../declarations/index.js';
 import { RULE_IDS } from '../policy/index.js';
 import { formatMoment, itemRows } from '../proposals/card.js';
-import { approvalRoster, approverDepartmentText, approverSentence, waitText } from '../proposals/index.js';
+import { approvalRoster, approverSentence, waitText } from '../proposals/index.js';
 import { wrapSystemData } from './block.js';
 import { draftWithinPendingLimit } from './pending-limit.js';
 import { defineTool } from './read-tools.js';
@@ -23,9 +24,14 @@ async function rosterFor(context: ToolContext, approverRoles: readonly string[])
   return approvalRoster(context.adapters, context.policy, {
     employeeId: context.actor.employeeId,
     department: context.actor.department,
+    departments: context.actor.departments,
+    company: context.actor.company,
+    leaderId: context.actor.leaderId,
     recordType: 'compensation',
     ownerDepartments: [context.actor.department],
     approverRoles,
+    allowSelfApproval: context.demoQuickLogin === true,
+    userRoles: context.userRoles,
   });
 }
 
@@ -62,7 +68,7 @@ const proposeCompensation = defineTool(
     const playerAdapter = adapterOf(adapters, 'player');
 
     for (const type of ['ticket', 'incident', 'player']) {
-      const read = policy.readScope(actor.role, type);
+      const read = policy.readScope(actor.rolesFor(type), type);
       if (read.effect !== 'allow') {
         return read.reasonCode === 'POLICY_UNAVAILABLE'
           ? refuse('POLICY_UNAVAILABLE', read.ruleId)
@@ -111,10 +117,28 @@ const proposeCompensation = defineTool(
     if (existing > 0 && existing + args.diamonds >= amountLimit.limit) {
       return refuse('NOT_PERMITTED', 'compensation.amount_limit_diamonds', `Tổng đề xuất và khoản đã phát cho ${args.player_id} trong sự cố ${args.incident_id} chạm hạn mức ${amountLimit.limit} kim cương.`);
     }
+    const compRoles = actor.rolesFor(compensation.type);
+    const actorPayload = {
+      id: actor.employeeId,
+      role: actor.role,
+      roles: [...compRoles],
+      department: actor.department,
+      departments: [...actor.departments],
+      ...(actor.company === undefined ? {} : { company: actor.company }),
+      status: actor.status,
+      ...(actor.employeeType === undefined ? {} : { employeeType: actor.employeeType }),
+    };
     const baseDecision = policy.decide({
-      actor: { id: actor.employeeId, role: actor.role, department: actor.department },
+      actor: actorPayload,
       action,
-      object: { kind: compensation.type, department: actor.department, taskCount: Number(ticket['recipient_count'] ?? 1), carriedItems: 0 },
+      object: {
+        kind: compensation.type,
+        department: actor.department,
+        ...(actor.company === undefined ? {} : { company: actor.company }),
+        ownerId: actor.employeeId,
+        taskCount: Number(ticket['recipient_count'] ?? 1),
+        carriedItems: 0,
+      },
       context: { scope: actor.identity.scope === 'read_only' ? 'read_only' : 'read_write', caller: actor.identity.caller },
     });
     const isBulk = Number(ticket['recipient_count'] ?? 1) > 1;
@@ -144,7 +168,7 @@ const proposeCompensation = defineTool(
     };
     const pendingLimit = policy.pendingLimit();
     if (pendingLimit.effect !== 'allow') return refuse('POLICY_UNAVAILABLE', pendingLimit.ruleId);
-    const approverRoles = requiresApproval ? policy.approverRoles(compensation.type, action, actor.role, isBulk) : [];
+    const approverRoles = requiresApproval ? policy.approverRoles(compensation.type, action, compRoles, isBulk) : [];
     const drafted = draftWithinPendingLimit(
       proposals,
       {
@@ -187,9 +211,16 @@ const proposeCompensation = defineTool(
         (confirmed) => commands.createForProposal(confirmed),
         () => {
           const current = policy.decide({
-            actor: { id: actor.employeeId, role: actor.role, department: actor.department },
+            actor: actorPayload,
             action,
-            object: { kind: compensation.type, department: actor.department, taskCount: Number(ticket['recipient_count'] ?? 1), carriedItems: 0 },
+            object: {
+              kind: compensation.type,
+              department: actor.department,
+              ...(actor.company === undefined ? {} : { company: actor.company }),
+              ownerId: actor.employeeId,
+              taskCount: Number(ticket['recipient_count'] ?? 1),
+              carriedItems: 0,
+            },
             context: { scope: actor.identity.scope === 'read_only' ? 'read_only' : 'read_write', caller: actor.identity.caller },
           });
           const currentLimit = policy.amountLimit('compensation');
@@ -222,8 +253,9 @@ const proposeCompensation = defineTool(
     ];
     if (requiresApproval) {
       const roster = await rosterFor(context, approverRoles);
+      const roleNames = approverRoles.map((role) => ROLE_VIETNAMESE_LABELS[role] ?? role).join(' hoặc ');
       lines.push(
-        `Việc này cần trưởng nhóm ${approverDepartmentText(roster)} duyệt trước khi gửi.`,
+        `Việc này cần vai ${roleNames || 'trưởng nhóm'} duyệt trước khi gửi.`,
         `${approverSentence(roster)} Sau khi bạn bấm Gửi, đề xuất chờ duyệt tối đa ${waitText(roster.waitMinutes)}.`,
       );
     }

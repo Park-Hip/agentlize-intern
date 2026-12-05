@@ -9,7 +9,7 @@ import {
   type RecordDeclaration,
 } from '../adapters/index.js';
 import { refuse } from '../call.js';
-import { RULE_IDS, type PolicyDecision } from '../policy/index.js';
+import { employeeCompanyOf, RULE_IDS, type PolicyDecision } from '../policy/index.js';
 import { formatMoment, itemRows } from '../proposals/card.js';
 import { actionFields, approvalRoster, approverDepartmentText, approverSentence, waitText } from '../proposals/index.js';
 import { wrapSystemData } from './block.js';
@@ -32,7 +32,6 @@ const proposeInput = z.strictObject({
     .describe('Địa chỉ email công việc mới, ví dụ minh.moi@lab.example.'),
 });
 
-/** The people the rule file lets approve this request, read from the directory. */
 async function rosterFor(
   context: ToolContext,
   ownerDepartments: readonly string[],
@@ -41,8 +40,12 @@ async function rosterFor(
   return approvalRoster(adapters, policy, {
     employeeId: actor.employeeId,
     department: actor.department,
+    departments: actor.departments,
+    company: actor.company,
+    leaderId: actor.leaderId,
     recordType: 'employee',
     ownerDepartments,
+    userRoles: context.userRoles,
   });
 }
 
@@ -105,7 +108,8 @@ const proposeEmployeeChange = defineTool(
     const directory = adapterOf(adapters, 'employee');
     const objectId = args.employee_id;
 
-    const read = policy.readScope(actor.role, directory.type);
+    const empRoles = actor.rolesFor(directory.type);
+    const read = policy.readScope(empRoles, directory.type);
     if (read.effect !== 'allow') {
       if (read.reasonCode === 'POLICY_UNAVAILABLE') return refuse('POLICY_UNAVAILABLE', read.ruleId);
       return refuse(
@@ -120,7 +124,13 @@ const proposeEmployeeChange = defineTool(
     if (employee === undefined) {
       return { status: 200, text: `Không tìm thấy nhân viên ${objectId}.`, reasonCode: null, outcome: 'not_found', ...base };
     }
-    if (read.scope === 'own_department' && String(employee[directory.ownerField]) !== actor.department) {
+    const targetDepartment = String(employee[directory.ownerField] ?? '');
+    const targetCompany = employeeCompanyOf(employee);
+    const outOfScope =
+      (read.scope === 'self' && objectId !== actor.employeeId) ||
+      (read.scope === 'own_department' && !actor.departments.includes(targetDepartment)) ||
+      (read.scope === 'own_company' && (actor.company === undefined || targetCompany !== actor.company));
+    if (outOfScope) {
       return {
         status: 200,
         text: `Không tìm thấy nhân viên ${objectId}.`,
@@ -165,10 +175,30 @@ const proposeEmployeeChange = defineTool(
       since: new Date(context.now().getTime() - windowMinutes * 60_000),
       includeAwaitingPress: true,
     });
+    const scopedEmpRoles = actor.rolesFor(directory.type, {
+      ...(targetCompany === undefined ? {} : { company: targetCompany }),
+      ...(department === '' ? {} : { department }),
+    });
     const decision = policy.decide({
-      actor: { id: actor.employeeId, role: actor.role, department: actor.department },
+      actor: {
+        id: actor.employeeId,
+        role: actor.role,
+        roles: [...scopedEmpRoles],
+        department: actor.department,
+        departments: [...actor.departments],
+        ...(actor.company === undefined ? {} : { company: actor.company }),
+        status: actor.status,
+        ...(actor.employeeType === undefined ? {} : { employeeType: actor.employeeType }),
+      },
       action,
-      object: { kind: directory.type, department, taskCount: 1, carriedItems: carried[action] ?? 0 },
+      object: {
+        kind: directory.type,
+        department,
+        ...(targetCompany === undefined ? {} : { company: targetCompany }),
+        ownerId: objectId,
+        taskCount: 1,
+        carriedItems: carried[action] ?? 0,
+      },
       context: { scope: actor.identity.scope === 'read_only' ? 'read_only' : 'read_write', caller: actor.identity.caller },
     });
     if (decision.effect === 'deny') {

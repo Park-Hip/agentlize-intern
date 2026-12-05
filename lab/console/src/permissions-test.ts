@@ -127,7 +127,7 @@ test('permissions: the screen shows one table per record type, every cell in thr
   // Each record type says how it finds its approver, with the base file's choice selected.
   assert.match(
     html,
-    /<select id="approver_task" name="approver\.task"[^>]*><option value="requester_lead" selected>Trưởng phòng của người yêu cầu<\/option><option value="owner_lead">Trưởng phòng sở hữu bản ghi<\/option><\/select>/,
+    /<select id="approver_task" name="approver\.task"[^>]*><option value="requester_lead" selected>Trưởng phòng của người yêu cầu<\/option><option value="owner_lead">Trưởng phòng sở hữu bản ghi<\/option><option value="direct_manager">Quản lý trực tiếp<\/option><\/select>/,
   );
   assert.match(html, /<select id="approver_leave" name="approver\.leave"[^>]*>[\s\S]*?<option value="requester_lead" selected>/);
   assert.match(html, /<select id="approver_employee" name="approver\.employee"[^>]*>[\s\S]*?<option value="owner_lead" selected>/);

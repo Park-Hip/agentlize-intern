@@ -109,6 +109,7 @@ services:
       LAB_OAUTH_ISSUER: "${PUBLIC_BASE_URL:-https://localhost:8443}"
       LAB_OAUTH_EXTERNAL_CLIENT_ID: "${LAB_OAUTH_EXTERNAL_CLIENT_ID:-mausbot-desktop}"
       LAB_OAUTH_EXTERNAL_CALLBACKS: "${LAB_OAUTH_EXTERNAL_CALLBACKS:-35582}"
+      LAB_DEMO_QUICK_LOGIN: "${LAB_DEMO_QUICK_LOGIN:-0}"
     volumes:
       - gateway-data:/data/lab
     networks:

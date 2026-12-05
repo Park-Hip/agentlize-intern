@@ -2,7 +2,18 @@ export const DEPARTMENTS = ['Vận hành', 'Kinh doanh'] as const;
 
 export type Department = (typeof DEPARTMENTS)[number];
 
-/** Roles from the permission matrix in PRD section 3.2. */
+export const COMPANIES = ['Appota', 'Gamota'] as const;
+
+export type Company = (typeof COMPANIES)[number];
+
+export const EMPLOYEE_STATUSES = ['active', 'frozen', 'resigned'] as const;
+
+export type EmployeeStatus = (typeof EMPLOYEE_STATUSES)[number];
+
+export const EMPLOYEE_TYPES = ['full_time', 'intern', 'contractor'] as const;
+
+export type EmployeeType = (typeof EMPLOYEE_TYPES)[number];
+
 export const ROLES = ['intern', 'staff', 'lead', 'hr', 'shift_lead', 'ops', 'on_duty'] as const;
 
 export type EmployeeRole = (typeof ROLES)[number];

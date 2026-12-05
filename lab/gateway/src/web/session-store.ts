@@ -3,6 +3,7 @@ import type { GatewayDatabase } from '../database.js';
 
 /** A simulated login lasts this long. */
 export const SESSION_TTL_MS = 15 * 60 * 1000;
+export const DEMO_SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 
 export interface Session {
   readonly employeeId: string;
@@ -57,14 +58,13 @@ export class SessionStore {
     `);
   }
 
-  create(employeeId: string, passwordId: string): NewSession {
+  create(employeeId: string, passwordId: string, ttlMs: number = SESSION_TTL_MS): NewSession {
     const now = this.now();
-    // Old rows go when a new one comes, so the table does not grow without bound.
     this.db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now.toISOString());
 
     const token = randomBytes(32).toString('base64url');
     const csrfToken = randomBytes(32).toString('base64url');
-    const expiresAt = new Date(now.getTime() + SESSION_TTL_MS).toISOString();
+    const expiresAt = new Date(now.getTime() + ttlMs).toISOString();
     this.db
       .prepare(
         'INSERT INTO sessions (token_hash, employee_id, password_id, csrf_token, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)',

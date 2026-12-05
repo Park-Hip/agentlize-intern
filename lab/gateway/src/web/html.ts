@@ -101,6 +101,13 @@ details.all-items[open] summary{margin-bottom:.5rem}
 .preview td{white-space:nowrap}
 .preview td.v{white-space:normal}
 .preview tr.changed td{background:var(--accent-soft)}
+.quick-roles{display:grid;gap:.75rem;margin:0 0 1.25rem}
+.quick-role-btn{width:100%;text-align:left;display:flex;flex-direction:column;gap:.2rem;padding:.95rem 1.1rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);cursor:pointer;font-weight:400}
+.quick-role-btn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.quick-role-btn strong{font-size:1rem;color:var(--ink)}
+.quick-role-btn span{font-size:.875rem;color:var(--muted)}
+.summary-list{list-style:none;padding:0;margin:0 0 1.15rem;display:grid;gap:.55rem}
+.summary-list li{padding:.65rem .85rem;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
 footer{color:var(--muted);font-size:.8125rem;margin-top:2.5rem}
 @media (max-width:40rem){
 main{padding:1.5rem 1rem 3rem}
@@ -173,8 +180,60 @@ export function personaOptions(selected?: string): string {
   return `${group('Văn phòng', Object.values(PERSONAS))}\n${group('Hỗ trợ game', Object.values(GAME_PERSONAS))}`;
 }
 
-export function loginPage(next: string, error?: string, selected?: string): string {
+const DEMO_ROLE_DESCRIPTIONS: Readonly<Record<string, { readonly title: string; readonly hint: string }>> = {
+  'NV-21': { title: 'Chị Thu · Trưởng ca', hint: 'Xác nhận giới hạn bot và duyệt khoản lớn' },
+  'NV-22': { title: 'Anh Nam · Vận hành', hint: 'Duyệt các lệnh phát hàng loạt' },
+  'NV-23': { title: 'Nhân viên trực ca', hint: 'Dùng khi chạy thử bot để khoản lớn gửi lên Chị Thu duyệt' },
+};
+
+export function demoQuickLoginButtons(action: string, hidden: Readonly<Record<string, string>> = {}): string {
+  const extraInputs = Object.entries(hidden)
+    .filter(([, value]) => value !== '')
+    .map(([name, value]) => `<input type="hidden" name="${esc(name)}" value="${esc(value)}">`)
+    .join('\n');
+  const forms = Object.values(GAME_PERSONAS)
+    .map((persona) => {
+      const copy = DEMO_ROLE_DESCRIPTIONS[persona.employeeId] ?? {
+        title: `${persona.fullName} (${persona.employeeId})`,
+        hint: persona.department,
+      };
+      return `<form method="post" action="${esc(action)}">
+<input type="hidden" name="employee" value="${esc(persona.employeeId)}">
+<input type="hidden" name="quick" value="1">
+${extraInputs}
+<button type="submit" class="quick-role-btn"><strong>${esc(copy.title)}</strong><span>${esc(copy.hint)}</span></button>
+</form>`;
+    })
+    .join('\n');
+  return `<div class="quick-roles">\n${forms}\n</div>`;
+}
+
+export function loginPage(next: string, error?: string, selected?: string, demoQuickLogin = false): string {
   const options = personaOptions(selected);
+  if (demoQuickLogin) {
+    return layout(
+      'Chọn vai để tiếp tục',
+      `<div class="login">
+<h1>Chọn vai để tiếp tục</h1>
+<p class="sub">Bấm chọn 1 vai mô phỏng để vào thẳng trang xác nhận hoặc duyệt (chế độ thử nhanh, không cần mật khẩu).</p>
+${error === undefined ? '' : banner(error, 'bad')}
+${demoQuickLoginButtons('/dang-nhap', { next })}
+<details class="all-items"><summary>Đăng nhập bằng mật khẩu trang (vai khác)</summary>
+<form class="panel" method="post" action="/dang-nhap">
+<label for="employee">Nhân vật</label>
+<select id="employee" name="employee" required>
+${options}
+</select>
+<label for="password">Mật khẩu trang</label>
+<input id="password" name="password" type="password" autocomplete="off" required placeholder="trang_...">
+<input type="hidden" name="next" value="${esc(next)}">
+<button type="submit">Đăng nhập giả lập</button>
+</form>
+</details>
+<p class="meta">Người duyệt có thể mở <a href="/cho-duyet">hộp Chờ tôi duyệt</a> sau khi chọn vai.</p>
+</div>`,
+    );
+  }
   return layout(
     'Đăng nhập giả lập',
     `<div class="login">
@@ -461,12 +520,11 @@ export function cardPage(view: CardView): string {
 <input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
 <button type="submit" class="secondary">Sửa (huỷ đề xuất này)</button>
 </form>
-</div>
-<p class="meta">Bấm Gửi để cổng nhận lệnh. Bấm Sửa để huỷ đề xuất này; bạn nhờ AI soạn lại và sẽ nhận một link mới.</p>`;
+</div>`;
   const requirement =
     view.status === 'awaiting_confirmation' && view.requiresApproval
       ? banner(
-          `Việc này cần người duyệt đồng ý trước khi ghi. Bấm Gửi để chuyển đề xuất sang hộp chờ duyệt; hạn duyệt là ${view.waitLabel} tính từ lúc bấm. Người duyệt: ${approverList(view.approvers)}.`,
+          `Việc này cần người duyệt đồng ý trước khi ghi (hạn ${view.waitLabel}). Người duyệt: ${approverList(view.approvers)}.`,
           'info',
         )
       : '';

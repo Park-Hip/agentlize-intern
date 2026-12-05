@@ -63,17 +63,17 @@ export const SECRETS = {
 
 export function seedEmployees(): EmployeeRecord[] {
   return [
-    employee('NV-01', 'Trần Văn Quang', 'Vận hành', 'lead'),
-    employee('NV-02', 'Nguyễn Thị Hoa', 'Vận hành', 'staff'),
-    employee('NV-03', 'Đỗ Thị Lan', 'Vận hành', 'staff'),
-    employee('NV-04', 'Vũ Quốc Minh', 'Vận hành', 'staff'),
-    employee('NV-05', 'Lê Hoàng Nam', 'Vận hành', 'intern'),
-    employee('NV-06', 'Phạm Thị Nhung', 'Vận hành', 'hr'),
-    employee('NV-11', 'Phan Gia Minh', 'Kinh doanh', 'staff'),
-    employee('NV-12', 'Hồ Thanh Mai', 'Kinh doanh', 'lead'),
-    employee('NV-21', 'Chị Thu', 'Vận hành', 'shift_lead'),
-    employee('NV-22', 'Anh Nam', 'Vận hành', 'ops'),
-    employee('NV-23', 'Nhân viên trực ca', 'Vận hành', 'on_duty'),
+    employee('NV-01', 'Trần Văn Quang', 'Vận hành', 'lead', { status: 'active', company: 'Appota', leader_id: '', employee_type: 'full_time' }),
+    employee('NV-02', 'Nguyễn Thị Hoa', 'Vận hành', 'staff', { status: 'active', company: 'Appota', leader_id: 'NV-01', employee_type: 'full_time' }),
+    employee('NV-03', 'Đỗ Thị Lan', 'Vận hành', 'staff', { status: 'active', company: 'Appota', leader_id: 'NV-01', employee_type: 'full_time' }),
+    employee('NV-04', 'Vũ Quốc Minh', 'Vận hành', 'staff', { status: 'active', company: 'Appota', leader_id: 'NV-01', employee_type: 'full_time' }),
+    employee('NV-05', 'Lê Hoàng Nam', 'Vận hành', 'intern', { status: 'active', company: 'Appota', leader_id: 'NV-01', employee_type: 'intern' }),
+    employee('NV-06', 'Phạm Thị Nhung', 'Vận hành', 'hr', { status: 'active', company: 'Appota', leader_id: 'NV-01', employee_type: 'full_time' }),
+    employee('NV-11', 'Phan Gia Minh', 'Kinh doanh', 'staff', { status: 'active', company: 'Appota', leader_id: 'NV-12', employee_type: 'full_time' }),
+    employee('NV-12', 'Hồ Thanh Mai', 'Kinh doanh', 'lead', { status: 'active', company: 'Appota', leader_id: '', employee_type: 'full_time' }),
+    employee('NV-21', 'Chị Thu', 'Vận hành', 'shift_lead', { status: 'active', company: 'Gamota', leader_id: 'NV-22', employee_type: 'full_time' }),
+    employee('NV-22', 'Anh Nam', 'Vận hành', 'ops', { status: 'active', company: 'Gamota', leader_id: '', employee_type: 'full_time' }),
+    employee('NV-23', 'Nhân viên trực ca', 'Vận hành', 'on_duty', { status: 'active', company: 'Gamota', leader_id: 'NV-21', employee_type: 'full_time' }),
   ];
 }
 

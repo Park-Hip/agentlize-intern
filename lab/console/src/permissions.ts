@@ -29,18 +29,19 @@ export const EFFECT_LABEL: Readonly<Record<PolicyEffect, string>> = {
   needs_approval: 'Cần duyệt',
 };
 
-/** How far a role may read a record type, in the order the console offers it. */
-export const SCOPES = ['own_department', 'any'] as const;
+export const SCOPES = ['self', 'own_department', 'own_company', 'any'] as const;
 
 export const SCOPE_LABEL: Readonly<Record<ReadScope, string>> = {
+  self: 'Chỉ của mình',
   own_department: 'Cùng phòng',
+  own_company: 'Cùng công ty',
   any: 'Mọi phòng',
 };
 
-/** How each record type finds its approver, in the order the console offers it. */
 export const APPROVER_LABEL: Readonly<Record<ApproverMode, string>> = {
   requester_lead: 'Trưởng phòng của người yêu cầu',
   owner_lead: 'Trưởng phòng sở hữu bản ghi',
+  direct_manager: 'Quản lý trực tiếp',
 };
 
 /** The record types the console draws, in the order the adapters declare them. */
@@ -290,7 +291,10 @@ export function rulesFromForm(
 
     const approver = approverModeOf(form.get(`approver.${type}`));
     if (approver === undefined) {
-      return { ok: false, detail: `Cách tìm người duyệt của ${RESOURCE_LABEL[type] ?? type} phải là requester_lead hoặc owner_lead.` };
+      return {
+        ok: false,
+        detail: `Cách tìm người duyệt của ${RESOURCE_LABEL[type] ?? type} phải là requester_lead, owner_lead hoặc direct_manager.`,
+      };
     }
 
     const read: Record<string, ReadScope> = {};

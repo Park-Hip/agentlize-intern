@@ -1,4 +1,4 @@
-import { esc, layout, personaOptions } from '../../web/html.js';
+import { demoQuickLoginButtons, esc, layout, personaOptions } from '../../web/html.js';
 
 /** What one scope asks for, in the words a person reads on the consent page. */
 export interface ScopeView {
@@ -21,16 +21,34 @@ export interface LoginPageView {
   readonly action: string;
   readonly csrfToken: string;
   readonly selected: string;
+  readonly demoQuickLogin?: boolean | undefined;
   readonly error?: string | undefined;
 }
 
-/**
- * The simulated sign-in for an OAuth connection. It says "Đăng nhập giả lập"
- * in the title and again in the sentence, so nobody mistakes it for a real
- * account, and it names only page passwords as the way in (ADR-0008).
- */
 export function oauthLoginPage(view: LoginPageView): string {
   const error = view.error === undefined ? '' : `<div class="banner bad" role="alert">${esc(view.error)}</div>\n`;
+  if (view.demoQuickLogin === true) {
+    return layout(
+      'Chọn vai để kết nối',
+      `<div class="login">
+<h1>Chọn vai để kết nối</h1>
+<p class="sub">Chọn 1 vai mô phỏng để cấp quyền gọi công cụ cho MausBot (chế độ thử nhanh, không cần mật khẩu).</p>
+${error}${demoQuickLoginButtons(view.action, { csrf: view.csrfToken })}
+<details class="all-items"><summary>Đăng nhập bằng mật khẩu trang (vai khác)</summary>
+<form class="panel" method="post" action="${esc(view.action)}">
+<input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
+<label for="employee">Nhân vật</label>
+<select id="employee" name="employee" required>
+${personaOptions(view.selected)}
+</select>
+<label for="password">Mật khẩu trang</label>
+<input id="password" name="password" type="password" autocomplete="off" required placeholder="trang_...">
+<button type="submit">Đăng nhập giả lập</button>
+</form>
+</details>
+</div>`,
+    );
+  }
   return layout(
     'Đăng nhập giả lập',
     `<h1>Đăng nhập giả lập</h1>

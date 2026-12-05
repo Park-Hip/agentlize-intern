@@ -1,11 +1,44 @@
-import { PERSONAS, type Department, type EmployeeRole, type Persona } from '@lab/shared';
+import {
+  PERSONAS,
+  type Company,
+  type Department,
+  type EmployeeRole,
+  type EmployeeType,
+  type Persona,
+} from '@lab/shared';
 
-/** The document stored for one employee. Code and version live in their own columns. */
 export type EmployeeDocument = Record<string, string>;
 
 export interface SeedEmployee {
   readonly employeeId: string;
   readonly document: EmployeeDocument;
+}
+
+interface BuildOptions {
+  readonly company?: Company;
+  readonly departmentIds?: readonly Department[];
+  readonly leaderId?: string;
+  readonly employeeType?: EmployeeType;
+  readonly jobTitle?: string;
+}
+
+function defaultJobTitle(department: Department, role: EmployeeRole): string {
+  if (role === 'lead') return `Trưởng nhóm ${department}`;
+  if (role === 'hr') return 'Chuyên viên Nhân sự';
+  if (role === 'intern') return `Thực tập sinh ${department}`;
+  if (role === 'shift_lead') return 'Trưởng ca CSKH';
+  if (role === 'ops') return 'Vận hành game';
+  if (role === 'on_duty') return 'Nhân viên trực ca';
+  return `Nhân viên ${department}`;
+}
+
+function defaultLeaderId(employeeId: string, department: Department, role: EmployeeRole): string {
+  if (role === 'lead' || role === 'ops') return '';
+  if (role === 'shift_lead') return 'NV-22';
+  if (role === 'on_duty') return 'NV-21';
+  if (department === 'Vận hành' && employeeId !== 'NV-01') return 'NV-01';
+  if (department === 'Kinh doanh' && employeeId !== 'NV-11') return 'NV-11';
+  return '';
 }
 
 function build(
@@ -14,30 +47,39 @@ function build(
   department: Department,
   role: EmployeeRole,
   emailLocalPart: string,
+  options: BuildOptions = {},
 ): SeedEmployee {
   const n = employeeId.slice(3);
+  const company: Company = options.company ?? (role === 'shift_lead' || role === 'ops' || role === 'on_duty' ? 'Gamota' : 'Appota');
+  const departmentIds = options.departmentIds ?? [department];
+  const leaderId = options.leaderId ?? defaultLeaderId(employeeId, department, role);
+  const employeeType: EmployeeType = options.employeeType ?? (role === 'intern' ? 'intern' : 'full_time');
+  const jobTitle = options.jobTitle ?? defaultJobTitle(department, role);
   return {
     employeeId,
     document: {
       full_name: fullName,
       department,
+      department_ids: JSON.stringify(departmentIds),
+      company,
       role,
+      employee_type: employeeType,
+      job_title: jobTitle,
+      leader_id: leaderId,
+      status: 'active',
+      open_id: `ou_${emailLocalPart.replace(/[^a-z0-9]/gi, '_')}`,
       work_email: `${emailLocalPart}@lab.example`,
-      // Obviously fake on purpose: the 555 block and a street that does not exist.
       personal_phone: `0900 555 0${n}`,
+      phone_visible: 'true',
       home_address: `Số ${n} Đường Giả Định, Quận Mẫu, Thành phố Thử Nghiệm`,
     },
   };
 }
 
-function persona(p: Persona, emailLocalPart: string): SeedEmployee {
-  return build(p.employeeId, p.fullName, p.department, p.role, emailLocalPart);
+function persona(p: Persona, emailLocalPart: string, options: BuildOptions = {}): SeedEmployee {
+  return build(p.employeeId, p.fullName, p.department, p.role, emailLocalPart, options);
 }
 
-/**
- * The fixed starting data: 20 people in two departments, one lead each.
- * Nothing here is random, so every reset gives the same directory.
- */
 export const SEED_EMPLOYEES: readonly SeedEmployee[] = [
   persona(PERSONAS.quang, 'quang.tran'),
   persona(PERSONAS.nhung, 'nhung.pham'),

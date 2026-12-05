@@ -1,5 +1,15 @@
 export { strictestOf } from './actions.js';
 export {
+  employeeCompanyOf,
+  employeeDepartmentsOf,
+  employeeLeaderOf,
+  employeeStatusOf,
+  employeeTypeOf,
+  isEmployeeActive,
+  isPhoneVisible,
+  namespaceOfResource,
+} from './org.js';
+export {
   CLIENT_CLASSES,
   DATA_CLASSES,
   DATA_CLASS_RULE_SUFFIX,

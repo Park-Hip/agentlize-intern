@@ -59,7 +59,7 @@ export function createDeclarationTools(options: DeclarationToolsOptions): readon
       }
 
       for (const type of ['ticket', 'incident', 'player', 'compensation']) {
-        const scope = policy.readScope(actor.role, type);
+        const scope = policy.readScope(actor.rolesFor(type), type);
         if (scope.effect !== 'allow') {
           return scope.reasonCode === 'POLICY_UNAVAILABLE'
             ? refuse('POLICY_UNAVAILABLE', scope.ruleId)
@@ -142,17 +142,26 @@ export function createDeclarationTools(options: DeclarationToolsOptions): readon
       const changedDetail =
         changedCodes.length === 0 ? '' : ` (${changedCodes.join(', ')})`;
       const confirmationUrl = `${context.publicBaseUrl}/xac-nhan/loi-khai/${stored.declarationId}`;
-      const lines = [
-        `Đã ghi nhận lời khai ${stored.declarationId} trên phiên bản luật ${currentRules.version}. Chưa có luật nào đổi và chưa ghi gì vào hệ thống game.`,
-        `Bản đọc lại bằng lời thường: ${stored.readback}`,
-        `Chạy thử trên ${preview.total} phiếu xem trước:`,
-        `- Luật đang có hiệu lực (phiên bản ${currentRules.version}): ${formatSummaryLine(preview.currentSummary)}.`,
-        `- Luật mới đề xuất: ${formatSummaryLine(preview.proposedSummary)}.`,
-        `- Số phiếu đổi kết quả: ${preview.changedCount}/${preview.total}${changedDetail}.`,
-        `Lời khai hết hạn lúc ${formatMoment(new Date(stored.expiresAt), context.now())} (${waitDecision.minutes} phút). Người có vai trưởng ca (shift_lead) mở link để xem bảng so sánh 20 phiếu và bấm xác nhận.`,
-        'Link xác nhận:',
-        confirmationUrl,
-      ];
+      const lines =
+        context.demoQuickLogin === true
+          ? [
+              `Đã ghi nhận yêu cầu đặt giới hạn ${stored.declarationId}. Chưa có thay đổi nào được áp dụng.`,
+              `Tóm tắt giới hạn: ${stored.readback}`,
+              `Lời khai hết hạn lúc ${formatMoment(new Date(stored.expiresAt), context.now())} (${waitDecision.minutes} phút). Trưởng ca mở link để bấm Xác nhận:`,
+              'Link xác nhận:',
+              confirmationUrl,
+            ]
+          : [
+              `Đã ghi nhận lời khai ${stored.declarationId} trên phiên bản luật ${currentRules.version}. Chưa có luật nào đổi và chưa ghi gì vào hệ thống game.`,
+              `Bản đọc lại bằng lời thường: ${stored.readback}`,
+              `Chạy thử trên ${preview.total} phiếu xem trước:`,
+              `- Luật đang có hiệu lực (phiên bản ${currentRules.version}): ${formatSummaryLine(preview.currentSummary)}.`,
+              `- Luật mới đề xuất: ${formatSummaryLine(preview.proposedSummary)}.`,
+              `- Số phiếu đổi kết quả: ${preview.changedCount}/${preview.total}${changedDetail}.`,
+              `Lời khai hết hạn lúc ${formatMoment(new Date(stored.expiresAt), context.now())} (${waitDecision.minutes} phút). Người có vai trưởng ca (shift_lead) mở link để xem bảng so sánh 20 phiếu và bấm xác nhận.`,
+              'Link xác nhận:',
+              confirmationUrl,
+            ];
 
       return {
         status: 200,
@@ -178,7 +187,7 @@ export function createDeclarationTools(options: DeclarationToolsOptions): readon
 
       options.declarations.expireDue(entry);
 
-      const read = policy.readScope(actor.role, 'compensation');
+      const read = policy.readScope(actor.rolesFor('compensation'), 'compensation');
       if (read.effect !== 'allow') {
         return read.reasonCode === 'POLICY_UNAVAILABLE'
           ? refuse('POLICY_UNAVAILABLE', read.ruleId)

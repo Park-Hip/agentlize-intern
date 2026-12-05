@@ -3,8 +3,11 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import {
   BodyError,
+  COMPANIES,
   DEPARTMENTS,
   EMPLOYEE_ID_PATTERN,
+  EMPLOYEE_STATUSES,
+  EMPLOYEE_TYPES,
   LOOPBACK_HOST,
   hasValidServiceKey,
   ROLES,
@@ -27,10 +30,30 @@ const KEY_PATTERN = /^[A-Za-z0-9._:-]{1,200}$/;
 /** Field names a hook may add: lower case words joined by underscores. */
 const FIELD_NAME = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/);
 
+const departmentListRule = z.string().refine((raw) => {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return (
+      Array.isArray(parsed) &&
+      parsed.length > 0 &&
+      parsed.every((item) => typeof item === 'string' && (DEPARTMENTS as readonly string[]).includes(item))
+    );
+  } catch {
+    return false;
+  }
+});
+
 const FIELD_RULES: Readonly<Record<string, z.ZodType<string>>> = {
   full_name: z.string().trim().min(1).max(100),
   department: z.enum(DEPARTMENTS),
+  department_ids: departmentListRule,
+  company: z.enum(COMPANIES),
   role: z.enum(ROLES),
+  employee_type: z.enum(EMPLOYEE_TYPES),
+  job_title: z.string().trim().min(1).max(100),
+  leader_id: z.string().refine((value) => value === '' || EMPLOYEE_ID_PATTERN.test(value)),
+  status: z.enum(EMPLOYEE_STATUSES),
+  phone_visible: z.enum(['true', 'false']),
   work_email: z.email().regex(/@lab\.example$/),
 };
 
