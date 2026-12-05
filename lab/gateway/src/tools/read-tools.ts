@@ -3,7 +3,14 @@ import { z } from 'zod';
 import { adapterOf, type RecordData, type ResourceAdapter } from '../adapters/index.js';
 import { TASK_STATUSES } from '../adapters/tasks.js';
 import { refuse } from '../call.js';
-import { denyReasonFor, withheldFieldsReason, type FieldsDecision, type ReadDecision } from '../policy/index.js';
+import {
+  denyReasonFor,
+  employeeCompanyOf,
+  isPhoneVisible,
+  withheldFieldsReason,
+  type FieldsDecision,
+  type ReadDecision,
+} from '../policy/index.js';
 import { wrapSystemData } from './block.js';
 import { clipUntrustedText, MAX_UNTRUSTED_TEXT } from './free-text.js';
 import type { RegisteredTool, ToolContext, ToolResult } from './types.js';
@@ -105,10 +112,17 @@ export function defineTool<S extends z.ZodType>(
   return { name, description, kind, inputSchema, run: (context, args) => handler(context, inputSchema.parse(args)) };
 }
 
-/** `Mã: NV-04 | Tên: ...` with only the fields the rule file declares for the asker's role. */
-function employeeLine(employee: RecordData, fields: readonly string[], adapter: ResourceAdapter): string {
+function employeeLine(
+  employee: RecordData,
+  fields: readonly string[],
+  adapter: ResourceAdapter,
+  actorId: string,
+  actorRoles: readonly string[],
+): string {
   const parts: string[] = [];
+  const phoneAllowed = isPhoneVisible(employee) || actorRoles.includes('hr') || employee['employee_id'] === actorId;
   for (const field of fields) {
+    if (field === 'personal_phone' && !phoneAllowed) continue;
     const spec = adapter.fields.find((candidate) => candidate.name === field);
     const value = employee[spec?.key ?? field];
     if (value !== undefined) parts.push(`${spec?.label ?? field}: ${String(value)}`);
@@ -191,14 +205,17 @@ const findEmployee = defineTool(
   findEmployeeInput,
   async ({ actor, adapters, policy, rules }, args) => {
     const directory = adapterOf(adapters, 'employee');
-    const read = policy.readScope(actor.role, directory.type);
+    const employeeRoles = actor.rolesFor(directory.type);
+    const read = policy.readScope(employeeRoles, directory.type);
     if (read.effect !== 'allow') return readRefusal(read);
 
     const found = await directory.list({ name: args.name, department: args.department });
-    const visible =
-      read.scope === 'own_department'
-        ? found.filter((employee) => employee[directory.ownerField] === actor.department)
-        : found;
+    const visible = found.filter((employee) => {
+      if (read.scope === 'self') return employee['employee_id'] === actor.employeeId;
+      if (read.scope === 'own_department') return actor.departments.includes(String(employee[directory.ownerField] ?? ''));
+      if (read.scope === 'own_company') return actor.company !== undefined && employeeCompanyOf(employee) === actor.company;
+      return true;
+    });
     const base = { ruleId: rules.ruleId, policyVersion: rules.policyVersion } as const;
 
     if (visible.length === 0) {
@@ -206,7 +223,7 @@ const findEmployee = defineTool(
     }
 
     const shown = visible.slice(0, MAX_ROWS);
-    const lines = shown.map((employee) => employeeLine(employee, rules.fields, directory));
+    const lines = shown.map((employee) => employeeLine(employee, rules.fields, directory, actor.employeeId, employeeRoles));
     const heading =
       visible.length > shown.length
         ? `Có ${visible.length} nhân viên khớp, chỉ hiện ${shown.length} người đầu. Hãy thu hẹp theo tên hoặc phòng.`
@@ -236,22 +253,26 @@ const getTask = defineTool(
   async ({ actor, adapters, policy }, args) => {
     const taskId = args.task_id;
     const tasks = adapterOf(adapters, 'task');
-    const read = policy.readScope(actor.role, tasks.type);
+    const taskRoles = actor.rolesFor(tasks.type);
+    const read = policy.readScope(taskRoles, tasks.type);
     if (read.effect !== 'allow') return readRefusal(read);
 
-    const fields = policy.allowedFields(actor.role, tasks.type, actor.identity.caller);
+    const fields = policy.allowedFields(taskRoles, tasks.type, actor.identity.caller);
     if (fields.effect !== 'allow') return readRefusal({ ...fields, scope: read.scope });
     const gate = readGate(fields, tasks);
 
     const objectId = tasks.idPattern.test(taskId) ? taskId : null;
     const base = { objectId, policyVersion: read.policyVersion } as const;
 
-    // A code that cannot be a task code is answered without asking the task list.
     const task = objectId === null ? undefined : await tasks.get(objectId);
     if (task === undefined) return notFoundTask(taskId, read.ruleId, base);
 
-    if (read.scope === 'own_department' && task[tasks.ownerField] !== actor.department) {
-      // Same answer as a missing task; only the trace can tell them apart.
+    const taskDept = String(task[tasks.ownerField] ?? '');
+    const outOfScope =
+      (read.scope === 'self' && String(task['assignee'] ?? '') !== actor.employeeId) ||
+      (read.scope === 'own_department' && !actor.departments.includes(taskDept)) ||
+      (read.scope === 'own_company' && (actor.company === undefined || employeeCompanyOf(task) !== actor.company));
+    if (outOfScope) {
       return notFoundTask(taskId, read.ruleId, {
         ...base,
         outOfScope: true,
@@ -289,21 +310,28 @@ const listTasks = defineTool(
   listTasksInput,
   async ({ actor, adapters, policy }, args) => {
     const tasks = adapterOf(adapters, 'task');
-    const read = policy.readScope(actor.role, tasks.type);
+    const taskRoles = actor.rolesFor(tasks.type);
+    const read = policy.readScope(taskRoles, tasks.type);
     if (read.effect !== 'allow') return readRefusal(read);
 
-    const fields = policy.allowedFields(actor.role, tasks.type, actor.identity.caller);
+    const fields = policy.allowedFields(taskRoles, tasks.type, actor.identity.caller);
     if (fields.effect !== 'allow') return readRefusal({ ...fields, scope: read.scope });
     const gate = readGate(fields, tasks);
 
     const base = { ruleId: read.ruleId, policyVersion: read.policyVersion } as const;
 
-    // Asking for another department is not an error; it just has nothing in scope.
-    const outside = read.scope === 'own_department' && args.department !== undefined && args.department !== actor.department;
+    const outside = read.scope === 'own_department' && args.department !== undefined && !actor.departments.includes(args.department);
     const filter: Record<string, string | undefined> = { assignee: args.assignee, status: args.status };
-    if (read.scope === 'own_department') filter['department'] = actor.department;
+    if (read.scope === 'self') filter['assignee'] = actor.employeeId;
+    if (read.scope === 'own_department' && actor.departments.length === 1) filter['department'] = actor.department;
     else if (args.department !== undefined) filter['department'] = args.department;
-    const found = outside ? [] : await tasks.list(filter);
+    const rawFound = outside ? [] : await tasks.list(filter);
+    const found = rawFound.filter((task) => {
+      if (read.scope === 'self') return String(task['assignee'] ?? '') === actor.employeeId;
+      if (read.scope === 'own_department') return actor.departments.includes(String(task[tasks.ownerField] ?? ''));
+      if (read.scope === 'own_company') return actor.company !== undefined && employeeCompanyOf(task) === actor.company;
+      return true;
+    });
 
     if (found.length === 0) {
       return { status: 200, text: 'Không có task nào khớp.', reasonCode: null, outcome: 'ok', ...base };

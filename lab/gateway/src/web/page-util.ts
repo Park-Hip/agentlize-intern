@@ -4,11 +4,12 @@ import type { ReasonCode } from '@lab/shared';
 import { newTrail, writeTrace, type GatewayDeps } from '../call.js';
 import type { ToolResult } from '../tools/types.js';
 import { messagePage, PAGE_SECURITY_HEADERS } from './html.js';
-import { SESSION_TTL_MS, type Session } from './session-store.js';
+import { DEMO_SESSION_TTL_MS, SESSION_TTL_MS, type Session } from './session-store.js';
 
 /** The single page that opens a session; every other page asks it first. */
 export const LOGIN_PATH = '/dang-nhap';
 export const COOKIE_NAME = 'lab_session';
+export const DEMO_QUICK_PASSWORD_ID = 'demo-quick-login';
 
 /** After a login, `next` may only be one of our own pages (ADR-0008 section 3.1). */
 export const NEXT_PATTERN = /^(?:\/cho-duyet|\/ket-noi|\/(?:xac-nhan|duyet)\/dx-[0-9a-f]{16})$/;
@@ -50,7 +51,15 @@ export function readCookie(req: IncomingMessage, name: string): string | undefin
   return undefined;
 }
 
+export function demoSessionCookie(publicBaseUrl: string, token: string): string {
+  const secure = publicBaseUrl.startsWith('https:') ? '; Secure' : '';
+  return `${COOKIE_NAME}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${DEMO_SESSION_TTL_MS / 1000}${secure}`;
+}
+
 export function sessionCookie(deps: GatewayDeps, token: string): string {
+  if (deps.demoQuickLogin === true) {
+    return demoSessionCookie(deps.publicBaseUrl(), token);
+  }
   const secure = deps.publicBaseUrl().startsWith('https:') ? '; Secure' : '';
   return `${COOKIE_NAME}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_MS / 1000}${secure}`;
 }
@@ -146,6 +155,9 @@ export function verifySessionPassword(
   deps: GatewayDeps,
   active: { readonly token: string; readonly session: Session },
 ): SessionCheck {
+  if (deps.demoQuickLogin === true && active.session.passwordId === DEMO_QUICK_PASSWORD_ID) {
+    return { ok: true };
+  }
   const password = deps.pagePasswords.findById(active.session.passwordId);
   if (password === undefined) {
     deps.sessions.end(active.token);

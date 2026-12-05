@@ -91,15 +91,36 @@ export function roleLabelWithCode(role: string): string {
   return label === undefined ? role : `${label} (${role})`;
 }
 
+const GAME_SUMMARY_ROLES = ['on_duty', 'shift_lead', 'ops'] as const;
+
 export function formatDeclarationReadback(rules: DeclarationRules): string {
-  const rolesSummary = Object.entries(rules.role_effects)
-    .map(([role, effect]) => `${roleLabelWithCode(role)}: ${EFFECT_VIETNAMESE_LABELS[effect]}`)
-    .join('; ');
+  const primaryEffect =
+    rules.role_effects['on_duty'] ??
+    rules.role_effects['shift_lead'] ??
+    Object.values(rules.role_effects)[0] ??
+    'needs_approval';
+  const underSummary =
+    primaryEffect === 'allow_direct'
+      ? 'tự phát ngay'
+      : primaryEffect === 'allow'
+        ? 'chờ người gửi xác nhận'
+        : primaryEffect === 'deny'
+          ? 'bị chặn'
+          : 'chờ người duyệt';
+  const customGameRoles = GAME_SUMMARY_ROLES.filter(
+    (role) => rules.role_effects[role] !== undefined && rules.role_effects[role] !== primaryEffect,
+  ).map((role) => `${ROLE_VIETNAMESE_LABELS[role] ?? role}: ${EFFECT_VIETNAMESE_LABELS[rules.role_effects[role]!]}`);
+  const extra = customGameRoles.length === 0 ? '' : ` (${customGameRoles.join('; ')})`;
+  const capText =
+    rules.amount_limit_diamonds === rules.approval_threshold_diamonds
+      ? `cộng dồn tối đa ${rules.amount_limit_diamonds} kim cương mỗi người chơi trong một sự cố`
+      : `chặn cộng dồn từ ${rules.amount_limit_diamonds} kim cương mỗi người chơi trong một sự cố`;
+  const approverLabel = ROLE_VIETNAMESE_LABELS[rules.approver_role] ?? rules.approver_role;
+  const bulkApproverLabel = ROLE_VIETNAMESE_LABELS[rules.bulk_approver_role] ?? rules.bulk_approver_role;
   return [
-    `Khoản đơn dưới ${rules.approval_threshold_diamonds} kim cương xử lý theo vai (${rolesSummary}).`,
-    `Khoản đơn từ ${rules.approval_threshold_diamonds} kim cương trở lên chờ ${roleLabelWithCode(rules.approver_role)} duyệt.`,
-    `Hạn mức cộng dồn mỗi người chơi trong một sự cố là ${rules.amount_limit_diamonds} kim cương (khi đã có khoản nhận hoặc đang chờ mà chạm ${rules.amount_limit_diamonds} kim cương thì chặn).`,
-    `Phát hàng loạt giữ ở bậc 3 (luôn chờ người duyệt) và bắt buộc do ${roleLabelWithCode(rules.bulk_approver_role)} duyệt.`,
+    `Khoản đơn dưới ${rules.approval_threshold_diamonds} kim cương: ${underSummary}${extra} (${capText}).`,
+    `Từ ${rules.approval_threshold_diamonds} kim cương trở lên: chờ ${approverLabel} duyệt.`,
+    `Phát hàng loạt: luôn chờ ${bulkApproverLabel} duyệt.`,
   ].join(' ');
 }
 

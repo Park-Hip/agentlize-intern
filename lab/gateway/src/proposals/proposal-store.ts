@@ -642,6 +642,7 @@ export class ProposalStore {
     reason: string | null,
     allowed: () => boolean,
     record: (proposal: Proposal) => void,
+    allowSelfApproval = false,
   ): DecideResult {
     const text = reason === null ? null : reason.trim().slice(0, MAX_APPROVAL_REASON);
     return this.db
@@ -649,7 +650,7 @@ export class ProposalStore {
         const row = this.db.prepare('SELECT * FROM proposals WHERE proposal_id = ?').get(proposalId) as Row | undefined;
         if (row === undefined) return { ok: false, reason: 'NOT_FOUND' };
         const proposal = toProposal(row, this.itemsOf(proposalId));
-        if (proposal.requester === actor) return { ok: false, reason: 'SELF_APPROVAL', proposal };
+        if (!allowSelfApproval && proposal.requester === actor) return { ok: false, reason: 'SELF_APPROVAL', proposal };
 
         const waiting = this.usableApproval(proposal);
         if (!waiting.ok) return waiting;
@@ -690,6 +691,7 @@ export class ProposalStore {
     reason: string | null,
     allowed: () => boolean,
     record: (proposal: Proposal) => void,
+    allowSelfApproval = false,
   ): DecideResult {
     const text = reason === null ? null : reason.trim().slice(0, MAX_APPROVAL_REASON);
     return this.db
@@ -697,7 +699,7 @@ export class ProposalStore {
         const row = this.db.prepare('SELECT * FROM proposals WHERE proposal_id = ?').get(proposalId) as Row | undefined;
         if (row === undefined) return { ok: false, reason: 'NOT_FOUND' };
         const proposal = toProposal(row, this.itemsOf(proposalId));
-        if (proposal.requester === actor) return { ok: false, reason: 'SELF_APPROVAL', proposal };
+        if (!allowSelfApproval && proposal.requester === actor) return { ok: false, reason: 'SELF_APPROVAL', proposal };
 
         const waiting = this.usableApproval(proposal);
         if (!waiting.ok) return waiting;

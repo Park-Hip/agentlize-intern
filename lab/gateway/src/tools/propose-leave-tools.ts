@@ -37,15 +37,17 @@ const proposeInput = z.strictObject({
   note: z.string().trim().max(1_000).optional().describe('Nội dung thêm nếu cần, ví dụ người bàn giao công việc.'),
 });
 
-/** The people the rule file lets approve this request, read from the directory. */
 async function rosterFor(context: ToolContext): Promise<Awaited<ReturnType<typeof approvalRoster>>> {
   const { actor, adapters, policy } = context;
   return approvalRoster(adapters, policy, {
     employeeId: actor.employeeId,
     department: actor.department,
+    departments: actor.departments,
+    company: actor.company,
+    leaderId: actor.leaderId,
     recordType: 'leave',
-    // A create has no record yet, so its owner department is the requester department.
     ownerDepartments: [actor.department],
+    userRoles: context.userRoles,
   });
 }
 
@@ -106,7 +108,8 @@ const proposeLeave = defineTool(
       };
     }
 
-    const read = policy.readScope(actor.role, leave.type);
+    const leaveRoles = actor.rolesFor(leave.type);
+    const read = policy.readScope(leaveRoles, leave.type);
     if (read.effect !== 'allow') {
       if (read.reasonCode === 'POLICY_UNAVAILABLE') return refuse('POLICY_UNAVAILABLE', read.ruleId);
       return refuse(
@@ -146,9 +149,25 @@ const proposeLeave = defineTool(
       includeAwaitingPress: true,
     });
     const decision = policy.decide({
-      actor: { id: actor.employeeId, role: actor.role, department: actor.department },
+      actor: {
+        id: actor.employeeId,
+        role: actor.role,
+        roles: [...leaveRoles],
+        department: actor.department,
+        departments: [...actor.departments],
+        ...(actor.company === undefined ? {} : { company: actor.company }),
+        status: actor.status,
+        ...(actor.employeeType === undefined ? {} : { employeeType: actor.employeeType }),
+      },
       action,
-      object: { kind: leave.type, department: actor.department, taskCount: 1, carriedItems: carried[action] ?? 0 },
+      object: {
+        kind: leave.type,
+        department: actor.department,
+        ...(actor.company === undefined ? {} : { company: actor.company }),
+        ownerId: actor.employeeId,
+        taskCount: 1,
+        carriedItems: carried[action] ?? 0,
+      },
       context: { scope: actor.identity.scope === 'read_only' ? 'read_only' : 'read_write', caller: actor.identity.caller },
     });
     if (decision.effect === 'deny') return refusalForDecision(decision, action, context, leave);

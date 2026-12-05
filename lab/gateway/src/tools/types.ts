@@ -1,31 +1,35 @@
-import type { DenyReason, GatewayStatus, ReasonCode, ToolDefinition } from '@lab/shared';
+import type { DenyReason, EmployeeStatus, EmployeeType, GatewayStatus, ReasonCode, ToolDefinition } from '@lab/shared';
 import type { ResourceAdapter } from '../adapters/index.js';
 import type { FieldsDecision, PolicyEngine } from '../policy/index.js';
 import type { ProposalStore } from '../proposals/index.js';
 import type { TraceOutcome } from '../trace/index.js';
-import type { Identity } from '../identity/index.js';
+import type { Identity, UserRoleStore } from '../identity/index.js';
 import type { CommandStore } from '../writes/command-store.js';
 
-/** The asker as the gateway knows them for this one call: the key's person, with role and department read fresh. */
 export interface Actor {
   readonly identity: Identity;
   readonly employeeId: string;
   readonly role: string;
+  readonly roles: readonly string[];
   readonly department: string;
+  readonly departments: readonly string[];
+  readonly company?: string | undefined;
+  readonly leaderId?: string | null | undefined;
+  readonly status: EmployeeStatus;
+  readonly employeeType?: EmployeeType | undefined;
+  rolesFor(type: string, target?: { readonly company?: string; readonly department?: string }): readonly string[];
 }
 
 export interface ToolContext {
   readonly actor: Actor;
-  /** The registered system adapters; every call to a system goes through one. */
   readonly adapters: readonly ResourceAdapter[];
   readonly policy: PolicyEngine;
   readonly proposals: ProposalStore;
-  /** Write commands, so `get_request_status` can say what happened after Gửi. */
   readonly commands: CommandStore;
-  /** Address of the gateway as people open it, without a trailing slash. Read at the moment of the call. */
+  readonly userRoles?: UserRoleStore | undefined;
   readonly publicBaseUrl: string;
+  readonly demoQuickLogin?: boolean | undefined;
   readonly now: () => Date;
-  /** What the rule file lets this role see of an employee. Already checked: the engine could read the file and knows the role. */
   readonly rules: FieldsDecision;
 }
 

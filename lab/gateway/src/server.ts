@@ -4,7 +4,7 @@ import { createGatewayHandler } from './app.js';
 import { createAuthorizationRegistry, type AuthorizationRegistry } from './authorization/index.js';
 import { openGatewayDatabase, resolveDataDir } from './database.js';
 import { DeclarationStore, registerDeclarationRuntime } from './declarations/index.js';
-import { KeyStore, PagePasswordStore } from './identity/index.js';
+import { KeyStore, PagePasswordStore, UserRoleStore } from './identity/index.js';
 import { createOAuthSurface, type OAuthSurface } from './oauth/http.js';
 import { oauthClientsFromEnv } from './oauth/clients/external.js';
 import { GrantAuthorizationResolver } from './oauth/grants/index.js';
@@ -62,6 +62,7 @@ export interface GatewayOptions {
 export interface RunningGateway extends RunningService {
   readonly keys: KeyStore;
   readonly pagePasswords: PagePasswordStore;
+  readonly userRoles: UserRoleStore;
   /** Exposes the one resolver so a provider can register a kind, and tests can swap a fake one. */
   readonly authorization: AuthorizationRegistry;
   readonly trace: TraceStore;
@@ -95,6 +96,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
     // The registry shares the app clock, so a grant deadline is judged at the same moment as the rest of a step.
     const authorization = createAuthorizationRegistry(keys, now);
     const pagePasswords = new PagePasswordStore(db);
+    const userRoles = new UserRoleStore(db, now);
     const trace = new TraceStore(db, now);
     const proposals = new ProposalStore(db, now);
     const declarations = new DeclarationStore(db, trace, now);
@@ -102,6 +104,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
     const sessions = new SessionStore(db, now);
     const commands = new CommandStore(db, now);
     const publicBaseUrl = readPublicBaseUrl(env);
+    const demoQuickLogin = env['LAB_DEMO_QUICK_LOGIN'] === '1';
     // Without `LAB_PUBLIC_BASE_URL` the links use the address the gateway listens on, known once it is listening.
     let listeningUrl = '';
     const adapters =
@@ -161,11 +164,13 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
         ],
         keys,
         pagePasswords,
+        userRoles,
         proposals,
         sessions,
         commands,
         executor,
         publicBaseUrl: () => publicBaseUrl ?? listeningUrl,
+        demoQuickLogin,
         now,
       }),
     });
@@ -191,6 +196,8 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
         adapters,
         policy,
         issuer,
+        demoQuickLogin,
+        sessions,
         log: (line) => console.error(`[gateway] ${line}`),
       });
     }
@@ -215,6 +222,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
       ...service,
       keys,
       pagePasswords,
+      userRoles,
       authorization,
       trace,
       proposals,

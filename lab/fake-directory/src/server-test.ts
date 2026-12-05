@@ -548,3 +548,59 @@ test('directory: data survives a restart on the same file and lives in directory
     await rm(dataDir, { recursive: true, force: true });
   }
 });
+
+test('directory: seed carries org fields, validates PATCH on them, and filters multi-department employees', async (t) => {
+  const { call } = await start(t);
+
+  const hoa = (await (await call(`/employees/${PERSONAS.hoa.employeeId}`)).json()) as Json;
+  assert.equal(hoa['status'], 'active');
+  assert.equal(hoa['company'], 'Appota');
+  assert.equal(hoa['leader_id'], PERSONAS.quang.employeeId);
+  assert.equal(hoa['employee_type'], 'full_time');
+  assert.equal(hoa['phone_visible'], 'true');
+  assert.match(String(hoa['open_id']), /^ou_/);
+  assert.deepEqual(JSON.parse(String(hoa['department_ids'])), ['Vận hành']);
+
+  const nam = (await (await call(`/employees/${PERSONAS.nam.employeeId}`)).json()) as Json;
+  assert.equal(nam['employee_type'], 'intern');
+
+  const thu = (await (await call('/employees/NV-21')).json()) as Json;
+  assert.equal(thu['company'], 'Gamota');
+  assert.equal(thu['leader_id'], 'NV-22');
+
+  const badStatus = await call(`/employees/${PERSONAS.hoa.employeeId}`, {
+    method: 'PATCH',
+    idempotencyKey: 'test-org-bad-status',
+    body: { expected_version: 1, changes: { status: 'deleted' } },
+  });
+  assert.equal(badStatus.status, 400);
+  assert.equal(((await badStatus.json()) as Json)['error'], 'invalid_value');
+
+  const badCompany = await call(`/employees/${PERSONAS.hoa.employeeId}`, {
+    method: 'PATCH',
+    idempotencyKey: 'test-org-bad-company',
+    body: { expected_version: 1, changes: { company: 'OtherCorp' } },
+  });
+  assert.equal(badCompany.status, 400);
+  assert.equal(((await badCompany.json()) as Json)['error'], 'invalid_value');
+
+  const multiDept = await call(`/employees/${PERSONAS.hoa.employeeId}`, {
+    method: 'PATCH',
+    idempotencyKey: 'test-org-multi-dept',
+    body: {
+      expected_version: 1,
+      changes: {
+        department_ids: JSON.stringify(['Vận hành', 'Kinh doanh']),
+        status: 'frozen',
+        phone_visible: 'false',
+      },
+    },
+  });
+  assert.equal(multiDept.status, 200);
+  const patched = (await multiDept.json()) as Json;
+  assert.equal(patched['status'], 'frozen');
+  assert.equal(patched['phone_visible'], 'false');
+
+  const sales = await employees(await call(`/employees?department=${encodeURIComponent('Kinh doanh')}`));
+  assert.ok(ids(sales).includes(PERSONAS.hoa.employeeId));
+});

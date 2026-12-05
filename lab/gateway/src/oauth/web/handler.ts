@@ -1,12 +1,13 @@
 import type { ServerResponse } from 'node:http';
-import { EMPLOYEE_ID_PATTERN } from '@lab/shared';
+import { EMPLOYEE_ID_PATTERN, GAME_PERSONAS } from '@lab/shared';
 import { adapterOf, recordValue, SystemUnavailableError, type ResourceAdapter } from '../../adapters/index.js';
 import type { GatewayDatabase } from '../../database.js';
 import type { PagePasswordStore } from '../../identity/page-password-store.js';
 import type { PolicyEngine } from '../../policy/index.js';
 import { readForm } from '../../web/form.js';
 import { INTERACTION_SECURITY_HEADERS, messagePage, type Tone } from '../../web/html.js';
-import { originMatches } from '../../web/page-util.js';
+import { DEMO_QUICK_PASSWORD_ID, demoSessionCookie, originMatches } from '../../web/page-util.js';
+import { DEMO_SESSION_TTL_MS, type SessionStore } from '../../web/session-store.js';
 import { OAUTH_INTERACTION_PREFIX } from '../discovery.js';
 import type { OAuthInteractionContext, OAuthInteractionDetails, OAuthInteractionHandler } from '../interaction-types.js';
 import type { OAuthClientRegistration } from '../provider.js';
@@ -51,7 +52,8 @@ export interface OAuthInteractionPageOptions {
   readonly policy: PolicyEngine;
   /** The address the pages are served on, compared against the `Origin` of every form post. */
   readonly issuer: string;
-  /** Receives refusals only, never a password, a token, a code or a secret. */
+  readonly demoQuickLogin?: boolean | undefined;
+  readonly sessions?: SessionStore | undefined;
   readonly log?: ((line: string) => void) | undefined;
 }
 
@@ -143,6 +145,7 @@ export function createOAuthInteractionPages(options: OAuthInteractionPageOptions
       action: actionFor(details.uid),
       csrfToken: csrf.tokenFor(details.uid, INTERACTION_CSRF_TTL_MS),
       selected,
+      demoQuickLogin: options.demoQuickLogin === true,
       ...(error === undefined ? {} : { error }),
     });
   }
@@ -224,7 +227,19 @@ export function createOAuthInteractionPages(options: OAuthInteractionPageOptions
 
     const employee = form.get('employee') ?? '';
     const password = form.get('password') ?? '';
-    // Only a page password signs in here. A `lab_` tool key never matches a page password (ADR-0008).
+    if (
+      options.demoQuickLogin === true &&
+      form.get('quick') === '1' &&
+      Object.values(GAME_PERSONAS).some((persona) => persona.employeeId === employee)
+    ) {
+      if (options.sessions !== undefined) {
+        const webSession = options.sessions.create(employee, DEMO_QUICK_PASSWORD_ID, DEMO_SESSION_TTL_MS);
+        res.appendHeader('set-cookie', demoSessionCookie(options.issuer, webSession.token));
+      }
+      csrf.end(details.uid);
+      await context.login(employee);
+      return;
+    }
     const record =
       EMPLOYEE_ID_PATTERN.test(employee) && password !== ''
         ? options.pagePasswords.findByRawPassword(password)

@@ -11,7 +11,7 @@ import {
 } from '../adapters/index.js';
 import { authorizationRefusal, callerOfAuthorization, WEB_DOOR } from '../authorization/index.js';
 import type { GatewayDeps } from '../call.js';
-import type { PersonRef } from '../policy/index.js';
+import { namespaceOfResource, type PersonRef } from '../policy/index.js';
 import { formatMoment, itemLabel, itemRows, personLabel, traceObjectId } from '../proposals/card.js';
 import {
   effectiveStatus,
@@ -57,29 +57,39 @@ interface DirectoryView {
   readonly refs: readonly PersonRef[];
 }
 
-/** The directory as the approval pages need it; undefined when it cannot be read. */
-async function readDirectory(deps: GatewayDeps): Promise<DirectoryView | undefined> {
+async function readDirectory(deps: GatewayDeps, recordType?: string): Promise<DirectoryView | undefined> {
   const directory = adapterOf(deps.adapters, 'employee');
   try {
     const people = await directory.list({});
-    return { directory, people, refs: personRefs(people, directory) };
+    const scope = recordType === undefined ? undefined : { namespace: namespaceOfResource(recordType) };
+    return { directory, people, refs: personRefs(people, directory, deps.userRoles, scope) };
   } catch (error) {
     if (error instanceof SystemUnavailableError) return undefined;
     throw error;
   }
 }
 
-/** Whether this person has an approver role at all, so the inbox may open even when it ends up empty. */
-function mayApproveAny(deps: GatewayDeps, refs: readonly PersonRef[], department: string, employeeId: string): boolean {
-  const decision = deps.policy.approversFor({ department }, refs);
-  return decision.reasonCode !== 'POLICY_UNAVAILABLE' && decision.approvers.some((person) => person.id === employeeId);
+function mayApproveAny(deps: GatewayDeps, refs: readonly PersonRef[], viewer: PersonRef): boolean {
+  if (viewer.status !== undefined && viewer.status !== 'active') return false;
+  const roles = deps.policy.allApproverRoles();
+  const decision = deps.policy.approversFor(
+    {
+      id: viewer.id,
+      department: viewer.department,
+      ...(viewer.company === undefined ? {} : { company: viewer.company }),
+    },
+    refs,
+    roles.length === 0 ? undefined : roles,
+  );
+  if (decision.reasonCode === 'POLICY_UNAVAILABLE') return false;
+  if (decision.approvers.some((person) => person.id === viewer.id)) return true;
+  return refs.some((person) => person.leaderId === viewer.id);
 }
 
 function policyUnavailable(deps: GatewayDeps, refs: readonly PersonRef[], department: string): boolean {
   return deps.policy.approversFor({ department }, refs).reasonCode === 'POLICY_UNAVAILABLE';
 }
 
-/** The roster of one stored proposal; the one place the approval pages ask who may answer it. */
 async function approvalRosterOf(
   deps: GatewayDeps,
   directoryView: DirectoryView,
@@ -87,13 +97,23 @@ async function approvalRosterOf(
   requester: PersonRef,
   records: readonly (RecordData | undefined)[] = [],
 ) {
+  const refs = personRefs(directoryView.people, directoryView.directory, deps.userRoles, {
+    namespace: namespaceOfResource(proposal.recordType),
+    ...(requester.company === undefined ? {} : { company: requester.company }),
+  });
   return proposalRoster(
     deps.adapters,
     deps.policy,
-    directoryView.refs,
+    refs,
     proposal,
-    { employeeId: requester.id, department: requester.department },
+    {
+      employeeId: requester.id,
+      department: requester.department,
+      company: requester.company,
+      leaderId: requester.leaderId,
+    },
     records,
+    deps.demoQuickLogin === true,
   );
 }
 
@@ -206,10 +226,13 @@ async function handleInbox(deps: GatewayDeps, req: IncomingMessage, res: ServerR
   if (viewer === undefined) {
     return refusalPage(res, 403, 'NOT_PERMITTED', 'Người của phiên không còn trong danh bạ nên không mở được hộp chờ duyệt.');
   }
+  if (viewer.status !== undefined && viewer.status !== 'active') {
+    return refusalPage(res, 403, 'NOT_PERMITTED', 'Tài khoản nhân sự này đang bị tạm khóa hoặc đã nghỉ việc nên không mở được hộp chờ duyệt.');
+  }
   if (policyUnavailable(deps, directoryView.refs, viewer.department)) {
     return refusalPage(res, 503, 'POLICY_UNAVAILABLE', 'Cổng không đọc được bộ luật quyền nên chặn hộp chờ duyệt. Hãy báo người vận hành Lab.');
   }
-  if (!mayApproveAny(deps, directoryView.refs, viewer.department, viewer.id)) {
+  if (!mayApproveAny(deps, directoryView.refs, viewer)) {
     return refusalPage(
       res,
       403,
@@ -220,7 +243,7 @@ async function handleInbox(deps: GatewayDeps, req: IncomingMessage, res: ServerR
 
   const items: ApprovalListItem[] = [];
   for (const proposal of deps.proposals.listAwaitingApproval()) {
-    if (proposal.requester === viewer.id) continue;
+    if (deps.demoQuickLogin !== true && proposal.requester === viewer.id) continue;
     const requester = directoryView.refs.find((person) => person.id === proposal.requester);
     if (requester === undefined) continue;
     let roster: Awaited<ReturnType<typeof approvalRosterOf>>;
@@ -285,10 +308,13 @@ async function handleApprovalPage(deps: GatewayDeps, req: IncomingMessage, res: 
   if (viewer === undefined || requester === undefined) {
     return refusalPage(res, 403, 'NOT_PERMITTED', 'Người của phiên hoặc người yêu cầu không còn trong danh bạ nên không mở được trang duyệt.');
   }
+  if (viewer.status !== undefined && viewer.status !== 'active') {
+    return refusalPage(res, 403, 'NOT_PERMITTED', 'Tài khoản nhân sự này đang bị tạm khóa hoặc đã nghỉ việc nên không mở được trang duyệt.');
+  }
   if (policyUnavailable(deps, directoryView.refs, requester.department)) {
     return refusalPage(res, 503, 'POLICY_UNAVAILABLE', 'Cổng không đọc được bộ luật quyền nên chặn trang duyệt. Hãy báo người vận hành Lab.');
   }
-  const self = proposal.requester === viewer.id;
+  const self = deps.demoQuickLogin !== true && proposal.requester === viewer.id;
   if (!self) {
     let roster: Awaited<ReturnType<typeof approvalRosterOf>>;
     try {
@@ -448,6 +474,9 @@ async function handleApprovalPress(
   if (viewer === undefined || requester === undefined) {
     return refused(403, 'NOT_PERMITTED', 'WEB.NOT_IN_DIRECTORY', 'Người của phiên hoặc người yêu cầu không còn trong danh bạ nên không duyệt được.');
   }
+  if (viewer.status !== undefined && viewer.status !== 'active') {
+    return refused(403, 'NOT_PERMITTED', 'ACTOR_INACTIVE', 'Tài khoản nhân sự này đang bị tạm khóa hoặc đã nghỉ việc nên không duyệt được.');
+  }
 
   const reasonText = (form.get('reason') ?? '').trim();
   if (reasonText.length > MAX_APPROVAL_REASON) {
@@ -506,13 +535,20 @@ async function handleApprovalPress(
     return refused(403, 'NOT_PERMITTED', 'WEB.NOT_IN_DIRECTORY', 'Người yêu cầu không còn trong danh bạ nên không duyệt được.');
   }
 
+  const scopedRefs = personRefs(directoryView.people, directoryView.directory, deps.userRoles, {
+    namespace: namespaceOfResource(proposal.recordType),
+    ...(requester.company === undefined ? {} : { company: requester.company }),
+  });
   let problem: string | undefined;
   const allowed = (): boolean => {
-    const roster = rosterOf(deps.policy, directoryView.refs, {
+    const roster = rosterOf(deps.policy, scopedRefs, {
       employeeId: requester.id,
       department: requester.department,
+      company: requester.company,
+      leaderId: requester.leaderId,
       recordType: proposal.recordType,
       ownerDepartments,
+      allowSelfApproval: deps.demoQuickLogin === true,
       ...(proposal.approverRoles.length === 0 ? {} : { approverRoles: proposal.approverRoles }),
     });
     if (roster.unavailable) {
@@ -531,6 +567,7 @@ async function handleApprovalPress(
         adapter: recordsAdapter,
         records: currentRecords,
         policy: deps.policy,
+        userRoles: deps.userRoles,
       });
       if (!check.ok) {
         problem = check.sentence;
@@ -558,10 +595,11 @@ async function handleApprovalPress(
   };
 
   const note = reasonText === '' ? null : reasonText;
+  const allowSelfApproval = deps.demoQuickLogin === true;
   const result =
     action === 'approve'
-      ? deps.proposals.approve(proposal.proposalId, viewer.id, note, allowed, record)
-      : deps.proposals.reject(proposal.proposalId, viewer.id, note, allowed, record);
+      ? deps.proposals.approve(proposal.proposalId, viewer.id, note, allowed, record, allowSelfApproval)
+      : deps.proposals.reject(proposal.proposalId, viewer.id, note, allowed, record, allowSelfApproval);
 
   if (!result.ok) {
     const known = REFUSAL[result.reason];

@@ -43,9 +43,10 @@ function readRefusal(decision: ReturnType<ToolContext['policy']['readScope']>): 
 function visibleFields(context: ToolContext, adapter: ResourceAdapter):
   | { readonly ok: true; readonly fields: readonly string[]; readonly hidden: readonly string[]; readonly ruleId: string; readonly version: number | null }
   | { readonly ok: false; readonly result: ToolResult } {
-  const read = context.policy.readScope(context.actor.role, adapter.type);
+  const roles = context.actor.rolesFor(adapter.type);
+  const read = context.policy.readScope(roles, adapter.type);
   if (read.effect !== 'allow') return { ok: false, result: readRefusal(read) };
-  const decision = context.policy.allowedFields(context.actor.role, adapter.type, context.actor.identity.caller);
+  const decision = context.policy.allowedFields(roles, adapter.type, context.actor.identity.caller);
   if (decision.effect !== 'allow') return { ok: false, result: readRefusal({ ...decision, scope: read.scope }) };
   const allowed = new Set(decision.fields);
   return {

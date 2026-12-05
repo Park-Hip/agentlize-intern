@@ -5,7 +5,17 @@ import {
   type RecordData,
   type ResourceAdapter,
 } from '../adapters/index.js';
-import type { ApproverMode, PersonRef, PolicyEngine } from '../policy/index.js';
+import type { RoleScopeFilter, UserRoleStore } from '../identity/index.js';
+import {
+  employeeCompanyOf,
+  employeeDepartmentsOf,
+  employeeLeaderOf,
+  employeeStatusOf,
+  namespaceOfResource,
+  type ApproverMode,
+  type PersonRef,
+  type PolicyEngine,
+} from '../policy/index.js';
 import type { Proposal } from './proposal-store.js';
 
 /** Who may approve one request, and how long they have, as the rule file answers now. */
@@ -22,33 +32,55 @@ export interface ApprovalRoster {
   readonly departments: readonly string[];
 }
 
-/** One approval question: who may approve this record type for this requester. */
 export interface ApprovalTarget {
   readonly employeeId: string;
-  /** The requester's own department, read from the directory. */
   readonly department: string;
-  /** The record type the rule file names, for example `employee` or `leave`. */
+  readonly departments?: readonly string[];
+  readonly company?: string | undefined;
+  readonly leaderId?: string | null | undefined;
   readonly recordType: string;
-  /**
-   * The departments that own the records. A create has no record yet, so its
-   * caller passes the requester department, as the write check does.
-   */
   readonly ownerDepartments?: readonly string[];
+  readonly ownerCompany?: string | undefined;
   readonly approverRoles?: readonly string[];
+  readonly allowSelfApproval?: boolean | undefined;
+  readonly userRoles?: UserRoleStore | undefined;
 }
 
-/** One person as the approval question needs them; only the four values the rule reads are kept. */
-export function personRefs(people: readonly RecordData[], directory: ResourceAdapter): PersonRef[] {
+export function personRefs(
+  people: readonly RecordData[],
+  directory: ResourceAdapter,
+  userRoles?: UserRoleStore,
+  scope?: RoleScopeFilter,
+): PersonRef[] {
   const refs: PersonRef[] = [];
   for (const person of people) {
     const id = recordValue(person, directory.fields, 'id');
     const name = recordValue(person, directory.fields, 'name');
     if (id === undefined || name === undefined) continue;
+    const employeeId = String(id);
+    const baseRole = String(person['role'] ?? '');
+    const company = employeeCompanyOf(person);
+    const departments = employeeDepartmentsOf(person);
+    const department = String(person['department'] ?? departments[0] ?? '');
+    const extraRoles =
+      userRoles === undefined
+        ? []
+        : userRoles.activeRolesFor(employeeId, {
+            ...(scope?.namespace === undefined ? {} : { namespace: scope.namespace }),
+            ...(scope?.company === undefined ? (company === undefined ? {} : { company }) : { company: scope.company }),
+            ...(scope?.department === undefined ? {} : { department: scope.department }),
+          });
+    const roles = [...new Set([baseRole, ...extraRoles].filter((role) => role !== ''))];
     refs.push({
-      id: String(id),
+      id: employeeId,
       name: String(name),
-      role: String(person['role'] ?? ''),
-      department: String(person['department'] ?? ''),
+      role: baseRole,
+      roles,
+      department,
+      departments: departments.length > 0 ? departments : [department],
+      ...(company === undefined ? {} : { company }),
+      leaderId: employeeLeaderOf(person),
+      status: employeeStatusOf(person),
     });
   }
   return refs;
@@ -71,7 +103,21 @@ export function rosterOf(
   people: readonly PersonRef[],
   target: ApprovalTarget,
 ): ApprovalRoster {
-  const settings = policy.approversFor({ department: target.department, kind: target.recordType }, [], target.approverRoles);
+  const requesterRef = people.find((person) => person.id === target.employeeId);
+  const leaderId = target.leaderId !== undefined ? target.leaderId : requesterRef?.leaderId;
+  const company = target.company !== undefined ? target.company : requesterRef?.company;
+  const settings = policy.approversFor(
+    {
+      id: target.employeeId,
+      department: target.department,
+      ...(target.departments === undefined ? {} : { departments: target.departments }),
+      ...(company === undefined ? {} : { company }),
+      ...(leaderId === undefined ? {} : { leaderId }),
+      kind: target.recordType,
+    },
+    [],
+    target.approverRoles,
+  );
   if (settings.reasonCode === 'POLICY_UNAVAILABLE') {
     return {
       approvers: [],
@@ -91,7 +137,16 @@ export function rosterOf(
   const byId = new Map<string, PersonRef>();
   for (const department of departments) {
     const decision = policy.approversFor(
-      { department: target.department, kind: target.recordType, ownerDepartment: department },
+      {
+        id: target.employeeId,
+        department: target.department,
+        ...(target.departments === undefined ? {} : { departments: target.departments }),
+        ...(company === undefined ? {} : { company }),
+        ...(leaderId === undefined ? {} : { leaderId }),
+        kind: target.recordType,
+        ownerDepartment: department,
+        ...(target.ownerCompany === undefined ? {} : { ownerCompany: target.ownerCompany }),
+      },
       people,
       target.approverRoles,
     );
@@ -106,7 +161,7 @@ export function rosterOf(
       };
     }
     for (const person of decision.approvers) {
-      if (person.id !== target.employeeId) byId.set(person.id, person);
+      if (target.allowSelfApproval === true || person.id !== target.employeeId) byId.set(person.id, person);
     }
   }
 
@@ -120,11 +175,6 @@ export function rosterOf(
   };
 }
 
-/**
- * The same question, with the directory read here. A directory that does not
- * answer leaves the roster empty, as a person who cannot be checked cannot be
- * named; the wait still comes from the rule file.
- */
 export async function approvalRoster(
   adapters: readonly ResourceAdapter[],
   policy: PolicyEngine,
@@ -137,7 +187,11 @@ export async function approvalRoster(
   } catch (error) {
     if (!(error instanceof SystemUnavailableError)) throw error;
   }
-  return rosterOf(policy, personRefs(people, directory), target);
+  const refs = personRefs(people, directory, target.userRoles, {
+    namespace: namespaceOfResource(target.recordType),
+    ...(target.company === undefined ? {} : { company: target.company }),
+  });
+  return rosterOf(policy, refs, target);
 }
 
 /**
@@ -166,18 +220,32 @@ export async function ownerDepartmentsOf(
   return uniqueDepartments(departments, requesterDepartment);
 }
 
-/** The one place the approval pages ask: the roster of one stored proposal. */
 export async function proposalRoster(
   adapters: readonly ResourceAdapter[],
   policy: PolicyEngine,
   people: readonly PersonRef[],
   proposal: Pick<Proposal, 'recordType' | 'items' | 'approverRoles'>,
-  requester: { readonly employeeId: string; readonly department: string },
+  requester: {
+    readonly employeeId: string;
+    readonly department: string;
+    readonly company?: string | undefined;
+    readonly leaderId?: string | null | undefined;
+  },
   records: readonly (RecordData | undefined)[] = [],
+  allowSelfApproval = false,
 ): Promise<ApprovalRoster> {
-  // Only the owner-lead mode needs the target records; a requester-lead question is answered from the rule file.
   const roles = proposal.approverRoles.length === 0 ? undefined : proposal.approverRoles;
-  const settings = policy.approversFor({ department: requester.department, kind: proposal.recordType }, [], roles);
+  const settings = policy.approversFor(
+    {
+      id: requester.employeeId,
+      department: requester.department,
+      ...(requester.company === undefined ? {} : { company: requester.company }),
+      ...(requester.leaderId === undefined ? {} : { leaderId: requester.leaderId }),
+      kind: proposal.recordType,
+    },
+    [],
+    roles,
+  );
   const ownerDepartments =
     settings.reasonCode !== 'POLICY_UNAVAILABLE' && settings.approverMode === 'owner_lead'
       ? await ownerDepartmentsOf(adapters, proposal, requester.department, records)
@@ -185,8 +253,11 @@ export async function proposalRoster(
   return rosterOf(policy, people, {
     employeeId: requester.employeeId,
     department: requester.department,
+    ...(requester.company === undefined ? {} : { company: requester.company }),
+    ...(requester.leaderId === undefined ? {} : { leaderId: requester.leaderId }),
     recordType: proposal.recordType,
     ownerDepartments,
+    allowSelfApproval,
     ...(roles === undefined ? {} : { approverRoles: roles }),
   });
 }

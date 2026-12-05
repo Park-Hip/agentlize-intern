@@ -10,8 +10,20 @@ import type {
   IdentityResult,
   KeyStore,
   PagePasswordStore,
+  UserRoleStore,
 } from './identity/index.js';
-import { denyReasonFor, RULE_IDS, type PolicyEngine } from './policy/index.js';
+import {
+  denyReasonFor,
+  employeeCompanyOf,
+  employeeDepartmentsOf,
+  employeeLeaderOf,
+  employeeStatusOf,
+  employeeTypeOf,
+  isEmployeeActive,
+  namespaceOfResource,
+  RULE_IDS,
+  type PolicyEngine,
+} from './policy/index.js';
 import type { ProposalExecutor, ProposalStore } from './proposals/index.js';
 import type { CommandStore } from './writes/index.js';
 import type { RegisteredTool, ToolResult } from './tools/types.js';
@@ -66,10 +78,9 @@ export interface GatewayDeps {
   readonly adapters: readonly ResourceAdapter[];
   readonly trace: TraceStore;
   readonly tools: readonly RegisteredTool[];
-  /** Read by the pages to check the key that drafted a proposal before a write. */
   readonly keys: KeyStore;
-  /** Read by the login page and at every press, so a revoked page password ends the session. */
   readonly pagePasswords: PagePasswordStore;
+  readonly userRoles?: UserRoleStore | undefined;
   readonly proposals: ProposalStore;
   readonly sessions: SessionStore;
   /** The write commands a confirmed proposal turns into. Read by `get_request_status` and the page. */
@@ -78,6 +89,7 @@ export interface GatewayDeps {
   readonly executor: ProposalExecutor;
   /** The address people open the links on; asked at the moment of use because the port may be known only after listening. */
   readonly publicBaseUrl: () => string;
+  readonly demoQuickLogin?: boolean | undefined;
   readonly now: () => Date;
 }
 
@@ -189,35 +201,70 @@ async function answerCall(
     return badRequest(400, describeInputProblem(parsed.error));
   }
 
-  // Role and department are read from the directory on every call, never kept: a transfer applies at once.
   const directory = adapterOf(deps.adapters, 'employee');
   const employee = await directory.get(identity.employeeId);
   if (employee === undefined) {
     return refuse('KEY_INVALID', 'IDENTITY.NOT_IN_DIRECTORY');
+  }
+  if (!isEmployeeActive(employee)) {
+    return refuse(
+      'NOT_PERMITTED',
+      RULE_IDS.actorInactive,
+      'Tài khoản nhân sự này đang bị tạm khóa hoặc đã nghỉ việc nên cổng chặn mọi yêu cầu.',
+    );
   }
   const role = employee['role'];
   const department = employee['department'];
   if (typeof role !== 'string' || typeof department !== 'string') {
     return refuse('NOT_PERMITTED', RULE_IDS.roleUnknown);
   }
+  const departments = employeeDepartmentsOf(employee);
+  const company = employeeCompanyOf(employee);
+  const leaderId = employeeLeaderOf(employee);
+  const status = employeeStatusOf(employee);
+  const employeeType = employeeTypeOf(employee);
+  const allRoles = [
+    ...new Set([role, ...(deps.userRoles?.activeRolesFor(identity.employeeId) ?? [])]),
+  ];
+  const rolesFor = (type: string, target?: { readonly company?: string; readonly department?: string }): readonly string[] => {
+    const extra =
+      deps.userRoles?.activeRolesFor(identity.employeeId, {
+        namespace: namespaceOfResource(type),
+        ...(target?.company === undefined ? (company === undefined ? {} : { company }) : { company: target.company }),
+        ...(target?.department === undefined ? {} : { department: target.department }),
+      }) ?? [];
+    return [...new Set([role, ...extra])];
+  };
 
-  // Also the gate for task reads: no readable rule file or no entry for the role means no answer at all.
-  // The caller comes from the key record, never from the request (ADR-0010 section 3.4).
-  const roleDecision = deps.policy.knownRole(role);
+  const roleDecision = deps.policy.knownRole(allRoles);
   if (roleDecision.effect !== 'allow') {
     const code = roleDecision.reasonCode === 'POLICY_UNAVAILABLE' ? 'POLICY_UNAVAILABLE' : 'NOT_PERMITTED';
     return { ...refuse(code, roleDecision.ruleId), policyVersion: roleDecision.policyVersion };
   }
-  const rules = deps.policy.allowedFields(role, 'employee', identity.caller);
+  const rules = deps.policy.allowedFields(rolesFor('employee'), 'employee', identity.caller);
 
   return tool.run(
     {
-      actor: { identity, employeeId: identity.employeeId, role, department },
+      actor: {
+        identity,
+        employeeId: identity.employeeId,
+        role,
+        roles: allRoles,
+        department,
+        departments: departments.length > 0 ? departments : [department],
+        company,
+        leaderId,
+        status,
+        employeeType,
+        rolesFor,
+      },
       adapters: deps.adapters,
       policy: deps.policy,
       proposals: deps.proposals,
       commands: deps.commands,
+      userRoles: deps.userRoles,
       publicBaseUrl: deps.publicBaseUrl(),
+      demoQuickLogin: deps.demoQuickLogin,
       now: deps.now,
       rules,
     },

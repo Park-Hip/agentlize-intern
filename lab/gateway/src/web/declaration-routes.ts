@@ -8,12 +8,12 @@ import {
   applyDeclarationToRules,
   DECLARATION_ID_PATTERN,
   declarationRuntimeOf,
-  EFFECT_VIETNAMESE_LABELS,
   formatSummaryLine,
+  ROLE_VIETNAMESE_LABELS,
   roleLabelWithCode,
   type StoredDeclaration,
 } from '../declarations/index.js';
-import { historyVersions, loadRules, writeRules, type PersonRef } from '../policy/index.js';
+import { historyVersions, loadRules, namespaceOfResource, writeRules, type PersonRef } from '../policy/index.js';
 import { formatMoment, personLabel } from '../proposals/card.js';
 import { personRefs } from '../proposals/index.js';
 import { grantOfSource } from '../trace/index.js';
@@ -46,49 +46,45 @@ interface DeclarationPageView {
   readonly activePolicyVersion: number;
   readonly state: DeclarationPageState;
   readonly csrfToken: string;
+  readonly demoQuickLogin: boolean;
 }
 
 async function readDirectoryPeople(deps: GatewayDeps): Promise<readonly PersonRef[] | undefined> {
   const directory = adapterOf(deps.adapters, 'employee');
   try {
     const people = await directory.list({});
-    return personRefs(people, directory);
+    return personRefs(people, directory, deps.userRoles, { namespace: namespaceOfResource('compensation') });
   } catch (error) {
     if (error instanceof SystemUnavailableError) return undefined;
     throw error;
   }
 }
 
-function renderRulesTable(declaration: StoredDeclaration): string {
-  const { rules } = declaration;
-  const roleLines = Object.entries(rules.role_effects)
-    .map(([role, effect]) => `${roleLabelWithCode(role)}: ${EFFECT_VIETNAMESE_LABELS[effect]}`)
-    .join('\n');
-  const rows: readonly [string, string][] = [
-    ['Hạn mức cộng dồn (kim cương)', String(rules.amount_limit_diamonds)],
-    ['Ngưỡng cần duyệt (kim cương)', String(rules.approval_threshold_diamonds)],
-    ['Người duyệt khoản đơn', roleLabelWithCode(rules.approver_role)],
-    [
-      'Phát hàng loạt (bậc trần 3)',
-      `${EFFECT_VIETNAMESE_LABELS[rules.bulk_effect]} - ${roleLabelWithCode(rules.bulk_approver_role)}`,
-    ],
-    ['Kết quả theo vai dưới ngưỡng', roleLines],
-  ];
-  const body = rows
-    .map(
-      ([label, value]) =>
-        `<tr><th scope="row">${esc(label)}</th><td class="v" data-label="Giá trị">${esc(value)}</td></tr>`,
-    )
-    .join('\n');
-  return `<table class="rules">
-<thead><tr><th scope="col">Mục luật</th><th scope="col">Giá trị</th></tr></thead>
-<tbody>
-${body}
-</tbody>
-</table>`;
+function hasShiftLeadRole(viewer: PersonRef): boolean {
+  if (viewer.status !== undefined && viewer.status !== 'active') return false;
+  return [viewer.role, ...(viewer.roles ?? [])].includes('shift_lead');
 }
 
-function renderPreviewTable(declaration: StoredDeclaration, activeVersion: number): string {
+function renderRulesSummary(declaration: StoredDeclaration, demoQuickLogin: boolean): string {
+  const { rules } = declaration;
+  const approverLabel = demoQuickLogin
+    ? (ROLE_VIETNAMESE_LABELS[rules.approver_role] ?? rules.approver_role)
+    : roleLabelWithCode(rules.approver_role);
+  const bulkApproverLabel = demoQuickLogin
+    ? (ROLE_VIETNAMESE_LABELS[rules.bulk_approver_role] ?? rules.bulk_approver_role)
+    : roleLabelWithCode(rules.bulk_approver_role);
+  const underRule =
+    rules.amount_limit_diamonds === rules.approval_threshold_diamonds
+      ? `Dưới <strong>${esc(String(rules.approval_threshold_diamonds))} kim cương</strong>: tự phát ngay (cộng dồn tối đa ${esc(String(rules.amount_limit_diamonds))} kim cương / người chơi / sự cố).`
+      : `Dưới <strong>${esc(String(rules.approval_threshold_diamonds))} kim cương</strong>: tự phát ngay; chặn cộng dồn từ <strong>${esc(String(rules.amount_limit_diamonds))} kim cương</strong>.`;
+  return `<ul class="summary-list">
+<li>${underRule}</li>
+<li>Từ <strong>${esc(String(rules.approval_threshold_diamonds))} kim cương</strong> trở lên: dừng chờ <strong>${esc(approverLabel)}</strong> duyệt.</li>
+<li><strong>Phát hàng loạt:</strong> luôn chờ <strong>${esc(bulkApproverLabel)}</strong> duyệt (khóa cứng).</li>
+</ul>`;
+}
+
+function renderPreviewDetails(declaration: StoredDeclaration, activeVersion: number): string {
   const { preview } = declaration;
   const rows = preview.rows
     .map((row) => {
@@ -100,26 +96,29 @@ function renderPreviewTable(declaration: StoredDeclaration, activeVersion: numbe
 <td class="nowrap" data-label="Người nhận">${esc(target)}</td>
 <td class="code" data-label="Sự cố">${esc(row.incident)}</td>
 <td class="nowrap" data-label="Kim cương">${esc(amount)}</td>
-<td class="v" data-label="Luật đang áp">${esc(row.current.label)}</td>
+<td class="v" data-label="Luật cũ">${esc(row.current.label)}</td>
 <td class="v" data-label="Luật mới">${row.changed ? `<strong>${esc(row.proposed.label)}</strong>` : esc(row.proposed.label)}</td>
 <td class="nowrap" data-label="So sánh">${row.changed ? `<strong>${esc(diffText)}</strong>` : esc(diffText)}</td>
 </tr>`;
     })
     .join('\n');
 
-  return `<p class="meta">Luật lúc soạn (phiên bản ${esc(String(declaration.baseVersion))}, đang áp phiên bản ${esc(String(activeVersion))}): ${esc(formatSummaryLine(preview.currentSummary))}.</p>
-<p class="meta">Luật mới đề xuất: ${esc(formatSummaryLine(preview.proposedSummary))}. Tổng cộng đổi ${esc(String(preview.changedCount))}/${esc(String(preview.total))} phiếu; không ghi gì vào hệ thống game khi chạy thử.</p>
+  const summary = `Xem chi tiết chạy thử ${preview.total} phiếu mẫu: ${formatSummaryLine(preview.proposedSummary)} (đổi ${preview.changedCount}/${preview.total} phiếu)`;
+  return `<details class="all-items">
+<summary>${esc(summary)}</summary>
+<p class="meta">Luật cũ (bản ${esc(String(activeVersion))}): ${esc(formatSummaryLine(preview.currentSummary))}. Không ghi gì vào hệ thống game khi chạy thử.</p>
 <table class="preview">
-<thead><tr><th scope="col">Phiếu</th><th scope="col">Người nhận</th><th scope="col">Sự cố</th><th scope="col">Kim cương</th><th scope="col">Luật đang có hiệu lực</th><th scope="col">Luật mới đề xuất</th><th scope="col">So sánh</th></tr></thead>
+<thead><tr><th scope="col">Phiếu</th><th scope="col">Người nhận</th><th scope="col">Sự cố</th><th scope="col">Kim cương</th><th scope="col">Luật cũ</th><th scope="col">Luật mới</th><th scope="col">So sánh</th></tr></thead>
 <tbody>
 ${rows}
 </tbody>
-</table>`;
+</table>
+</details>`;
 }
 
 function renderDeclarationPage(view: DeclarationPageView): string {
   const { declaration } = view;
-  const title = 'Xác nhận lời khai giới hạn phát kim cương';
+  const title = 'Xác nhận giới hạn cho bot';
   let statusBanner = '';
   let actionBlock = '';
 
@@ -127,56 +126,53 @@ function renderDeclarationPage(view: DeclarationPageView): string {
     const who = view.confirmerLabel ?? declaration.confirmedBy ?? 'Trưởng ca';
     const when = view.confirmedAtLabel === null ? '' : ` lúc ${view.confirmedAtLabel}`;
     statusBanner = banner(
-      `${who} đã xác nhận lời khai này${when}. Đang áp dụng ở phiên bản luật ${declaration.appliedVersion ?? view.activePolicyVersion}.`,
+      `Đã áp dụng giới hạn mới (${who} xác nhận${when}). Bạn có thể quay lại khung chat để tiếp tục.`,
       'ok',
     );
   } else if (view.state === 'expired') {
     statusBanner = banner(
-      'CHƯA THỰC HIỆN [APPROVAL_EXPIRED] Lời khai đã hết hạn xác nhận nên cổng giữ nguyên bộ luật cũ. Hãy nhờ bot gửi lại lời khai mới.',
+      'CHƯA THỰC HIỆN [APPROVAL_EXPIRED] Lời khai đã hết hạn xác nhận nên giới hạn cũ giữ nguyên. Hãy nhờ bot gửi lại link mới.',
       'bad',
     );
   } else if (view.state === 'stale') {
     statusBanner = banner(
-      `CHƯA THỰC HIỆN [TARGET_CHANGED] Lời khai được soạn trên phiên bản luật ${declaration.baseVersion}, nhưng cổng đang áp phiên bản ${view.activePolicyVersion}. Lời khai cũ hơn không xác nhận được nữa.`,
+      `CHƯA THỰC HIỆN [TARGET_CHANGED] Giới hạn đã thay đổi sang bản ${view.activePolicyVersion} sau khi tạo link này. Hãy nhờ bot gửi lại link mới.`,
       'bad',
     );
   } else {
-    statusBanner = banner(
-      `Lời khai đang chờ trưởng ca xác nhận trước ${view.expiresAtLabel}. Khi bấm Xác nhận, cổng ghi phiên bản luật mới theo lịch sử phiên bản của cổng.`,
-      'info',
-    );
     actionBlock = `<div class="slip-foot">
 <div class="actions">
 <form method="post" action="/xac-nhan/loi-khai/${esc(declaration.declarationId)}/xac-nhan">
 <input type="hidden" name="csrf" value="${esc(view.csrfToken)}">
-<button type="submit">Xác nhận áp dụng lời khai</button>
+<button type="submit">Xác nhận áp dụng giới hạn</button>
 </form>
 </div>
-<p class="meta">Bấm xác nhận thì cổng áp bộ luật mới cho lần phát kế tiếp. Không bấm thì luật cũ giữ nguyên.</p>
+<p class="meta">Áp dụng ngay sau khi bấm · Hết hạn lúc ${esc(view.expiresAtLabel)}.</p>
 </div>
 `;
   }
 
+  const previewSection = view.demoQuickLogin
+    ? ''
+    : `<section class="slip-body slip-section">
+${renderPreviewDetails(declaration, view.activePolicyVersion)}
+<p class="meta">Mã lời khai <code>${esc(declaration.declarationId)}</code> · Bản luật ${esc(String(declaration.baseVersion))}.</p>
+</section>`;
+
   return layout(
     title,
     `<h1>${esc(title)}</h1>
-<p class="sub">Người gửi lời khai: ${esc(view.requesterLabel)}. Bạn đang đăng nhập giả lập là ${esc(view.viewerLabel)}.</p>
+<p class="sub">Đang xem với vai ${esc(view.viewerLabel)}.</p>
 ${statusBanner}
 <article class="slip ${view.state === 'pending' ? 'pending' : view.state === 'confirmed' ? 'done' : 'stopped'}">
 <section class="slip-body">
-<h2>Lời khai bằng lời thường</h2>
 <blockquote class="said">${esc(declaration.plainText)}</blockquote>
-<p class="readback"><strong>Cổng hiểu là:</strong> ${esc(declaration.readback)}</p>
-${renderRulesTable(declaration)}
-<p class="meta">Mã lời khai <code>${esc(declaration.declarationId)}</code>, soạn trên phiên bản luật ${esc(String(declaration.baseVersion))}.</p>
+${renderRulesSummary(declaration, view.demoQuickLogin)}
 </section>
-<section class="slip-body slip-section">
-<h2>Chạy thử trên 20 phiếu xem trước</h2>
-${renderPreviewTable(declaration, view.activePolicyVersion)}
-</section>
-${actionBlock}</article>`,
+${actionBlock}${previewSection}
+</article>`,
     undefined,
-    true,
+    !view.demoQuickLogin,
   );
 }
 
@@ -218,7 +214,7 @@ async function handleDeclarationView(
   if (viewer === undefined) {
     return refusalPage(res, 403, 'NOT_PERMITTED', 'Người của phiên không còn trong danh bạ nên không mở được trang xác nhận lời khai.');
   }
-  if (viewer.role !== 'shift_lead') {
+  if (!hasShiftLeadRole(viewer)) {
     return refusalPage(
       res,
       403,
@@ -266,6 +262,7 @@ async function handleDeclarationView(
       activePolicyVersion: loaded.rules.version,
       state,
       csrfToken: active.session.csrfToken,
+      demoQuickLogin: deps.demoQuickLogin === true,
     }),
   );
 }
@@ -353,7 +350,7 @@ async function handleDeclarationConfirm(
   if (viewer === undefined) {
     return refused(403, 'NOT_PERMITTED', 'WEB.NOT_IN_DIRECTORY', 'Người của phiên không còn trong danh bạ nên không xác nhận được.');
   }
-  if (viewer.role !== 'shift_lead') {
+  if (!hasShiftLeadRole(viewer)) {
     return refused(
       403,
       'NOT_PERMITTED',

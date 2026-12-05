@@ -18,7 +18,7 @@ RESULTS_DIR = ROOT / "rd" / "evaluation" / "results"
 RESULTS_NAME_OK = re.compile(
     r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{7}(?:\.json|\.samples\.ndjson\.gz)$"
 )
-NAME_EXEMPT = {"README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", "pull_request_template.md"}  # last one: name fixed by GitHub
+NAME_EXEMPT = {"README.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md", "SKILL.md", "pull_request_template.md"}  # last two: names fixed by Agent Skills / GitHub
 NAME_EXEMPT_DIRS = {"program"}  # original program documents keep their official names
 EM_DASH = "—"
 META_LINE = re.compile(r"^Ngày: \d{4}-\d{2}-\d{2}\. Trạng thái: \S")

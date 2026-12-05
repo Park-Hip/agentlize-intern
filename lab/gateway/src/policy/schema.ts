@@ -1,3 +1,4 @@
+import { EMPLOYEE_STATUSES, EMPLOYEE_TYPES } from '@lab/shared';
 import { z } from 'zod';
 import { ADAPTER_DECLARATIONS, actionsByType } from '../adapters/registry.js';
 import type { RecordDeclaration } from '../adapters/types.js';
@@ -29,12 +30,11 @@ export type TableAction = string;
 export type PolicyAction = string;
 
 const effectSchema = z.enum(['allow', 'allow_direct', 'deny', 'needs_approval']);
-const scopeSchema = z.enum(['own_department', 'any']);
+const scopeSchema = z.enum(['self', 'own_department', 'own_company', 'any']);
 const dataClassSchema = z.enum(DATA_CLASSES);
 const clientClassSchema = z.enum(CLIENT_CLASSES);
 
-/** The two ways a record type finds its approver. Missing means the first, so an old file keeps its answer. */
-export const APPROVER_MODES = ['requester_lead', 'owner_lead'] as const;
+export const APPROVER_MODES = ['requester_lead', 'owner_lead', 'direct_manager'] as const;
 const approverModeSchema = z.enum(APPROVER_MODES);
 
 /** One client profile: a reporting label and the limit that actually decides (ADR-0010 section 3.2). */
@@ -64,12 +64,8 @@ const cellSchema = z
 
 const resourceSchema = z
   .strictObject({
+    namespace: z.string().min(1).optional(),
     bulk_threshold: z.number().int().positive(),
-    /**
-     * How this record type finds its approver: the requester's lead or the
-     * lead of the department that owns the record. A file from before this key
-     * gets `requester_lead`, so its old answer does not change (issue #148).
-     */
     approver: approverModeSchema.default('requester_lead'),
     amount_limit_diamonds: z.number().int().positive().optional(),
     approval_threshold_diamonds: z.number().int().positive().optional(),
@@ -110,6 +106,7 @@ const resourceSchema = z
 export const approvalSchema = z.strictObject({
   approver_roles: z.array(z.string().min(1)).min(1),
   same_department: z.boolean(),
+  same_company: z.boolean().optional(),
   wait_minutes: z.number().int().positive(),
 });
 
@@ -210,23 +207,22 @@ export type Rules = z.infer<typeof rulesSchema>;
 export type ActionCell = z.infer<typeof cellSchema>;
 export type ReadScope = z.infer<typeof scopeSchema>;
 
-/** The caller asking: employee id, role and department, all taken from the directory, never from the model. */
 export const actorSchema = z.strictObject({
   id: z.string().min(1),
   role: z.string().min(1),
+  roles: z.array(z.string().min(1)).optional(),
   department: z.string().min(1),
+  departments: z.array(z.string().min(1)).optional(),
+  company: z.string().min(1).optional(),
+  status: z.enum(EMPLOYEE_STATUSES).optional(),
+  employeeType: z.enum(EMPLOYEE_TYPES).optional(),
 });
 
-/**
- * What the action touches. `kind` is the record type of the adapter,
- * `department` the department that owns the record, `taskCount` the number of
- * records one command changes, `carriedItems` the items of the same action
- * already counted in the cumulative window, `field` the employee field that is
- * read (ADR-0007 sections 3.2 and 3.4).
- */
 export const policyObjectSchema = z.strictObject({
   kind: z.string().min(1),
   department: z.string().min(1).optional(),
+  company: z.string().min(1).optional(),
+  ownerId: z.string().min(1).optional(),
   taskCount: z.number().int().nonnegative().optional(),
   carriedItems: z.number().int().nonnegative().optional(),
   field: z.string().min(1).optional(),

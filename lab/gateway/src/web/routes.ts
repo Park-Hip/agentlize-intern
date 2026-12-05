@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { EMPLOYEE_ID_PATTERN, type ReasonCode } from '@lab/shared';
+import { EMPLOYEE_ID_PATTERN, GAME_PERSONAS, type ReasonCode } from '@lab/shared';
 import { adapterOf, SystemUnavailableError, type RecordData } from '../adapters/index.js';
 import {
   authorizationRefusal,
@@ -9,6 +9,7 @@ import {
   type AuthorizationGrant,
 } from '../authorization/index.js';
 import { TraceUnavailableError, type GatewayDeps } from '../call.js';
+import { namespaceOfResource } from '../policy/index.js';
 import { grantOfSource } from '../trace/index.js';
 import { formatMoment, itemLabel, itemRows, personLabel, traceObjectId } from '../proposals/card.js';
 import {
@@ -29,9 +30,11 @@ import { handleApprovalPages } from './approval-routes.js';
 import { DECLARATION_NEXT_PATTERN, handleDeclarationPages } from './declaration-routes.js';
 import { handleConnections } from '../oauth/web/connections.js';
 import { readForm } from './form.js';
+import { DEMO_SESSION_TTL_MS } from './session-store.js';
 import { cardPage, loginPage, messagePage } from './html.js';
 import {
   currentSession,
+  DEMO_QUICK_PASSWORD_ID,
   LOGIN_PATH,
   loginAddress,
   NEXT_PATTERN,
@@ -56,9 +59,10 @@ function allowedNextPath(candidate: string): boolean {
 }
 
 async function handleLogin(deps: GatewayDeps, req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const quickEnabled = deps.demoQuickLogin === true;
   if (req.method === 'GET') {
     const next = new URL(req.url ?? '/', 'http://localhost').searchParams.get('next') ?? '';
-    return sendHtml(res, 200, loginPage(allowedNextPath(next) ? next : ''));
+    return sendHtml(res, 200, loginPage(allowedNextPath(next) ? next : '', undefined, undefined, quickEnabled));
   }
   if (req.method !== 'POST') return sendHtml(res, 405, messagePage('Không hỗ trợ', 'Trang này nhận GET hoặc POST.', 'bad'), { allow: 'GET, POST' });
   if (!sameOrigin(deps, req)) return refusalPage(res, 403, null, 'Yêu cầu đến từ một trang khác nên bị từ chối.');
@@ -70,7 +74,17 @@ async function handleLogin(deps: GatewayDeps, req: IncomingMessage, res: ServerR
   const nextValue = form.get('next') ?? '';
   const next = allowedNextPath(nextValue) ? nextValue : '';
 
-  // A tool key is never looked up here, so a lab_ key is refused exactly like a wrong page password.
+  if (
+    quickEnabled &&
+    form.get('quick') === '1' &&
+    Object.values(GAME_PERSONAS).some((persona) => persona.employeeId === employee)
+  ) {
+    const session = deps.sessions.create(employee, DEMO_QUICK_PASSWORD_ID, DEMO_SESSION_TTL_MS);
+    const cookie = { 'set-cookie': sessionCookie(deps, session.token) };
+    const fallback = employee === 'NV-23' ? '/ket-noi' : '/cho-duyet';
+    return redirect(res, next !== '' ? next : fallback, cookie);
+  }
+
   const record = EMPLOYEE_ID_PATTERN.test(employee) && password !== ''
     ? deps.pagePasswords.findByRawPassword(password)
     : undefined;
@@ -82,6 +96,7 @@ async function handleLogin(deps: GatewayDeps, req: IncomingMessage, res: ServerR
         next,
         'Mật khẩu trang không đúng với nhân vật này. Hãy kiểm tra lại, hoặc xin người quản lý Lab cấp mật khẩu trang mới.',
         employee,
+        quickEnabled,
       ),
     );
   }
@@ -119,9 +134,29 @@ async function approvalView(deps: GatewayDeps, proposal: Proposal): Promise<{
   };
   try {
     const directory = adapterOf(deps.adapters, 'employee');
-    const people = personRefs(await directory.list({}), directory);
-    const department = people.find((person) => person.id === proposal.requester)?.department ?? '';
-    roster = await proposalRoster(deps.adapters, deps.policy, people, proposal, { employeeId: proposal.requester, department });
+    const rawPeople = await directory.list({});
+    const requesterRaw = rawPeople.find((person) => String(person['employee_id'] ?? '') === proposal.requester);
+    const requesterCompany = typeof requesterRaw?.['company'] === 'string' ? requesterRaw['company'] : undefined;
+    const people = personRefs(rawPeople, directory, deps.userRoles, {
+      namespace: namespaceOfResource(proposal.recordType),
+      ...(requesterCompany === undefined ? {} : { company: requesterCompany }),
+    });
+    const requesterRef = people.find((person) => person.id === proposal.requester);
+    const department = requesterRef?.department ?? '';
+    roster = await proposalRoster(
+      deps.adapters,
+      deps.policy,
+      people,
+      proposal,
+      {
+        employeeId: proposal.requester,
+        department,
+        company: requesterRef?.company,
+        leaderId: requesterRef?.leaderId,
+      },
+      [],
+      deps.demoQuickLogin === true,
+    );
   } catch (error) {
     if (!(error instanceof SystemUnavailableError)) throw error;
   }
@@ -288,6 +323,7 @@ async function writeChecks(
     records: current,
     carriedItems: carriedFor(deps, proposal, since),
     policy: deps.policy,
+    userRoles: deps.userRoles,
   });
   if (!check.ok) return { ok: false, check };
   // `checkWrite` already refuses a missing employee; this keeps the value narrowed for the caller.
@@ -452,6 +488,7 @@ async function handleDecision(
             records: checked.records,
             carriedItems: carriedFor(deps, stored, checked.since),
             policy: deps.policy,
+            userRoles: deps.userRoles,
           });
           if (!recheck.ok) {
             routed = {

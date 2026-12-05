@@ -10,7 +10,7 @@ import {
   policyInputSchema,
   READ_EMPLOYEE_FIELD,
 } from './schema.js';
-import type { PolicyInput, Rules } from './schema.js';
+import type { PolicyInput, ReadScope, Rules } from './schema.js';
 import type {
   ApproverMode,
   ApproversDecision,
@@ -24,36 +24,29 @@ import type {
   WindowDecision,
 } from './types.js';
 
-/** `lab/gateway/policy/rules.json`, found from the compiled file at `dist/policy/engine.js`. */
 export const DEFAULT_RULES_PATH = fileURLToPath(new URL('../../policy/rules.json', import.meta.url));
 
-/**
- * Rule ids that are not cells of the file. A cell is named
- * `<type>.<action>.<role>`, with `.bulk`, `.scope` or `.undeclared` appended
- * when that condition decided instead of the bare cell.
- */
 export const RULE_IDS = {
   unavailable: 'POLICY_UNAVAILABLE',
   inputInvalid: 'INPUT_INVALID',
   actionUnknown: 'ACTION_UNKNOWN',
   roleUnknown: 'ROLE_UNKNOWN',
+  actorInactive: 'ACTOR_INACTIVE',
   scopeReadOnly: 'SCOPE_READ_ONLY',
   objectInvalid: 'OBJECT_INVALID',
 } as const;
 
-/** Higher is stricter: "no" beats "needs approval", "needs approval" beats "yes". */
-const STRICTNESS: Record<PolicyEffect, number> = { allow: 0, allow_direct: 0, needs_approval: 1, deny: 2 };
+const STRICTNESS: Record<PolicyEffect, number> = { allow_direct: 0, allow: 1, needs_approval: 2, deny: 3 };
+const SCOPE_RANK: Record<ReadScope, number> = { self: 0, own_department: 1, own_company: 2, any: 3 };
 
 interface Candidate {
   readonly effect: PolicyEffect;
   readonly ruleId: string;
 }
 
-/** The actions and their writable fields, from the adapters of a running gateway. */
 interface Vocabulary {
   readonly all: ReadonlySet<string>;
   readonly byType: ReadonlyMap<string, ReadonlySet<string>>;
-  /** `<record type>` -> `<action>` -> the fields that action changes. */
   readonly fieldsByAction: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>;
 }
 
@@ -74,72 +67,60 @@ function vocabularyOf(declarations: readonly RecordDeclaration[]): Vocabulary {
 }
 
 export interface PolicyEngineOptions {
-  /** Path of the rule file. The file is read again at every decision. */
   readonly rulesPath?: string;
-  /**
-   * The adapter registry the gateway runs with. A test that registers an
-   * adapter with a new action passes it here, so the rule file may name that
-   * action without editing the schema (ADR-0007 section 3.2).
-   */
   readonly declarations?: readonly RecordDeclaration[];
-  /** Replaceable so a test can make the read fail. */
   readonly readFile?: (path: string) => string;
 }
 
-/** One person as the approval question sees them; only these values are used. */
 export interface Requester {
-  /** The requester's own department, always known from the directory. */
+  readonly id?: string;
   readonly department: string;
-  /** The record type the request changes; absent means no type, so the requester's lead answers. */
+  readonly departments?: readonly string[];
+  readonly company?: string;
+  readonly leaderId?: string | null;
   readonly kind?: string;
-  /** The department that owns the record, read through the adapter's `ownerField`. */
   readonly ownerDepartment?: string;
+  readonly ownerCompany?: string;
 }
 
+export type RoleInput = string | readonly string[];
+
 export interface PolicyEngine {
-  knownRole(role: string): PolicyDecision;
-  /** Answer one write action. Never throws: any failure becomes `POLICY_UNAVAILABLE`. */
+  knownRole(role: RoleInput): PolicyDecision;
   decide(input: unknown): PolicyDecision;
-  /** How far a role may read one record type, and the rule that says so. */
-  readScope(role: string, type: string): ReadDecision;
-  /**
-   * The fields one role may receive from one record type through one client.
-   * Empty whenever the engine is unsure, and the two dropped lists keep the
-   * role gate separate from the client ceiling (ADR-0010 section 3.3).
-   */
-  allowedFields(role: string, type: string, caller: string): FieldsDecision;
-  /** How far back the bulk count looks, from `cumulative_window_minutes`. */
+  readScope(role: RoleInput, type: string): ReadDecision;
+  allowedFields(role: RoleInput, type: string, caller: string): FieldsDecision;
   cumulativeWindow(): WindowDecision;
   declarationWait(): WindowDecision;
-  /** How many proposals one person may leave waiting, from `pending_limit`. */
   pendingLimit(): PendingLimitDecision;
   amountLimit(type: string): AmountLimitDecision;
-  approverRoles(type: string, action: string, role: string, bulk?: boolean): readonly string[];
-  /** The people who may approve a request under the `approval` block. */
+  approverRoles(type: string, action: string, role: RoleInput, bulk?: boolean): readonly string[];
+  allApproverRoles(): readonly string[];
   approversFor(requester: Requester, people: readonly PersonRef[], approverRoles?: readonly string[]): ApproversDecision;
 }
 
-/** The id of one cell of the table: `<type>.<action>.<role>`. */
 export function actionRuleId(type: string, action: string, role: string): string {
   return `${type}.${action}.${role}`;
 }
 
-/** The rule that says how far one role reads one record type. */
 export function readRuleId(type: string, role: string): string {
   return `${type}.read.${role}`;
 }
 
-/** The rule that lists the fields one role sees of one record type. */
 export function fieldsRuleId(type: string, role: string): string {
   return `${type}.fields.${role}`;
 }
 
-/** One client as the rule file describes it; an absent profile is the lowest class, not an error. */
 interface ClientChoice {
   readonly name: string;
   readonly clientClass: ClientClass | null;
   readonly ceiling: DataClass;
   readonly declared: boolean;
+}
+
+function normalizeRoleInput(role: RoleInput): readonly string[] {
+  if (typeof role === 'string') return [role];
+  return [...new Set(role)];
 }
 
 function clientChoice(rules: Rules, caller: string): ClientChoice {
@@ -166,7 +147,11 @@ function unavailable(): PolicyDecision {
 
 function decisionOf(candidate: Candidate, policyVersion: number): PolicyDecision {
   const reasonCode =
-    candidate.effect === 'allow' || candidate.effect === 'allow_direct' ? 'ALLOWED' : candidate.effect === 'needs_approval' ? 'NEEDS_APPROVAL' : 'NOT_PERMITTED';
+    candidate.effect === 'allow' || candidate.effect === 'allow_direct'
+      ? 'ALLOWED'
+      : candidate.effect === 'needs_approval'
+        ? 'NEEDS_APPROVAL'
+        : 'NOT_PERMITTED';
   return {
     effect: candidate.effect,
     reasonCode,
@@ -180,7 +165,6 @@ function deny(ruleId: string, policyVersion: number): PolicyDecision {
   return decisionOf({ effect: 'deny', ruleId }, policyVersion);
 }
 
-/** Of several applicable rules the strictest wins; on a tie the earlier one is reported. */
 function strictest(candidates: readonly Candidate[]): Candidate {
   let winner: Candidate | undefined;
   for (const candidate of candidates) {
@@ -194,78 +178,72 @@ function strictest(candidates: readonly Candidate[]): Candidate {
   return winner;
 }
 
+function mostPermissive(candidates: readonly Candidate[]): Candidate {
+  let winner: Candidate | undefined;
+  for (const candidate of candidates) {
+    if (winner === undefined || STRICTNESS[candidate.effect] < STRICTNESS[winner.effect]) {
+      winner = candidate;
+    }
+  }
+  if (winner === undefined) {
+    throw new Error('no rule applies');
+  }
+  return winner;
+}
+
 function rolesOf(rules: Rules): readonly string[] {
   return [...new Set(Object.values(rules.resources).flatMap((resource) => Object.keys(resource.read)))];
 }
 
-function evaluate(rules: Rules, input: PolicyInput, vocabulary: Vocabulary): PolicyDecision {
+function checkScope(
+  scope: ReadScope | undefined,
+  actorId: string,
+  actorDepartments: readonly string[],
+  actorCompany: string | undefined,
+  object: PolicyInput['object'],
+  baseRule: string,
+  version: number,
+): PolicyDecision | null {
+  if (scope === 'self') {
+    if (object.ownerId === undefined) return deny(RULE_IDS.objectInvalid, version);
+    if (object.ownerId !== actorId) return deny(`${baseRule}.scope`, version);
+    return null;
+  }
+  if (scope === 'own_department') {
+    if (object.department === undefined) return deny(RULE_IDS.objectInvalid, version);
+    if (!actorDepartments.includes(object.department)) return deny(`${baseRule}.scope`, version);
+    return null;
+  }
+  if (scope === 'own_company') {
+    if (object.company === undefined || actorCompany === undefined) return deny(RULE_IDS.objectInvalid, version);
+    if (object.company !== actorCompany) return deny(`${baseRule}.scope`, version);
+    return null;
+  }
+  return null;
+}
+
+function evaluateRoleAction(
+  rules: Rules,
+  role: string,
+  input: PolicyInput,
+  vocabulary: Vocabulary,
+  client: ClientChoice,
+  actorDepartments: readonly string[],
+): PolicyDecision {
   const version = rules.version;
-  const { actor, object, context } = input;
-  const client = clientChoice(rules, context.caller);
-
-  if (!vocabulary.all.has(input.action)) {
-    return deny(RULE_IDS.actionUnknown, version);
-  }
-  const action = input.action;
-
-  const roles = rolesOf(rules);
-  if (!roles.includes(actor.role)) {
-    return deny(RULE_IDS.roleUnknown, version);
-  }
-
-  if (action === READ_EMPLOYEE_FIELD) {
-    if (object.kind !== 'employee' || object.field === undefined) {
-      return deny(RULE_IDS.objectInvalid, version);
-    }
-    const resource = Object.hasOwn(rules.resources, 'employee') ? rules.resources['employee'] : undefined;
-    const fields = resource?.fields[actor.role];
-    if (fields === undefined) {
-      return deny(`${fieldsRuleId('employee', actor.role)}.undeclared`, version);
-    }
-    if (!fields.includes(object.field)) {
-      return deny(fieldsRuleId('employee', actor.role), version);
-    }
-    const dataClass = dataClassOf(resource, object.field);
-    if (dataClass === null) {
-      return deny(`${fieldsRuleId('employee', actor.role)}.data_class_undeclared`, version);
-    }
-    if (exceedsCeiling(dataClass, client.ceiling)) {
-      return deny(`${fieldsRuleId('employee', actor.role)}${DATA_CLASS_RULE_SUFFIX}`, version);
-    }
-    return decisionOf({ effect: 'allow', ruleId: fieldsRuleId('employee', actor.role) }, version);
-  }
-
+  const { actor, object } = input;
   const type = object.kind;
-  const known = vocabulary.byType.get(type);
-  if (known === undefined || !known.has(action)) {
-    return deny(RULE_IDS.objectInvalid, version);
-  }
-
-  if (context.scope === 'read_only') {
-    return deny(RULE_IDS.scopeReadOnly, version);
-  }
-
+  const action = input.action;
   const resource = Object.hasOwn(rules.resources, type) ? rules.resources[type] : undefined;
-  const cell = resource?.actions[action]?.[actor.role];
+  const cell = resource?.actions[action]?.[role];
   if (cell === undefined) {
-    return deny(`${actionRuleId(type, action, actor.role)}.undeclared`, version);
+    return deny(`${actionRuleId(type, action, role)}.undeclared`, version);
   }
 
-  const baseRule = actionRuleId(type, action, actor.role);
+  const baseRule = actionRuleId(type, action, role);
+  const scopeFailure = checkScope(cell.scope, actor.id, actorDepartments, actor.company, object, baseRule, version);
+  if (scopeFailure !== null) return scopeFailure;
 
-  // Scope is a condition of the cell, not an action of its own (ADR-0007 section 3.2).
-  if (cell.scope === 'own_department') {
-    if (object.department === undefined) {
-      return deny(RULE_IDS.objectInvalid, version);
-    }
-    if (object.department !== actor.department) {
-      return deny(`${baseRule}.scope`, version);
-    }
-  }
-
-  // A client that may not receive a field may not write it either (ADR-0010
-  // section 3.3). A cell the role already denies keeps its role reason, so a
-  // client can never turn a "no" into a data-class answer.
   if (cell.effect !== 'deny') {
     const actionFields = vocabulary.fieldsByAction.get(type)?.get(action) ?? [];
     for (const field of actionFields) {
@@ -284,13 +262,90 @@ function evaluate(rules: Rules, input: PolicyInput, vocabulary: Vocabulary): Pol
   const ownItems = object.taskCount ?? 0;
   const carriedItems = object.carriedItems ?? 0;
   if (cell.bulk !== undefined && ownItems > 0 && ownItems + carriedItems >= bulkThreshold) {
-    // Only this call's items make a batch. When the items already counted in
-    // the window are what reaches the threshold, the rule says `.cumulative`
-    // (ADR-0007 section 3.4).
     const suffix = ownItems >= bulkThreshold ? 'bulk' : 'cumulative';
     candidates.push({ effect: cell.bulk, ruleId: `${baseRule}.${suffix}` });
   }
-  return decisionOf(strictest(candidates), version);
+  let chosen = strictest(candidates);
+  if (type === 'compensation' && actor.employeeType === 'intern' && chosen.effect === 'allow_direct') {
+    chosen = { effect: 'needs_approval', ruleId: `${chosen.ruleId}.employee_type` };
+  }
+  return decisionOf(chosen, version);
+}
+
+function evaluate(rules: Rules, input: PolicyInput, vocabulary: Vocabulary): PolicyDecision {
+  const version = rules.version;
+  const { actor, object, context } = input;
+  const client = clientChoice(rules, context.caller);
+
+  if (actor.status !== undefined && actor.status !== 'active') {
+    return deny(RULE_IDS.actorInactive, version);
+  }
+
+  if (!vocabulary.all.has(input.action)) {
+    return deny(RULE_IDS.actionUnknown, version);
+  }
+  const action = input.action;
+
+  const actorRoles = [...new Set([actor.role, ...(actor.roles ?? [])])];
+  const actorDepartments = [...new Set([actor.department, ...(actor.departments ?? [])])];
+  const knownRoles = rolesOf(rules);
+  const recognizedRoles = actorRoles.filter((role) => knownRoles.includes(role));
+  if (recognizedRoles.length === 0) {
+    return deny(RULE_IDS.roleUnknown, version);
+  }
+
+  if (action === READ_EMPLOYEE_FIELD) {
+    if (object.kind !== 'employee' || object.field === undefined) {
+      return deny(RULE_IDS.objectInvalid, version);
+    }
+    const resource = Object.hasOwn(rules.resources, 'employee') ? rules.resources['employee'] : undefined;
+    const declaredRoles = recognizedRoles.filter((role) => resource?.fields[role] !== undefined);
+    if (declaredRoles.length === 0) {
+      return deny(`${fieldsRuleId('employee', actor.role)}.undeclared`, version);
+    }
+    const matchingRole = declaredRoles.find((role) => resource?.fields[role]?.includes(object.field ?? ''));
+    if (matchingRole === undefined) {
+      return deny(fieldsRuleId('employee', declaredRoles[0] ?? actor.role), version);
+    }
+    const dataClass = dataClassOf(resource, object.field);
+    if (dataClass === null) {
+      return deny(`${fieldsRuleId('employee', matchingRole)}.data_class_undeclared`, version);
+    }
+    if (exceedsCeiling(dataClass, client.ceiling)) {
+      return deny(`${fieldsRuleId('employee', matchingRole)}${DATA_CLASS_RULE_SUFFIX}`, version);
+    }
+    return decisionOf({ effect: 'allow', ruleId: fieldsRuleId('employee', matchingRole) }, version);
+  }
+
+  const type = object.kind;
+  const known = vocabulary.byType.get(type);
+  if (known === undefined || !known.has(action)) {
+    return deny(RULE_IDS.objectInvalid, version);
+  }
+
+  if (context.scope === 'read_only') {
+    return deny(RULE_IDS.scopeReadOnly, version);
+  }
+
+  const resource = Object.hasOwn(rules.resources, type) ? rules.resources[type] : undefined;
+  const applicableRoles = recognizedRoles.filter((role) => resource?.actions[action]?.[role] !== undefined);
+  if (applicableRoles.length === 0) {
+    return deny(`${actionRuleId(type, action, actor.role)}.undeclared`, version);
+  }
+  if (applicableRoles.length === 1) {
+    return evaluateRoleAction(rules, applicableRoles[0]!, input, vocabulary, client, actorDepartments);
+  }
+
+  const explicitDenyRole = applicableRoles.find((role) => resource?.actions[action]?.[role]?.effect === 'deny');
+  if (explicitDenyRole !== undefined) {
+    return evaluateRoleAction(rules, explicitDenyRole, input, vocabulary, client, actorDepartments);
+  }
+
+  const perRole = applicableRoles.map((role) =>
+    evaluateRoleAction(rules, role, input, vocabulary, client, actorDepartments),
+  );
+  const chosen = mostPermissive(perRole.map((decision) => ({ effect: decision.effect, ruleId: decision.ruleId })));
+  return decisionOf(chosen, version);
 }
 
 export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEngine {
@@ -308,18 +363,20 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
   const schema = createRulesSchema(declarations);
   const vocabulary = vocabularyOf(declarations);
 
-  /** Read, parse and check the file. Called once per decision so a broken file takes effect at once. */
   function loadRules(): Rules {
-    const text = readFile(rulesPath).replace(/^﻿/, '');
+    const text = readFile(rulesPath).replace(/^\uFEFF/, '');
     return schema.parse(JSON.parse(text));
   }
 
   return {
-    knownRole(role: string): PolicyDecision {
+    knownRole(roleInput: RoleInput): PolicyDecision {
       try {
         const rules = loadRules();
-        return rolesOf(rules).includes(role)
-          ? decisionOf({ effect: 'allow', ruleId: `role.${role}` }, rules.version)
+        const known = rolesOf(rules);
+        const candidates = normalizeRoleInput(roleInput);
+        const matched = candidates.find((role) => known.includes(role));
+        return matched !== undefined
+          ? decisionOf({ effect: 'allow', ruleId: `role.${matched}` }, rules.version)
           : deny(RULE_IDS.roleUnknown, rules.version);
       } catch {
         return unavailable();
@@ -339,27 +396,39 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
       }
     },
 
-    readScope(role: string, type: string): ReadDecision {
+    readScope(roleInput: RoleInput, type: string): ReadDecision {
       try {
         const rules = loadRules();
-        if (!rolesOf(rules).includes(role)) {
+        const known = rolesOf(rules);
+        const candidates = normalizeRoleInput(roleInput);
+        const recognized = candidates.filter((role) => known.includes(role));
+        if (recognized.length === 0) {
           return { ...deny(RULE_IDS.roleUnknown, rules.version), scope: null };
         }
         const resource = Object.hasOwn(rules.resources, type) ? rules.resources[type] : undefined;
-        const scope = resource?.read[role];
-        if (scope === undefined) {
-          return { ...deny(`${readRuleId(type, role)}.undeclared`, rules.version), scope: null };
+        let bestRole: string | undefined;
+        let bestScope: ReadScope | undefined;
+        for (const role of recognized) {
+          const scope = resource?.read[role];
+          if (scope === undefined) continue;
+          if (bestScope === undefined || SCOPE_RANK[scope] > SCOPE_RANK[bestScope]) {
+            bestScope = scope;
+            bestRole = role;
+          }
+        }
+        if (bestScope === undefined || bestRole === undefined) {
+          return { ...deny(`${readRuleId(type, recognized[0]!)}.undeclared`, rules.version), scope: null };
         }
         return {
-          ...decisionOf({ effect: 'allow', ruleId: readRuleId(type, role) }, rules.version),
-          scope,
+          ...decisionOf({ effect: 'allow', ruleId: readRuleId(type, bestRole) }, rules.version),
+          scope: bestScope,
         };
       } catch {
         return { ...unavailable(), scope: null };
       }
     },
 
-    allowedFields(role: string, type: string, caller: string): FieldsDecision {
+    allowedFields(roleInput: RoleInput, type: string, caller: string): FieldsDecision {
       const client = { name: caller, clientClass: null, ceiling: null, declared: false } as const;
       const empty = {
         fields: [],
@@ -380,19 +449,33 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
           clientDeclared: chosen.declared,
         } as const;
 
-        if (!rolesOf(rules).includes(role)) {
+        const known = rolesOf(rules);
+        const candidates = normalizeRoleInput(roleInput);
+        const recognized = candidates.filter((role) => known.includes(role));
+        if (recognized.length === 0) {
           return { ...deny(RULE_IDS.roleUnknown, rules.version), ...empty, ...withClient };
         }
         const resource = Object.hasOwn(rules.resources, type) ? rules.resources[type] : undefined;
-        const fields = resource?.fields[role];
-        if (fields === undefined) {
-          return { ...deny(`${fieldsRuleId(type, role)}.undeclared`, rules.version), ...empty, ...withClient };
+        const declaredRoles = recognized.filter((role) => resource?.fields[role] !== undefined);
+        if (declaredRoles.length === 0) {
+          return { ...deny(`${fieldsRuleId(type, recognized[0]!)}.undeclared`, rules.version), ...empty, ...withClient };
+        }
+
+        const mergedFields: string[] = [];
+        const seen = new Set<string>();
+        for (const role of declaredRoles) {
+          for (const field of resource?.fields[role] ?? []) {
+            if (!seen.has(field)) {
+              seen.add(field);
+              mergedFields.push(field);
+            }
+          }
         }
 
         const visible: string[] = [];
         const droppedByClient: string[] = [];
         const droppedUnclassified: string[] = [];
-        for (const field of fields) {
+        for (const field of mergedFields) {
           const dataClass = dataClassOf(resource, field);
           if (dataClass === null) {
             droppedUnclassified.push(field);
@@ -404,7 +487,7 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
         }
 
         return {
-          ...decisionOf({ effect: 'allow', ruleId: fieldsRuleId(type, role) }, rules.version),
+          ...decisionOf({ effect: 'allow', ruleId: fieldsRuleId(type, declaredRoles[0]!) }, rules.version),
           fields: visible,
           droppedByClient,
           droppedUnclassified,
@@ -468,12 +551,39 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
       }
     },
 
-    approverRoles(type: string, action: string, role: string, bulk = false): readonly string[] {
+    approverRoles(type: string, action: string, roleInput: RoleInput, bulk = false): readonly string[] {
       try {
         const rules = loadRules();
-        const cell = rules.resources[type]?.actions[action]?.[role];
-        const chosen = bulk ? cell?.bulk_approver_roles : cell?.approver_roles;
-        return chosen === undefined ? rules.approval.approver_roles : [...chosen];
+        const roles = normalizeRoleInput(roleInput);
+        const collected = new Set<string>();
+        let foundCell = false;
+        for (const role of roles) {
+          const cell = rules.resources[type]?.actions[action]?.[role];
+          if (cell === undefined) continue;
+          foundCell = true;
+          const chosen = bulk ? cell.bulk_approver_roles : cell.approver_roles;
+          for (const approver of chosen ?? rules.approval.approver_roles) collected.add(approver);
+        }
+        if (!foundCell) return [...rules.approval.approver_roles];
+        return [...collected];
+      } catch {
+        return [];
+      }
+    },
+
+    allApproverRoles(): readonly string[] {
+      try {
+        const rules = loadRules();
+        const roles = new Set<string>(rules.approval.approver_roles);
+        for (const resource of Object.values(rules.resources)) {
+          for (const action of Object.values(resource.actions)) {
+            for (const cell of Object.values(action)) {
+              for (const role of cell.approver_roles ?? []) roles.add(role);
+              for (const role of cell.bulk_approver_roles ?? []) roles.add(role);
+            }
+          }
+        }
+        return [...roles];
       } catch {
         return [];
       }
@@ -482,9 +592,13 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
     approversFor(requester: Requester, people: readonly PersonRef[], roleOverride?: readonly string[]): ApproversDecision {
       try {
         const rules = loadRules();
-        const { approver_roles: configuredRoles, same_department: sameDepartment, wait_minutes: waitMinutes } = rules.approval;
+        const {
+          approver_roles: configuredRoles,
+          same_department: sameDepartment,
+          same_company: sameCompany = false,
+          wait_minutes: waitMinutes,
+        } = rules.approval;
         const approverRoles = roleOverride ?? configuredRoles;
-        // A file from before `approver` keeps the requester-lead answer (issue #148).
         const resource =
           requester.kind !== undefined && Object.hasOwn(rules.resources, requester.kind)
             ? rules.resources[requester.kind]
@@ -492,9 +606,25 @@ export function createPolicyEngine(options: PolicyEngineOptions = {}): PolicyEng
         const approverMode: ApproverMode = resource?.approver ?? 'requester_lead';
         const department =
           approverMode === 'owner_lead' ? (requester.ownerDepartment ?? requester.department) : requester.department;
-        const approvers = people.filter(
-          (person) => approverRoles.includes(person.role) && (!sameDepartment || person.department === department),
-        );
+        const targetCompany =
+          approverMode === 'owner_lead' ? (requester.ownerCompany ?? requester.company) : requester.company;
+        const activePeople = people.filter((person) => person.status === undefined || person.status === 'active');
+
+        const approvers =
+          approverMode === 'direct_manager' && roleOverride === undefined
+            ? requester.leaderId !== undefined && requester.leaderId !== null && requester.leaderId !== ''
+              ? activePeople.filter((person) => person.id === requester.leaderId)
+              : []
+            : activePeople.filter((person) => {
+                const personRoles = [person.role, ...(person.roles ?? [])];
+                const hasRole = personRoles.some((role) => approverRoles.includes(role));
+                if (!hasRole) return false;
+                const personDepartments = person.departments ?? [person.department];
+                if (sameDepartment && !personDepartments.includes(department)) return false;
+                if (sameCompany && targetCompany !== undefined && person.company !== targetCompany) return false;
+                return true;
+              });
+
         return {
           ...decisionOf({ effect: 'allow', ruleId: 'approval' }, rules.version),
           approverRoles: [...approverRoles],
