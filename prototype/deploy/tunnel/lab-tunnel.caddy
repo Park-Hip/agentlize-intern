@@ -1,0 +1,12 @@
+http://__HOSTNAME__:18443 {
+    bind 127.0.0.1
+    reverse_proxy https://127.0.0.1:8443 {
+        header_up Host __HOSTNAME__
+        header_up X-Forwarded-Host __HOSTNAME__
+        header_up X-Forwarded-Proto https
+        transport http {
+            tls_server_name __HOSTNAME__
+            tls_insecure_skip_verify
+        }
+    }
+}
