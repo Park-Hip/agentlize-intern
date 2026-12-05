@@ -94,7 +94,7 @@ const proposeCompensation = defineTool(
     const alreadyProposed =
       !isBulk && targetPlayer !== null ? proposals.gameAmount(targetPlayer, args.incident_id, false) : 0;
     const existing = validated.granted_for_incident + alreadyProposed;
-    if (!isBulk && targetPlayer !== null && existing > 0 && existing + args.diamonds >= amountLimit.limit) {
+    if (!isBulk && targetPlayer !== null && amountLimit.limit > amountLimit.approvalThreshold && existing > 0 && existing + args.diamonds >= amountLimit.limit) {
       return refuse('NOT_PERMITTED', 'compensation.amount_limit_diamonds', `Tổng đề xuất và khoản đã phát cho ${targetPlayer} trong sự cố ${args.incident_id} chạm hạn mức ${amountLimit.limit} kim cương.`);
     }
     const compRoles = actor.rolesFor(compensation.type);
@@ -125,7 +125,9 @@ const proposeCompensation = defineTool(
     const decision = {
       ...baseDecision,
       effect: baseDecision.effect === 'deny' ? 'deny' as const : requiresApproval ? 'needs_approval' as const : 'allow_direct' as const,
-      ruleId: requiresApproval && baseDecision.effect !== 'needs_approval' ? `${baseDecision.ruleId}.amount_threshold` : baseDecision.ruleId,
+      ruleId: !isBulk && existing > 0 && args.diamonds < amountLimit.approvalThreshold && existing + args.diamonds >= amountLimit.approvalThreshold
+        ? `${baseDecision.ruleId}.cumulative`
+        : requiresApproval && baseDecision.effect !== 'needs_approval' ? `${baseDecision.ruleId}.amount_threshold` : baseDecision.ruleId,
     };
     if (decision.effect === 'deny') {
       const result = refuse(
@@ -163,7 +165,9 @@ const proposeCompensation = defineTool(
         approvalReason: requiresApproval
           ? isBulk
             ? 'Phát hàng loạt bị khóa trần, bắt buộc chờ vận hành duyệt trước khi gửi tới hệ thống game.'
-            : 'Bộ luật quyền hiện có yêu cầu trưởng nhóm duyệt khoản bồi thường trước khi gửi tới hệ thống game.'
+            : decision.ruleId.endsWith('.cumulative')
+              ? `Tổng ${existing + args.diamonds} kim cương chạm ngưỡng duyệt ${amountLimit.approvalThreshold} kim cương.`
+              : 'Bộ luật quyền hiện có yêu cầu trưởng nhóm duyệt khoản bồi thường trước khi gửi tới hệ thống game.'
           : null,
         policyVersion: decision.policyVersion ?? 0,
         items: [
@@ -210,7 +214,7 @@ const proposeCompensation = defineTool(
             return { kind: 'refuse', reason: current.reasonCode === 'POLICY_UNAVAILABLE' || currentLimit.effect !== 'allow' ? 'POLICY_UNAVAILABLE' : 'NOT_PERMITTED' };
           }
           const committed = proposals.gameAmount(targetPlayer, args.incident_id, false, proposal.proposalId);
-          if (committed > 0 && committed + args.diamonds >= currentLimit.limit) {
+          if (committed + validated.granted_for_incident + args.diamonds >= currentLimit.approvalThreshold) {
             return { kind: 'refuse', reason: 'NOT_PERMITTED' };
           }
           return { kind: 'write', ruleId: current.ruleId, policyVersion: current.policyVersion };
@@ -234,6 +238,7 @@ const proposeCompensation = defineTool(
       `Đã soạn đề xuất ${proposal.proposalId} phát ${args.diamonds} kim cương cho ${targetLabel} theo phiếu ${args.ticket_id}, sự cố ${args.incident_id}. Chưa có gì được ghi vào hệ thống game.`,
     ];
     if (requiresApproval) {
+      if (decision.ruleId.endsWith('.cumulative')) lines.push(`Tổng cộng dồn ${existing + args.diamonds} kim cương chạm ngưỡng duyệt ${amountLimit.approvalThreshold} kim cương.`);
       const roster = await rosterFor(context, approverRoles);
       const roleNames = approverRoles.map((role) => ROLE_VIETNAMESE_LABELS[role] ?? role).join(' hoặc ');
       lines.push(

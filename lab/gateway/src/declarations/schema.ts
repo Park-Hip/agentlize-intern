@@ -113,7 +113,7 @@ export function formatDeclarationReadback(rules: DeclarationRules): string {
   const extra = customGameRoles.length === 0 ? '' : ` (${customGameRoles.join('; ')})`;
   const capText =
     rules.amount_limit_diamonds === rules.approval_threshold_diamonds
-      ? `cộng dồn tối đa ${rules.amount_limit_diamonds} kim cương mỗi người chơi trong một sự cố`
+      ? `tổng cộng dồn từ ${rules.amount_limit_diamonds} kim cương mỗi người chơi trong một sự cố cần duyệt`
       : `chặn cộng dồn từ ${rules.amount_limit_diamonds} kim cương mỗi người chơi trong một sự cố`;
   const approverLabel = ROLE_VIETNAMESE_LABELS[rules.approver_role] ?? rules.approver_role;
   const bulkApproverLabel = ROLE_VIETNAMESE_LABELS[rules.bulk_approver_role] ?? rules.bulk_approver_role;

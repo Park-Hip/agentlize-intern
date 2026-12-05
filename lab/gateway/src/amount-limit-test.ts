@@ -1,6 +1,8 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import test from 'node:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -54,7 +56,7 @@ async function browser(gatewayUrl: string, employee: string, password: string, p
   return { cookie, csrf };
 }
 
-test('amount limit: concurrent confirmation presses admit one proposal when their sum reaches the configured cap', async () => {
+test('amount limit: concurrent confirmation presses send both proposals to approval at the shared threshold', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lab-amount-race-'));
   const serviceKey = randomBytes(32).toString('hex');
   const env = { ...process.env, [SERVICE_KEY_ENV]: serviceKey, [TEST_HOOKS_ENV]: '1' };
@@ -95,9 +97,8 @@ test('amount limit: concurrent confirmation presses admit one proposal when thei
       body: new URLSearchParams({ csrf: sessions[index]!.csrf }).toString(),
     })));
     const states = proposals.map((id) => gateway.proposals.get(id)?.status);
-    assert.equal(states.filter((state) => state === 'awaiting_approval').length, 1, JSON.stringify(states));
-    assert.equal(states.filter((state) => state === 'awaiting_confirmation').length, 1, JSON.stringify(states));
-    assert.equal(presses.filter((response) => response.status === 303).length, 1);
+    assert.equal(states.filter((state) => state === 'awaiting_approval').length, 2, JSON.stringify(states));
+    assert.equal(presses.filter((response) => response.status === 303).length, 2);
   } finally {
     await gateway.close();
     await game.close();
@@ -325,6 +326,85 @@ test('amount limit: demo quick-login shows an explicit self-approval warning on 
     assert.match(pageHtml, /LAB_DEMO_QUICK_LOGIN=1/);
     assert.match(pageHtml, /cho phép tự duyệt để chạy thử/);
   } finally {
+    await gateway.close();
+    await game.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('amount limit: MCP cumulative threshold waits for approval and grants once', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lab-amount-mcp-'));
+  const serviceKey = randomBytes(32).toString('hex');
+  const env = { ...process.env, [SERVICE_KEY_ENV]: serviceKey, [TEST_HOOKS_ENV]: '1' };
+  const game = await startGame(0, join(dir, 'game.sqlite'), env);
+  await fetch(`${game.url}/grading/release`, { method: 'POST', headers: { authorization: `Bearer ${serviceKey}` } });
+  const systems = new StubSystems();
+  const gateway = await startGateway({ port: 0, env: { ...env, [DATA_DIR_ENV]: join(dir, 'gateway') }, adapters: [...systems.adapters, ...createGameAdapters({ url: game.url, serviceKey })], now: () => new Date(FIXED_NOW) });
+  const key = gateway.keys.issue({ employeeId: 'NV-23', caller: 'test' }).rawKey;
+  const password = gateway.pagePasswords.issue({ employeeId: 'NV-23' }).rawPassword;
+  const leadPassword = gateway.pagePasswords.issue({ employeeId: 'NV-21' }).rawPassword;
+  const client = new Client({ name: 'amount-test', version: '1' });
+  try {
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${gateway.url}/mcp`), { requestInit: { headers: { authorization: `Bearer ${key}` } } }));
+    const call = async (ticket: string) => client.callTool({ name: 'propose_compensation', arguments: { player_id: 'P-137', incident_id: 'S-10', ticket_id: ticket, diamonds: 30 } });
+    const first = await call('T-3005');
+    assert.equal(first._meta?.['reason_code'], null);
+    const second = await call('T-3006');
+    assert.equal(second._meta?.['reason_code'], 'NEEDS_APPROVAL', JSON.stringify(second));
+    const block = (second.content as Array<{ type: string; text?: string }>)[0];
+    assert.equal(block?.type, 'text');
+    const id = /dx-[0-9a-f]{16}/.exec(block?.type === 'text' ? (block.text ?? '') : '')?.[0];
+    assert.ok(id);
+    const requester = await browser(gateway.url, 'NV-23', password, id);
+    const sent = await fetch(`${gateway.url}/xac-nhan/${id}/gui`, { method: 'POST', redirect: 'manual', headers: { cookie: requester.cookie, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf: requester.csrf }).toString() });
+    assert.equal(sent.status, 303);
+    assert.equal(gateway.proposals.get(id)?.status, 'awaiting_approval');
+    const before = await (await fetch(`${game.url}/grants?player=P-137`, { headers: { authorization: `Bearer ${serviceKey}` } })).json() as { grants: Array<{ ticket: string }> };
+    assert.equal(before.grants.filter((g) => g.ticket === 'T-3006').length, 0);
+    const lead = await browserAt(gateway.url, 'NV-21', leadPassword, `/duyet/${id}`);
+    const page = await (await fetch(`${gateway.url}/duyet/${id}`, { headers: { cookie: lead.cookie } })).text();
+    assert.match(page, /60/);
+    const approved = await fetch(`${gateway.url}/duyet/${id}/duyet`, { method: 'POST', redirect: 'manual', headers: { cookie: lead.cookie, 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ csrf: lead.csrf, reason: 'Duyệt' }).toString() });
+    assert.equal(approved.status, 303);
+    assert.equal(gateway.proposals.get(id)?.status, 'confirmed');
+    for (let attempt = 0; attempt < 50 && gateway.commands.listByProposal(id).some((command) => command.status !== 'done'); attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    const after = await (await fetch(`${game.url}/grants?player=P-137`, { headers: { authorization: `Bearer ${serviceKey}` } })).json() as { grants: Array<{ ticket: string }> };
+    assert.equal(after.grants.filter((g) => g.ticket === 'T-3006').length, 1);
+    assert.ok(gateway.trace.list().some((line) => line.proposalId === id && line.ruleId?.endsWith('.cumulative')));
+  } finally {
+    await client.close();
+    await gateway.close();
+    await game.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('amount limit: MCP keeps a separate hard cap above the approval threshold', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lab-amount-hard-cap-'));
+  const serviceKey = randomBytes(32).toString('hex');
+  const env = { ...process.env, [SERVICE_KEY_ENV]: serviceKey, [TEST_HOOKS_ENV]: '1' };
+  const game = await startGame(0, join(dir, 'game.sqlite'), env);
+  await fetch(`${game.url}/grading/release`, { method: 'POST', headers: { authorization: `Bearer ${serviceKey}` } });
+  const rules = JSON.parse(readFileSync(DEFAULT_RULES_PATH, 'utf8')) as Record<string, any>;
+  rules.resources.compensation.amount_limit_diamonds = 80;
+  const rulesPath = join(dir, 'rules.json');
+  writeFileSync(rulesPath, JSON.stringify(rules));
+  const systems = new StubSystems();
+  const gateway = await startGateway({ port: 0, rulesPath, env: { ...env, [DATA_DIR_ENV]: join(dir, 'gateway') }, adapters: [...systems.adapters, ...createGameAdapters({ url: game.url, serviceKey })], now: () => new Date(FIXED_NOW) });
+  const key = gateway.keys.issue({ employeeId: 'NV-23', caller: 'test' }).rawKey;
+  const client = new Client({ name: 'amount-cap-test', version: '1' });
+  try {
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${gateway.url}/mcp`), { requestInit: { headers: { authorization: `Bearer ${key}` } } }));
+    const call = (ticket: string, diamonds: number) => client.callTool({ name: 'propose_compensation', arguments: { player_id: 'P-137', incident_id: 'S-10', ticket_id: ticket, diamonds } });
+    assert.equal((await call('T-3005', 30))._meta?.['reason_code'], null);
+    assert.equal((await call('T-3006', 30))._meta?.['reason_code'], 'NEEDS_APPROVAL');
+    assert.equal((await call('T-3007', 60))._meta?.['reason_code'], 'NOT_PERMITTED');
+    assert.ok(gateway.trace.list().some((line) => line.ruleId === 'compensation.amount_limit_diamonds' && line.outcome === 'refused'));
+  } finally {
+    await client.close();
     await gateway.close();
     await game.close();
     rmSync(dir, { recursive: true, force: true });
