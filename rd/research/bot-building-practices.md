@@ -1,6 +1,6 @@
 # Các nền tảng khuyên tạo bot giữ một việc thế nào
 
-Ngày: 2026-12-04. Trạng thái: nghiên cứu xong, đã cập nhật mục 5 của bài toán và đặc tả bản mẫu đóng gói trên MausBot.
+Ngày: 2026-12-05. Trạng thái: nghiên cứu xong; mục 2.6 bổ sung cách các sản phẩm chăm sóc khách hàng lấy ca chạy thử từ phiếu thật, làm căn cứ cho luồng v0.1.
 
 ## Đọc nhanh
 
@@ -8,7 +8,7 @@ Ngày: 2026-12-04. Trạng thái: nghiên cứu xong, đã cập nhật mục 5 
 - Cách rút tri thức của người giỏi khác nhau: Grok Bot ghi lại người làm mẫu trên màn hình rồi soạn bản nháp; MausBot hỏi chuyện để dựng bot và biến một cuộc chat làm việc thành skill; MausBot không học bằng cách xem.
 - Chỗ dừng lại hỏi đã có ở nhiều nơi: Grok Bot cho viết luật "hỏi trước" bằng lời thường, Lindy và Relevance AI cho đặt duyệt theo từng công cụ.
 - Trong tài liệu đã đọc, chưa nơi nào cho người không làm kỹ thuật đặt hạn mức bằng con số cho một thao tác và chỉ định người duyệt khác chính người dùng bot; MausBot nói thẳng skill không phải là quyền.
-- Kết quả này đã được đưa vào mục 5 của [bài toán](../problem/problem-statement.md#5-thị-trường-đã-làm-gì) và [bản mẫu đóng gói](../design/packaging-prototype.md); việc tiếp theo là kiểm chứng các bước hỏi chuyện và rút kỹ năng trên máy chủ thật.
+- Kết quả này đã được đưa vào mục 5 của [bài toán](../problem/problem-statement.md#5-thị-trường-đã-làm-gì) và [bản mẫu đóng gói](../design/packaging-prototype.md); các sản phẩm chăm sóc khách hàng lấy ca chạy thử từ phiếu thật chứ không dựng phiếu thử, nên v0.1 cho bot làm hàng đợi phiếu của hôm nay thay cho bước chạy thử.
 
 ## 1. Câu hỏi và cách làm
 
@@ -93,8 +93,14 @@ Mức duyệt của MausBot là cho cả bot, không cho từng thao tác; luậ
 - Glean đòi bộ ca chuẩn trước khi mở: "a curated collection of representative prompts paired with their ideal outcomes"; "Permission testing is mandatory for any agent shared beyond a personal scope"; và điều kiện mở là "Golden set testing is complete and passed." ([Evaluate](https://docs.glean.com/agents/agent-development-lifecycle/evaluate-agent-quality), [Test and launch](https://docs.glean.com/agents/agent-development-lifecycle/test-and-launch-your-agent)).
 - Glean và Copilot Studio mở dần: vài người cộng tác, rồi một nhóm, rồi cả công ty; Copilot Studio: "Test thoroughly and roll out gradually" ([Autonomous agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/autonomous-agents)).
 - Grok Bot và MausBot không công bố ngưỡng bằng số để tăng quyền cho bot.
+- Sản phẩm bot chăm sóc khách hàng lấy ca chạy thử từ phiếu thật, không dựng phiếu thử:
+  - Intercom Fin "automatically generate up to 50 questions based on your most recent customer conversations" ([Batch test](https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent)).
+  - Decagon: "Upload historical transcripts from conversations where AI or human agents struggled and turn them into grounded test cases" ([Simulations](https://decagon.ai/blog/decagon-simulations)).
+  - Sierra tự sinh ca kiểm từ quy trình, kho tri thức và "Historical coaching transcripts" ([Simulations](https://sierra.ai/blog/simulations-the-secret-behind-every-great-agent)).
+  - Freshdesk có chế độ chạy bóng: bot không trả lời khách mà "adds the generated response as a private note for agents to review" ([Shadow mode](https://support.freshdesk.com/support/solutions/articles/50000014350-deploy-email-ai-agent-in-shadow-mode)).
+  - Zendesk báo trước rằng chạy thử là làm thật: "When testing your AI agent, real tickets are created" ([Testing an AI agent](https://support.zendesk.com/hc/en-us/articles/9462994470810-Testing-an-AI-agent-before-publishing-it-for-customers-Legacy)).
 
-**Kết luận:** bộ phiếu giấu kín của bản mẫu đóng vai bộ ca chuẩn của Glean; chạy thử phải đi qua cổng ở chế độ giữ lại đề xuất, vì chạy thử trên MausBot là làm thật.
+**Kết luận:** ngoài đời người giỏi không có sẵn bộ phiếu thử; ca chạy thử đến từ phiếu cũ đã xử lý hoặc từ phiếu mới chạy bóng. v0.1 bỏ bước chạy thử trên phiếu dựng sẵn và cho bot làm hàng đợi phiếu của hôm nay; xét lại phiếu cũ và chạy bóng để sang v0.2, đều đi qua cổng ở chế độ giữ lại đề xuất, vì chạy thử trên MausBot là làm thật.
 
 ### 2.7. Chia sẻ, người chủ và bảo trì
 
@@ -149,11 +155,11 @@ Mức duyệt của MausBot là cho cả bot, không cho từng thao tác; luậ
 
 ## 6. Giới hạn
 
-- Gần hết nguồn là tài liệu của chính hãng; chưa chạy thử `Set me up` và `/learn` trên bản MausBot sẽ cài.
+- Gần hết nguồn là tài liệu của chính hãng; `Set me up` và `/learn` mới chạy thử trên MausBot cá nhân, chưa chạy trên máy chủ.
 - Ba trang hướng dẫn trên grok.com chặn lệnh tải tự động; câu trích của chúng được kiểm bằng trình duyệt thật và ghi là BROWSER trong script.
 - "Chưa thấy nơi nào cho đặt hạn mức bằng số" chỉ đúng trong mười nền tảng đã đọc; nó không có nghĩa là không có.
 
-**Kết luận:** phần kiểm chứng còn lại trên MausBot thật là chạy thử `Set me up` và `/learn` ở mốc M0 (`#224`) của [bản mẫu đóng gói](../design/packaging-prototype.md#7-mốc).
+**Kết luận:** phần kiểm chứng còn lại là chạy cùng luồng trên MausBot của máy chủ, ở mốc v0.1 của [bản mẫu đóng gói](../design/packaging-prototype.md#7-mốc).
 
 ## 7. Nguồn
 
@@ -162,5 +168,6 @@ Các câu trích được kiểm lại bằng [`rd/checks/bot-building-practices
 - Grok Bot: [How Grok Bot works](https://docs.grok.com/grok-bot/how-grok-bot-works), [Create and manage Bots](https://docs.grok.com/grok-bot/bots), [Create a team Bot](https://docs.grok.com/grok-bot/create-a-team-bot), [Skills and routines](https://docs.grok.com/grok-bot/skills-routines-and-automations), [Vault](https://docs.grok.com/grok-bot/vault), [for Admins](https://grok.com/guides/bot/grok-bot-for-admins), [for Marketing](https://grok.com/guides/bot/grok-bot-for-marketing), [for Engineering](https://grok.com/guides/bot/grok-bot-for-engineering).
 - MausBot: [tài liệu](https://docs.openmausbot.com/docs), [First bot](https://docs.openmausbot.com/docs/getting-started/first-bot), [Bots, folders, and threads](https://docs.openmausbot.com/docs/features/bots-and-tasks), [Skills](https://docs.openmausbot.com/docs/features/skills), [Multiple accounts](https://docs.openmausbot.com/docs/connected-apps/multiple-accounts), [Approval levels](https://github.com/milind-soni/OpenMausBot/blob/main/docs/approval-levels.md), [Team sharing](https://github.com/milind-soni/OpenMausBot/blob/main/docs/team-sharing.md), [Org library](https://github.com/milind-soni/OpenMausBot/blob/main/docs/org-library.md), [Meet MausBot](https://mausbot.com/blog/meet-mausbot), [so sánh với Grok Bot](https://openmausbot.com/blog/grok-bot-vs-openmausbot).
 - Nền tảng khác: [Copilot Studio, autonomous agents](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/autonomous-agents), [Copilot Studio, design canvas](https://learn.microsoft.com/en-us/microsoft-copilot-studio/guidance/agent-design-canvas-framework), [Lindy, teach a task](https://docs.lindy.ai/teammate/teach-a-task), [Lindy, routines](https://docs.lindy.ai/teammate/routines), [Lindy, integrations](https://docs.lindy.ai/integrations/overview), [Dust, instructions](https://dust.tt/blog/how-to-write-ai-agent-instructions), [Dust, skills](https://docs.dust.tt/docs/user-documentation/agents/skills/skills-overview), [Dust, improvement loop](https://dust.tt/blog/the-continuous-improvement-loop), [Glean, when to use](https://docs.glean.com/agents/overview/when-to-use-an-agent), [Glean, evaluate](https://docs.glean.com/agents/agent-development-lifecycle/evaluate-agent-quality), [Glean, test and launch](https://docs.glean.com/agents/agent-development-lifecycle/test-and-launch-your-agent), [Relevance AI, tools](https://relevanceai.com/docs/build/agents/build-your-agent/tools), [Anthropic, skill authoring](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices).
+- Sản phẩm chăm sóc khách hàng: [Intercom, batch test](https://www.intercom.com/help/en/articles/10521711-batch-test-fin-ai-agent), [Decagon, simulations](https://decagon.ai/blog/decagon-simulations), [Sierra, simulations](https://sierra.ai/blog/simulations-the-secret-behind-every-great-agent), [Freshdesk, shadow mode](https://support.freshdesk.com/support/solutions/articles/50000014350-deploy-email-ai-agent-in-shadow-mode), [Zendesk, testing an AI agent](https://support.zendesk.com/hc/en-us/articles/9462994470810-Testing-an-AI-agent-before-publishing-it-for-customers-Legacy).
 
 **Kết luận:** mỗi thực hành lần được về một trang chính thức hoặc bài của chính hãng.

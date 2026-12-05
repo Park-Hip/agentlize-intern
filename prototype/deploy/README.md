@@ -1,6 +1,6 @@
 # Triển khai cổng kiểm soát và hệ thống giả bên cạnh MausBot
 
-Ngày: 2026-12-04. Trạng thái: bộ đóng gói và bộ kiểm cấu hình đã sẵn sàng; chờ bật trình chạy vùng chứa hoặc máy chủ thật để chạy kiểm trực tiếp.
+Ngày: 2026-12-05. Trạng thái: bộ đóng gói và bộ kiểm cấu hình đã sẵn sàng cho luồng v0.1; MausBot đã có trên máy chủ, chưa dựng cụm này cạnh nó và chưa chạy kiểm trong vùng chứa.
 
 ## Đọc nhanh
 
@@ -8,11 +8,11 @@ Ngày: 2026-12-04. Trạng thái: bộ đóng gói và bộ kiểm cấu hình �
 - Thư mục này đóng gói cổng kiểm soát, hệ thống game giả, ba hệ thống giả còn lại và trang điều khiển thành bảy vùng chứa tách biệt, chỉ để một cửa đón ở ngoài nhận kết nối.
 - Mọi khoá dịch vụ và mật khẩu trang điều khiển đều sinh ngẫu nhiên lúc cài vào tệp cấu hình riêng trên máy chủ, không lưu trong kho mã; một lệnh đặt lại toàn bộ dữ liệu trước buổi trình diễn.
 - Bộ kiểm tự động dựng toàn bộ cụm trên máy cá nhân rồi đóng vai ứng dụng ngoài kiểm từ khám phá điểm cuối, đăng nhập, phát kim cương tới thu hồi quyền và chặn đường nội bộ.
-- Việc tiếp theo: bật trình chạy vùng chứa trên máy cá nhân để chạy trọn bộ kiểm trực tiếp, rồi chép thư mục này lên máy chủ khi nhận máy.
+- Việc tiếp theo: dựng cụm trên máy chủ đang chạy MausBot, bật đăng nhập một chạm, rồi chạy trọn bộ kiểm trong vùng chứa ngay trên máy chủ.
 
 ## 1. Kiến trúc và ranh giới mạng
 
-Bản mẫu phục vụ câu chuyện chị Thu đóng gói cách xét bồi thường sự cố game Rồng Lửa trên MausBot, theo đúng kiến trúc ở mục 2 của [thiết kế bản mẫu](../../rd/design/packaging-prototype.md#2-kiến-trúc).
+Bản mẫu phục vụ câu chuyện chị Thu giao việc xét bồi thường sự cố game Rồng Lửa cho bot trên MausBot, theo đúng luồng v0.1 và kiến trúc ở mục 2 của [thiết kế bản mẫu](../../rd/design/packaging-prototype.md#2-kiến-trúc).
 
 ```
 Trình duyệt của người hướng dẫn / MausBot
@@ -69,7 +69,8 @@ Máy chủ cần cài sẵn Docker Engine bản 24 trở lên, Docker Compose v2
    docker compose exec gateway node gateway/dist/cli/seed-keys-main.js --rotate
    ```
 
-   Lệnh chỉ in mật khẩu trang một lần lên màn hình và chỉ lưu dấu vân tay nội dung (hash) vào cơ sở dữ liệu; hãy chép lại mật khẩu của `NV-21` (chị Thu), `NV-22` (anh Nam) và `NV-23` (nhân viên trực ca) để dùng trong buổi trình diễn.
+   Lệnh chỉ in mật khẩu trang một lần lên màn hình và chỉ lưu dấu vân tay nội dung (hash) vào cơ sở dữ liệu.
+   Luồng v0.1 dùng đăng nhập một chạm ở mục 3 nên người hướng dẫn không cần mật khẩu này; chỉ chép lại mật khẩu của `NV-21` (chị Thu), `NV-22` (anh Nam) và `NV-23` (nhân viên trực ca) khi chạy chế độ chuẩn.
 
 **Kết luận:** bốn lệnh đưa toàn bộ cổng kiểm soát, bốn hệ thống giả và trang điều khiển lên chạy mà không có bí mật nào nằm trong kho mã.
 
@@ -86,6 +87,7 @@ Caddy đọc ba biến trong `.env` để chọn giữa chứng chỉ nội bộ
 | `HOST_HTTPS_PORT` | `8443` | `443` |
 | `CADDY_LISTEN_PORT` | `8443` | `443` |
 | `HOST_HTTP_PORT` | `8080` | `80` |
+| `LAB_DEMO_QUICK_LOGIN` | `0` | `1` cho buổi thử v0.1: trang đăng nhập cho chọn vai một chạm không mật khẩu, và cho người đề xuất tự duyệt kèm cảnh báo trên trang duyệt |
 
 Cách bật HTTPS thật trên máy chủ dùng chung với MausBot:
 
@@ -102,7 +104,7 @@ Trên máy chủ đã cài MausBot (theo hướng dẫn vận hành MausBot sẵ
 1. Mở giao diện MausBot trên trình duyệt, đăng nhập bằng mã ghép của máy chủ.
 2. Tạo một không gian làm việc mới đặt tên đúng là **`Đóng gói`** (tách biệt với không gian `Fanplay`).
 3. Trên máy chủ chạy MausBot, kiểm tra phiên đăng nhập Claude Code dùng gói đăng ký đang hoạt động; nếu dùng chung một gói với ca kia, tránh chạy buổi trình diễn cùng lúc với tác vụ dài theo mục 8 của [thiết kế bản mẫu](../../rd/design/packaging-prototype.md#8-rủi-ro).
-4. Trong không gian **`Đóng gói`**, tạo bot mới tên **`Bồi thường`**, gắn skill đóng gói `dong-goi-tri-thuc` (từ thư mục `prototype/skills/` khi issue skill hoàn tất), và để chế độ duyệt công cụ ban đầu ở mức **Ask for approval** cho chặng làm mẫu.
+4. Trong không gian **`Đóng gói`**, tạo bot mới tên **`Bồi thường`** còn trống, chỉ gắn skill đóng gói `dong-goi-tri-thuc` từ `prototype/skills/`; hồ sơ tham chiếu sau khi đóng gói là `prototype/bots/boi-thuong/bot.md`.
 
 **Kết luận:** không gian "Đóng gói" cô lập toàn bộ bot, skill và lịch sử chat của bản mẫu trên cùng một máy chủ MausBot.
 
@@ -123,9 +125,9 @@ Cổng kiểm soát chỉ nhận ứng dụng đã khai báo trước địa ch�
 
 4. Quay lại MausBot, bấm **Đăng nhập** cho máy chủ MCP vừa thêm:
    - Trình duyệt mở trang **Đăng nhập giả lập** của cổng kiểm soát trên HTTPS.
-   - Ở chặng làm mẫu và khai báo (chặng 1 tới 5), đăng nhập bằng nhân vật **Chị Thu (`NV-21`)** và mật khẩu trang của `NV-21`, kiểm tra phạm vi chỉ gồm đọc dữ liệu (`mcp:read`) và soạn đề xuất (`mcp:propose`), rồi bấm **Cho phép**.
-   - Ở chặng chấm thử (chặng 6), kết nối bằng nhân vật **Nhân viên trực ca (`NV-23`)** để khoản từ 50 kim cương trở lên chuyển sang chờ chị Thu (`NV-21`) duyệt mà không vướng luật cấm tự duyệt.
-5. Khi muốn mở trang bảng bậc và trang điều khiển, truy cập `https://<ten-mien-cong>/` (hoặc `/bang-bac`) và nhập mật khẩu `CONSOLE_PASSWORD` trong tệp `.env`.
+   - Với `LAB_DEMO_QUICK_LOGIN=1`, chọn vai **Chị Thu (`NV-21`)** bằng một chạm, kiểm tra phạm vi chỉ gồm đọc dữ liệu (`mcp:read`) và soạn đề xuất (`mcp:propose`), rồi bấm **Cho phép**. Cả bốn bước của v0.1 giữ nguyên phiên này.
+   - Ở chế độ chuẩn, đăng nhập bằng mật khẩu trang của `NV-21`; muốn khoản từ 50 kim cương chờ chị Thu duyệt mà không vướng luật cấm tự duyệt thì kết nối bot bằng **Nhân viên trực ca (`NV-23`)**.
+5. Sổ lịch sử nằm trong trang điều khiển `https://<ten-mien-cong>/`, sau lớp mật khẩu `CONSOLE_PASSWORD` của tệp `.env`; lớp này chưa theo đăng nhập một chạm. Trang bảng bậc (`/bang-bac`) thuộc v0.2.
 
 **Kết luận:** MausBot gọi công cụ bằng token truy cập (access token) gắn đúng người đang đăng nhập; cổng kiểm soát giữ nguyên hạn mức kim cương và bước duyệt ngoài mô hình AI.
 

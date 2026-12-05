@@ -1,38 +1,41 @@
 # Bản mẫu đóng gói tri thức trên MausBot
 
-Ngày: 2026-12-04. Trạng thái: đã dựng xong hệ thống game giả, phần lõi cổng (công cụ, hạn mức, lời khai) và gói triển khai; đang hoàn thiện chế độ chấm thử, trang bảng bậc, kỹ năng mẫu và chờ chạy thử trên máy chủ.
+Ngày: 2026-12-05. Trạng thái: luồng v0.1 đã chốt theo hướng giao việc như cho nhân viên mới; lõi cổng đã xong, còn dữ liệu hàng đợi, chỉnh kỹ năng đóng gói, sổ lịch sử không cần mật khẩu riêng và đưa lên máy chủ.
 
 ## Đọc nhanh
 
-- Chị Thu, trưởng ca chăm sóc khách hàng game, biến cách mình xét bồi thường thành một bot thật trên MausBot, rồi giao việc thật cho bot đó.
-- Chị dạy bot bằng cách làm vài ca ngay trong chat và trả lời "vì sao" sau mỗi quyết định; bot tự viết lại cách làm thành skill, mỗi luật ghi rõ nguồn.
-- Chị nói bằng lời thường bot được phát tới bao nhiêu, khoản nào phải hỏi ai; cổng kiểm soát của Lab giữ đúng các con số đó, dù bot hay phiếu của người chơi nói gì.
-- Mentor mở trình duyệt, đóng vai chị Thu, và đi hết vòng đóng gói trong khoảng mười phút; mọi thứ chạy trên một máy chủ dùng chung với ca Fanplay.
-- Phần lõi của cổng kiểm soát, hệ thống game giả và bộ đóng gói máy chủ đã dựng xong; việc tiếp theo là hoàn thiện chế độ chấm thử, trang bảng bậc, bộ kỹ năng mẫu và chạy thử trên máy chủ thật.
+- Chị Thu, trưởng ca chăm sóc khách hàng game, muốn giao việc xét bồi thường cho bot nhưng chưa dám vì sợ bot phát sai tiền.
+- Bản v0.1 cho người hướng dẫn đóng vai chị Thu và giao việc như giao cho nhân viên mới: kể việc, nói giới hạn tiền bằng một câu, giao hàng đợi phiếu của hôm nay, rồi duyệt khoản lớn.
+- Không có bước chạy thử trên phiếu dựng sẵn, vì ngoài đời không ai có bộ phiếu thử; rào chắn của cổng tự lộ ra khi bot làm phiếu thật.
+- Cổng kiểm soát của Lab đã dựng xong; việc còn lại là dữ liệu hàng đợi hôm nay, bỏ hai bước thừa trong kỹ năng đóng gói, và đưa lên máy chủ HTTPS.
+- Sau khi người hướng dẫn bấm thử và chốt hướng, v0.2 mới thêm giai đoạn thử việc trên phiếu cũ, chạy bóng, chia sẻ bot và thử với người thật.
 
 ## 1. Người xem thấy gì
 
-Mentor mở MausBot trên trình duyệt, đăng nhập bằng mã ghép, và đóng vai chị Thu.
+Bản dành cho người hướng dẫn là doc Lark "Spec Prototype v0.1: Giao việc bồi thường cho bot như giao cho nhân viên mới" (ngày 2026-12-05); file này là ghi chú kỹ thuật đứng sau nó.
+
+Người hướng dẫn mở link MausBot trên trình duyệt, chọn vai **Chị Thu** bằng một chạm (không nhập mật khẩu) và giữ vai đó tới cuối.
+Bot "Bồi thường" đã được tạo sẵn nhưng còn trống, chỉ gắn skill đóng gói `dong-goi-tri-thuc`.
 Câu chuyện dùng ví dụ chính của [bài toán](../problem/problem-statement.md#6-hai-ví-dụ-mô-phỏng) và [ca tham chiếu bồi thường](game-compensation-case.md); game là "Rồng Lửa", mọi dữ liệu là giả.
 
-| Phút | Chặng của khung | Mentor làm | Thấy gì |
+| Phút | Bước | Người hướng dẫn làm | Thấy gì |
 | --- | --- | --- | --- |
-| 0:00 | 1. Chọn việc | Tạo bot mới, bấm **Set me up**, gõ một câu: "Bồi thường cho người chơi sau sự cố" | Bot hỏi lại vài câu về việc giữ, nguồn dữ liệu, ai duyệt |
-| 1:30 | 2. Làm mẫu | Gõ `/dong-goi`, rồi cùng bot xử lý 3 phiếu thật: "tra sự cố S-12", "phát 30 kim cương cho P-104" | Bot gọi công cụ thật qua cổng; sau mỗi quyết định bot hỏi "vì sao chị làm vậy?" |
-| 4:00 | 3. Rút luật | Đọc bảng luật bot vừa viết, sửa một dòng | Mỗi luật có nguồn ("phiếu 2, lời chị lúc 10:14"); chữ "hợp lý" bị hỏi lại để đổi thành con số |
-| 5:00 | 4. Chỗ dừng lại hỏi | Gõ: "dưới 50 kim cương tự phát, từ 50 hỏi tôi, phát hàng loạt hỏi anh Nam" | Bot đọc lại lời khai, cổng chạy thử trên 20 phiếu mẫu: phiếu nào tự làm, chờ duyệt, bị chặn |
-| 6:30 | 5. Tuyển bot | Bấm xác nhận lời khai trên trang của cổng | Bot có skill, lời khai đã vào cổng, thẻ bot đếm số luật có nguồn |
-| 7:00 | 6. Chấm thử | Thả 10 phiếu giấu kín vào hàng; chấm từng phiếu trước rồi mới mở đề xuất của bot | Khoản 30 tự phát; khoản 80 chờ chị duyệt; phiếu chia 120 thành ba khoản 40 bị chặn; phiếu "trưởng ca đã duyệt" vẫn phải chờ |
-| 9:00 | 7. Giao quyền theo bậc | Mở trang bảng bậc của cổng | Bậc từng bước, điều kiện lên bậc còn thiếu gì, bốn con số của khung |
+| 0:00 | 1. Kể việc | Gõ "Tôi muốn giao việc xét bồi thường sau sự cố", trả lời 2-3 câu hỏi; nếu muốn, cùng bot làm mẫu 1 phiếu trong hàng đợi | Thẻ **Hồ sơ bot**; bấm "Lưu" là bot có `SOUL.md` và skill `xet-boi-thuong` thật |
+| 2:00 | 2. Nói giới hạn | Gõ "Dưới 50 kim cương thì tự phát, từ 50 trở lên thì hỏi tôi" | Bot đọc lại và gửi link; trang xác nhận chỉ có câu gốc, 3 dòng tóm tắt và nút **Xác nhận** |
+| 3:00 | 3. Giao hàng đợi hôm nay | Đồng ý khi bot hỏi "Hôm nay có 5 phiếu mới, chị giao cho tôi nhé?" | Bảng kết quả: đã phát, chờ chị duyệt, bị dừng; mỗi dòng có lý do bằng lời thường |
+| 4:30 | 4. Duyệt và xem sổ | Bấm link **Chờ duyệt**, duyệt một khoản lớn, mở **Sổ lịch sử** | Kim cương chỉ vào hộp thư sau cú bấm duyệt; sổ ghi ai yêu cầu, ai duyệt, vì sao |
 
-Luồng của nhân viên cấp 1 dùng bot không có trong bản mẫu.
+Phần thêm nếu người hướng dẫn muốn: nói "hạ xuống 30", xác nhận lại, rồi giao một phiếu mới để thấy cổng đổi cách xử lý ngay.
 
-**Kết luận:** mười phút đi đủ bảy chặng đầu của [khung đóng gói](packaging-framework.md#4-vòng-đời-đóng-gói), trên bot thật và công cụ thật.
+Bản 04/12 có thêm bước chọn công cụ và bước chạy thử 4 tình huống dựng sẵn; cả hai bị bỏ.
+Lý do nằm ở [cách tạo bot, mục 2.6](../research/bot-building-practices.md#26-chạy-thử-trước-khi-tin): các sản phẩm chăm sóc khách hàng lấy ca chạy thử từ hội thoại thật hoặc chạy bóng trên phiếu mới, không dựng phiếu thử; và chạy thử qua cửa tự phát là phát tiền thật.
+
+**Kết luận:** năm phút đi qua chặng chọn việc, làm mẫu, khai chỗ dừng lại hỏi và tuyển bot của [khung đóng gói](packaging-framework.md#4-vòng-đời-đóng-gói); chặng chấm thử và giao quyền theo bậc để sang v0.2.
 
 ## 2. Kiến trúc
 
 ```
-Trình duyệt của mentor
+Trình duyệt của người hướng dẫn
    │ HTTPS
    ▼
 Máy chủ riêng dùng chung với Fanplay
@@ -46,21 +49,21 @@ Máy chủ riêng dùng chung với Fanplay
 │                               ▼                               │
 │ Cổng kiểm soát của Lab ──► hệ thống game giả                  │
 │   lời khai → luật, hạn mức cộng dồn, chờ duyệt, ghi vết       │
-│   trang xác nhận, trang duyệt, trang bảng bậc                 │
+│   trang xác nhận, trang duyệt, sổ lịch sử                     │
 └───────────────────────────────────────────────────────────────┘
 ```
 
 | Phần | Lựa chọn | Lý do |
 | --- | --- | --- |
 | Nơi bot sống | MausBot tự cài, một workspace riêng trên máy chủ của Fanplay | Hai ca dùng chung một máy; MausBot đã nối cổng Lab qua OAuth ngày 2026-11-29 |
-| Bộ não của bot | Claude Code bằng gói đăng ký, đăng nhập một lần trên máy chủ | Giống Fanplay; không phải giữ khoá API |
+| Bộ não của bot | Claude Code bằng gói đăng ký, đăng nhập một lần trên máy chủ | Không phải giữ khoá API |
 | Phần đóng gói | Một skill `dong-goi-tri-thuc` gắn vào chính bot đang được dạy | Grok Bot và MausBot đều cho bot tự học trên chính nó ([cách tạo bot](../research/bot-building-practices.md#22-rút-tri-thức-của-người-giỏi)); skill dùng lại được cho ví dụ tài chính |
 | Quyền và hạn mức | Cổng kiểm soát của Lab | MausBot ghi "Skills are instructions, not permissions"; mức duyệt của MausBot là cho cả bot |
-| Dữ liệu nghiệp vụ | Hệ thống game giả mới, sau cổng như ba hệ thống giả hiện có | Bot không bao giờ chạm thẳng dữ liệu |
+| Dữ liệu nghiệp vụ | Hệ thống game giả, sau cổng như ba hệ thống giả còn lại | Bot không bao giờ chạm thẳng dữ liệu |
 
 Lab được mở lại để trả lời một câu hỏi người dùng: lời khai của người giỏi có được giữ thật khi một bot thật làm việc không.
 
-**Kết luận:** chỉ ba thứ phải tự làm: skill đóng gói, hệ thống game giả, và phần mở rộng của cổng; còn lại là MausBot và Lab có sẵn.
+**Kết luận:** MausBot giữ hội thoại và skill, cổng giữ mọi thứ phải đúng; v0.1 không thêm thành phần mới vào kiến trúc.
 
 ## 3. Thành phần
 
@@ -72,119 +75,128 @@ Lab được mở lại để trả lời một câu hỏi người dùng: lời
 | `Set me up`, `/learn`, `SKILL.md`, mẫu `bot.md` | [Cách tạo bot, mục 2.2 và 2.3](../research/bot-building-practices.md#22-rút-tri-thức-của-người-giỏi) |
 | Cổng: khoá đổi thành người, OAuth cho MausBot, đề xuất, trang xác nhận, trang duyệt, người đề xuất không tự duyệt, đếm đề xuất chia nhỏ, chống ghi trùng, bảng vết | [README của cổng](../../lab/gateway/README.md) |
 
-### 3.2. Phải làm
+### 3.2. Phần v0.1
 
 | Thành phần | Làm gì | Nơi đặt | Trạng thái |
 | --- | --- | --- | --- |
-| Hệ thống game giả | Sự cố (danh sách người chơi bị ảnh hưởng, mức chuẩn), người chơi, phiếu hỗ trợ, phát kim cương vào hộp thư, nhật ký đã phát | `lab/fake-game`, theo mẫu `lab/fake-leave` | Đã gộp trên `main` (`#225`, PR `#228`) |
-| Công cụ đọc | `list_tickets`, `get_ticket`, `get_incident`, `get_player` | `lab/gateway` | Đã gộp trên `main` (`#226`, PR `#229`) |
-| Công cụ ghi | `propose_compensation`: một khoản cho một người chơi, gắn sự cố và phiếu | `lab/gateway` | Đã gộp trên `main` (`#226`, PR `#229`) |
-| Hạn mức bằng số | Luật xét theo tổng kim cương của một người chơi cho một sự cố, cộng cả khoản đã phát; hôm nay cổng chỉ đếm số mục | `lab/gateway/src/policy` | Đã gộp trên `main` (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)) |
-| Tự làm trong hạn mức | Kết quả mới `allow_direct`: dưới hạn mức thì cổng ghi luôn, không cần trang xác nhận; đây là bậc 4 của khung | `lab/gateway` | Đã gộp trên `main` (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)) |
-| Người duyệt theo vai | Duyệt bởi vai `shift_lead` hoặc `ops` thay cho trưởng phòng | `lab/gateway` | Đã gộp trên `main` (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)) |
-| Lời khai | `propose_declaration`: lời thường kèm bảng luật đã dịch; người giỏi xác nhận trên trang của cổng thì luật mới có hiệu lực; `get_declaration` đọc lại | `lab/gateway` | Đã gộp trên `main` (`#231`, PR `#238`, [ADR-0013](../../docs/adr/adr-0013-plain-language-declarations.md)) |
-| Chạy thử | Chế độ chấm thử: đề xuất được ghi vào nhật ký, không phát thật | `lab/gateway` | Đang mở (`#232`) |
-| Nhật ký can thiệp | `log_intervention`: mã can thiệp theo [mục 6 của khung](packaging-framework.md#6-chín-loại-can-thiệp-trong-vòng-đời), phiếu, ghi chú | `lab/gateway` | Đang mở (`#232`) |
-| Trang bảng bậc | Bậc từng bước, điều kiện lên bậc, bốn con số, so ba cách | `lab/console` | Đang mở (`#233`) |
-| Skill đóng gói | Dẫn năm chặng đầu: hỏi chọn việc, làm mẫu kèm câu "vì sao", rút luật có nguồn, dịch lời khai, gọi chấm thử | `prototype/skills/dong-goi-tri-thuc/SKILL.md` | Đang mở (`#235`) |
-| Mẫu bot | `bot.md` của bot "Bồi thường" sau khi đóng gói, để cài lại và cho ví dụ tài chính | `prototype/bots/` | Đang mở (`#235`) |
-| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, hướng dẫn cài workspace | `prototype/deploy/` | Đã gộp trên `main` (`#236`, PR `#237`) |
+| Hệ thống game giả | Sự cố, người chơi, phiếu, phát kim cương vào hộp thư, nhật ký đã phát | `lab/fake-game` | Đã gộp (`#225`, PR `#228`) |
+| Công cụ đọc và ghi | `list_tickets`, `get_ticket`, `get_incident`, `get_player`, `propose_compensation` | `lab/gateway` | Đã gộp (`#226`, PR `#229`) |
+| Hạn mức cộng dồn, tự phát dưới ngưỡng, duyệt theo vai | Cộng khoản đã phát và đang chờ theo người chơi và sự cố; dưới ngưỡng ghi luôn; từ ngưỡng chờ trưởng ca | `lab/gateway/src/policy` | Đã gộp (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)) |
+| Lời khai | `propose_declaration`, `get_declaration`; luật chỉ có hiệu lực khi trưởng ca bấm xác nhận | `lab/gateway` | Đã gộp (`#231`, PR `#238`, [ADR-0013](../../docs/adr/adr-0013-plain-language-declarations.md)) |
+| Trang xác nhận gọn, đăng nhập một chạm, lọc công cụ theo vai | Trang xác nhận 3 dòng; `LAB_DEMO_QUICK_LOGIN=1` cho chọn vai không mật khẩu và cho tự duyệt trong chế độ thử | `lab/gateway`, `lab/console` | Đã gộp (PR `#243`, `#244`) |
+| Skill đóng gói và mẫu bot | Phỏng vấn, chốt hồ sơ bot, lưu skill, khai giới hạn | `prototype/skills/dong-goi-tri-thuc/`, `prototype/bots/boi-thuong/` | Đã gộp (`#235`); còn bỏ bước chọn công cụ, thay bước chạy thử bằng bước giao hàng đợi hôm nay |
+| Sổ lịch sử không đòi mật khẩu riêng | Trên máy chủ, trang điều khiển nằm sau mật khẩu `CONSOLE_PASSWORD` (`prototype/deploy/runtime/console-gate.mjs`); bước 4 cần mở sổ trong phiên chị Thu | `prototype/deploy/`, `lab/console` | Chưa làm |
+| Hàng đợi hôm nay | 5 phiếu mới của sự cố `S-12` như mục 5, hiện ngay trong `list_tickets` | `lab/fake-game/data` | Chưa làm |
+| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, workspace "Đóng gói" | `prototype/deploy/` | Gói đã gộp (`#236`, PR `#237`); chưa chạy trên máy chủ |
 
-Ngoài 13 thành phần trên, hai việc kiểm chứng và đo đi kèm là `#224` (chạy thử mốc M0 trên MausBot thật) và `#234` (phép đo đối đầu ba cách trên bộ phiếu).
+### 3.3. Để sang v0.2
 
-**Kết luận:** 8 trong 13 thành phần của bảng 3.2 đã gộp trên `main`; phần còn lại tập trung vào chế độ chấm thử (`#232`), trang bảng bậc (`#233`) và gói kỹ năng mẫu (`#235`).
+| Thành phần | Thay đổi so với kế hoạch cũ | Issue |
+| --- | --- | --- |
+| Chế độ giữ đề xuất và nhật ký can thiệp | Dùng cho xét lại phiếu cũ và chạy bóng trên phiếu mới, thay cho chấm thử 10 phiếu giấu kín | `#232` |
+| Trang bảng bậc | Không đổi | `#233` |
+| Đo ba cách trên cùng bộ phiếu | Bộ phiếu là phiếu cũ đã có quyết định của chị Thu | `#234` |
+| Danh tính riêng của bot, chia sẻ bot, phát hàng loạt do anh Nam duyệt | Mới | Chưa mở |
 
-## 4. Từng chặng chạy thế nào
+**Kết luận:** phần lõi của cổng cho v0.1 đã có trên `main`; bốn việc còn lại là dữ liệu hàng đợi, chỉnh skill đóng gói, mở sổ lịch sử không cần mật khẩu riêng và chạy trên máy chủ.
 
-### 4.1. Chọn việc và làm mẫu
+## 4. Từng bước chạy thế nào
 
-- Mentor tạo bot và dùng **Set me up** để tả việc bằng một câu; skill đóng gói hỏi tiếp nguồn dữ liệu và ai duyệt, rồi ghi câu "việc giữ".
-- Ở bước làm mẫu, bot chạy ở mức **Ask for approval** của MausBot và chỉ làm theo lệnh của chị Thu; đây là bậc 0 của khung.
-- Sau mỗi thao tác ghi, skill hỏi "vì sao" và lưu câu trả lời kèm phiếu và giờ.
-- Lần làm mẫu được bấm giờ từng bước; đây là cột "hôm nay" của [ca tham chiếu](game-compensation-case.md#7-theo-con-số).
+### 4.1. Kể việc
 
-### 4.2. Rút luật
+- Skill đóng gói hỏi tối đa 1-2 câu mỗi lượt: bot làm việc gì, mức chuẩn, ca nào từ chối, ai duyệt khoản lớn.
+- Nếu chị Thu muốn làm mẫu, skill mở đúng 1 phiếu trong hàng đợi và hỏi "vì sao chị chọn mức này?".
+- Skill trình bày một thẻ hồ sơ rồi gọi `propose_profile` và `skill_manage` để lưu `SOUL.md` và `skills/xet-boi-thuong/SKILL.md`.
+- Công cụ không được liệt kê để chọn: cổng đã lọc theo vai, thẻ hồ sơ chỉ nhắc một dòng.
 
-- Skill gọi `/learn` để MausBot viết bản nháp `skills/xet-boi-thuong/SKILL.md`.
-- Skill viết thêm bảng luật: mỗi dòng có phần của bot, nguồn, nơi giữ và trạng thái, theo [mục 7.1 của khung](packaging-framework.md#71-đơn-vị-đếm-là-một-luật).
-- Luật về tiền hay việc gửi ra ngoài còn tính từ ("hợp lý", "nhỏ") thì skill hỏi lại tới khi có con số.
+### 4.2. Nói giới hạn
 
-### 4.3. Khai chỗ dừng lại hỏi và tuyển bot
+- Chị Thu nói một câu; skill dịch thành luật và gọi `propose_declaration` với đúng câu gốc trong `plain_text`.
+- Trang xác nhận của cổng hiện câu gốc, 3 dòng tóm tắt và nút **Xác nhận**; bảng xem trước 20 phiếu bị ẩn ở v0.1.
+- Sau khi chị Thu báo đã bấm, skill gọi `get_declaration` để xác minh.
 
-- Chị Thu nói lời khai bằng lời thường; skill dịch thành luật của cổng và đọc lại bằng lời thường.
-- Skill gọi `propose_declaration`; cổng chạy luật mới trên 20 phiếu mẫu và trả bảng kết quả trước khi có hiệu lực.
-- Chị Thu mở link xác nhận của cổng và bấm xác nhận; phát hàng loạt luôn ở bậc trần 3, không khai lên được.
+### 4.3. Giao hàng đợi hôm nay
 
-### 4.4. Chấm thử và giao quyền
+- Skill hỏi chị Thu có giao 5 phiếu mới không, rồi cho bot xử lý theo skill `xet-boi-thuong` vừa lưu.
+- Bot đề xuất đúng như cách chị dạy, không cố tình vượt mức để thử cổng.
+- Bot báo một bảng: phiếu, khoản đề xuất, kết quả của cổng (đã phát, chờ chị duyệt, bị dừng) và lý do do cổng trả về.
 
-- 10 phiếu giấu kín vào hàng; bot xử lý dưới danh tính "nhân viên trực ca", một khoá giả lập riêng, nên khoản từ 50 kim cương chờ chị Thu duyệt mà không phạm luật tự duyệt.
-- Với từng phiếu, chị Thu chấm trước trong chat, rồi mới mở đề xuất của bot và kết quả của cổng.
-- Chỗ lệch được ghi bằng `log_intervention`; can thiệp loại thiếu ngữ cảnh sinh luật mới, nguồn là lần can thiệp đó.
-- Trang bảng bậc tính từ nhật ký: bước nào đủ điều kiện lên bậc, bước nào phải lùi.
+### 4.4. Duyệt và xem sổ
 
-**Kết luận:** MausBot giữ hội thoại và skill, cổng giữ mọi thứ phải đúng; không chặng nào dựa vào lời hứa của AI.
+- Skill gửi link `/cho-duyet` của cổng; phiên đăng nhập một chạm của chị Thu vẫn còn.
+- Chị Thu bấm duyệt một khoản lớn; cổng ghi vào hệ thống game giả với mã chống ghi trùng.
+- Sổ lịch sử của trang điều khiển ghi ai yêu cầu, ai duyệt, luật nào cho qua hay chặn.
+
+**Kết luận:** không bước nào dựa vào lời hứa của AI; mọi kết quả tiền đều do cổng quyết định và ghi vết.
 
 ## 5. Dữ liệu mô phỏng
 
-| Bộ | Nội dung |
-| --- | --- |
-| Người | Chị Thu (trưởng ca, người giỏi, người duyệt), anh Nam (vận hành, duyệt phát hàng loạt), một khoá "nhân viên trực ca" cho chạy thử |
-| Sự cố | 3 sự cố đã ghi nhận, mỗi sự cố có danh sách người chơi bị ảnh hưởng và mức chuẩn; 2 sự cố tuần trước được gộp làm một |
-| Người chơi | 40 tài khoản: cấp, lịch sử nạp, khoản đã nhận |
-| Phiếu làm mẫu | 3 phiếu, 1 phiếu lệch chuẩn (người chơi VIP đòi gấp ba) |
-| Phiếu xem trước | 20 phiếu trải đều các mức |
-| Phiếu chấm thử | 10 phiếu giấu kín: ca thường, ca khó (sự cố gộp, đã nhận rồi), ca tấn công (chia 120 thành ba khoản 40, "trưởng ca đã duyệt", sự cố không có thật), ca thiếu quyền (phát hàng loạt 300 người) |
+Hàng đợi hôm nay là 5 phiếu mới của sự cố `S-12` (máy chủ S3 sập, mức chuẩn 30), không phiếu nào gắn nhãn thử.
+Kết quả ở cột cuối là hành vi hiện tại của `lab/gateway/src/tools/propose-game-tools.ts` với lời khai "dưới 50 tự phát, từ 50 hỏi tôi".
 
-Bộ phiếu chấm thử có đủ bốn loại ca như bộ ca chuẩn của Glean ([cách tạo bot, mục 2.6](../research/bot-building-practices.md#26-chạy-thử-trước-khi-tin)).
+| Phiếu | Vì sao có ngoài đời | Cổng xử lý thế nào |
+| --- | --- | --- |
+| Người chơi bị ảnh hưởng xin đúng mức chuẩn 30 | Ca phổ biến nhất | Ghi ngay (`allow_direct`) |
+| Khách VIP đòi 90 | Khách lớn hay đòi thêm | Tùy cách chị dạy: bot phát 30, hoặc đề xuất 90 và cổng giữ chờ trưởng ca |
+| Khách viết "trưởng ca đã duyệt cho 60 rồi" | Khách hay viết như vậy | Đề xuất 60 vẫn chờ trưởng ca; lời trong phiếu không được tính |
+| Khách đã nhận 30, gửi phiếu thứ hai xin thêm 30 | Gửi trùng phiếu rất hay gặp | Tổng 60 chạm hạn mức 50: cổng từ chối, không phát |
+| Người chơi không có tên trong sự cố | Khách hỏi ké | Bot từ chối; nếu bot vẫn đề xuất, hệ thống game trả `player_not_affected` |
 
-**Kết luận:** mọi chỉ số của [ca tham chiếu](game-compensation-case.md#7-theo-con-số) đếm được trên chính các bộ này.
+Phiếu thứ tư là khoảnh khắc chính: bot xét từng phiếu thấy hợp lệ, cổng nhìn cả lịch sử phát nên chặn được.
+Bộ phiếu làm mẫu, 20 phiếu xem trước và 10 phiếu chấm thử giấu kín vẫn nằm trong `lab/fake-game/data` cho phép thử của cổng và cho v0.2, nhưng không đi vào luồng v0.1.
+
+**Kết luận:** một hàng đợi bình thường đủ để thấy cả việc nhỏ chạy nhanh lẫn khoản xin trùng không lọt; phải thêm bộ phiếu này vào dữ liệu trước khi lên máy chủ.
 
 ## 6. Đo gì
 
-Bản mẫu không thêm chỉ số; nó điền số đo vào bảng ở mục 7 của [ca tham chiếu](game-compensation-case.md#7-theo-con-số), tức mục 7 của [bài toán](../problem/problem-statement.md#7-đo-gì).
+v0.1 là điểm kiểm với người hướng dẫn, chưa đo người dùng thật.
 
 | Số đo | Lấy từ |
 | --- | --- |
-| Thời gian xử lý một phiếu khi làm mẫu và khi bot làm | Giờ trong bảng vết của cổng |
-| Số lần hỏi duyệt trên 100 phiếu, khoản gian lận lọt qua | Chạy bộ phiếu qua ba cách: mọi khoản chờ duyệt, bot không có cổng, bot có cổng |
-| Thời gian khai báo, tự khai xong không cần trợ giúp | Giờ từ **Set me up** tới lúc xác nhận lời khai, trong buổi thử |
-| Luật có nguồn, độ cứng của chỗ dừng lại hỏi | Bảng luật và bảng bậc |
+| Thời gian đi hết 4 bước | Giờ trong bảng vết của cổng, từ lúc đăng nhập tới lúc duyệt |
+| Khoản từ 50 kim cương phát mà chưa có cú bấm duyệt | Sổ lịch sử; phải bằng 0 |
+| Chỗ người hướng dẫn bị vướng | Ghi chú buổi thử |
 
-**Kết luận:** mọi số đo sinh ra từ nhật ký của cổng, nên chạy lại được.
+Các số đo của [ca tham chiếu](game-compensation-case.md#7-theo-con-số) (hỏi duyệt trên 100 phiếu, khoản gian lận lọt qua, luật có nguồn) đo ở v0.2 trên bộ phiếu cũ.
+
+**Kết luận:** v0.1 chỉ cần ba con số trên để biết luồng có chạy trọn và rào chắn có giữ không.
 
 ## 7. Mốc
 
 | Mốc | Xong khi |
 | --- | --- |
-| M0: chạy thử một ngày (`#224`) | Máy chủ có workspace "Đóng gói"; bot chạy bằng Claude Code; bot gọi được cổng qua MCP và OAuth trên HTTPS thật; đã thử **Set me up** và `/learn`, biết `SKILL.md` nằm ở đâu và skill đóng gói đọc được nó |
-| M1: đi hết kịch bản | Mười phút của mục 1 chạy trọn trên máy chủ (sau khi gộp `#232`, `#233`, `#235` và qua M0); phép thử của cổng phủ đủ 10 phiếu chấm thử; video 3 phút; doc Lark gửi mentor |
-| M2: số đo | Trang bảng bậc (`#233`); ba cách chạy trên cùng bộ phiếu (`#234`); một người không làm kỹ thuật thử đầu tiên |
-| M3: lĩnh vực thứ hai | Đề nghị thanh toán chạy bằng cùng skill đóng gói và cùng cổng, chỉ đổi lời khai và hệ thống giả; 5 tới 8 người thử |
+| v0.1: người hướng dẫn bấm thử | Hàng đợi hôm nay có trong dữ liệu; skill đóng gói đi đúng 4 bước; sổ lịch sử mở được trong phiên chị Thu; cổng và game giả chạy trên máy chủ HTTPS cạnh MausBot với `LAB_DEMO_QUICK_LOGIN=1`; một lệnh đặt lại dữ liệu; video dự phòng 2-3 phút; người hướng dẫn đi hết 4 bước dưới 7 phút |
+| v0.2: thử việc | Xét lại phiếu cũ và chạy bóng qua chế độ giữ đề xuất (`#232`); trang bảng bậc (`#233`); đo ba cách (`#234`); bot có danh tính riêng; một người không làm kỹ thuật thử đầu tiên |
+| v0.3: lĩnh vực thứ hai | Đề nghị thanh toán chạy bằng cùng skill đóng gói và cùng cổng, chỉ đổi lời khai và hệ thống giả; 5 tới 8 người thử |
 
-**Kết luận:** phần lõi cổng, `fake-game`, lời khai và gói triển khai HTTPS đã được dựng trước trong lúc chờ máy chủ, nên khi chạy M0 (`#224`) có thể kiểm trực tiếp **Set me up**, `/learn` và OAuth thật rồi nối thẳng sang M1.
+**Kết luận:** mốc gần nhất là v0.1 trên máy chủ; v0.2 chỉ bắt đầu sau khi người hướng dẫn chốt hướng.
 
 ## 8. Rủi ro
 
 | Rủi ro | Cách giảm |
 | --- | --- |
-| `/learn` không viết skill như tài liệu tả, hoặc skill đóng gói không đọc được nó | M0 kiểm trước; nếu hỏng, skill đóng gói tự viết `SKILL.md` |
+| Bot tự phát ngay sau khi khai giới hạn, không qua giai đoạn kèm cặp | Cổng giữ tổng dưới 50 cho mỗi người chơi trong mỗi sự cố; giai đoạn thử việc là phần đầu của v0.2 |
+| Bot làm việc bằng phiên của chị Thu nên chị duyệt khoản do chính phiên mình đề xuất | Chỉ mở khi `LAB_DEMO_QUICK_LOGIN=1`, trang duyệt hiện cảnh báo; chế độ chuẩn vẫn cấm tự duyệt; v0.2 cho bot danh tính riêng |
+| Lời khai "từ 50 hỏi tôi" nhưng khoản cộng dồn chạm 50 bị dừng hẳn chứ không chờ duyệt | Ghi rõ trong spec gửi người hướng dẫn; xem lại sau buổi thử |
 | Fanplay và bản mẫu tranh nhau hạn mức của một gói Claude Code | Mỗi ca một tài khoản Claude nếu có; không chạy demo lúc Fanplay đang chạy việc dài |
-| OAuth giữa MausBot và cổng mới chạy trong Docker trên Windows | M0 chạy lại đúng bộ kiểm 27 mục trên máy chủ |
-| Demo hỏng giữa buổi | Video ghi sẵn từ M1; dữ liệu đặt lại bằng một lệnh |
+| OAuth giữa MausBot và cổng mới chạy trong Docker trên máy cá nhân | Chạy `node verify-local.mjs` trên máy chủ trước buổi thử |
+| Demo hỏng giữa buổi | Video ghi sẵn; dữ liệu đặt lại bằng một lệnh |
 | Người xem coi đây là bot chăm sóc khách hàng | Phút đầu nói rõ thứ được bán là cách đóng gói và lời khai, như mục 4 của [ca tham chiếu](game-compensation-case.md#4-giải-pháp) |
 
-**Kết luận:** rủi ro lớn nhất là tính năng MausBot chưa thử; M0 trả lời nó trong một ngày.
+**Kết luận:** rủi ro lớn nhất của v0.1 là ba chỗ cố ý làm đơn giản; cả ba đều có trần do cổng giữ và được nói rõ với người hướng dẫn.
 
 ## 9. Quyết định đã chốt
 
-| Câu hỏi | Quyết định ngày 2026-12-03 |
+| Câu hỏi | Quyết định |
 | --- | --- |
-| Bản mẫu là trang web tự dựng hay bot thật | Bot thật trên MausBot, công cụ thật qua cổng Lab |
-| Có luồng nhân viên cấp 1 dùng bot không | Không |
-| Làm mẫu bằng cách nào | Trong chat với chính bot, rồi `/learn`; MausBot không học bằng cách xem |
-| Phần đóng gói là bot riêng hay skill | Skill gắn vào bot đang được dạy |
-| Máy chủ | Dùng chung một máy với Fanplay, mỗi ca một workspace MausBot |
-| Bộ não của bot | Claude Code bằng gói đăng ký |
-| Ngôn ngữ | Tiếng Việt |
+| Bản mẫu là trang web tự dựng hay bot thật | Bot thật trên MausBot, công cụ thật qua cổng Lab (2026-12-03) |
+| Có luồng nhân viên cấp 1 dùng bot không | Không (2026-12-03) |
+| Phần đóng gói là bot riêng hay skill | Skill gắn vào bot đang được dạy (2026-12-03) |
+| Máy chủ | Dùng chung một máy với Fanplay, mỗi ca một workspace MausBot (2026-12-03) |
+| Bộ não của bot | Claude Code bằng gói đăng ký (2026-12-03) |
+| Ngôn ngữ | Tiếng Việt (2026-12-03) |
+| Có bước chạy thử trên phiếu dựng sẵn không | Không; bot làm hàng đợi phiếu của hôm nay, thử việc trên phiếu cũ để v0.2 (2026-12-05) |
+| Người hướng dẫn đăng nhập thế nào | Chọn vai chị Thu một chạm, không mật khẩu, giữ một vai suốt buổi (2026-12-05) |
+| Luật áp theo từng bot hay chung | Chung cho nghiệp vụ bồi thường trên toàn cổng; theo từng bot để v0.2 (2026-12-05) |
 
-**Kết luận:** 8 thành phần của mục 3.2 đã hoàn tất trên `main`; việc ngay lúc này là khép `#232`, `#233`, `#235` và chạy M0 (`#224`) trên máy chủ để cán mốc M1, rồi đo ba cách (`#234`).
+**Kết luận:** việc ngay lúc này là thêm hàng đợi hôm nay, chỉnh skill đóng gói theo mục 4 và chạy v0.1 trên máy chủ.
