@@ -1,18 +1,19 @@
-# Bản mẫu đóng gói tri thức trên MausBot
+# Egg Bot: bản mẫu đóng gói tri thức trên MausBot
 
 Ngày: 2026-12-05. Trạng thái: luồng v0.1 đã chốt theo hướng giao việc như cho nhân viên mới; lõi cổng đã xong, còn dữ liệu hàng đợi, chỉnh kỹ năng đóng gói, sổ lịch sử không cần mật khẩu riêng và đưa lên máy chủ.
 
 ## Đọc nhanh
 
 - Chị Thu, trưởng ca chăm sóc khách hàng game, muốn giao việc xét bồi thường cho bot nhưng chưa dám vì sợ bot phát sai tiền.
-- Bản v0.1 cho người hướng dẫn đóng vai chị Thu và giao việc như giao cho nhân viên mới: kể việc, nói giới hạn tiền bằng một câu, giao hàng đợi phiếu của hôm nay, rồi duyệt khoản lớn.
+- Egg Bot v0.1 cho người hướng dẫn đóng vai chị Thu và giao việc như giao cho nhân viên mới: kể việc, nói giới hạn tiền bằng một câu, giao hàng đợi phiếu của hôm nay, rồi duyệt khoản lớn.
 - Không có bước chạy thử trên phiếu dựng sẵn, vì ngoài đời không ai có bộ phiếu thử; rào chắn của cổng tự lộ ra khi bot làm phiếu thật.
 - Cổng kiểm soát của Lab đã dựng xong; việc còn lại là dữ liệu hàng đợi hôm nay, bỏ hai bước thừa trong kỹ năng đóng gói, và đưa lên máy chủ HTTPS.
 - Sau khi người hướng dẫn bấm thử và chốt hướng, v0.2 mới thêm giai đoạn thử việc trên phiếu cũ, chạy bóng, chia sẻ bot và thử với người thật.
 
 ## 1. Người xem thấy gì
 
-Bản dành cho người hướng dẫn là doc Lark "Spec Prototype v0.1: Giao việc bồi thường cho bot như giao cho nhân viên mới" (ngày 2026-12-05); file này là ghi chú kỹ thuật đứng sau nó.
+Bản mẫu mang tên **Egg Bot**; v0.1 là bản đầu tiên.
+Bản dành cho người hướng dẫn là doc Lark "Spec Egg Bot v0.1: Giao việc bồi thường cho bot như giao cho nhân viên mới" (ngày 2026-12-05); file này là ghi chú kỹ thuật đứng sau nó.
 
 Người hướng dẫn mở link MausBot trên trình duyệt, chọn vai **Chị Thu** bằng một chạm (không nhập mật khẩu) và giữ vai đó tới cuối.
 Bot "Bồi thường" đã được tạo sẵn nhưng còn trống, chỉ gắn skill đóng gói `dong-goi-tri-thuc`.
