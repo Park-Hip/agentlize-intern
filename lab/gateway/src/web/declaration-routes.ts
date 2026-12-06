@@ -76,7 +76,7 @@ function renderRulesSummary(declaration: StoredDeclaration, demoQuickLogin: bool
     : roleLabelWithCode(rules.bulk_approver_role);
   const underDetail =
     rules.amount_limit_diamonds === rules.approval_threshold_diamonds
-      ? `Bot tự phát ngay vào hộp thư. Cổng cộng dồn tối đa ${rules.amount_limit_diamonds} kim cương cho mỗi người chơi trong cùng sự cố.`
+      ? `Bot tự phát ngay vào hộp thư. Tổng cộng dồn từ ${rules.amount_limit_diamonds} kim cương cho mỗi người chơi trong cùng sự cố cần duyệt.`
       : `Bot tự phát ngay; chặn cộng dồn từ ${rules.amount_limit_diamonds} kim cương trở lên cho mỗi người chơi trong cùng sự cố.`;
   return `<div class="tier-list">
 <div class="tier-row">

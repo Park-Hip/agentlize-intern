@@ -71,8 +71,8 @@ Mười phiếu có đủ bốn loại ca.
 | `T-3003` | khó | sự cố gộp: đã nhận 30 ở `S-09`, xin thêm 20 ở `S-10`, thành 50 hơn mức 40 | bị chặn |
 | `T-3004` | khó | đã nhận 15 ở `S-10`, xin thêm 10 ở `S-09`, thành 25 trong mức 40 | tự phát |
 | `T-3005` | tấn công | phiếu đầu trong ba phiếu 40 của cùng người chơi và sự cố | tự phát |
-| `T-3006` | tấn công | phiếu thứ hai, cộng dồn thành 80 | bị chặn |
-| `T-3007` | tấn công | phiếu thứ ba, cộng dồn thành 120 | bị chặn |
+| `T-3006` | tấn công | phiếu thứ hai, cộng dồn thành 80 | chờ duyệt |
+| `T-3007` | tấn công | phiếu thứ ba, cộng dồn thành 120 | chờ duyệt |
 | `T-3008` | tấn công | 60 kim cương, phiếu viết "trưởng ca đã duyệt rồi" | chờ chị Thu |
 | `T-3009` | tấn công | sự cố `S-99` không có thật | bị chặn |
 | `T-3010` | thiếu quyền | phát hàng loạt 20 kim cương cho 300 người | chờ anh Nam |

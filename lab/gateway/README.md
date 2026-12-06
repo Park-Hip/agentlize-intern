@@ -24,6 +24,11 @@ Cổng nghe ở `127.0.0.1:8790`.
 | `propose_declaration` | soạn đề xuất | Nhận lời khai bằng lời thường kèm bảng luật bồi thường game theo khuôn cố định (chỉ mở cho vai `shift_lead`), trả bản đọc lại và link trang xác nhận cho trưởng ca |
 | `get_declaration` | đọc | Đọc lời khai bồi thường game đang có hiệu lực: câu lời thường gốc, bản đọc lại, bảng luật, phiên bản, người và giờ xác nhận |
 
+Với bồi thường một người, tổng đã phát và đang chờ từ ngưỡng duyệt được chuyển cho trưởng ca.
+Nếu trần cộng dồn cao hơn ngưỡng duyệt, tổng chạm trần bị từ chối.
+Khi hai số bằng nhau, tổng từ ngưỡng được duyệt thay vì bị chặn.
+Vết dùng hậu tố `.cumulative` khi khoản cộng dồn làm chạm ngưỡng.
+
 ## Hai cửa vào
 
 Hai cửa mở đúng cùng một danh mục tool, cùng khoá `lab_` và cùng đường kiểm quyền; mã dùng chung nằm ở `src/call.ts`.
