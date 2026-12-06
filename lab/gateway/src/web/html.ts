@@ -33,6 +33,7 @@ export interface GatewayHeader {
   readonly canApprove?: boolean | undefined;
   readonly pendingCount?: number | undefined;
   readonly switchHref?: string | undefined;
+  readonly historyHref?: string | undefined;
 }
 
 const STYLE = `${THEME_CSS}
@@ -195,6 +196,9 @@ function renderHeader(wide: boolean, header?: GatewayHeader): string {
     }
     const connCurrent = header.activeNav === 'connections' ? ' aria-current="page"' : '';
     navLinks.push(`<a class="bar-link" href="/ket-noi"${connCurrent}>Kết nối</a>`);
+    if (header.historyHref !== undefined) {
+      navLinks.push(`<a class="bar-link" href="${esc(header.historyHref)}">Sổ lịch sử</a>`);
+    }
   }
   const navHtml = navLinks.length === 0 ? '' : `<nav class="bar-nav" aria-label="Điều hướng cổng">${navLinks.join('')}</nav>`;
   const userHtml = signedIn
@@ -300,6 +304,9 @@ function nextDestinationNote(next: string): string {
   }
   if (next === '/ket-noi') {
     return 'Sau khi chọn vai, trang sẽ mở danh sách kết nối ứng dụng của vai đó.';
+  }
+  if (next === '/trace') {
+    return 'Sau khi chọn vai, trang sẽ mở sổ lịch sử: ai yêu cầu, ai duyệt, luật nào cho qua hay chặn.';
   }
   return 'Bấm chọn 1 vai mô phỏng để vào thẳng trang xác nhận hoặc duyệt (chế độ thử nhanh, không cần mật khẩu).';
 }

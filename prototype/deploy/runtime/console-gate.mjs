@@ -2,6 +2,17 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, request as httpRequest } from 'node:http';
 
 const SESSION_COOKIE = 'lab_console_session';
+const GATEWAY_SESSION_COOKIE = 'lab_session';
+const GATEWAY_LOGIN_PATH = '/dang-nhap';
+const GATEWAY_SESSION_CHECK_PATH = '/noi-bo/phien';
+const SESSION_CHECK_TIMEOUT_MS = 3000;
+const HISTORY_PATHS = new Set(['/trace', '/trace/', '/trace/rows', '/assets/console.js']);
+const HISTORY_PAGE_PATH = '/trace';
+const GATEWAY_LOOPBACK = { host: '127.0.0.1', port: 8790 };
+
+export function quickLoginFromEnv(env) {
+  return env['LAB_DEMO_QUICK_LOGIN'] === '1' ? { ...GATEWAY_LOOPBACK } : undefined;
+}
 const LOGIN_PATH = '/console/dang-nhap';
 const LOGOUT_PATH = '/console/dang-xuat';
 const MAX_FORM_BYTES = 16 * 1024;
@@ -105,7 +116,7 @@ function stripSessionCookie(header) {
     const trimmed = part.trim();
     const index = trimmed.indexOf('=');
     const name = index > 0 ? trimmed.slice(0, index) : trimmed;
-    if (name !== SESSION_COOKIE && trimmed !== '') kept.push(trimmed);
+    if (name !== SESSION_COOKIE && name !== GATEWAY_SESSION_COOKIE && trimmed !== '') kept.push(trimmed);
   }
   return kept.length === 0 ? undefined : kept.join('; ');
 }
@@ -195,13 +206,22 @@ export async function startConsoleGate(options) {
     consoleUser = 'mentor',
     consolePassword,
     sessionTtlMs = DEFAULT_SESSION_TTL_MS,
+    quickLogin: quickLoginOption = quickLoginFromEnv(process.env),
   } = options;
+  const quickLogin = quickLoginOption || undefined;
 
   if (typeof consolePassword !== 'string' || consolePassword.trim().length < MIN_PASSWORD_LENGTH) {
     throw new Error(`CONSOLE_PASSWORD must be at least ${MIN_PASSWORD_LENGTH} characters long`);
   }
   if (typeof publicBaseUrl !== 'string' || publicBaseUrl.trim() === '') {
     throw new Error('PUBLIC_BASE_URL is required for console gate');
+  }
+
+  if (
+    quickLogin !== undefined &&
+    (typeof quickLogin.host !== 'string' || quickLogin.host === '' || !Number.isInteger(quickLogin.port))
+  ) {
+    throw new Error('quickLogin needs the gateway host and port');
   }
 
   const publicUrl = new URL(publicBaseUrl);
@@ -279,6 +299,36 @@ export async function startConsoleGate(options) {
     if (origin === undefined) return true;
     return origin.toLowerCase() === publicOrigin;
   };
+
+  const checkGatewaySession = (cookieHeader) =>
+    new Promise((resolve) => {
+      const sessionCookie = readCookies(cookieHeader).get(GATEWAY_SESSION_COOKIE);
+      if (sessionCookie === undefined || sessionCookie === '') {
+        resolve('invalid');
+        return;
+      }
+      const probe = httpRequest(
+        {
+          hostname: quickLogin.host,
+          port: quickLogin.port,
+          method: 'GET',
+          path: GATEWAY_SESSION_CHECK_PATH,
+          headers: { cookie: `${GATEWAY_SESSION_COOKIE}=${sessionCookie}`, host: `${quickLogin.host}:${quickLogin.port}` },
+          timeout: SESSION_CHECK_TIMEOUT_MS,
+        },
+        (probeRes) => {
+          probeRes.resume();
+          probeRes.once('end', () => {
+            if (probeRes.statusCode === 200) resolve('valid');
+            else if (probeRes.statusCode === 401) resolve('invalid');
+            else resolve('unavailable');
+          });
+        },
+      );
+      probe.once('timeout', () => probe.destroy());
+      probe.once('error', () => resolve('unavailable'));
+      probe.end();
+    });
 
   const forwardToConsole = (req, res, targetPathAndSearch) => {
     const headers = {};
@@ -403,6 +453,37 @@ export async function startConsoleGate(options) {
       const authenticated =
         hasValidSession(cookies.get(SESSION_COOKIE)) ||
         checkBasicAuth(req.headers.authorization, consoleUser, consolePassword);
+
+      if (
+        !authenticated &&
+        quickLogin !== undefined &&
+        HISTORY_PATHS.has(pathname) &&
+        (method === 'GET' || method === 'HEAD')
+      ) {
+        const verdict = await checkGatewaySession(req.headers.cookie);
+        if (verdict === 'valid') {
+          if (!originAllowed(req)) {
+            sendJson(res, 403, { error: 'forbidden_origin' });
+            return;
+          }
+          forwardToConsole(req, res, `${pathname}${parsedUrl.search}`);
+          return;
+        }
+        if (verdict === 'unavailable') {
+          sendJson(res, 503, { error: 'session_check_unavailable' });
+          return;
+        }
+        if (String(req.headers.accept ?? '').includes('text/html')) {
+          res.writeHead(303, {
+            location: `${GATEWAY_LOGIN_PATH}?next=${encodeURIComponent(HISTORY_PAGE_PATH)}`,
+            'cache-control': 'no-store',
+          });
+          res.end();
+          return;
+        }
+        sendJson(res, 401, { error: 'login_required' });
+        return;
+      }
 
       if (!authenticated) {
         const acceptsHtml = method === 'GET' && String(req.headers.accept ?? '').includes('text/html');

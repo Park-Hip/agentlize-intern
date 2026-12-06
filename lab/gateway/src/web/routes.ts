@@ -30,6 +30,7 @@ import { handleApprovalPages } from './approval-routes.js';
 import { DECLARATION_NEXT_PATTERN, handleDeclarationPages } from './declaration-routes.js';
 import { handleConnections } from '../oauth/web/connections.js';
 import { readForm } from './form.js';
+import { handleSessionCheck, SESSION_CHECK_PATH } from './session-check.js';
 import { DEMO_SESSION_TTL_MS } from './session-store.js';
 import { cardPage, loginPage, messagePage } from './html.js';
 import {
@@ -605,6 +606,10 @@ export async function handleWeb(deps: GatewayDeps, req: IncomingMessage, res: Se
   try {
     if (path === LOGIN_PATH) {
       await handleLogin(deps, req, res);
+      return true;
+    }
+    if (path === SESSION_CHECK_PATH) {
+      handleSessionCheck(deps, req, res);
       return true;
     }
     if (await handleDeclarationPages(deps, req, res, path)) return true;
