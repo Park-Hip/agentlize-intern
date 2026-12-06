@@ -18,7 +18,7 @@ Current phase (rapid prototyping on MausBot and the Lab gateway for the product 
 | Design | [rd/design](rd/design) | [Packaging framework](rd/design/packaging-framework.md), [game compensation case](rd/design/game-compensation-case.md), [packaging prototype](rd/design/packaging-prototype.md) |
 | Evaluation | [rd/evaluation](rd/evaluation) | [How the lab measurements work](rd/evaluation/measurements-explained.md), and the [results](rd/evaluation/results) of every phase |
 | Source checks | [rd/checks](rd/checks) | One script per document that re-opens the cited URLs |
-| Prototype | [prototype](prototype) | Packaging prototype assets and [HTTPS deployment stack](prototype/deploy/README.md) next to MausBot |
+| Prototype | [eggbot](eggbot) | Egg Bot, one folder per version: [v0.1 spec](eggbot/v0.1/spec.md) copied from Lark, skills, bot template and [HTTPS deployment stack](eggbot/v0.1/deploy/README.md) next to MausBot |
 | Lab module | [lab](lab) | Execution backend for the prototype: control gateway, fake systems (including `fake-game`), `/mcp`, OAuth and tests ([README](lab/README.md)) |
 
 Closed technical phases (archived by phase, each marked with a git tag so `git show <tag>:<path>` opens the exact snapshot):
@@ -33,7 +33,7 @@ Other places:
 - [docs/program](docs/program): the official 8 week program text.
 - [docs/context](docs/context): Appota AI ecosystem.
 
-Reports handed to the program are Lark docs; the repo keeps no copy.
+Reports handed to the program are Lark docs; the repo keeps no copy, except the Egg Bot spec of each version in `eggbot/<version>/spec.md`.
 
 ## Commands
 

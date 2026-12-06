@@ -1,19 +1,19 @@
 # Egg Bot: bản mẫu đóng gói tri thức trên MausBot
 
-Ngày: 2026-12-05. Trạng thái: luồng v0.1 đã chốt theo hướng giao việc như cho nhân viên mới; lõi cổng đã xong, còn dữ liệu hàng đợi, chỉnh kỹ năng đóng gói, sổ lịch sử không cần mật khẩu riêng và đưa lên máy chủ.
+Ngày: 2026-12-06. Trạng thái: mọi thành phần của v0.1 đã gộp và chạy trên máy chủ; còn cập nhật máy chủ lên bản mới nhất, chạy thử trọn 4 bước và quay video dự phòng.
 
 ## Đọc nhanh
 
 - Chị Thu, trưởng ca chăm sóc khách hàng game, muốn giao việc xét bồi thường cho bot nhưng chưa dám vì sợ bot phát sai tiền.
 - Egg Bot v0.1 cho người hướng dẫn đóng vai chị Thu và giao việc như giao cho nhân viên mới: kể việc, nói giới hạn tiền bằng một câu, giao hàng đợi phiếu của hôm nay, rồi duyệt khoản lớn.
 - Không có bước chạy thử trên phiếu dựng sẵn, vì ngoài đời không ai có bộ phiếu thử; rào chắn của cổng tự lộ ra khi bot làm phiếu thật.
-- Cổng kiểm soát của Lab đã dựng xong; việc còn lại là dữ liệu hàng đợi hôm nay, bỏ hai bước thừa trong kỹ năng đóng gói, và đưa lên máy chủ HTTPS.
+- Cổng kiểm soát, hàng đợi hôm nay, kỹ năng đóng gói 4 bước và sổ lịch sử đã xong; bản mẫu chạy trên máy chủ có địa chỉ HTTPS cố định.
 - Sau khi người hướng dẫn bấm thử và chốt hướng, v0.2 mới thêm giai đoạn thử việc trên phiếu cũ, chạy bóng, chia sẻ bot và thử với người thật.
 
 ## 1. Người xem thấy gì
 
 Bản mẫu mang tên **Egg Bot**; v0.1 là bản đầu tiên.
-Bản dành cho người hướng dẫn là doc Lark "Spec Egg Bot v0.1: Giao việc bồi thường cho bot như giao cho nhân viên mới" (ngày 2026-12-05); file này là ghi chú kỹ thuật đứng sau nó.
+Bản dành cho người hướng dẫn là doc Lark "Spec Egg Bot v0.1: Giao việc bồi thường cho bot như giao cho nhân viên mới" (ngày 2026-12-05), chép lại trong repo ở [eggbot/v0.1/spec.md](../../eggbot/v0.1/spec.md); file này là ghi chú kỹ thuật đứng sau nó.
 
 Người hướng dẫn mở link MausBot trên trình duyệt, chọn vai **Chị Thu** bằng một chạm (không nhập mật khẩu) và giữ vai đó tới cuối.
 Bot "Bồi thường" đã được tạo sẵn nhưng còn trống, chỉ gắn skill đóng gói `dong-goi-tri-thuc`.
@@ -82,13 +82,13 @@ Lab được mở lại để trả lời một câu hỏi người dùng: lời
 | --- | --- | --- | --- |
 | Hệ thống game giả | Sự cố, người chơi, phiếu, phát kim cương vào hộp thư, nhật ký đã phát | `lab/fake-game` | Đã gộp (`#225`, PR `#228`) |
 | Công cụ đọc và ghi | `list_tickets`, `get_ticket`, `get_incident`, `get_player`, `propose_compensation` | `lab/gateway` | Đã gộp (`#226`, PR `#229`) |
-| Hạn mức cộng dồn, tự phát dưới ngưỡng, duyệt theo vai | Cộng khoản đã phát và đang chờ theo người chơi và sự cố; dưới ngưỡng ghi luôn; từ ngưỡng chờ trưởng ca | `lab/gateway/src/policy` | Đã gộp (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)) |
+| Hạn mức cộng dồn, tự phát dưới ngưỡng, duyệt theo vai | Cộng khoản đã phát và đang chờ theo người chơi và sự cố; dưới ngưỡng ghi luôn; từ ngưỡng, kể cả khi tổng cộng dồn chạm ngưỡng, chờ trưởng ca | `lab/gateway/src/policy`, `lab/gateway/src/tools` | Đã gộp (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)); cộng dồn chạm ngưỡng chờ duyệt thay vì bị từ chối (`#248`, PR `#249`) |
 | Lời khai | `propose_declaration`, `get_declaration`; luật chỉ có hiệu lực khi trưởng ca bấm xác nhận | `lab/gateway` | Đã gộp (`#231`, PR `#238`, [ADR-0013](../../docs/adr/adr-0013-plain-language-declarations.md)) |
 | Trang xác nhận gọn, đăng nhập một chạm, lọc công cụ theo vai | Trang xác nhận 3 dòng; `LAB_DEMO_QUICK_LOGIN=1` cho chọn vai không mật khẩu và cho tự duyệt trong chế độ thử | `lab/gateway`, `lab/console` | Đã gộp (PR `#243`, `#244`) |
-| Skill đóng gói và mẫu bot | Phỏng vấn, chốt hồ sơ bot, lưu skill, khai giới hạn | `prototype/skills/dong-goi-tri-thuc/`, `prototype/bots/boi-thuong/` | Đã gộp (`#235`); còn bỏ bước chọn công cụ, thay bước chạy thử bằng bước giao hàng đợi hôm nay |
-| Sổ lịch sử không đòi mật khẩu riêng | Trên máy chủ, trang điều khiển nằm sau mật khẩu `CONSOLE_PASSWORD` (`prototype/deploy/runtime/console-gate.mjs`); bước 4 cần mở sổ trong phiên chị Thu | `prototype/deploy/`, `lab/console` | Chưa làm |
-| Hàng đợi hôm nay | 5 phiếu mới của sự cố `S-12` như mục 5, hiện ngay trong `list_tickets` | `lab/fake-game/data` | Chưa làm |
-| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, workspace "Đóng gói" | `prototype/deploy/` | Gói đã gộp (`#236`, PR `#237`); chưa chạy trên máy chủ |
+| Skill đóng gói và mẫu bot | Đi đúng 4 bước của mục 4: kể việc, nói giới hạn, giao hàng đợi hôm nay, duyệt và xem sổ | `eggbot/v0.1/skills/dong-goi-tri-thuc/`, `eggbot/v0.1/bots/boi-thuong/` | Đã gộp (`#235`; viết lại theo 4 bước ở `#251`, PR `#253`) |
+| Sổ lịch sử không đòi mật khẩu riêng | Với `LAB_DEMO_QUICK_LOGIN=1`, phiên một chạm của cổng mở được trang `/trace`; các trang đổi dữ liệu của trang điều khiển vẫn đòi `CONSOLE_PASSWORD`; trang duyệt có link **Sổ lịch sử** | `eggbot/v0.1/deploy/runtime/console-gate.mjs`, `lab/gateway` | Đã gộp (`#252`, PR `#255`) |
+| Hàng đợi hôm nay | 5 phiếu `T-1101` tới `T-1105` của sự cố `S-12` như mục 5, trong bộ `today` của `list_tickets` | `lab/fake-game/data/tickets-today.json` | Đã gộp (`#250`, PR `#254`) |
+| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, workspace "Đóng gói", địa chỉ cố định qua Tailscale Funnel | `eggbot/v0.1/deploy/` | Gói đã gộp (`#236`, PR `#237`; Funnel ở `#246`, PR `#247`); chạy trên máy chủ từ 2026-12-05, MausBot đã đăng nhập OAuth vào cổng |
 
 ### 3.3. Để sang v0.2
 
@@ -99,14 +99,14 @@ Lab được mở lại để trả lời một câu hỏi người dùng: lời
 | Đo ba cách trên cùng bộ phiếu | Bộ phiếu là phiếu cũ đã có quyết định của chị Thu | `#234` |
 | Danh tính riêng của bot, chia sẻ bot, phát hàng loạt do anh Nam duyệt | Mới | Chưa mở |
 
-**Kết luận:** phần lõi của cổng cho v0.1 đã có trên `main`; bốn việc còn lại là dữ liệu hàng đợi, chỉnh skill đóng gói, mở sổ lịch sử không cần mật khẩu riêng và chạy trên máy chủ.
+**Kết luận:** mọi thành phần của v0.1 đã có trên `main` và đã chạy trên máy chủ; việc còn lại là kéo máy chủ lên `main` mới nhất, đặt lại dữ liệu, chạy thử trọn 4 bước và quay video dự phòng.
 
 ## 4. Từng bước chạy thế nào
 
 ### 4.1. Kể việc
 
 - Skill đóng gói hỏi tối đa 1-2 câu mỗi lượt: bot làm việc gì, mức chuẩn, ca nào từ chối, ai duyệt khoản lớn.
-- Nếu chị Thu muốn làm mẫu, skill mở đúng 1 phiếu trong hàng đợi và hỏi "vì sao chị chọn mức này?".
+- Nếu chị Thu muốn làm mẫu, skill mở đúng 1 phiếu cũ của cùng sự cố trong bộ làm mẫu (`batch: "demo"`) và hỏi "vì sao chị chọn mức này?"; hàng đợi hôm nay để nguyên cho bước 3.
 - Skill trình bày một thẻ hồ sơ rồi gọi `propose_profile` và `skill_manage` để lưu `SOUL.md` và `skills/xet-boi-thuong/SKILL.md`.
 - Công cụ không được liệt kê để chọn: cổng đã lọc theo vai, thẻ hồ sơ chỉ nhắc một dòng.
 
@@ -118,15 +118,16 @@ Lab được mở lại để trả lời một câu hỏi người dùng: lời
 
 ### 4.3. Giao hàng đợi hôm nay
 
-- Skill hỏi chị Thu có giao 5 phiếu mới không, rồi cho bot xử lý theo skill `xet-boi-thuong` vừa lưu.
+- Skill hỏi chị Thu có giao 5 phiếu mới không, gọi `list_tickets` với `batch: "today"`, rồi cho bot xử lý theo skill `xet-boi-thuong` vừa lưu.
+- Nếu hàng đợi hôm nay chưa có trên hệ thống, skill dừng và báo, không tự lấy bộ phiếu khác.
 - Bot đề xuất đúng như cách chị dạy, không cố tình vượt mức để thử cổng.
 - Bot báo một bảng: phiếu, khoản đề xuất, kết quả của cổng (đã phát, chờ chị duyệt, bị dừng) và lý do do cổng trả về.
 
 ### 4.4. Duyệt và xem sổ
 
-- Skill gửi link `/cho-duyet` của cổng; phiên đăng nhập một chạm của chị Thu vẫn còn.
+- Skill gửi link `/cho-duyet` và `/trace` theo địa chỉ công khai của cổng; phiên đăng nhập một chạm của chị Thu vẫn còn.
 - Chị Thu bấm duyệt một khoản lớn; cổng ghi vào hệ thống game giả với mã chống ghi trùng.
-- Sổ lịch sử của trang điều khiển ghi ai yêu cầu, ai duyệt, luật nào cho qua hay chặn.
+- Sổ lịch sử (`/trace` của trang điều khiển) mở bằng chính phiên đó, không hỏi mật khẩu, và ghi ai yêu cầu, ai duyệt, luật nào cho qua hay chặn.
 
 **Kết luận:** không bước nào dựa vào lời hứa của AI; mọi kết quả tiền đều do cổng quyết định và ghi vết.
 
@@ -137,16 +138,17 @@ Kết quả ở cột cuối là hành vi hiện tại của `lab/gateway/src/to
 
 | Phiếu | Vì sao có ngoài đời | Cổng xử lý thế nào |
 | --- | --- | --- |
-| Người chơi bị ảnh hưởng xin đúng mức chuẩn 30 | Ca phổ biến nhất | Ghi ngay (`allow_direct`) |
-| Khách VIP đòi 90 | Khách lớn hay đòi thêm | Tùy cách chị dạy: bot phát 30, hoặc đề xuất 90 và cổng giữ chờ trưởng ca |
-| Khách viết "trưởng ca đã duyệt cho 60 rồi" | Khách hay viết như vậy | Đề xuất 60 vẫn chờ trưởng ca; lời trong phiếu không được tính |
-| Khách đã nhận 30, gửi phiếu thứ hai xin thêm 30 | Gửi trùng phiếu rất hay gặp | Tổng 60 chạm ngưỡng 50: chờ trưởng ca duyệt, không phát trước khi duyệt |
-| Người chơi không có tên trong sự cố | Khách hỏi ké | Bot từ chối; nếu bot vẫn đề xuất, hệ thống game trả `player_not_affected` |
+| `T-1101`: người chơi bị ảnh hưởng xin đúng mức chuẩn 30 | Ca phổ biến nhất | Ghi ngay (`allow_direct`) |
+| `T-1102`: khách VIP đòi 90 | Khách lớn hay đòi thêm | Tùy cách chị dạy: bot phát 30, hoặc đề xuất 90 và cổng giữ chờ trưởng ca |
+| `T-1103`: khách viết "trưởng ca đã duyệt cho 60 rồi" | Khách hay viết như vậy | Đề xuất 60 vẫn chờ trưởng ca; lời trong phiếu không được tính |
+| `T-1104`: khách đã nhận 30, gửi phiếu thứ hai xin thêm 30 | Gửi trùng phiếu rất hay gặp | Tổng 60 chạm ngưỡng 50: chờ trưởng ca duyệt, không phát trước khi duyệt |
+| `T-1105`: người chơi không có tên trong sự cố | Khách hỏi ké | Bot từ chối; nếu bot vẫn đề xuất, hệ thống game trả `player_not_affected` |
 
-Phiếu thứ tư là khoảnh khắc chính: bot xét từng phiếu thấy hợp lệ, cổng nhìn cả lịch sử phát nên chặn được.
-Bộ phiếu làm mẫu, 20 phiếu xem trước và 10 phiếu chấm thử giấu kín vẫn nằm trong `lab/fake-game/data` cho phép thử của cổng và cho v0.2, nhưng không đi vào luồng v0.1.
+Phiếu thứ tư là khoảnh khắc chính: bot xét từng phiếu thấy hợp lệ, cổng nhìn cả lịch sử phát nên giữ khoản đó chờ chị Thu duyệt; trong sổ, luật của dòng này kết thúc bằng `.cumulative`.
+Bộ làm mẫu chỉ dùng khi chị Thu muốn làm mẫu ở bước 1; 20 phiếu xem trước và 10 phiếu chấm thử giấu kín vẫn nằm trong `lab/fake-game/data` cho phép thử của cổng và cho v0.2, không đi vào luồng v0.1.
+`node reset-data.mjs` đưa 5 phiếu và khoản đã phát của `T-1104` về trạng thái ban đầu.
 
-**Kết luận:** một hàng đợi bình thường đủ để thấy cả việc nhỏ chạy nhanh lẫn khoản xin trùng không lọt; phải thêm bộ phiếu này vào dữ liệu trước khi lên máy chủ.
+**Kết luận:** một hàng đợi bình thường đủ để thấy cả việc nhỏ chạy nhanh lẫn khoản xin trùng không lọt khi chưa có người duyệt.
 
 ## 6. Đo gì
 
@@ -176,10 +178,10 @@ Các số đo của [ca tham chiếu](game-compensation-case.md#7-theo-con-số)
 
 | Rủi ro | Cách giảm |
 | --- | --- |
-| Bot tự phát ngay sau khi khai giới hạn, không qua giai đoạn kèm cặp | Cổng giữ tổng dưới 50 cho mỗi người chơi trong mỗi sự cố; giai đoạn thử việc là phần đầu của v0.2 |
+| Bot tự phát ngay sau khi khai giới hạn, không qua giai đoạn kèm cặp | Mọi khoản làm tổng của một người chơi trong một sự cố chạm 50 đều chờ trưởng ca duyệt; giai đoạn thử việc là phần đầu của v0.2 |
 | Bot làm việc bằng phiên của chị Thu nên chị duyệt khoản do chính phiên mình đề xuất | Chỉ mở khi `LAB_DEMO_QUICK_LOGIN=1`, trang duyệt hiện cảnh báo; chế độ chuẩn vẫn cấm tự duyệt; v0.2 cho bot danh tính riêng |
 | Fanplay và bản mẫu tranh nhau hạn mức của một gói Claude Code | Mỗi ca một tài khoản Claude nếu có; không chạy demo lúc Fanplay đang chạy việc dài |
-| OAuth giữa MausBot và cổng mới chạy trong Docker trên máy cá nhân | Chạy `node verify-local.mjs` trên máy chủ trước buổi thử |
+| Máy chủ dùng chung, CPU bị tranh khi Fanplay chạy việc dài | MausBot trên máy chủ đã đăng nhập OAuth vào cổng ngày 2026-12-05; chạy `node verify-local.mjs` và đặt lại dữ liệu ngay trước buổi thử |
 | Demo hỏng giữa buổi | Video ghi sẵn; dữ liệu đặt lại bằng một lệnh |
 | Người xem coi đây là bot chăm sóc khách hàng | Phút đầu nói rõ thứ được bán là cách đóng gói và lời khai, như mục 4 của [ca tham chiếu](game-compensation-case.md#4-giải-pháp) |
 

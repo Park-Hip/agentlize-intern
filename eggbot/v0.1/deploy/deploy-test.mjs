@@ -15,7 +15,7 @@ import { buildVerifyEnvContent, validateComposeConfig } from './verify-local.mjs
 
 const deployDir = dirname(fileURLToPath(import.meta.url));
 const runtimeDir = join(deployDir, 'runtime');
-const labRoot = resolve(deployDir, '..', '..', 'lab');
+const labRoot = resolve(deployDir, '..', '..', '..', 'lab');
 
 test('every deploy script passes node syntax check and contains no code comments', () => {
   const files = [

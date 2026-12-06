@@ -46,8 +46,8 @@ services:
 
   client:
     build:
-      context: ../../lab
-      dockerfile: ../prototype/deploy/image.dockerfile
+      context: ../../../lab
+      dockerfile: ../eggbot/v0.1/deploy/image.dockerfile
       additional_contexts:
         deploy: .
     image: prototype-deploy-lab:local
