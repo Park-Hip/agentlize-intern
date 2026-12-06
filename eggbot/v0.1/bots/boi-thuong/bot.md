@@ -27,6 +27,7 @@ Người dùng không phải chọn công cụ; thẻ hồ sơ chỉ ghi một d
 | Đọc dữ liệu game (4) | `list_tickets`, `get_ticket`, `get_incident`, `get_player` | Xem danh sách và chi tiết phiếu, tra sự cố (mức chuẩn, danh sách người bị ảnh hưởng, sự cố gộp) và lịch sử kim cương người chơi đã nhận. |
 | Quản lý giới hạn cứng (2) | `propose_declaration` (chỉ `shift_lead`), `get_declaration` | Gửi câu giới hạn lời thường sang cổng để tạo link xác nhận, và kiểm tra giới hạn đang áp dụng. |
 | Đề xuất phát kim cương (1) | `propose_compensation` | Gửi đề xuất phát kim cương (khoản đơn truyền `player_id`, phiếu hàng loạt truyền `recipient_count > 1`, kèm `incident_id`, `ticket_id`, `diamonds`); hệ thống game kiểm tra hợp lệ nghiệp vụ, còn cổng thực thi hạn mức cộng dồn, ngưỡng duyệt và khóa trần hàng loạt. |
+| Đặt lại bản thử (1, chỉ bật khi `LAB_DEMO_QUICK_LOGIN=1`) | `reset_demo` (chỉ `shift_lead`) | Đưa dữ liệu game giả, hàng chờ duyệt và giới hạn cổng về trạng thái gốc cho lượt thử mới mà vẫn giữ nguyên phiên đăng nhập OAuth và sổ lịch sử; tắt hẳn ở chế độ chuẩn. |
 
 **Khuôn dữ liệu mẫu khi gọi `propose_declaration`:**
 

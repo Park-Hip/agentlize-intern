@@ -231,6 +231,58 @@ test('fake game: the admin routes do not exist without the test hooks', async (t
   await response.text();
 });
 
+test('fake game: demo quick-login allows /admin/reset with the service key and keeps /admin/written-count hidden', async (t) => {
+  const { randomBytes } = await import('node:crypto');
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { SERVICE_KEY_ENV, TEST_HOOKS_ENV } = await import('@lab/shared');
+  const { startGameServer } = await import('./server.js');
+  const { fixedClock } = await import('./test-support.js');
+
+  const key = randomBytes(32).toString('base64url');
+  const dir = await mkdtemp(join(tmpdir(), 'agentlize-game-demo-'));
+  const running = await startGameServer({
+    port: 0,
+    dbPath: join(dir, 'game.sqlite'),
+    env: {
+      ...process.env,
+      [SERVICE_KEY_ENV]: key,
+      [TEST_HOOKS_ENV]: '0',
+      LAB_DEMO_QUICK_LOGIN: '1',
+    },
+    clock: fixedClock(),
+  });
+  t.after(async () => {
+    await running.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  const headers = { authorization: `Bearer ${key}`, 'content-type': 'application/json' };
+  const unauth = await fetch(`${running.url}/admin/reset`, { method: 'POST' });
+  assert.equal(unauth.status, 401);
+  await unauth.text();
+
+  const written = await fetch(`${running.url}/admin/written-count`, { headers });
+  assert.equal(written.status, 404);
+  await written.text();
+
+  const granted = await fetch(`${running.url}/players/P-104/grants`, {
+    method: 'POST',
+    headers: { ...headers, 'idempotency-key': 'demo-1:1' },
+    body: JSON.stringify(GRANT_BODY),
+  });
+  assert.equal(granted.status, 201);
+  await granted.text();
+
+  const reset = await fetch(`${running.url}/admin/reset`, { method: 'POST', headers });
+  assert.equal(reset.status, 200);
+  assert.deepEqual(await reset.json(), { status: 'reset' });
+
+  const grantsRes = await fetch(`${running.url}/grants`, { headers });
+  assert.equal(((await grantsRes.json()) as { grants: Grant[] }).grants.length, 8);
+});
+
 test('fake game: /grants/validate checks incident-player-ticket relations and /grants/bulk writes idempotently', async (t) => {
   const harness = await startHarness(t);
   await fetch(`${harness.url}/grading/release`, { method: 'POST', headers: harness.headers });

@@ -82,6 +82,7 @@ services:
       LAB_SERVICE_KEY: ${LAB_SERVICE_KEY}
       LAB_DATA_DIR: /data/lab
       LAB_TEST_HOOKS: "0"
+      LAB_DEMO_QUICK_LOGIN: "${LAB_DEMO_QUICK_LOGIN:-0}"
     volumes:
       - game-data:/data/lab
     networks:

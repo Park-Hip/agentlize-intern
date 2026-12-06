@@ -104,3 +104,24 @@ export function writeRules(rulesPath: string, rules: Rules): void {
     throw error;
   }
 }
+
+export function resetRulesFile(rulesPath: string, sourcePath: string = DEFAULT_RULES_PATH): Rules {
+  const loaded = loadRules(sourcePath);
+  if (!loaded.ok) {
+    throw new Error(`Cannot load base rules from ${sourcePath}: ${loaded.detail}`);
+  }
+  const folder = dirname(rulesPath);
+  mkdirSync(folder, { recursive: true });
+  const stamp = `${process.pid}-${randomBytes(6).toString('hex')}`;
+  const nextPath = join(folder, `.rules-reset-${stamp}.tmp`);
+  const text = `${JSON.stringify(loaded.rules, null, 2)}\n`;
+  writeFileSync(nextPath, text, 'utf8');
+  try {
+    renameSync(nextPath, rulesPath);
+  } catch (error) {
+    rmSync(nextPath, { force: true });
+    throw error;
+  }
+  rmSync(join(folder, RULES_HISTORY_DIR), { recursive: true, force: true });
+  return loaded.rules;
+}

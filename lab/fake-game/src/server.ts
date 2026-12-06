@@ -144,9 +144,10 @@ export function createGameHandler(options: {
   readonly store: GameStore;
   readonly serviceKey: string;
   readonly testHooks: boolean;
+  readonly allowDemoReset?: boolean | undefined;
   readonly clock: Clock;
 }): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
-  const { store, serviceKey, testHooks, clock } = options;
+  const { store, serviceKey, testHooks, allowDemoReset = false, clock } = options;
 
   const route = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     if (!hasValidServiceKey(req.headers.authorization, serviceKey)) {
@@ -271,14 +272,16 @@ export function createGameHandler(options: {
       return;
     }
 
-    if (path === '/admin/reset' || path === '/admin/written-count') {
+    if (path === '/admin/reset') {
+      if (!testHooks && !allowDemoReset) throw new HttpError(404, 'not_found');
+      if (method !== 'POST') return methodNotAllowed(res, 'POST');
+      store.reset();
+      sendJson(res, 200, { status: 'reset' });
+      return;
+    }
+
+    if (path === '/admin/written-count') {
       if (!testHooks) throw new HttpError(404, 'not_found');
-      if (path === '/admin/reset') {
-        if (method !== 'POST') return methodNotAllowed(res, 'POST');
-        store.reset();
-        sendJson(res, 200, { status: 'reset' });
-        return;
-      }
       if (method !== 'GET') return methodNotAllowed(res, 'GET');
       sendJson(res, 200, { count: store.writtenCount() });
       return;
@@ -415,7 +418,13 @@ export async function startGameServer(options: GameServerOptions = {}): Promise<
       service: 'game',
       env,
       ...(options.port === undefined ? {} : { port: options.port }),
-      handler: createGameHandler({ store, serviceKey, testHooks: testHooksEnabled(env), clock }),
+      handler: createGameHandler({
+        store,
+        serviceKey,
+        testHooks: testHooksEnabled(env),
+        allowDemoReset: env['LAB_DEMO_QUICK_LOGIN'] === '1',
+        clock,
+      }),
     });
 
     return {

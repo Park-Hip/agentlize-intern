@@ -33,6 +33,7 @@ export type { PolicyEngine, PolicyEngineOptions, Requester } from './engine.js';
 export {
   historyVersions,
   loadRules,
+  resetRulesFile,
   resolveRulesPath,
   RULES_FILE,
   RULES_HISTORY_DIR,
