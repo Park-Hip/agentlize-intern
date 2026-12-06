@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { Resolver } from 'node:dns/promises';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { connect, isIP } from 'node:net';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -94,13 +96,38 @@ function callbackListener() {
   };
 }
 
-async function isUnreachable(url) {
+const UNREACHABLE_TIMEOUT_MS = 1_500;
+
+async function addressOf(hostname) {
+  if (isIP(hostname) !== 0) return hostname;
+  const resolver = new Resolver({ timeout: UNREACHABLE_TIMEOUT_MS, tries: 1 });
   try {
-    await globalThis.fetch(url, { signal: AbortSignal.timeout(1_500) });
-    return false;
+    const [address] = await resolver.resolve4(hostname);
+    return address;
   } catch {
-    return true;
+    return undefined;
   }
+}
+
+function tcpConnects(host, port) {
+  return new Promise((resolvePromise) => {
+    const socket = connect({ host, port });
+    const finish = (connected) => {
+      socket.destroy();
+      resolvePromise(connected);
+    };
+    socket.setTimeout(UNREACHABLE_TIMEOUT_MS, () => finish(false));
+    socket.once('connect', () => finish(true));
+    socket.once('error', () => finish(false));
+  });
+}
+
+async function isUnreachable(url) {
+  const target = new URL(url);
+  const address = await addressOf(target.hostname);
+  if (address === undefined) return true;
+  const port = Number(target.port || (target.protocol === 'https:' ? 443 : 80));
+  return !(await tcpConnects(address, port));
 }
 
 async function discover(base) {
@@ -277,6 +304,16 @@ async function disconnectOnPage(employeeId) {
   });
   await posted.text();
   return posted.status === 303;
+}
+
+async function mcpCallUntil(token, name, args, done) {
+  const deadline = Date.now() + 10_000;
+  let answer = await mcpCall(token, name, args);
+  while (!done(answer) && Date.now() < deadline) {
+    await new Promise((resolvePromise) => setTimeout(resolvePromise, 250));
+    answer = await mcpCall(token, name, args);
+  }
+  return answer;
 }
 
 async function main() {
@@ -542,7 +579,12 @@ async function main() {
       });
       await approvePress.text();
 
-      const playerAfterApproval = await mcpCall(onDutyToken, 'get_player', { player_id: 'P-102' });
+      const playerAfterApproval = await mcpCallUntil(
+        onDutyToken,
+        'get_player',
+        { player_id: 'P-102' },
+        (answer) => answer.text.includes('Tổng kim cương đã nhận: 90'),
+      );
       add(
         'confirmation page, approval inbox and shift_lead approval page complete over Caddy HTTPS and grant 90 diamonds',
         cardResp.status === 200 &&
@@ -552,7 +594,8 @@ async function main() {
           approvePress.status === 303 &&
           playerAfterApproval.status === 200 &&
           !playerAfterApproval.error &&
-          playerAfterApproval.text.includes('90'),
+          playerAfterApproval.text.includes('Tổng kim cương đã nhận: 90'),
+        `card ${cardResp.status}, send ${sendPress.status}, inbox ${inboxResp.status}, approval ${approvalResp.status}, approve ${approvePress.status}, player ${playerAfterApproval.status}`,
       );
     }
 
