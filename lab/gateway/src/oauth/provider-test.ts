@@ -9,7 +9,13 @@ import { StubSystems } from '../fixture.js';
 import { startGateway, type RunningGateway } from '../server.js';
 import { oauthEndpoints, resolveOAuthIssuer } from './discovery.js';
 import type { OAuthInteractionHandler } from './interaction-types.js';
-import { DEFAULT_OAUTH_CLIENTS, type OAuthClientRegistration } from './provider.js';
+import {
+  DEFAULT_OAUTH_CLIENTS,
+  OAUTH_ACCESS_TOKEN_TTL_SECONDS,
+  OAUTH_DEMO_LONG_TTL_SECONDS,
+  OAUTH_GRANT_TTL_SECONDS,
+  type OAuthClientRegistration,
+} from './provider.js';
 import { loadOAuthRuntimeConfig, OAuthConfigError } from './runtime-config.js';
 
 const HOA = 'NV-02';
@@ -30,6 +36,7 @@ interface FixtureOptions {
   /** `null` starts the gateway with no page at all, like production today. */
   readonly interaction?: OAuthInteractionHandler | null | undefined;
   readonly clients?: readonly OAuthClientRegistration[] | undefined;
+  readonly demoQuickLogin?: boolean | undefined;
 }
 
 /**
@@ -68,7 +75,12 @@ async function startOAuthFixture(options: FixtureOptions = {}): Promise<OAuthFix
   };
   const gateway = await startGateway({
     port: 0,
-    env: { ...process.env, [SERVICE_KEY_ENV]: SERVICE_KEY, [DATA_DIR_ENV]: dir },
+    env: {
+      ...process.env,
+      [SERVICE_KEY_ENV]: SERVICE_KEY,
+      [DATA_DIR_ENV]: dir,
+      ...(options.demoQuickLogin === undefined ? {} : { LAB_DEMO_QUICK_LOGIN: options.demoQuickLogin ? '1' : '0' }),
+    },
     adapters: systems.adapters,
     ...(options.now === undefined ? {} : { now: options.now }),
     oauth: oauthOptions,
@@ -704,4 +716,37 @@ test('oauth clients: the default registrations are the two confidential clients 
   }
   assert.notEqual(first.clientId, second.clientId);
   assert.notDeepEqual(first.redirectUris, second.redirectUris);
+});
+
+test('oauth ttl: quick-login mode extends access token and grant lifetime to 60 days while normal mode keeps defaults', async () => {
+  const fixedNow = new Date('2026-12-06T09:00:00.000Z');
+  await withOAuth({ now: () => new Date(fixedNow), demoQuickLogin: false }, async (f) => {
+    const verifier = pkce();
+    const code = await authorize(f, { scope: 'openid mcp:read mcp:propose', challenge: verifier.challenge });
+    assert.ok(code.code !== undefined);
+    const answer = await exchange(f, { code: code.code, verifier: verifier.verifier });
+    assert.equal(answer.status, 200);
+    assert.equal(answer.body['expires_in'], OAUTH_ACCESS_TOKEN_TTL_SECONDS);
+    const grant = f.gateway.oauth.grants.list()[0];
+    assert.ok(grant !== undefined);
+    assert.equal(
+      Date.parse(grant.expiresAt) - Date.parse(grant.createdAt),
+      OAUTH_GRANT_TTL_SECONDS * 1000,
+    );
+  });
+
+  await withOAuth({ now: () => new Date(fixedNow), demoQuickLogin: true }, async (f) => {
+    const verifier = pkce();
+    const code = await authorize(f, { scope: 'openid mcp:read mcp:propose', challenge: verifier.challenge });
+    assert.ok(code.code !== undefined);
+    const answer = await exchange(f, { code: code.code, verifier: verifier.verifier });
+    assert.equal(answer.status, 200);
+    assert.equal(answer.body['expires_in'], OAUTH_DEMO_LONG_TTL_SECONDS);
+    const grant = f.gateway.oauth.grants.list()[0];
+    assert.ok(grant !== undefined);
+    assert.equal(
+      Date.parse(grant.expiresAt) - Date.parse(grant.createdAt),
+      OAUTH_DEMO_LONG_TTL_SECONDS * 1000,
+    );
+  });
 });
