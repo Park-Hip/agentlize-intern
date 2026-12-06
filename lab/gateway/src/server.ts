@@ -24,6 +24,7 @@ import { READ_TOOLS } from './tools/read-tools.js';
 import { GAME_READ_TOOLS } from './tools/game-read-tools.js';
 import { GAME_PROPOSE_TOOLS } from './tools/propose-game-tools.js';
 import { createDeclarationTools } from './tools/declaration-tools.js';
+import { createDemoResetTools } from './tools/demo-reset-tool.js';
 import type { RegisteredTool } from './tools/types.js';
 import { TraceStore } from './trace/index.js';
 import { SessionStore } from './web/session-store.js';
@@ -159,6 +160,9 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
           ...(adapters.some((adapter) => adapter.type === 'compensation') ? GAME_PROPOSE_TOOLS : []),
           ...(adapters.some((adapter) => adapter.type === 'compensation')
             ? createDeclarationTools({ declarations, trace, rulesPath })
+            : []),
+          ...(demoQuickLogin && adapters.some((adapter) => adapter.type === 'compensation')
+            ? createDemoResetTools({ db, rulesPath })
             : []),
           ...(options.extraTools ?? []),
         ],

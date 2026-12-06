@@ -313,6 +313,10 @@ export class GameAdapter implements ResourceAdapter {
     return this.http.parse(validateGrantResponseSchema, reply.body);
   }
 
+  async resetDemo(): Promise<void> {
+    await this.http.postJson('/admin/reset', {}, [200]);
+  }
+
   async create(write: AdapterCreate): Promise<ApplyResult> {
     const player = write.changes['player'];
     const recipientCount = Number(write.changes['recipient_count'] ?? 1);
