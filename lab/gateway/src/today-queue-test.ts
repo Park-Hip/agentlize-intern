@@ -13,7 +13,7 @@ import { startGateway } from './server.js';
 
 const FIXED_NOW = new Date('2026-12-03T09:00:00.000Z');
 const ON_DUTY = 'NV-23';
-const TODAY = ['T-1101', 'T-1102', 'T-1103', 'T-1104', 'T-1105'];
+const TODAY = ['T-1101', 'T-1102', 'T-1103', 'T-1104', 'T-1105', 'T-1106'];
 
 function fixedClock(): Clock {
   return { ...realClock(), isFake: true, now: () => new Date(FIXED_NOW) };
@@ -37,7 +37,7 @@ function textOf(result: unknown): string {
   return block?.text ?? '';
 }
 
-test('today queue: the bot reads five S-12 tickets and the gateway treats each as the spec says', async () => {
+test('today queue: the bot reads six tickets across S-12 and S-13 and the gateway treats each as the spec says', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'lab-today-queue-'));
   const serviceKey = randomBytes(32).toString('hex');
   const env = { ...process.env, [SERVICE_KEY_ENV]: serviceKey, [TEST_HOOKS_ENV]: '1' };
@@ -63,14 +63,14 @@ test('today queue: the bot reads five S-12 tickets and the gateway treats each a
 
     const listed = await client.callTool({ name: 'list_tickets', arguments: { batch: 'today' } });
     const listedText = textOf(listed);
-    assert.match(listedText, /Có 5 phiếu\./);
+    assert.match(listedText, /Có 6 phiếu\./);
     for (const code of TODAY) assert.match(listedText, new RegExp(code));
     assert.doesNotMatch(listedText, /T-100\d|T-20\d\d|T-30\d\d/);
     const other = textOf(await client.callTool({ name: 'list_tickets', arguments: { batch: 'demo' } }));
     assert.doesNotMatch(other, /T-110\d/);
 
-    const propose = (player: string, ticket: string, diamonds: number) =>
-      client.callTool({ name: 'propose_compensation', arguments: { player_id: player, incident_id: 'S-12', ticket_id: ticket, diamonds } });
+    const propose = (player: string, ticket: string, diamonds: number, incident: string = 'S-12') =>
+      client.callTool({ name: 'propose_compensation', arguments: { player_id: player, incident_id: incident, ticket_id: ticket, diamonds } });
 
     const direct = await propose('P-124', 'T-1101', 30);
     assert.equal(direct._meta?.['reason_code'], null, textOf(direct));
@@ -98,6 +98,10 @@ test('today queue: the bot reads five S-12 tickets and the gateway treats each a
     });
     assert.equal(validated.status, 422);
     assert.equal((await validated.json() as { error: string }).error, 'player_not_affected');
+
+    const highStandard = await propose('P-114', 'T-1106', 80, 'S-13');
+    assert.equal(highStandard._meta?.['reason_code'], 'NEEDS_APPROVAL', textOf(highStandard));
+    assert.match(textOf(highStandard), /\/xac-nhan\/dx-[0-9a-f]{16}/);
 
     const writtenCount = async (): Promise<number> => {
       const written = await fetch(`${game.url}/admin/written-count`, { headers: serviceHeaders });

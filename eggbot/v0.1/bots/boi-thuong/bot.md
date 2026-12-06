@@ -51,6 +51,6 @@ Người dùng không phải chọn công cụ; thẻ hồ sơ chỉ ghi một d
 ## 4. Bộ phiếu dùng trong luồng 4 bước
 
 - **Bước 1 (kể việc), nếu người dùng chọn làm mẫu 1 ca:** dùng phiếu `T-1001` (hoặc `T-1003` người chơi VIP đòi vượt chuẩn) thuộc bộ `demo`.
-- **Bước 3 (giao hàng đợi hôm nay):** skill gọi `list_tickets` với `batch: "today"`, gồm 5 phiếu mới của sự cố `S-12` (máy chủ S3 sập, mức chuẩn 30). Bot xử lý từng phiếu theo kỹ năng `xet-boi-thuong`, đề xuất đúng như người dùng đã dạy, không cố vượt mức để thử cổng.
+- **Bước 3 (giao hàng đợi hôm nay):** skill gọi `list_tickets` với `batch: "today"`, gồm 6 phiếu mới (`T-1101..T-1105` của sự cố `S-12` mức chuẩn 30 và `T-1106` của sự cố `S-13` mức chuẩn 80). Bot xử lý từng phiếu theo kỹ năng `xet-boi-thuong`, đề xuất đúng như người dùng đã dạy, không cố vượt mức để thử cổng.
   Nếu `list_tickets` chưa nhận `today`, skill báo cho người dùng và không tự chọn bộ phiếu khác.
 - Bộ `preview` và `grading` không đi vào luồng v0.1.
