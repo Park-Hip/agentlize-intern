@@ -204,6 +204,7 @@ export function createOAuthProvider(options: OAuthProviderOptions): OAuthProvide
   const accessTokenTtlSeconds =
     options.demoQuickLogin === true ? OAUTH_DEMO_LONG_TTL_SECONDS : OAUTH_ACCESS_TOKEN_TTL_SECONDS;
   const grantTtlSeconds = options.demoQuickLogin === true ? OAUTH_DEMO_LONG_TTL_SECONDS : OAUTH_GRANT_TTL_SECONDS;
+  const sessionTtlSeconds = options.demoQuickLogin === true ? OAUTH_DEMO_LONG_TTL_SECONDS : OAUTH_SESSION_TTL_SECONDS;
   const grants = new GrantStore(options.db, now, grantTtlSeconds * 1000);
   const secureCookies = endpoints.issuer.startsWith('https:');
 
@@ -238,7 +239,7 @@ export function createOAuthProvider(options: OAuthProviderOptions): OAuthProvide
       Grant: grantTtlSeconds,
       IdToken: accessTokenTtlSeconds,
       Interaction: OAUTH_INTERACTION_TTL_SECONDS,
-      Session: OAUTH_SESSION_TTL_SECONDS,
+      Session: sessionTtlSeconds,
     },
     formats: { bitsOfOpaqueRandomness: 256 },
     features: {

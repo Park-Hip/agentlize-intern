@@ -735,18 +735,29 @@ test('oauth ttl: quick-login mode extends access token and grant lifetime to 60 
     );
   });
 
-  await withOAuth({ now: () => new Date(fixedNow), demoQuickLogin: true }, async (f) => {
+  let currentMs = fixedNow.getTime();
+  await withOAuth({ now: () => new Date(currentMs), demoQuickLogin: true }, async (f) => {
     const verifier = pkce();
     const code = await authorize(f, { scope: 'openid mcp:read mcp:propose', challenge: verifier.challenge });
     assert.ok(code.code !== undefined);
     const answer = await exchange(f, { code: code.code, verifier: verifier.verifier });
     assert.equal(answer.status, 200);
     assert.equal(answer.body['expires_in'], OAUTH_DEMO_LONG_TTL_SECONDS);
+    const token = answer.body['access_token'];
+    assert.equal(typeof token, 'string');
     const grant = f.gateway.oauth.grants.list()[0];
     assert.ok(grant !== undefined);
     assert.equal(
       Date.parse(grant.expiresAt) - Date.parse(grant.createdAt),
       OAUTH_DEMO_LONG_TTL_SECONDS * 1000,
     );
+
+    currentMs += 30 * 24 * 60 * 60 * 1000;
+    const after30Days = await rpc(f, token as string, 'get_task', { task_id: 'T-12' });
+    assert.equal(after30Days.status, 200);
+
+    currentMs += 31 * 24 * 60 * 60 * 1000;
+    const after61Days = await rpc(f, token as string, 'get_task', { task_id: 'T-12' });
+    assert.equal(after61Days.status, 401);
   });
 });
