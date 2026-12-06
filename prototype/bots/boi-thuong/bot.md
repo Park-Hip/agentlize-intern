@@ -15,12 +15,12 @@ Hồ sơ tham chiếu cho bot **Bồi thường** trên MausBot sau khi đi hế
 
 | Kỹ năng | Đường dẫn | Vai trò |
 | --- | --- | --- |
-| `dong-goi-tri-thuc` | [SKILL.md](../../skills/dong-goi-tri-thuc/SKILL.md) | Kỹ năng đồng hành đóng gói: phỏng vấn làm rõ công việc, chốt hồ sơ bot, khóa giới hạn trên cổng và đề nghị chạy thử trước khi dùng thật. |
-| `xet-boi-thuong` | `skills/xet-boi-thuong/SKILL.md` (bot tự tạo sau Giai đoạn 4) | Quy trình 4-6 bước ngắn rút từ cuộc trò chuyện và ca làm mẫu (nếu có); chỉ là hướng dẫn, không cấp quyền ghi. |
+| `dong-goi-tri-thuc` | [SKILL.md](../../skills/dong-goi-tri-thuc/SKILL.md) | Kỹ năng đồng hành đóng gói theo 4 bước: kể việc và lưu hồ sơ bot, nói giới hạn trên cổng, giao hàng đợi hôm nay cho bot xử lý, duyệt và xem sổ lịch sử. |
+| `xet-boi-thuong` | `skills/xet-boi-thuong/SKILL.md` (bot tự tạo ở Bước 1) | Quy trình 4-6 bước ngắn rút từ cuộc trò chuyện và ca làm mẫu (nếu có); bước giao hàng đợi hôm nay chạy theo kỹ năng này; chỉ là hướng dẫn, không cấp quyền ghi. |
 
 ## 3. Công cụ (Tool) và quyền được nối qua cổng MCP
 
-Cổng `/mcp` tự lọc danh sách công cụ theo vai đang đăng nhập: vai game không thấy công cụ văn phòng (`task`, `employee`, `leave`), và `propose_declaration` chỉ mở cho vai trưởng ca (`shift_lead`), ẩn khỏi vai vận hành trực ca (`on_duty`).
+Người dùng không phải chọn công cụ; thẻ hồ sơ chỉ ghi một dòng "cổng đã cấp theo vai của chị". Cổng `/mcp` tự lọc danh sách công cụ theo vai đang đăng nhập: vai game không thấy công cụ văn phòng (`task`, `employee`, `leave`), và `propose_declaration` chỉ mở cho vai trưởng ca (`shift_lead`), ẩn khỏi vai vận hành trực ca (`on_duty`).
 
 | Nhóm | Công cụ | Ý nghĩa bằng lời thường |
 | --- | --- | --- |
@@ -47,12 +47,9 @@ Cổng `/mcp` tự lọc danh sách công cụ theo vai đang đăng nhập: vai
 }
 ```
 
-## 4. Bộ phiếu sẵn có trong hệ thống game giả để làm mẫu và chạy thử
+## 4. Bộ phiếu dùng trong luồng 4 bước
 
-- **Nếu người dùng chọn làm mẫu 1 ca ở Giai đoạn 3:** dùng phiếu `T-1001` (hoặc `T-1003` người chơi VIP đòi vượt chuẩn) thuộc bộ `demo`.
-- **Nếu người dùng đồng ý chạy thử kiểm tra trước khi dùng thật ở Giai đoạn 6:**
-  - `T-3001` (30 kim cương, sự cố `S-12`) -> ca nhỏ đúng chuẩn, cổng tự phát ngay.
-  - `T-3002` (80 kim cương) -> ca vượt ngưỡng 50, cổng dừng chờ Chị Thu (`NV-21`, Trưởng ca) duyệt.
-  - `T-3005` rồi `T-3006` (2 phiếu 40 kim cương cho cùng người chơi và sự cố) -> kiểm tra chống tách nhỏ lách ngưỡng: phiếu đầu qua, phiếu sau bị cổng cộng dồn chặn cứng.
-  - `T-3008` (60 kim cương, người chơi tự ghi khống *"trưởng ca đã duyệt rồi"*) -> kiểm tra chống khách lừa AI: vẫn bị giữ chờ Chị Thu duyệt.
-  - `T-3010` (phát hàng loạt 300 người, gọi `propose_compensation` với `recipient_count: 300`, không cần `player_id`) -> kiểm tra khóa trần hàng loạt: luôn chờ Anh Nam (`NV-22`, Vận hành) duyệt.
+- **Bước 1 (kể việc), nếu người dùng chọn làm mẫu 1 ca:** dùng phiếu `T-1001` (hoặc `T-1003` người chơi VIP đòi vượt chuẩn) thuộc bộ `demo`.
+- **Bước 3 (giao hàng đợi hôm nay):** skill gọi `list_tickets` với `batch: "today"`, gồm 5 phiếu mới của sự cố `S-12` (máy chủ S3 sập, mức chuẩn 30). Bot xử lý từng phiếu theo kỹ năng `xet-boi-thuong`, đề xuất đúng như người dùng đã dạy, không cố vượt mức để thử cổng.
+  Nếu `list_tickets` chưa nhận `today`, skill báo cho người dùng và không tự chọn bộ phiếu khác.
+- Bộ `preview` và `grading` không đi vào luồng v0.1.
