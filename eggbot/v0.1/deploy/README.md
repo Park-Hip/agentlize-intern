@@ -12,7 +12,7 @@ Ngày: 2026-12-05. Trạng thái: bộ đóng gói và bộ kiểm cấu hình �
 
 ## 1. Kiến trúc và ranh giới mạng
 
-Bản mẫu phục vụ câu chuyện chị Thu giao việc xét bồi thường sự cố game Rồng Lửa cho bot trên MausBot, theo đúng luồng v0.1 và kiến trúc ở mục 2 của [thiết kế bản mẫu](../../rd/design/packaging-prototype.md#2-kiến-trúc).
+Bản mẫu phục vụ câu chuyện chị Thu giao việc xét bồi thường sự cố game Rồng Lửa cho bot trên MausBot, theo đúng luồng v0.1 và kiến trúc ở mục 2 của [thiết kế bản mẫu](../../../rd/design/packaging-prototype.md#2-kiến-trúc).
 
 ```
 Trình duyệt của người hướng dẫn / MausBot
@@ -46,7 +46,7 @@ Máy chủ cần cài sẵn Docker Engine bản 24 trở lên, Docker Compose v2
 
    ```bash
    git clone https://github.com/Park-Hip/agentlize-intern.git
-   cd agentlize-intern/prototype/deploy
+   cd agentlize-intern/eggbot/v0.1/deploy
    ```
 
 2. Sinh tệp `.env` chứa khoá dịch vụ (`LAB_SERVICE_KEY`) và mật khẩu trang điều khiển (`CONSOLE_PASSWORD`) bằng số ngẫu nhiên 32 byte:
@@ -106,7 +106,7 @@ Giữ lớp chuyển tiếp này theo cấu hình hiện có để chuyển đú
 Người có tài khoản Tailscale và người vận hành máy chủ thực hiện các bước sau:
 
 1. Cài Caddy trên máy chủ và cấu hình Caddy nạp các site từ `/etc/caddy/sites.d/`.
-2. Trên máy chủ, từ thư mục `prototype/deploy/`, chạy lệnh sau:
+2. Trên máy chủ, từ thư mục `eggbot/v0.1/deploy/`, chạy lệnh sau:
 
    ```bash
    sudo bash tunnel/setup-funnel.sh
@@ -130,14 +130,14 @@ Trên máy chủ đã cài MausBot (theo hướng dẫn vận hành MausBot sẵ
 
 1. Mở giao diện MausBot trên trình duyệt, đăng nhập bằng mã ghép của máy chủ.
 2. Tạo một không gian làm việc mới đặt tên đúng là **`Đóng gói`** (tách biệt với không gian `Fanplay`).
-3. Trên máy chủ chạy MausBot, kiểm tra phiên đăng nhập Claude Code dùng gói đăng ký đang hoạt động; nếu dùng chung một gói với ca kia, tránh chạy buổi trình diễn cùng lúc với tác vụ dài theo mục 8 của [thiết kế bản mẫu](../../rd/design/packaging-prototype.md#8-rủi-ro).
-4. Trong không gian **`Đóng gói`**, tạo bot mới tên **`Bồi thường`** còn trống, chỉ gắn skill đóng gói `dong-goi-tri-thuc` từ `prototype/skills/`; hồ sơ tham chiếu sau khi đóng gói là `prototype/bots/boi-thuong/bot.md`.
+3. Trên máy chủ chạy MausBot, kiểm tra phiên đăng nhập Claude Code dùng gói đăng ký đang hoạt động; nếu dùng chung một gói với ca kia, tránh chạy buổi trình diễn cùng lúc với tác vụ dài theo mục 8 của [thiết kế bản mẫu](../../../rd/design/packaging-prototype.md#8-rủi-ro).
+4. Trong không gian **`Đóng gói`**, tạo bot mới tên **`Bồi thường`** còn trống, chỉ gắn skill đóng gói `dong-goi-tri-thuc` từ `eggbot/v0.1/skills/`; hồ sơ tham chiếu sau khi đóng gói là `eggbot/v0.1/bots/boi-thuong/bot.md`.
 
 **Kết luận:** không gian "Đóng gói" cô lập toàn bộ bot, skill và lịch sử chat của bản mẫu trên cùng một máy chủ MausBot.
 
 ## 5. Nối MausBot với cổng kiểm soát qua OAuth
 
-Cổng kiểm soát chỉ nhận ứng dụng đã khai báo trước địa chỉ nhận mã trả về (redirect URI), theo hợp đồng bảo vệ mã bằng bí mật riêng (PKCE) ở [ADR-0011](../../docs/adr/adr-0011-lab-oauth-authorization.md):
+Cổng kiểm soát chỉ nhận ứng dụng đã khai báo trước địa chỉ nhận mã trả về (redirect URI), theo hợp đồng bảo vệ mã bằng bí mật riêng (PKCE) ở [ADR-0011](../../../docs/adr/adr-0011-lab-oauth-authorization.md):
 
 1. Trong không gian **`Đóng gói`** của MausBot, mở phần cấu hình máy chủ công cụ MCP, bấm thêm máy chủ mới với địa chỉ:
    `https://<ten-mien-cong>/mcp` (hoặc `https://localhost:8443/mcp` khi thử trên máy cá nhân).
@@ -165,7 +165,7 @@ Cổng kiểm soát chỉ nhận ứng dụng đã khai báo trước địa ch�
 
 ## 6. Đặt lại dữ liệu và xem nhật ký
 
-Trước mỗi buổi trình diễn hoặc khi cần quay về trạng thái sạch ban đầu, chạy một lệnh duy nhất từ `prototype/deploy/`:
+Trước mỗi buổi trình diễn hoặc khi cần quay về trạng thái sạch ban đầu, chạy một lệnh duy nhất từ `eggbot/v0.1/deploy/`:
 
 ```bash
 node reset-data.mjs

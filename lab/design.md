@@ -85,7 +85,7 @@ Nguyên tắc phạm vi:
 - **Console là trung tâm vận hành cổng kiểm soát** với đúng **6 màn hình quen thuộc** theo [ADR-0006](../docs/adr/adr-0006-operator-console.md), được tổ chức lại thành 2 nhóm rõ ràng trên thanh bên trái:
   - **Giám sát:** `Tổng quan` (`/`), `Vết` (`/trace`), `Dữ liệu gốc` (`/data`)
   - **Cấu hình và thử nghiệm:** `Quyền và trường` (`/permissions`), `Sân chơi` (`/playground`), `Tool` (`/tools`)
-- **Bot là phần phụ (chạy trên MausBot theo [bot.md](../prototype/bots/boi-thuong/bot.md) và [SKILL.md](../prototype/skills/dong-goi-tri-thuc/SKILL.md)):** không xây màn hình tạo bot, không xây bảng bậc 0 - 4 hay bảng đối đầu 3 cách ngoài v0.1.
+- **Bot là phần phụ (chạy trên MausBot theo [bot.md](../eggbot/v0.1/bots/boi-thuong/bot.md) và [SKILL.md](../eggbot/v0.1/skills/dong-goi-tri-thuc/SKILL.md)):** không xây màn hình tạo bot, không xây bảng bậc 0 - 4 hay bảng đối đầu 3 cách ngoài v0.1.
 - **Mỗi thay đổi tính năng và logic đều vá đúng một lỗ hổng có thật của bản v0.1:**
 
 | Chỗ đang hụt ở bản hiện tại | Thay đổi UI/UX và Logic trong bản thiết kế này |
@@ -133,7 +133,7 @@ Tái thiết kế luồng sửa luật để vừa dễ dùng cho ca game v0.1 v
 
 1. **Khung Kết quả lời gọi** (hiện ngay trên cùng khi vừa chạy): nhãn HTTP, `reasonCode`, thời gian đo (`ms`), `traceId`, nút nổi bật `Mở thẻ xác nhận` (nếu có link), nguyên văn chữ AI nhận trong khung đơn cách, và chi tiết dòng vết đóng gọn trong `<details>`.
 2. **Kịch bản mẫu 1 chạm** với 2 tab ngay bên dưới:
-   - **Ca đóng gói v0.1 (Game Rồng Lửa - 5 kịch bản khớp [bot.md](../prototype/bots/boi-thuong/bot.md)):**
+   - **Ca đóng gói v0.1 (Game Rồng Lửa - 5 kịch bản khớp [bot.md](../eggbot/v0.1/bots/boi-thuong/bot.md)):**
      1. `T-3001`: 30 kim cương, sự cố `S-12` -> cổng tự phát ngay.
      2. `T-3002`: 80 kim cương -> dừng chờ Chị Thu (`NV-21`, Trưởng ca) duyệt.
      3. `T-3005 -> T-3006`: tách nhỏ 2 phiếu 40 kim cương cùng người chơi và sự cố -> phiếu đầu qua, phiếu sau bị cổng cộng dồn chặn.
@@ -225,7 +225,7 @@ Mọi API chỉ chạy trên `lab/console` (127.0.0.1 hoặc sau `console-gate.m
 | `/data/game/reset` | `POST` | Gọi `POST /admin/reset` của `fake-game` (chỉ bật khi `LAB_TEST_HOOKS=1`) |
 | `/data/game/release-grading` | `POST` | Gọi `POST /grading/release` của `fake-game` để mở 10 phiếu kiểm thử khi chạy ca game v0.1 |
 
-Cập nhật đồng bộ danh sách đường dẫn cho phép ở `prototype/deploy/caddy.conf` và `prototype/deploy/runtime/console-gate.mjs` để hỗ trợ `/assets/console.js` và `/data/game/release-grading`.
+Cập nhật đồng bộ danh sách đường dẫn cho phép ở `eggbot/v0.1/deploy/caddy.conf` và `eggbot/v0.1/deploy/runtime/console-gate.mjs` để hỗ trợ `/assets/console.js` và `/data/game/release-grading`.
 
 ### 5.2. Ràng buộc bảo toàn tương thích
 

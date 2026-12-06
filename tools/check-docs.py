@@ -77,7 +77,7 @@ def main() -> int:
         if EM_DASH in text:
             problems.append(f"{rel}: contains an em dash")
         parts = set(p.relative_to(ROOT).parts)
-        if ("rd" in parts or "docs" in parts) and "program" not in parts:
+        if ("rd" in parts or "docs" in parts or p.name == "spec.md" and "eggbot" in parts) and "program" not in parts:
             head = text.splitlines()[:META_WINDOW]
             found = sum(1 for line in head if META_LINE.match(line))
             if found != 1:

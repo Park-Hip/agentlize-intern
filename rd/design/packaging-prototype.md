@@ -13,7 +13,7 @@ Ngày: 2026-12-06. Trạng thái: mọi thành phần của v0.1 đã gộp và 
 ## 1. Người xem thấy gì
 
 Bản mẫu mang tên **Egg Bot**; v0.1 là bản đầu tiên.
-Bản dành cho người hướng dẫn là doc Lark "Spec Egg Bot v0.1: Giao việc bồi thường cho bot như giao cho nhân viên mới" (ngày 2026-12-05); file này là ghi chú kỹ thuật đứng sau nó.
+Bản dành cho người hướng dẫn là doc Lark "Spec Egg Bot v0.1: Giao việc bồi thường cho bot như giao cho nhân viên mới" (ngày 2026-12-05), chép lại trong repo ở [eggbot/v0.1/spec.md](../../eggbot/v0.1/spec.md); file này là ghi chú kỹ thuật đứng sau nó.
 
 Người hướng dẫn mở link MausBot trên trình duyệt, chọn vai **Chị Thu** bằng một chạm (không nhập mật khẩu) và giữ vai đó tới cuối.
 Bot "Bồi thường" đã được tạo sẵn nhưng còn trống, chỉ gắn skill đóng gói `dong-goi-tri-thuc`.
@@ -85,10 +85,10 @@ Lab được mở lại để trả lời một câu hỏi người dùng: lời
 | Hạn mức cộng dồn, tự phát dưới ngưỡng, duyệt theo vai | Cộng khoản đã phát và đang chờ theo người chơi và sự cố; dưới ngưỡng ghi luôn; từ ngưỡng, kể cả khi tổng cộng dồn chạm ngưỡng, chờ trưởng ca | `lab/gateway/src/policy`, `lab/gateway/src/tools` | Đã gộp (`#227`, PR `#230`, [ADR-0012](../../docs/adr/adr-0012-game-amount-limits-and-direct-writes.md)); cộng dồn chạm ngưỡng chờ duyệt thay vì bị từ chối (`#248`, PR `#249`) |
 | Lời khai | `propose_declaration`, `get_declaration`; luật chỉ có hiệu lực khi trưởng ca bấm xác nhận | `lab/gateway` | Đã gộp (`#231`, PR `#238`, [ADR-0013](../../docs/adr/adr-0013-plain-language-declarations.md)) |
 | Trang xác nhận gọn, đăng nhập một chạm, lọc công cụ theo vai | Trang xác nhận 3 dòng; `LAB_DEMO_QUICK_LOGIN=1` cho chọn vai không mật khẩu và cho tự duyệt trong chế độ thử | `lab/gateway`, `lab/console` | Đã gộp (PR `#243`, `#244`) |
-| Skill đóng gói và mẫu bot | Đi đúng 4 bước của mục 4: kể việc, nói giới hạn, giao hàng đợi hôm nay, duyệt và xem sổ | `prototype/skills/dong-goi-tri-thuc/`, `prototype/bots/boi-thuong/` | Đã gộp (`#235`; viết lại theo 4 bước ở `#251`, PR `#253`) |
-| Sổ lịch sử không đòi mật khẩu riêng | Với `LAB_DEMO_QUICK_LOGIN=1`, phiên một chạm của cổng mở được trang `/trace`; các trang đổi dữ liệu của trang điều khiển vẫn đòi `CONSOLE_PASSWORD`; trang duyệt có link **Sổ lịch sử** | `prototype/deploy/runtime/console-gate.mjs`, `lab/gateway` | Đã gộp (`#252`, PR `#255`) |
+| Skill đóng gói và mẫu bot | Đi đúng 4 bước của mục 4: kể việc, nói giới hạn, giao hàng đợi hôm nay, duyệt và xem sổ | `eggbot/v0.1/skills/dong-goi-tri-thuc/`, `eggbot/v0.1/bots/boi-thuong/` | Đã gộp (`#235`; viết lại theo 4 bước ở `#251`, PR `#253`) |
+| Sổ lịch sử không đòi mật khẩu riêng | Với `LAB_DEMO_QUICK_LOGIN=1`, phiên một chạm của cổng mở được trang `/trace`; các trang đổi dữ liệu của trang điều khiển vẫn đòi `CONSOLE_PASSWORD`; trang duyệt có link **Sổ lịch sử** | `eggbot/v0.1/deploy/runtime/console-gate.mjs`, `lab/gateway` | Đã gộp (`#252`, PR `#255`) |
 | Hàng đợi hôm nay | 5 phiếu `T-1101` tới `T-1105` của sự cố `S-12` như mục 5, trong bộ `today` của `list_tickets` | `lab/fake-game/data/tickets-today.json` | Đã gộp (`#250`, PR `#254`) |
-| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, workspace "Đóng gói", địa chỉ cố định qua Tailscale Funnel | `prototype/deploy/` | Gói đã gộp (`#236`, PR `#237`; Funnel ở `#246`, PR `#247`); chạy trên máy chủ từ 2026-12-05, MausBot đã đăng nhập OAuth vào cổng |
+| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, workspace "Đóng gói", địa chỉ cố định qua Tailscale Funnel | `eggbot/v0.1/deploy/` | Gói đã gộp (`#236`, PR `#237`; Funnel ở `#246`, PR `#247`); chạy trên máy chủ từ 2026-12-05, MausBot đã đăng nhập OAuth vào cổng |
 
 ### 3.3. Để sang v0.2
 

@@ -3,8 +3,8 @@ name: prototype-deploy
 services:
   fake-directory:
     build:
-      context: ../../lab
-      dockerfile: ../prototype/deploy/image.dockerfile
+      context: ../../../lab
+      dockerfile: ../eggbot/v0.1/deploy/image.dockerfile
       additional_contexts:
         deploy: .
     image: prototype-deploy-lab:local
@@ -26,8 +26,8 @@ services:
 
   fake-tasks:
     build:
-      context: ../../lab
-      dockerfile: ../prototype/deploy/image.dockerfile
+      context: ../../../lab
+      dockerfile: ../eggbot/v0.1/deploy/image.dockerfile
       additional_contexts:
         deploy: .
     image: prototype-deploy-lab:local
@@ -49,8 +49,8 @@ services:
 
   fake-leave:
     build:
-      context: ../../lab
-      dockerfile: ../prototype/deploy/image.dockerfile
+      context: ../../../lab
+      dockerfile: ../eggbot/v0.1/deploy/image.dockerfile
       additional_contexts:
         deploy: .
     image: prototype-deploy-lab:local
@@ -72,8 +72,8 @@ services:
 
   fake-game:
     build:
-      context: ../../lab
-      dockerfile: ../prototype/deploy/image.dockerfile
+      context: ../../../lab
+      dockerfile: ../eggbot/v0.1/deploy/image.dockerfile
       additional_contexts:
         deploy: .
     image: prototype-deploy-lab:local
@@ -95,8 +95,8 @@ services:
 
   gateway:
     build:
-      context: ../../lab
-      dockerfile: ../prototype/deploy/image.dockerfile
+      context: ../../../lab
+      dockerfile: ../eggbot/v0.1/deploy/image.dockerfile
       additional_contexts:
         deploy: .
     image: prototype-deploy-lab:local
@@ -132,8 +132,8 @@ services:
 
   console:
     build:
-      context: ../../lab
-      dockerfile: ../prototype/deploy/image.dockerfile
+      context: ../../../lab
+      dockerfile: ../eggbot/v0.1/deploy/image.dockerfile
       additional_contexts:
         deploy: .
     image: prototype-deploy-lab:local

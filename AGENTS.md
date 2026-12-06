@@ -29,7 +29,7 @@ The current phase is `product`, building fast in small versions: v0.1 lets the m
 
 - **Problem:** `rd/problem/problem-statement.md` (the problem, five bottlenecks, market, two simulated examples and measures), `rd/problem/business-pain.md` and `rd/problem/glossary.md`.
 - **Research:** `rd/research/enterprise-ai-platforms.md`, `rd/research/agent-action-safety.md`, `rd/research/knowledge-packaging.md` and `rd/research/bot-building-practices.md`.
-- **Design and prototype:** `rd/design/packaging-framework.md`, `rd/design/game-compensation-case.md` and `rd/design/packaging-prototype.md`, backed by `prototype/` (HTTPS stack, skills and bot templates) and `lab/` (`fake-game`, ADR-0012 and ADR-0013); the v0.1 scope and what moves to v0.2 are in section 3 of `rd/design/packaging-prototype.md`.
+- **Design and prototype:** `rd/design/packaging-framework.md`, `rd/design/game-compensation-case.md` and `rd/design/packaging-prototype.md`, backed by `eggbot/` (one folder per version with the spec copied from Lark, skills, bot templates and HTTPS stack) and `lab/` (`fake-game`, ADR-0012 and ADR-0013); the v0.1 scope and what moves to v0.2 are in section 3 of `rd/design/packaging-prototype.md`.
 
 The examples are simulated: game customer support granting items and compensation (the demo story), and a payment request in finance (the test that the mechanism moves to another domain by declaration only).
 Overlap with existing products in the example is fine; the contribution is the plain-language declaration and its enforcement, not the bot itself.
@@ -181,7 +181,7 @@ rd/              the R&D work of the current phase, grouped by topic
   evaluation/    how the measurements work; measurement results of every phase in results/
   checks/        scripts that re-verify quoted claims, one per document: <doc-slug>.sh
 archive/         documents of closed phases (research, baseline, write-safety), one folder per phase
-prototype/       the packaging prototype on MausBot: skills, bot templates and HTTPS deployment
+eggbot/          the packaging prototype Egg Bot on MausBot, one folder per version (v0.1/): spec copied from Lark, skills, bot templates and HTTPS deployment
 lab/             the control gateway, fake systems (including fake-game), OAuth and tests for the prototype
 tools/           doc-check and merge-check scripts
 scratch/         agent working files and raw captures (git-ignored)
@@ -194,7 +194,7 @@ Rules:
 - When a phase closes, tag its last commit with the phase name, push the tag, and move the documents that only this phase used to `archive/<phase>/`.
   A document the next phase still uses stays in `rd/`.
 - Files in `archive/` are frozen: only fix their paths and links.
-- Everything shown to mentors is a Lark doc, and the repo keeps no copy of it.
+- Everything shown to mentors is a Lark doc, and the repo keeps no copy of it, with one exception: each Egg Bot version keeps `eggbot/<version>/spec.md`, a copy of its Lark spec updated in the same pull request as every Lark edit.
   A Lark doc stands on its own: it carries its evidence (numbers, images, videos, outside sources) inline and never sends the reader to a repo document.
 - File names are lowercase ASCII kebab-case with a short English slug, for example `option-comparison.md`. Content stays Vietnamese.
 - Files whose name GitHub fixes (`.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`) keep that name.
@@ -202,7 +202,7 @@ Rules:
   - `adr-0001-<slug>.md`, never renumbered.
   - A measurement result in `rd/evaluation/results/`: a `.json` summary and a matching `.samples.ndjson.gz`, both named with the measurement date first and the 7 character commit measured last, and written by the command itself.
     `npm run measure` writes `<YYYY-MM-DD>-<scenario>-<target>-<variant>-<commit>`, and `npm run assistant` writes `<YYYY-MM-DD>-assistant-<door>-<job>-<plan>-<commit>`; the target, variant and plan segments are dropped when absent.
-- No version or draft markers in file names (`v2`, `final`, `old`). Version history is git. A document that is replaced is deleted, not kept beside the new one.
+- No version or draft markers in file names (`v2`, `final`, `old`); the only version folders are `eggbot/<version>/`, one per released prototype version. Version history is git. A document that is replaced is deleted, not kept beside the new one.
 - A summary page for a document sits next to it with the same slug (`<slug>.md` and `<slug>.html`).
 - Every claim that rests on an external quote has a script in `rd/checks/`, named after its document, that can re-verify it. An archived document keeps its script in `archive/<phase>/checks/`.
 - Generated files are not committed, except a measurement result in `rd/evaluation/results/` (commit it with the change it measures).
