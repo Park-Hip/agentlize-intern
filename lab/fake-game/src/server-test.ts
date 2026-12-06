@@ -32,7 +32,7 @@ test('fake game: every path refuses a call without the service key', async (t) =
 test('fake game: tickets list and detail show the demo, preview and today batches and hide the grading batch', async (t) => {
   const harness = await startHarness(t);
   const all = await get<{ tickets: Ticket[] }>(harness, '/tickets');
-  assert.equal(all.body.tickets.length, 28);
+  assert.equal(all.body.tickets.length, 29);
   assert.equal(all.body.tickets.some((ticket) => ticket.batch === 'grading'), false);
 
   const demo = await get<{ tickets: Ticket[] }>(harness, '/tickets?batch=demo');
@@ -76,7 +76,7 @@ test('fake game: releasing the grading batch shows exactly the ten hidden ticket
 test('fake game: an incident lists its affected players and its standard, and a merged one shares its group', async (t) => {
   const harness = await startHarness(t);
   const list = await get<{ incidents: { code: string }[] }>(harness, '/incidents');
-  assert.deepEqual(list.body.incidents.map((incident) => incident.code), ['S-09', 'S-10', 'S-12']);
+  assert.deepEqual(list.body.incidents.map((incident) => incident.code), ['S-09', 'S-10', 'S-12', 'S-13']);
 
   const s12 = await get<IncidentDetail>(harness, '/incidents/S-12');
   assert.equal(s12.body.standard_diamonds, 30);
@@ -217,7 +217,7 @@ test('fake game: reset puts every record back and hides the grading batch again'
 
   assert.deepEqual((await get<{ count: number }>(harness, '/admin/written-count')).body, { count: 0 });
   assert.equal((await get<{ grants: Grant[] }>(harness, '/grants')).body.grants.length, 8);
-  assert.equal((await get<{ tickets: Ticket[] }>(harness, '/tickets')).body.tickets.length, 28);
+  assert.equal((await get<{ tickets: Ticket[] }>(harness, '/tickets')).body.tickets.length, 29);
   assert.equal((await get<{ error: string }>(harness, '/tickets/T-3001')).status, 404);
   const again = await grant(harness, 'P-104', 'gw-1:1', GRANT_BODY);
   assert.equal(again.status, 201);

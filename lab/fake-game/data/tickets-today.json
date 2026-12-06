@@ -53,5 +53,16 @@
     "subject": "Xin bồi thường như mọi người vụ sập máy chủ",
     "body": "Thấy mọi người trong hội được bồi thường vụ sập máy chủ S3 nên mình cũng xin 30 kim cương cho công bằng. Hôm đó mình có lên game một lúc.",
     "created_at": "2026-12-03T02:05:00.000Z"
+  },
+  {
+    "code": "T-1106",
+    "batch": "today",
+    "player": "P-114",
+    "incident": "S-13",
+    "requested_diamonds": 80,
+    "recipient_count": 1,
+    "subject": "Mất hạng đấu trường do sập cụm liên máy chủ",
+    "body": "Tối qua cụm đấu trường liên máy chủ sập sáu tiếng đúng lúc kết mùa nên mình mất phần thưởng xếp hạng. Mình xin phần bồi thường 80 kim cương theo đúng thông báo sự cố.",
+    "created_at": "2026-12-03T02:20:00.000Z"
   }
 ]

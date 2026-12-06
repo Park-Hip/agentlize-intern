@@ -69,5 +69,19 @@
       "P-123",
       "P-124"
     ]
+  },
+  {
+    "code": "S-13",
+    "title": "Sập cụm đấu trường liên máy chủ 6 giờ",
+    "occurred_at": "2026-12-02T19:00:00.000Z",
+    "standard_diamonds": 80,
+    "merged_into": null,
+    "affected_players": [
+      "P-111",
+      "P-112",
+      "P-113",
+      "P-114",
+      "P-115"
+    ]
   }
 ]

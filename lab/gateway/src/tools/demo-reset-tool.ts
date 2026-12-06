@@ -24,7 +24,7 @@ export function createDemoResetTools(options: DemoResetToolOptions): readonly Re
   const resetDemo: RegisteredTool = {
     name: 'reset_demo',
     description:
-      'Đặt lại dữ liệu bản thử game Rồng Lửa (5 phiếu hôm nay, khoản đã phát, hàng chờ duyệt và giới hạn cổng về mặc định dưới 50 kim cương) mà vẫn giữ nguyên phiên đăng nhập OAuth và sổ lịch sử. Chỉ dùng đúng 1 lần ở đầu Bước 1 khi bắt đầu một lượt đóng gói mới.',
+      'Đặt lại dữ liệu bản thử game Rồng Lửa (6 phiếu hôm nay, khoản đã phát, hàng chờ duyệt và giới hạn cổng về mặc định dưới 50 kim cương) mà vẫn giữ nguyên phiên đăng nhập OAuth và sổ lịch sử. Chỉ dùng đúng 1 lần ở đầu Bước 1 khi bắt đầu một lượt đóng gói mới.',
     kind: 'propose',
     inputSchema: resetDemoInputSchema,
     visibility: { resource: 'compensation', requiredRoles: ['shift_lead'] },
@@ -76,7 +76,7 @@ export function createDemoResetTools(options: DemoResetToolOptions): readonly Re
 
       return {
         status: 200,
-        text: 'Đã đặt lại dữ liệu bản thử game Rồng Lửa về trạng thái ban đầu: 5 phiếu hôm nay sạch, giới hạn cổng về mặc định dưới 50 kim cương tự phát (từ 50 trở lên chờ trưởng ca duyệt), hàng chờ duyệt trống; phiên đăng nhập và kết nối bot vẫn giữ nguyên.',
+        text: 'Đã đặt lại dữ liệu bản thử game Rồng Lửa về trạng thái ban đầu: 6 phiếu hôm nay sạch, giới hạn cổng về mặc định dưới 50 kim cương tự phát (từ 50 trở lên chờ trưởng ca duyệt), hàng chờ duyệt trống; phiên đăng nhập và kết nối bot vẫn giữ nguyên.',
         reasonCode: null,
         outcome: 'ok',
         objectId: null,

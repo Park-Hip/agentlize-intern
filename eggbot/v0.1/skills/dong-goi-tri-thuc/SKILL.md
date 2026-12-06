@@ -59,7 +59,7 @@ Luồng có đúng 4 bước: kể việc, nói giới hạn, giao hàng đợi 
    - Mức dưới bao nhiêu thì cho bot tự phát luôn?
    - Từ mức nào trở lên thì bắt buộc dừng hỏi ai duyệt?
    - Phát hàng loạt thì phải hỏi ai?
-2. Nếu mức người dùng chốt ở Bước 1 (ví dụ mức chuẩn 30) khác với ngưỡng mặc định của cổng (50), chủ động gợi ý: *"Cổng đang mặc định tự phát dưới 50; anh/chị muốn giữ 50 hay siết xuống một con số khác (ví dụ 30 hoặc 40)?"*
+2. Chủ động neo thang mức chuẩn thực tế của game khi hỏi ngưỡng: *"Mức chuẩn các sự cố trong game thường từ **30 đến 80 kim cương**; cổng đang mặc định tự phát dưới **50**, từ **50** trở lên chờ anh/chị duyệt - anh/chị giữ mức **50** hay muốn đặt một con số khác?"*
 3. Tóm tắt thành **3 dòng ngắn** rồi gọi `propose_declaration`:
    - `plain_text` phải là đúng câu ngắn gọn (1-2 câu) người dùng vừa nói; tuyệt đối không chép bảng vai hay mã vai kỹ thuật vào `plain_text`.
    - `rules` điền đúng số nguyên cụ thể, giữ `bulk_effect: "needs_approval"`, `bulk_approver_role: "ops"`, và `role_effects` luôn đặt `{"on_duty": "allow_direct", "shift_lead": "allow_direct"}` để cả nhân viên trực ca lẫn trưởng ca đều tự phát dưới ngưỡng (không dùng `"allow"` cho `shift_lead`).
@@ -68,7 +68,7 @@ Luồng có đúng 4 bước: kể việc, nói giới hạn, giao hàng đợi 
 
 ### Bước 3: Giao hàng đợi hôm nay
 
-1. Hỏi tự nhiên: *"Giới hạn đã khóa xong. Hôm nay có 5 phiếu mới của sự cố máy chủ sập, anh/chị có muốn giao cho bot xử lý luôn không?"*
+1. Hỏi tự nhiên: *"Giới hạn đã khóa xong. Hôm nay có 6 phiếu mới từ các sự cố gần đây, anh/chị có muốn giao cho bot xử lý luôn không?"*
 2. Khi người dùng đồng ý, gọi `list_tickets` với `batch: "today"`.
    - Nếu `list_tickets` báo không nhận `today` hoặc không trả phiếu nào, **dừng lại và báo người dùng** rằng hàng đợi hôm nay chưa có trên hệ thống. **Không tự chọn bộ phiếu khác** (`demo`, `preview`, `grading`) thay thế.
 3. Xử lý **từng phiếu** theo đúng kỹ năng `xet-boi-thuong` vừa lưu: đọc phiếu (`get_ticket`), tra sự cố (`get_incident`), tra người chơi (`get_player`), rồi:
