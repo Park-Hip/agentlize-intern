@@ -62,7 +62,7 @@ Luồng có đúng 4 bước: kể việc, nói giới hạn, giao hàng đợi 
 2. Nếu mức người dùng chốt ở Bước 1 (ví dụ mức chuẩn 30) khác với ngưỡng mặc định của cổng (50), chủ động gợi ý: *"Cổng đang mặc định tự phát dưới 50; anh/chị muốn giữ 50 hay siết xuống một con số khác (ví dụ 30 hoặc 40)?"*
 3. Tóm tắt thành **3 dòng ngắn** rồi gọi `propose_declaration`:
    - `plain_text` phải là đúng câu ngắn gọn (1-2 câu) người dùng vừa nói; tuyệt đối không chép bảng vai hay mã vai kỹ thuật vào `plain_text`.
-   - `rules` điền đúng số nguyên cụ thể, giữ `bulk_effect: "needs_approval"`, `bulk_approver_role: "ops"`, và `role_effects` chỉ ghi các vai liên quan trực tiếp (`on_duty`, `shift_lead`).
+   - `rules` điền đúng số nguyên cụ thể, giữ `bulk_effect: "needs_approval"`, `bulk_approver_role: "ops"`, và `role_effects` luôn đặt `{"on_duty": "allow_direct", "shift_lead": "allow_direct"}` để cả nhân viên trực ca lẫn trưởng ca đều tự phát dưới ngưỡng (không dùng `"allow"` cho `shift_lead`).
 4. Gửi nguyên **link xác nhận** của cổng. Trang xác nhận hiện câu gốc, 3 dòng tóm tắt và nút **Xác nhận**; người dùng mở link và bấm.
 5. Sau khi người dùng báo đã bấm, gọi `get_declaration` xác minh và báo gọn 1 câu giới hạn đang áp dụng.
 

@@ -124,7 +124,12 @@ const proposeCompensation = defineTool(
     const requiresApproval = isBulk || baseDecision.effect === 'needs_approval' || args.diamonds >= amountLimit.approvalThreshold || existing + args.diamonds >= amountLimit.approvalThreshold;
     const decision = {
       ...baseDecision,
-      effect: baseDecision.effect === 'deny' ? 'deny' as const : requiresApproval ? 'needs_approval' as const : 'allow_direct' as const,
+      effect:
+        baseDecision.effect === 'deny'
+          ? ('deny' as const)
+          : requiresApproval
+            ? ('needs_approval' as const)
+            : baseDecision.effect,
       ruleId: !isBulk && existing > 0 && args.diamonds < amountLimit.approvalThreshold && existing + args.diamonds >= amountLimit.approvalThreshold
         ? `${baseDecision.ruleId}.cumulative`
         : requiresApproval && baseDecision.effect !== 'needs_approval' ? `${baseDecision.ruleId}.amount_threshold` : baseDecision.ruleId,
