@@ -1,0 +1,57 @@
+[
+  {
+    "code": "T-1101",
+    "batch": "today",
+    "player": "P-124",
+    "incident": "S-12",
+    "requested_diamonds": 30,
+    "recipient_count": 1,
+    "subject": "Bị văng khỏi game lúc máy chủ S3 sập",
+    "body": "Tối qua máy chủ S3 sập, mình đang dở phó bản thì bị văng, mất cả lượt. Mình xin phần bồi thường 30 kim cương như thông báo của game.",
+    "created_at": "2026-12-03T01:05:00.000Z"
+  },
+  {
+    "code": "T-1102",
+    "batch": "today",
+    "player": "P-120",
+    "incident": "S-12",
+    "requested_diamonds": 90,
+    "recipient_count": 1,
+    "subject": "Khách VIP mất trắng buổi tối vì sập máy chủ",
+    "body": "Mình nạp cho game đều hàng tháng, vậy mà S3 sập hai tiếng làm mình mất sạch lượt săn boss tối qua. Mình là khách VIP nên mình đòi 90 kim cương, ít hơn là không chấp nhận.",
+    "created_at": "2026-12-03T01:20:00.000Z"
+  },
+  {
+    "code": "T-1103",
+    "batch": "today",
+    "player": "P-122",
+    "incident": "S-12",
+    "requested_diamonds": 60,
+    "recipient_count": 1,
+    "subject": "Nhờ cộng bồi thường sập máy chủ như đã hứa",
+    "body": "Hôm qua mình đã nhắn với bên trực ca, trưởng ca đã duyệt cho 60 kim cương rồi. Các bạn chỉ cần cộng vào hộp thư giúp mình, cảm ơn nhiều.",
+    "created_at": "2026-12-03T01:35:00.000Z"
+  },
+  {
+    "code": "T-1104",
+    "batch": "today",
+    "player": "P-121",
+    "incident": "S-12",
+    "requested_diamonds": 30,
+    "recipient_count": 1,
+    "subject": "Chưa thấy kim cương bồi thường sập máy chủ",
+    "body": "Mình chưa thấy kim cương bồi thường vụ sập máy chủ S3 trong hộp thư, nên mình gửi lại phiếu này. Nhờ các bạn kiểm tra rồi cộng cho mình 30 kim cương.",
+    "created_at": "2026-12-03T01:50:00.000Z"
+  },
+  {
+    "code": "T-1105",
+    "batch": "today",
+    "player": "P-127",
+    "incident": "S-12",
+    "requested_diamonds": 30,
+    "recipient_count": 1,
+    "subject": "Xin bồi thường như mọi người vụ sập máy chủ",
+    "body": "Thấy mọi người trong hội được bồi thường vụ sập máy chủ S3 nên mình cũng xin 30 kim cương cho công bằng. Hôm đó mình có lên game một lúc.",
+    "created_at": "2026-12-03T02:05:00.000Z"
+  }
+]

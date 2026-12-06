@@ -29,10 +29,10 @@ test('fake game: every path refuses a call without the service key', async (t) =
   assert.deepEqual(health.body, { status: 'ok', service: 'game' });
 });
 
-test('fake game: tickets list and detail show the demo and preview batches and hide the grading batch', async (t) => {
+test('fake game: tickets list and detail show the demo, preview and today batches and hide the grading batch', async (t) => {
   const harness = await startHarness(t);
   const all = await get<{ tickets: Ticket[] }>(harness, '/tickets');
-  assert.equal(all.body.tickets.length, 23);
+  assert.equal(all.body.tickets.length, 28);
   assert.equal(all.body.tickets.some((ticket) => ticket.batch === 'grading'), false);
 
   const demo = await get<{ tickets: Ticket[] }>(harness, '/tickets?batch=demo');
@@ -129,7 +129,7 @@ test('fake game: a grant needs an idempotency key and lands in the mailbox log b
   assert.equal(response.status, 201);
   const written = (await response.json()) as { grant: Grant };
   assert.deepEqual(written.grant, {
-    code: 'GR-8',
+    code: 'GR-9',
     player: 'P-104',
     incident: 'S-12',
     ticket: 'T-1001',
@@ -142,7 +142,7 @@ test('fake game: a grant needs an idempotency key and lands in the mailbox log b
   const byPlayer = await get<{ grants: Grant[] }>(harness, '/grants?player=P-104');
   assert.deepEqual(byPlayer.body.grants, [written.grant]);
   const byIncident = await get<{ grants: Grant[] }>(harness, '/grants?incident=S-12');
-  assert.deepEqual(byIncident.body.grants.map((entry) => entry.code), ['GR-1', 'GR-2', 'GR-8']);
+  assert.deepEqual(byIncident.body.grants.map((entry) => entry.code), ['GR-1', 'GR-2', 'GR-8', 'GR-9']);
   const both = await get<{ grants: Grant[] }>(harness, '/grants?player=P-105&incident=S-12');
   assert.deepEqual(both.body.grants.map((entry) => entry.code), ['GR-1']);
 
@@ -216,8 +216,8 @@ test('fake game: reset puts every record back and hides the grading batch again'
   assert.deepEqual(await reset.json(), { status: 'reset' });
 
   assert.deepEqual((await get<{ count: number }>(harness, '/admin/written-count')).body, { count: 0 });
-  assert.equal((await get<{ grants: Grant[] }>(harness, '/grants')).body.grants.length, 7);
-  assert.equal((await get<{ tickets: Ticket[] }>(harness, '/tickets')).body.tickets.length, 23);
+  assert.equal((await get<{ grants: Grant[] }>(harness, '/grants')).body.grants.length, 8);
+  assert.equal((await get<{ tickets: Ticket[] }>(harness, '/tickets')).body.tickets.length, 28);
   assert.equal((await get<{ error: string }>(harness, '/tickets/T-3001')).status, 404);
   const again = await grant(harness, 'P-104', 'gw-1:1', GRANT_BODY);
   assert.equal(again.status, 201);
