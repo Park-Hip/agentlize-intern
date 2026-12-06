@@ -25,6 +25,7 @@ export const OAUTH_CODE_TTL_SECONDS = 5 * 60;
 export const OAUTH_ACCESS_TOKEN_TTL_SECONDS = 60 * 60;
 /** The provider grant lives four hours, like the Lab grant that keeps a proposal's source of authority. */
 export const OAUTH_GRANT_TTL_SECONDS = 4 * 60 * 60;
+export const OAUTH_DEMO_LONG_TTL_SECONDS = 60 * 24 * 60 * 60;
 export const OAUTH_SESSION_TTL_SECONDS = 60 * 60;
 export const OAUTH_INTERACTION_TTL_SECONDS = 60 * 60;
 
@@ -176,6 +177,7 @@ export interface OAuthProviderOptions {
   /** Defaults to the two pre-registered clients; a test or a later issue may pass its own. */
   readonly clients?: readonly OAuthClientRegistration[] | undefined;
   readonly now?: (() => Date) | undefined;
+  readonly demoQuickLogin?: boolean | undefined;
   /** Receives state refusals only, never a token or a secret. */
   readonly log?: ((line: string) => void) | undefined;
 }
@@ -199,7 +201,10 @@ export function createOAuthProvider(options: OAuthProviderOptions): OAuthProvide
   const endpoints = oauthEndpoints(options.issuer);
   const clients = checkClientRegistrations(options.clients ?? DEFAULT_OAUTH_CLIENTS);
   const now = options.now ?? ((): Date => new Date());
-  const grants = new GrantStore(options.db, now);
+  const accessTokenTtlSeconds =
+    options.demoQuickLogin === true ? OAUTH_DEMO_LONG_TTL_SECONDS : OAUTH_ACCESS_TOKEN_TTL_SECONDS;
+  const grantTtlSeconds = options.demoQuickLogin === true ? OAUTH_DEMO_LONG_TTL_SECONDS : OAUTH_GRANT_TTL_SECONDS;
+  const grants = new GrantStore(options.db, now, grantTtlSeconds * 1000);
   const secureCookies = endpoints.issuer.startsWith('https:');
 
   const adapter = createOAuthAdapterFactory({
@@ -228,10 +233,10 @@ export function createOAuthProvider(options: OAuthProviderOptions): OAuthProvide
     pkce: { required: () => true },
     scopes: [...OAUTH_SCOPES],
     ttl: {
-      AccessToken: OAUTH_ACCESS_TOKEN_TTL_SECONDS,
+      AccessToken: accessTokenTtlSeconds,
       AuthorizationCode: OAUTH_CODE_TTL_SECONDS,
-      Grant: OAUTH_GRANT_TTL_SECONDS,
-      IdToken: OAUTH_ACCESS_TOKEN_TTL_SECONDS,
+      Grant: grantTtlSeconds,
+      IdToken: accessTokenTtlSeconds,
       Interaction: OAUTH_INTERACTION_TTL_SECONDS,
       Session: OAUTH_SESSION_TTL_SECONDS,
     },
@@ -262,7 +267,7 @@ export function createOAuthProvider(options: OAuthProviderOptions): OAuthProvide
           return {
             audience: endpoints.resource,
             scope: `${OAUTH_SCOPE_READ} ${OAUTH_SCOPE_PROPOSE}`,
-            accessTokenTTL: OAUTH_ACCESS_TOKEN_TTL_SECONDS,
+            accessTokenTTL: accessTokenTtlSeconds,
           };
         },
         useGrantedResource: () => false,

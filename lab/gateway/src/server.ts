@@ -213,6 +213,7 @@ export async function startGateway(options: GatewayOptions = {}): Promise<Runnin
       clients: oauthClients,
       ...(interaction === undefined ? {} : { interaction }),
       now,
+      demoQuickLogin,
       log: (line) => console.error(`[gateway] ${line}`),
     });
     oauthHolder.surface = oauth;

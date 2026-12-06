@@ -74,6 +74,7 @@ export class GrantStore {
   constructor(
     private readonly db: GatewayDatabase,
     private readonly now: () => Date = () => new Date(),
+    private readonly grantTtlMs: number = LAB_GRANT_TTL_MS,
   ) {
     ensureOAuthSchema(db);
   }
@@ -96,7 +97,7 @@ export class GrantStore {
       client_id: input.clientId,
       scope: joinScope(input.scope),
       created_at: createdAt.toISOString(),
-      expires_at: new Date(createdAt.getTime() + LAB_GRANT_TTL_MS).toISOString(),
+      expires_at: new Date(createdAt.getTime() + this.grantTtlMs).toISOString(),
       revoked_at: null,
     };
     this.db

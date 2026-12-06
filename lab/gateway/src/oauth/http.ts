@@ -50,6 +50,7 @@ export interface OAuthSurfaceOptions {
   /** Absent in production until the login and consent pages of issue #181 arrive. */
   readonly interaction?: OAuthInteractionHandler | undefined;
   readonly now?: (() => Date) | undefined;
+  readonly demoQuickLogin?: boolean | undefined;
   readonly log?: ((line: string) => void) | undefined;
 }
 
@@ -231,6 +232,7 @@ export function createOAuthSurface(options: OAuthSurfaceOptions): OAuthSurface {
     config: options.config,
     ...(options.clients === undefined ? {} : { clients: options.clients }),
     ...(options.now === undefined ? {} : { now: options.now }),
+    ...(options.demoQuickLogin === undefined ? {} : { demoQuickLogin: options.demoQuickLogin }),
     ...(options.log === undefined ? {} : { log: options.log }),
   });
   const { provider, endpoints, clients, grants } = built;
