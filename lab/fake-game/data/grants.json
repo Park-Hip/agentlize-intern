@@ -47,5 +47,12 @@
     "ticket": "T-0805",
     "diamonds": 25,
     "granted_at": "2026-11-25T09:40:00.000Z"
+  },
+  {
+    "player": "P-121",
+    "incident": "S-12",
+    "ticket": "T-0903",
+    "diamonds": 30,
+    "granted_at": "2026-12-01T17:10:00.000Z"
   }
 ]

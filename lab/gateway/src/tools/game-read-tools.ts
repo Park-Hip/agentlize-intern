@@ -7,7 +7,7 @@ import { clipUntrustedText } from './free-text.js';
 import type { RegisteredTool, ToolContext, ToolResult, ToolVisibility } from './types.js';
 
 const ticketFilters = z.strictObject({
-  batch: z.enum(['demo', 'preview', 'grading']).optional(),
+  batch: z.enum(['demo', 'preview', 'grading', 'today']).optional(),
   incident: z.string().regex(/^S-\d{2}$/).optional(),
   player: z.string().regex(/^P-\d{3}$/).optional(),
 });
@@ -121,7 +121,7 @@ function notFound(label: string, id: string, ruleId: string): ToolResult {
 
 const listTickets = defineGameTool(
   'list_tickets',
-  'Liệt kê phiếu hỗ trợ trong hệ thống game, có thể lọc theo bộ phiếu demo, preview hoặc grading, mã sự cố và mã người chơi. Chỉ hiện các trường mà vai của bạn được xem.',
+  'Liệt kê phiếu hỗ trợ trong hệ thống game, có thể lọc theo bộ phiếu (today là hàng đợi hôm nay, demo là bộ làm mẫu, preview là bộ xem trước, grading là bộ chấm thử), mã sự cố và mã người chơi. Chỉ hiện các trường mà vai của bạn được xem.',
   ticketFilters,
   async (context, args) => {
     const adapter = adapterOf(context.adapters, 'ticket');

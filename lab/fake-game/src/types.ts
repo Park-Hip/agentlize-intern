@@ -1,4 +1,4 @@
-export const TICKET_BATCHES = ['demo', 'preview', 'grading'] as const;
+export const TICKET_BATCHES = ['demo', 'preview', 'grading', 'today'] as const;
 
 export type TicketBatch = (typeof TICKET_BATCHES)[number];
 

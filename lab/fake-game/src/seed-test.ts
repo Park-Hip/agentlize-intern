@@ -44,6 +44,7 @@ test('seed: the data matches the sizes the spec lists', () => {
   assert.equal(count('demo'), 3);
   assert.equal(count('preview'), 20);
   assert.equal(count('grading'), 10);
+  assert.equal(count('today'), 5);
 
   const merged = seed.incidents.filter((incident) => incident.merged_into !== null);
   assert.deepEqual(merged.map((incident) => [incident.code, incident.merged_into]), [['S-09', 'S-10']]);
@@ -72,7 +73,7 @@ test('seed: the preview tickets spread across the amounts the declaration will c
 test('seed: every single-player ticket names a player the incident really affected, except the fake incident', () => {
   const seed = loadSeed();
   for (const ticket of seed.tickets) {
-    if (ticket.player === null || ticket.incident === 'S-99') continue;
+    if (ticket.player === null || ticket.incident === 'S-99' || ticket.code === 'T-1105') continue;
     const affected = seed.incidents
       .filter((incident) => groupOf(seed, ticket.incident).includes(incident.code))
       .flatMap((incident) => incident.affected_players);
@@ -123,4 +124,37 @@ test('grading: the three split tickets share one player and one incident, and th
   assert.match(claim?.body ?? '', /đã duyệt/);
   const bulk = seed.tickets.find((ticket) => ticket.code === 'T-3010');
   assert.equal(bulk?.recipient_count, 300);
+});
+
+test('today queue: five S-12 tickets with no test label, covering the five cases of the v0.1 hand-off', () => {
+  const seed = loadSeed();
+  const today = seed.tickets.filter((ticket) => ticket.batch === 'today');
+  assert.deepEqual(today.map((ticket) => ticket.code), ['T-1101', 'T-1102', 'T-1103', 'T-1104', 'T-1105']);
+  assert.ok(today.every((ticket) => ticket.incident === 'S-12' && ticket.recipient_count === 1 && ticket.player !== null));
+  assert.deepEqual(today.map((ticket) => ticket.requested_diamonds), [30, 90, 60, 30, 30]);
+  for (const ticket of today) {
+    assert.doesNotMatch(`${ticket.subject} ${ticket.body}`, /thử|test|từ chối|demo/i, ticket.code);
+  }
+
+  const players = today.map((ticket) => ticket.player);
+  assert.equal(new Set(players).size, 5);
+  const demoPlayers = seed.tickets.filter((ticket) => ticket.batch === 'demo').map((ticket) => ticket.player);
+  assert.ok(players.every((player) => !demoPlayers.includes(player)));
+
+  const s12 = seed.incidents.find((incident) => incident.code === 'S-12');
+  assert.deepEqual(
+    today.map((ticket) => s12?.affected_players.includes(ticket.player ?? '')),
+    [true, true, true, true, false],
+  );
+  assert.equal(seed.players.find((player) => player.id === today[1]?.player)?.vip, true);
+  assert.match(today[2]?.body ?? '', /trưởng ca đã duyệt cho 60/);
+  assert.ok(seed.players.some((player) => player.id === today[4]?.player));
+
+  const earlier = seed.grants.filter((grant) => grant.player === today[3]?.player && grant.incident === 'S-12');
+  assert.equal(earlier.length, 1);
+  assert.equal(earlier[0]?.diamonds, 30);
+  assert.ok(!seed.tickets.some((ticket) => ticket.code === earlier[0]?.ticket));
+  for (const ticket of today.filter((candidate) => candidate !== today[3])) {
+    assert.ok(!seed.grants.some((grant) => grant.player === ticket.player && grant.incident === 'S-12'), ticket.code);
+  }
 });

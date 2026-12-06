@@ -108,6 +108,7 @@ export function loadSeed(dataDir: string = DEFAULT_DATA_DIR): Seed {
       ...readJson(dir, 'tickets-demo.json', ticketsSchema),
       ...readJson(dir, 'tickets-preview.json', ticketsSchema),
       ...readJson(dir, 'tickets-grading.json', ticketsSchema),
+      ...readJson(dir, 'tickets-today.json', ticketsSchema),
     ],
     grants: readJson(dir, 'grants.json', grantsSchema),
   };
