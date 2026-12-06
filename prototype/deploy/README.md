@@ -87,7 +87,7 @@ Caddy đọc ba biến trong `.env` để chọn giữa chứng chỉ nội bộ
 | `HOST_HTTPS_PORT` | `8443` | `443` |
 | `CADDY_LISTEN_PORT` | `8443` | `443` |
 | `HOST_HTTP_PORT` | `8080` | `80` |
-| `LAB_DEMO_QUICK_LOGIN` | `0` | `1` cho buổi thử v0.1: trang đăng nhập cho chọn vai một chạm không mật khẩu, và cho người đề xuất tự duyệt kèm cảnh báo trên trang duyệt |
+| `LAB_DEMO_QUICK_LOGIN` | `0` | `1` cho buổi thử v0.1: trang đăng nhập cho chọn vai một chạm không mật khẩu, cho người đề xuất tự duyệt kèm cảnh báo trên trang duyệt, và cho người đã đăng nhập một chạm mở sổ lịch sử (`/trace`) mà không cần `CONSOLE_PASSWORD` |
 
 Cách bật HTTPS thật trên máy chủ dùng chung với MausBot:
 
@@ -143,7 +143,7 @@ Cổng kiểm soát chỉ nhận ứng dụng đã khai báo trước địa ch�
    `https://<ten-mien-cong>/mcp` (hoặc `https://localhost:8443/mcp` khi thử trên máy cá nhân).
 2. Nhìn địa chỉ nhận mã trả về (callback URL) mà MausBot hiện trên màn hình cấu hình:
    - Với bản MausBot để bàn, màn hình hiện cổng cục bộ dạng `http://127.0.0.1:<cong>/mcp-oauth/callback` (ví dụ `35582`). Điền số cổng hoặc toàn bộ địa chỉ đó vào `LAB_OAUTH_EXTERNAL_CALLBACKS` trong `.env`.
-   - Với bản MausBot chạy trên máy chủ web, chép nguyên địa chỉ `https://<ten-mien-mausbot>/...` mà màn hình hiện vào `LAB_OAUTH_EXTERNAL_CALLBACKS` (nhiều địa chỉ phân tách bằng dấu phẩy). Nếu MausBot gửi mã ứng dụng khác `mausbot-desktop`, đặt đúng mã đó vào `LAB_OAUTH_EXTERNAL_CLIENT_ID`.
+   - Với bản MausBot chạy trên máy chủ web, ở mục **Sign-in app** điền ô **Redirect URI** là `https://<ten-mien-mausbot>/mcp-oauth/callback`, rồi thêm đúng địa chỉ đó vào `LAB_OAUTH_EXTERNAL_CALLBACKS` (nhiều địa chỉ phân tách bằng dấu phẩy). Để trống ô này thì MausBot gửi `127.0.0.1:<cong>` và cổng trả lỗi `invalid_redirect_uri`. Nếu MausBot gửi mã ứng dụng khác `mausbot-desktop`, đặt đúng mã đó vào `LAB_OAUTH_EXTERNAL_CLIENT_ID`.
 3. Áp dụng cấu hình mới cho cổng kiểm soát:
 
    ```bash
@@ -154,7 +154,12 @@ Cổng kiểm soát chỉ nhận ứng dụng đã khai báo trước địa ch�
    - Trình duyệt mở trang **Đăng nhập giả lập** của cổng kiểm soát trên HTTPS.
    - Với `LAB_DEMO_QUICK_LOGIN=1`, chọn vai **Chị Thu (`NV-21`)** bằng một chạm, kiểm tra phạm vi chỉ gồm đọc dữ liệu (`mcp:read`) và soạn đề xuất (`mcp:propose`), rồi bấm **Cho phép**. Cả bốn bước của v0.1 giữ nguyên phiên này.
    - Ở chế độ chuẩn, đăng nhập bằng mật khẩu trang của `NV-21`; muốn khoản từ 50 kim cương chờ chị Thu duyệt mà không vướng luật cấm tự duyệt thì kết nối bot bằng **Nhân viên trực ca (`NV-23`)**.
-5. Sổ lịch sử nằm trong trang điều khiển `https://<ten-mien-cong>/`, sau lớp mật khẩu `CONSOLE_PASSWORD` của tệp `.env`; lớp này chưa theo đăng nhập một chạm. Trang bảng bậc (`/bang-bac`) thuộc v0.2.
+5. Sổ lịch sử là trang `/trace` của trang điều khiển `https://<ten-mien-cong>/`.
+   - Với `LAB_DEMO_QUICK_LOGIN=1`, người đã đăng nhập một chạm ở cổng mở được sổ mà không cần mật khẩu riêng. Trang chờ duyệt và trang duyệt có link **Sổ lịch sử** ở thanh trên. Người chưa đăng nhập bị chuyển về `/dang-nhap?next=%2Ftrace` và quay lại đúng sổ sau khi chọn vai.
+   - Lớp khoá hỏi cổng kiểm soát qua mạng nội bộ của compose xem cookie `lab_session` có phải phiên một chạm còn hạn không; đường kiểm `/noi-bo/phien` không nằm trong `caddy.conf` nên không ra Internet. Phiên một chạm chỉ mở phần đọc sổ (`/trace`, `/trace/rows` và tệp `/assets/console.js`); đặt lại dữ liệu, đổi luật, đổi quyền và các trang còn lại của trang điều khiển vẫn đòi `CONSOLE_PASSWORD`.
+   - Khi `LAB_DEMO_QUICK_LOGIN=0`, cả trang điều khiển nằm sau mật khẩu `CONSOLE_PASSWORD` của tệp `.env` như trước.
+   - Đổi `LAB_DEMO_QUICK_LOGIN` rồi chạy `docker compose up -d gateway console` để cả hai dịch vụ nhận giá trị mới.
+   Trang bảng bậc (`/bang-bac`) thuộc v0.2.
 
 **Kết luận:** MausBot gọi công cụ bằng token truy cập (access token) gắn đúng người đang đăng nhập; cổng kiểm soát giữ nguyên hạn mức kim cương và bước duyệt ngoài mô hình AI.
 
@@ -192,7 +197,7 @@ Thư mục có hai mức kiểm để chạy cả khi chưa bật và khi đã b
    node verify-local.mjs --config-only
    ```
 
-   Bộ kiểm này chạy 7 nhóm phép thử: kiểm cú pháp và quy tắc không chú thích mã nguồn, kiểm sinh bí mật `.env` và không lộ bí mật cứng trong cấu hình, gọi `docker compose config` kiểm rằng cả sáu dịch vụ nội bộ không lộ cổng máy chủ và chỉ nằm trong mạng `internal`, kiểm bảng đường dẫn cho phép và chuyển tiếp `hostport` của `caddy.conf`, kiểm cầu nối TCP, kiểm lớp đăng nhập trang điều khiển (`401` khi chưa đăng nhập, `403` khi sai nguồn gửi hoặc sai CSRF, `404` với `/health` và đường đặt lại nội bộ), và khi `lab` đã biên dịch trên máy thì chạy luôn toàn bộ 24 mục của `verify-probe.mjs` qua HTTPS cục bộ trên các dịch vụ thật.
+   Bộ kiểm này chạy 9 nhóm phép thử: kiểm cú pháp và quy tắc không chú thích mã nguồn, kiểm sinh bí mật `.env` và không lộ bí mật cứng trong cấu hình, gọi `docker compose config` kiểm rằng cả sáu dịch vụ nội bộ không lộ cổng máy chủ và chỉ nằm trong mạng `internal`, kiểm bảng đường dẫn cho phép và chuyển tiếp `hostport` của `caddy.conf`, kiểm cầu nối TCP, kiểm lớp đăng nhập trang điều khiển (`401` khi chưa đăng nhập, `403` khi sai nguồn gửi hoặc sai CSRF, `404` với `/health` và đường đặt lại nội bộ), kiểm sổ lịch sử với cổng và trang điều khiển thật (chế độ một chạm: chưa đăng nhập thì chuyển về `/dang-nhap?next=%2Ftrace`, đã đăng nhập vai trưởng ca thì mở sổ được mà không hỏi mật khẩu, các trang còn lại và mọi thao tác ghi vẫn đòi mật khẩu; chế độ thường: vẫn đòi `CONSOLE_PASSWORD`), và khi `lab` đã biên dịch trên máy thì chạy luôn toàn bộ 24 mục của `verify-probe.mjs` qua HTTPS cục bộ trên các dịch vụ thật.
 
 2. **Kiểm toàn trình trong vùng chứa qua HTTPS thật của Caddy (cần Docker Desktop đang chạy):**
 

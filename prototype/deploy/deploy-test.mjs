@@ -131,6 +131,7 @@ test('caddy.conf exposes only required gateway and console paths and blocks inte
   assert.doesNotMatch(caddy, /path \/health/);
   assert.doesNotMatch(caddy, /path \/v1/);
   assert.doesNotMatch(caddy, /path \/admin/);
+  assert.doesNotMatch(caddy, /noi-bo/);
 });
 
 test('net-bridge forwards TCP traffic cleanly and closes open sockets', async () => {
@@ -372,6 +373,8 @@ function isConsoleEdgePath(pathname) {
     pathname === '/permissions' ||
     pathname === '/playground' ||
     pathname === '/data' ||
+    pathname === '/data/game/release-grading' ||
+    pathname === '/assets/console.js' ||
     pathname === '/trace' ||
     pathname === '/trace/' ||
     pathname === '/trace/rows'
@@ -385,6 +388,208 @@ function isConsoleEdgePath(pathname) {
     pathname.startsWith('/bac/')
   );
 }
+
+async function startHistoryStack(temp, { quick }) {
+  const { startGateway } = await import(pathToFileURL(join(labRoot, 'gateway', 'dist', 'lib.js')).href);
+  const { startConsole } = await import(pathToFileURL(join(labRoot, 'console', 'dist', 'server.js')).href);
+  const closers = [];
+  const dataDir = join(temp, quick ? 'quick' : 'normal');
+  mkdirSync(dataDir, { recursive: true });
+  const deadPort = await reserveUnusedPort();
+  const baseEnv = {
+    LAB_SERVICE_KEY: generateSecret(),
+    LAB_DATA_DIR: dataDir,
+    LAB_TEST_HOOKS: '0',
+    LAB_DIRECTORY_PORT: String(deadPort),
+    LAB_TASKS_PORT: String(deadPort),
+    LAB_LEAVE_PORT: String(deadPort),
+    LAB_GAME_PORT: String(deadPort),
+    LAB_DEMO_QUICK_LOGIN: quick ? '1' : '0',
+  };
+  const gateway = await startGateway({ port: 0, env: baseEnv });
+  closers.push(() => gateway.close());
+  const consoleSvc = await startConsole({ port: 0, env: { ...baseEnv, LAB_GATEWAY_PORT: String(gateway.port) } });
+  closers.push(() => consoleSvc.close());
+  const password = generateSecret();
+  const publicBaseUrl = 'https://dong-goi.example.com';
+  const gate = await startConsoleGate({
+    listenHost: '127.0.0.1',
+    listenPort: 0,
+    upstreamHost: '127.0.0.1',
+    upstreamPort: consoleSvc.port,
+    publicBaseUrl,
+    consoleUser: 'mentor',
+    consolePassword: password,
+    quickLogin: quick ? { host: '127.0.0.1', port: gateway.port } : false,
+  });
+  closers.push(() => gate.close());
+  const edge = createServer((req, res) => {
+    const parsed = new URL(req.url ?? '/', publicBaseUrl);
+    const toGateway = isGatewayEdgePath(parsed.pathname);
+    const toConsole = isConsoleEdgePath(parsed.pathname);
+    if (!toGateway && !toConsole) {
+      res.writeHead(404);
+      res.end('Not Found');
+      return;
+    }
+    const upstreamReq = httpRequest(
+      {
+        hostname: '127.0.0.1',
+        port: toGateway ? gateway.port : gate.port,
+        method: req.method ?? 'GET',
+        path: `${parsed.pathname}${parsed.search}`,
+        headers: req.headers,
+      },
+      (upstreamRes) => {
+        res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers);
+        upstreamRes.pipe(res);
+      },
+    );
+    req.pipe(upstreamReq);
+  });
+  await new Promise((resolve) => edge.listen(0, '127.0.0.1', () => resolve()));
+  closers.push(
+    () =>
+      new Promise((resolve) => {
+        edge.closeIdleConnections();
+        edge.close(() => resolve());
+      }),
+  );
+  return {
+    edgeUrl: `http://127.0.0.1:${edge.address().port}`,
+    password,
+    publicBaseUrl,
+    async close() {
+      for (const close of [...closers].reverse()) await close().catch(() => undefined);
+    },
+  };
+}
+
+function cookieOf(response) {
+  return (response.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
+}
+
+test(
+  'quick-login mode: the history page opens with the gateway quick-login session and nothing else does',
+  { skip: !existsSync(join(labRoot, 'console', 'dist', 'server.js')) ? 'lab dist not built' : false },
+  async () => {
+    const temp = mkdtempSync(join(tmpdir(), 'deploy-history-quick-'));
+    const stack = await startHistoryStack(temp, { quick: true });
+    try {
+      const asBrowser = { accept: 'text/html' };
+
+      const anonymousPage = await fetch(`${stack.edgeUrl}/trace`, { redirect: 'manual', headers: asBrowser });
+      assert.equal(anonymousPage.status, 303);
+      assert.equal(anonymousPage.headers.get('location'), '/dang-nhap?next=%2Ftrace');
+      await anonymousPage.text();
+
+      const anonymousRows = await fetch(`${stack.edgeUrl}/trace/rows`, { redirect: 'manual' });
+      assert.equal(anonymousRows.status, 401);
+      await anonymousRows.text();
+
+      const forgedPage = await fetch(`${stack.edgeUrl}/trace`, {
+        redirect: 'manual',
+        headers: { ...asBrowser, cookie: 'lab_session=forged' },
+      });
+      assert.equal(forgedPage.status, 303);
+      await forgedPage.text();
+
+      const loginPage = await fetch(`${stack.edgeUrl}/dang-nhap?next=%2Ftrace`);
+      assert.equal(loginPage.status, 200);
+      assert.match(await loginPage.text(), /name="next" value="\/trace"/);
+
+      const login = await fetch(`${stack.edgeUrl}/dang-nhap`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ employee: 'NV-21', quick: '1', next: '/trace' }).toString(),
+      });
+      assert.equal(login.status, 303);
+      assert.equal(login.headers.get('location'), '/trace');
+      const cookie = cookieOf(login);
+      assert.match(cookie, /^lab_session=/);
+
+      const page = await fetch(`${stack.edgeUrl}/trace`, { redirect: 'manual', headers: { ...asBrowser, cookie } });
+      assert.equal(page.status, 200);
+      assert.doesNotMatch(await page.text(), /Đăng nhập trang điều khiển/);
+
+      const rows = await fetch(`${stack.edgeUrl}/trace/rows`, { headers: { cookie } });
+      assert.equal(rows.status, 200);
+      await rows.text();
+
+      const script = await fetch(`${stack.edgeUrl}/assets/console.js`, { headers: { cookie } });
+      assert.equal(script.status, 200);
+      await script.text();
+
+      for (const path of ['/', '/tools', '/permissions', '/playground', '/data', '/bang-bac']) {
+        const blocked = await fetch(`${stack.edgeUrl}${path}`, { redirect: 'manual', headers: { ...asBrowser, cookie } });
+        assert.equal(blocked.status, 401, `${path} still needs the console password`);
+        assert.match(await blocked.text(), /Đăng nhập trang điều khiển/);
+      }
+
+      for (const path of ['/permissions', '/playground', '/trace/rows', '/data/game/release-grading']) {
+        const write = await fetch(`${stack.edgeUrl}${path}`, {
+          method: 'POST',
+          redirect: 'manual',
+          headers: { cookie, origin: stack.publicBaseUrl },
+        });
+        assert.equal(write.status, 401, `POST ${path} is not opened by the quick-login session`);
+        await write.text();
+      }
+
+      const internal = await fetch(`${stack.edgeUrl}/noi-bo/phien`, { headers: { cookie } });
+      assert.equal(internal.status, 404);
+      await internal.text();
+
+      const basicHeader = `Basic ${Buffer.from(`mentor:${stack.password}`).toString('base64')}`;
+      const full = await fetch(`${stack.edgeUrl}/permissions`, { headers: { authorization: basicHeader } });
+      assert.equal(full.status, 200);
+      await full.text();
+    } finally {
+      await stack.close();
+      rmSync(temp, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  'normal mode: the history page still asks for CONSOLE_PASSWORD and ignores a gateway session',
+  { skip: !existsSync(join(labRoot, 'console', 'dist', 'server.js')) ? 'lab dist not built' : false },
+  async () => {
+    const temp = mkdtempSync(join(tmpdir(), 'deploy-history-normal-'));
+    const stack = await startHistoryStack(temp, { quick: false });
+    try {
+      const asBrowser = { accept: 'text/html' };
+      const anonymous = await fetch(`${stack.edgeUrl}/trace`, { redirect: 'manual', headers: asBrowser });
+      assert.equal(anonymous.status, 401);
+      assert.match(await anonymous.text(), /Đăng nhập trang điều khiển/);
+
+      const quickAttempt = await fetch(`${stack.edgeUrl}/dang-nhap`, {
+        method: 'POST',
+        redirect: 'manual',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ employee: 'NV-21', quick: '1', next: '/trace' }).toString(),
+      });
+      assert.equal(quickAttempt.headers.get('set-cookie'), null);
+      await quickAttempt.text();
+
+      const forged = await fetch(`${stack.edgeUrl}/trace`, {
+        redirect: 'manual',
+        headers: { ...asBrowser, cookie: 'lab_session=forged' },
+      });
+      assert.equal(forged.status, 401);
+      assert.match(await forged.text(), /Đăng nhập trang điều khiển/);
+
+      const basicHeader = `Basic ${Buffer.from(`mentor:${stack.password}`).toString('base64')}`;
+      const withPassword = await fetch(`${stack.edgeUrl}/trace`, { headers: { authorization: basicHeader } });
+      assert.equal(withPassword.status, 200);
+      await withPassword.text();
+    } finally {
+      await stack.close();
+      rmSync(temp, { recursive: true, force: true });
+    }
+  },
+);
 
 test(
   'verify-probe passes all 24 HTTPS end-to-end checks against gateway, fake-game and console-gate',

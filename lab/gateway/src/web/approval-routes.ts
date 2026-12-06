@@ -50,6 +50,7 @@ import {
 } from './page-util.js';
 
 const INBOX_PATH = '/cho-duyet';
+const HISTORY_HREF = '/trace';
 const APPROVAL_PATH = /^\/duyet\/([^/]+?)(?:\/(duyet|tu-choi))?$/;
 
 type ApprovalAction = 'approve' | 'reject';
@@ -326,6 +327,7 @@ async function buildApprovalView(
       canApprove: true,
       pendingCount,
       switchHref: loginAddress(`/duyet/${proposal.proposalId}`),
+      ...(deps.demoQuickLogin === true ? { historyHref: HISTORY_HREF } : {}),
     },
   };
 }
@@ -432,6 +434,7 @@ async function handleInbox(deps: GatewayDeps, req: IncomingMessage, res: ServerR
         canApprove: true,
         pendingCount: items.length,
         switchHref: loginAddress(INBOX_PATH),
+        ...(deps.demoQuickLogin === true ? { historyHref: HISTORY_HREF } : {}),
       },
     }),
   );

@@ -145,6 +145,7 @@ services:
       PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-https://localhost:8443}"
       CONSOLE_USER: "${CONSOLE_USER:-mentor}"
       CONSOLE_PASSWORD: ${CONSOLE_PASSWORD}
+      LAB_DEMO_QUICK_LOGIN: "${LAB_DEMO_QUICK_LOGIN:-0}"
     volumes:
       - gateway-data:/data/lab
     networks:

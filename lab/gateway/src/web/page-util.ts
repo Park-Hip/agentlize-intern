@@ -12,7 +12,7 @@ export const COOKIE_NAME = 'lab_session';
 export const DEMO_QUICK_PASSWORD_ID = 'demo-quick-login';
 
 /** After a login, `next` may only be one of our own pages (ADR-0008 section 3.1). */
-export const NEXT_PATTERN = /^(?:\/cho-duyet|\/ket-noi|\/(?:xac-nhan|duyet)\/dx-[0-9a-f]{16})$/;
+export const NEXT_PATTERN = /^(?:\/cho-duyet|\/ket-noi|\/trace|\/(?:xac-nhan|duyet)\/dx-[0-9a-f]{16})$/;
 
 export const TRACE_UNAVAILABLE = 'Cổng không ghi được vết nên chưa làm gì. Hãy báo người vận hành Lab.';
 
