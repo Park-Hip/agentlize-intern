@@ -39,7 +39,7 @@ Mọi câu trích được kiểm lại bằng [`rd/checks/target-system-gaps.sh
   Lệnh sửa task chỉ gồm danh sách trường cần đổi và giá trị mới ([Lark Task, sửa task](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/task-v2/task/patch.md)).
 - **Hậu quả với cách làm hôm nay:**
   - Với thao tác tạo mới hay "cộng thêm N", cổng gửi lại là làm hai lần.
-  - Với thao tác sửa có kiểm số phiên bản, lần gửi lại bị từ chối vì phiên bản đã đổi, và cổng đánh dấu lệnh thất bại với mã `TARGET_CHANGED` dù nó đã ghi ([`outbox.ts`](../../lab/gateway/src/writes/outbox.ts), nhánh `conflict`).
+  - Với thao tác sửa có kiểm số phiên bản, lần gửi lại bị từ chối vì phiên bản đã đổi, và cổng đánh dấu lệnh thất bại với mã `TARGET_CHANGED` dù nó đã ghi ([`outbox.ts`](../product/lab/gateway/src/writes/outbox.ts), nhánh `conflict`).
     Lỗi này đọc từ mã, chưa có phép thử tái hiện.
 - **Ví dụ:** chính tài liệu Lark Task kể ca này: lần gọi tạo task đầu bị quá giờ, bên gọi gọi lại, và Lark có hai task, một task không bao giờ đóng được.
   Ở Gamota (giả định), công cụ quản trị game chỉ nhận "cộng thêm 500 kim cương"; máy chủ cộng xong nhưng câu trả lời bị mất, cổng gửi lại, và người chơi nhận 1.000 kim cương.
@@ -47,7 +47,7 @@ Mọi câu trích được kiểm lại bằng [`rd/checks/target-system-gaps.sh
 **Một dạng khác: nhận ra lệnh lặp nhưng báo lỗi thay vì trả kết quả cũ.**
 Với hệ thống đó, mã chống ghi trùng là ràng buộc "mỗi mã một bản ghi", không phải cơ chế phát lại câu trả lời.
 Tạo phiếu phê duyệt Lark với mã `uuid` đã dùng thì thất bại với lỗi 60012 ([Lark Approval](https://open.larksuite.com/document/server-docs/approval-v4/instance/create.md)).
-Cổng hôm nay coi mọi lỗi khác 409, 404 và 5xx là bị từ chối ([`http.ts`](../../lab/gateway/src/adapters/http.ts)).
+Cổng hôm nay coi mọi lỗi khác 409, 404 và 5xx là bị từ chối ([`http.ts`](../product/lab/gateway/src/adapters/http.ts)).
 Phiếu đã được tạo, nhưng cổng báo "thất bại", và người dùng có thể nhờ trợ lý tạo phiếu lần nữa.
 
 **Bằng chứng: có trong tài liệu.**
@@ -89,7 +89,7 @@ Chưa chứng minh: chưa có sự cố công khai; thiệt hại phụ thuộc 
   - Ghi nợ tài khoản ngân hàng Mỹ (ACH) qua Stripe có thể mất tới 4 ngày làm việc mới biết thành công hay thất bại ([Stripe](https://docs.stripe.com/payments/ach-direct-debit.md)).
   - Ở Indovina Bank, lệnh chuyển tiền lập sau giờ chốt hay vào ngày nghỉ bị trích nợ ngay, nhưng được xử lý vào ngày làm việc tiếp theo ([Indovina Bank](https://www.indovinabank.com.vn/sites/default/files/2026-03/5.%20%C4%90i%E1%BB%81u%20kho%E1%BA%A3n%20%C4%91i%E1%BB%81u%20ki%E1%BB%87n%20IVB%20Biz%2B%C2%A0Chuy%E1%BB%83n%20ti%E1%BB%81n%20%28VIE%29.pdf)).
   - Google Play yêu cầu game xác nhận giao dịch trong 3 ngày; quá hạn thì Google tự hoàn tiền và thu lại vật phẩm ([Google Play](https://developer.android.com/google/play/billing/integrate)).
-- **Hậu quả với cách làm hôm nay:** cổng coi mọi câu trả lời có bản ghi và số phiên bản là "đã ghi" ([`http.ts`](../../lab/gateway/src/adapters/http.ts)), nên trợ lý báo "đã xong" khi việc mới được nhận.
+- **Hậu quả với cách làm hôm nay:** cổng coi mọi câu trả lời có bản ghi và số phiên bản là "đã ghi" ([`http.ts`](../product/lab/gateway/src/adapters/http.ts)), nên trợ lý báo "đã xong" khi việc mới được nhận.
 - **Ví dụ ở AppotaPay (giả định):** ngân hàng nhận lệnh hoàn tiền lúc 18 giờ thứ Sáu, sau giờ chốt.
   Trợ lý báo khách "đã hoàn tiền" ngay, trong khi tiền chỉ đi vào thứ Hai, hoặc bị trả lại nếu tài khoản nhận sai.
 
@@ -109,7 +109,7 @@ Chưa chứng minh: vụ này là sổ của bên trung gian lệch với ngân 
 - **Là gì:** lệnh sửa chỉ nói "đặt trường này thành giá trị này", không kèm số phiên bản để hệ thống kiểm có ai vừa sửa không.
 - **Vì sao:** nhiều API được thiết kế cho người sửa tay, nơi người thấy ngay màn hình mới nhất.
   Lệnh sửa task của Lark Task là một ví dụ ([Lark Task, sửa task](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/task-v2/task/patch.md)).
-- **Hậu quả với cách làm hôm nay:** cổng chống ghi đè bằng số phiên bản ([ADR-0002, điểm 7](../../docs/adr/adr-0002-safe-read-and-write.md#3-quyết-định-về-ghi)).
+- **Hậu quả với cách làm hôm nay:** cổng chống ghi đè bằng số phiên bản ([ADR-0002, điểm 7](../product/docs/adr/adr-0002-safe-read-and-write.md#3-quyết-định-về-ghi)).
   Không có số đó, lệnh của cổng ghi lặng lẽ lên thay đổi của người khác.
 - **Ví dụ trong Lab:** đề xuất giao T-12 cho anh Minh chờ duyệt 20 phút.
   Trong lúc đó anh Quang đã tự giao T-12 cho chị Lan qua Lark; khi đề xuất được duyệt, lệnh của cổng xoá quyết định của anh Quang.
@@ -127,7 +127,7 @@ Chưa chứng minh: vụ này là sổ của bên trung gian lệch với ngân 
 - **Cách hệ thống báo phải chờ bao lâu cũng khác nhau:** có hệ thống gửi kèm `Retry-After`, tức số giây phải chờ.
   Meta không dùng `Retry-After` mà ghi thời gian chờ vào trường `estimated_time_to_regain_access` của một header riêng ([Meta](https://developers.facebook.com/docs/marketing-api/overview/rate-limiting)).
   Có hệ thống không báo gì, và có hệ thống phạt bằng cách khoá thêm nếu bên gọi gửi lại quá sớm.
-- **Hậu quả với cách làm hôm nay:** cổng coi lỗi 429 là bị từ chối hẳn ([`http.ts`](../../lab/gateway/src/adapters/http.ts)), nên lệnh đã duyệt bị bỏ thay vì chờ rồi gửi.
+- **Hậu quả với cách làm hôm nay:** cổng coi lỗi 429 là bị từ chối hẳn ([`http.ts`](../product/lab/gateway/src/adapters/http.ts)), nên lệnh đã duyệt bị bỏ thay vì chờ rồi gửi.
 - **Ví dụ ở Adsota (giả định):** một quy tắc tự động đã đổi ngân sách của 30 nhóm quảng cáo 4 lần trong giờ.
   Đề xuất tăng ngân sách 30 nhóm đó, vừa được duyệt, bị Meta chặn; cổng báo cả 30 mục thất bại thay vì chờ sang giờ sau.
 
@@ -145,7 +145,7 @@ Bốn vấn đề sau không do hệ thống đích gây ra, nhưng xấu đi kh
   Cổng kiểm quyền lúc bấm Gửi và lúc duyệt, không kiểm lúc gửi đi.
 - **Lệnh đã duyệt nhưng đã lỗi thời (P30):** anh Quang duyệt "giao T-12 cho anh Minh" chiều thứ Sáu, nhưng danh sách việc bảo trì tới sáng thứ Hai.
   Tới lúc gửi, T-12 đã bị đóng, hoặc chị Hoa không còn muốn đổi nữa.
-  Hôm nay lệnh đã duyệt không có hạn, và người yêu cầu chỉ huỷ được đề xuất trước khi duyệt ([`proposal-store.ts`](../../lab/gateway/src/proposals/proposal-store.ts)).
+  Hôm nay lệnh đã duyệt không có hạn, và người yêu cầu chỉ huỷ được đề xuất trước khi duyệt ([`proposal-store.ts`](../product/lab/gateway/src/proposals/proposal-store.ts)).
 - **Thành công một nửa (P5):** một đề xuất 30 mục có 20 mục xong và 10 mục bị từ chối.
   Lab đã tách mục xong và mục bị từ chối trên trang tiến độ; còn thiếu cách báo mục đang chờ kết quả cuối hay chờ người xem.
 
@@ -187,7 +187,7 @@ Chưa chứng minh: chế độ mặc định của Google Ads là tất cả ho
   - Ở Lark Task, hai lệnh cùng mã đến cùng lúc thì lệnh sau nhận lỗi 1470422 ([Lark Task](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/task-v2/overview.md)).
   - Meta báo vượt giới hạn đổi ngân sách bằng mã lỗi riêng 613 kèm mã phụ 1487632, không chỉ bằng mã HTTP ([Meta](https://developers.facebook.com/docs/marketing-api/overview/rate-limiting)).
   - Mã 401 nghĩa là token hết hạn: hệ thống chưa làm gì, giống 429.
-- **Hậu quả với cách làm hôm nay:** cổng đọc mã trả về theo một bảng chung ([`http.ts`](../../lab/gateway/src/adapters/http.ts)).
+- **Hậu quả với cách làm hôm nay:** cổng đọc mã trả về theo một bảng chung ([`http.ts`](../product/lab/gateway/src/adapters/http.ts)).
   - Mọi 409 thành `TARGET_CHANGED`, nên lệnh còn đang ghi bị báo "dữ liệu đã đổi".
   - Mọi 401 và 403 thành "bị từ chối", nên lệnh đã duyệt bị bỏ chỉ vì token hết hạn.
   - Lần gửi lại bị từ chối làm lệnh thành thất bại, dù lần gửi trước có thể đã ghi; lỗi tiềm ẩn ở mục 2 là một ca của lỗi chung này.
@@ -235,7 +235,7 @@ Chưa chứng minh: tài liệu Lark chỉ nói người theo dõi nhận thông
   Ở Lark Task, đính kèm file là một API riêng, và cần mã của task đã tạo ([Lark Task, đính kèm](https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/task-v2/attachment/upload.md)).
 - **Hậu quả:** lệnh tạo xong mà lệnh đính kèm hỏng là thành công một nửa ngay trong một mục.
   Gửi lại cả việc thì tạo task thứ hai.
-  Lab hôm nay coi mỗi mục là một lời gọi, và các mục độc lập nhau ([ADR-0007, mục 3.3](../../docs/adr/adr-0007-system-adapters-and-change-sets.md#33-đề-xuất-nhiều-mục)), nên chưa gặp ca này.
+  Lab hôm nay coi mỗi mục là một lời gọi, và các mục độc lập nhau ([ADR-0007, mục 3.3](../product/docs/adr/adr-0007-system-adapters-and-change-sets.md#33-đề-xuất-nhiều-mục)), nên chưa gặp ca này.
 
 **Bằng chứng: có trong tài liệu**, ở trang đính kèm của Lark Task.
 

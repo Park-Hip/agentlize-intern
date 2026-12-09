@@ -17,7 +17,7 @@ Mỗi mô hình dưới đây đặt hai phần đó ở những nơi khác nhau
 
 | Mô hình | Doanh nghiệp có gì | Phần phải xác minh hoặc đảm nhận |
 | --- | --- | --- |
-| **MausBot trên máy nhân viên** | Giữ trải nghiệm đã thử và dùng tài khoản mô hình được cấp. Máy cá nhân có thể gọi cổng Lab. | Bộ phận công nghệ quản lý bản cài, quyền của bot đối với máy và vòng đời khóa. Dùng hồ sơ máy người dùng cho phép thử dữ liệu giả. [Bảng gói MausBot](https://mausbot.com/pricing), [ADR về mức trần dữ liệu](../../docs/adr/adr-0010-client-data-ceiling.md) |
+| **MausBot trên máy nhân viên** | Giữ trải nghiệm đã thử và dùng tài khoản mô hình được cấp. Máy cá nhân có thể gọi cổng Lab. | Bộ phận công nghệ quản lý bản cài, quyền của bot đối với máy và vòng đời khóa. Dùng hồ sơ máy người dùng cho phép thử dữ liệu giả. [Bảng gói MausBot](https://mausbot.com/pricing), [ADR về mức trần dữ liệu](../product/docs/adr/adr-0010-client-data-ceiling.md) |
 | **MausBot trên máy chủ công ty** | Chạy theo lịch khi nhân viên tắt máy, dùng mô hình đã chọn và gọi công cụ nội bộ qua cổng. Gói Business tự cài công bố trang quản trị người dùng, hoạt động và mức sử dụng. | Đội vận hành chịu trách nhiệm cô lập môi trường chạy, cài đặt, nâng cấp, sao lưu và phục hồi. Cần xác minh đăng nhập, cấp và thu hồi tài khoản trên đúng gói, cũng như kênh chat cần dùng. [Hướng dẫn tự cài](https://docs.openmausbot.com/docs/self-hosting/deploy-vps), [Bảng gói MausBot](https://mausbot.com/pricing) |
 | **Grok Bot do hãng vận hành** | Bot chạy trên máy ảo của dịch vụ, có bot nhóm trong Slack. Gói Enterprise có cấp và thu hồi tài khoản từ hệ thống danh tính, chính sách mạng và công cụ, ghi hành động và cấu hình thời gian lưu dữ liệu. | Công ty quyết định dữ liệu nào được đưa lên dịch vụ và cổng nào máy ảo được gọi. Vẫn cần kiểm quyền theo bản ghi và duyệt nghiệp vụ tại cổng. [Grok Bot 1.0](https://x.ai/news/grok-bot-1-0), [Quản trị Grok Bot](https://docs.x.ai/grok-bot/teams-and-enterprises) |
 | **Nền tảng nội bộ hoặc nền tảng doanh nghiệp** | Đặt bot trong kênh làm việc quen thuộc và quản lý danh mục bot tập trung. Microsoft Copilot Studio minh họa cách quản lý danh tính, bộ nối, nguồn dữ liệu và kênh xuất bản bằng chính sách chung. | Đội nền tảng và chủ dữ liệu thống nhất ai phát hành bot, ai sở hữu quy trình và cách nối với cổng. Với Lab, Thổ Thần desktop là mốc đối chiếu đã chạy. [Quản trị Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/security-and-governance), [Các mốc của Lab](../../README.md) |
@@ -55,7 +55,7 @@ Tài liệu OpenMausBot mô tả bản cá nhân mặc định ở chế độ `
 
 **Áp dụng vào Lab:** môi trường thử chỉ cần đường tới cổng và mô hình đã chọn.
 Chủ dữ liệu xét riêng thông tin gửi tới mô hình, dữ liệu lưu trong hội thoại, bộ nhớ bot, tệp tải xuống, nhật ký và bản sao lưu.
-Khi dùng bộ nối do bên thứ ba cung cấp, đưa bên đó vào sơ đồ luồng dữ liệu. [Ứng dụng kết nối của MausBot](https://docs.openmausbot.com/docs/connected-apps), [ADR về mức trần dữ liệu](../../docs/adr/adr-0010-client-data-ceiling.md)
+Khi dùng bộ nối do bên thứ ba cung cấp, đưa bên đó vào sơ đồ luồng dữ liệu. [Ứng dụng kết nối của MausBot](https://docs.openmausbot.com/docs/connected-apps), [ADR về mức trần dữ liệu](../product/docs/adr/adr-0010-client-data-ceiling.md)
 
 ### Duyệt và ghi vết
 
@@ -68,7 +68,7 @@ ServiceNow cho biết họ lập nhóm phụ trách chung và dùng môi trườ
 
 **Áp dụng vào Lab:** người vận hành theo dõi cả cấu hình bot lẫn kết quả nghiệp vụ.
 Một mã tra vết nối người yêu cầu, nơi gọi, luật được dùng, đề xuất, người duyệt và kết quả ở hệ thống đích.
-Đội nền tảng kiểm tra hành động qua trình duyệt và công cụ chạy lệnh khi giới hạn đường ghi, vì các kênh này có thể có quyền riêng. [Câu hỏi bảo mật của Grok Bot](https://docs.x.ai/grok-bot/security-faq), [Trang tra vết của Lab](../../lab/gateway/README.md)
+Đội nền tảng kiểm tra hành động qua trình duyệt và công cụ chạy lệnh khi giới hạn đường ghi, vì các kênh này có thể có quyền riêng. [Câu hỏi bảo mật của Grok Bot](https://docs.x.ai/grok-bot/security-faq), [Trang tra vết của Lab](../product/lab/gateway/README.md)
 
 ## Bức tranh đề xuất cho Appota
 
@@ -87,7 +87,7 @@ flowchart LR
 
 MCP (Model Context Protocol) là chuẩn giúp các ứng dụng bot gọi chung công cụ qua cổng.
 Cổng xác minh danh tính bằng thông tin xác thực đi kèm lời gọi và áp dụng mức trần dữ liệu, tức mức nhạy cảm tối đa ứng dụng được nhận.
-MausBot tự cài có hỗ trợ máy chủ MCP tùy chỉnh, còn Lab có cửa MCP qua HTTP nhận khóa riêng cho từng người. [Hướng dẫn tự cài MausBot](https://docs.openmausbot.com/docs/self-hosting/deploy-vps), [Hợp đồng cửa gọi của Lab](../../lab/gateway/README.md)
+MausBot tự cài có hỗ trợ máy chủ MCP tùy chỉnh, còn Lab có cửa MCP qua HTTP nhận khóa riêng cho từng người. [Hướng dẫn tự cài MausBot](https://docs.openmausbot.com/docs/self-hosting/deploy-vps), [Hợp đồng cửa gọi của Lab](../product/lab/gateway/README.md)
 
 Grok Bot là đối chiếu cho mô hình chạy thuê.
 Nếu thêm Grok Bot vào phép thử, xác minh cách máy ảo kết nối tới cổng và cách chuyển danh tính của từng người qua bộ nối. [Mạng riêng trong Grok Bot](https://docs.x.ai/grok-bot/private-networks), [Quản trị Grok Bot](https://docs.x.ai/grok-bot/teams-and-enterprises)
@@ -95,7 +95,7 @@ Nếu thêm Grok Bot vào phép thử, xác minh cách máy ảo kết nối t�
 Ví dụ, chị Hoa nhờ MausBot chuyển T-12 sang anh Minh.
 Cổng chỉ trả trường danh bạ mà chị Hoa và loại ứng dụng được phép xem, rồi kiểm quyền và lưu đề xuất chuyển việc.
 Chị Hoa xác nhận nội dung trên trang của cổng; nếu luật yêu cầu, người có thẩm quyền duyệt đúng nội dung đó trước khi cổng gửi lệnh.
-Nếu mất phản hồi, cổng giữ trạng thái chưa biết kết quả và áp dụng cách xử lý phù hợp với hệ thống đích trước khi thử lại. [Cách Lab đọc và ghi](../../docs/adr/adr-0002-safe-read-and-write.md), [Giới hạn của hệ thống đích](target-system-gaps.md)
+Nếu mất phản hồi, cổng giữ trạng thái chưa biết kết quả và áp dụng cách xử lý phù hợp với hệ thống đích trước khi thử lại. [Cách Lab đọc và ghi](../product/docs/adr/adr-0002-safe-read-and-write.md), [Giới hạn của hệ thống đích](target-system-gaps.md)
 
 | Đầu mối đề xuất | Phần chịu trách nhiệm |
 | --- | --- |
@@ -114,7 +114,7 @@ Với một quy trình cố định và một ứng dụng duy nhất, gọi th�
 
 Dùng chị Hoa, Nam và chị Nhung trong danh bạ và danh sách việc giả.
 Chọn `user_device`, hồ sơ có sẵn cho ứng dụng trên máy người dùng, và cấp khóa riêng cho từng vai.
-Chạy Thổ Thần với phép thử tương đương; để so quyền giữa hai nơi gọi, dùng cùng mức trần hoặc ghi rõ các chênh lệch do mức trần. [Yêu cầu của Lab](../../archive/write-safety/prd-ai-platform.md#6-yêu-cầu-bắt-buộc), [ADR về mức trần dữ liệu](../../docs/adr/adr-0010-client-data-ceiling.md)
+Chạy Thổ Thần với phép thử tương đương; để so quyền giữa hai nơi gọi, dùng cùng mức trần hoặc ghi rõ các chênh lệch do mức trần. [Yêu cầu của Lab](../../archive/write-safety/prd-ai-platform.md#6-yêu-cầu-bắt-buộc), [ADR về mức trần dữ liệu](../product/docs/adr/adr-0010-client-data-ceiling.md)
 
 | Bước | Bằng chứng cần thu |
 | --- | --- |
@@ -124,7 +124,7 @@ Chạy Thổ Thần với phép thử tương đương; để so quyền giữa 
 | **Đối chiếu hai nơi gọi** | Thu số lượt thành công trên tổng lượt, thời gian trung vị và thời gian của lượt chậm ở phân vị 95. So thời gian người cần bỏ ra với cách làm tay. Ghi tiền mô hình nếu đo được, tiền môi trường chạy và công vận hành. |
 
 Tách thời gian bot xử lý khỏi thời gian chờ người duyệt khi đo.
-Hạch toán chi phí theo việc hoàn tất; bảng giá MausBot tính tiền mô hình riêng với phí gói. [Cách đo của Lab](../../rd/evaluation/measurements-explained.md), [Bảng giá MausBot](https://mausbot.com/pricing)
+Hạch toán chi phí theo việc hoàn tất; bảng giá MausBot tính tiền mô hình riêng với phí gói. [Cách đo của Lab](../product/rd/evaluation/measurements-explained.md), [Bảng giá MausBot](https://mausbot.com/pricing)
 
 Trước khi đi từ dữ liệu giả sang dữ liệu nội bộ, thử dừng lịch, thu hồi khóa, xuất vết và phục hồi môi trường.
 Xác minh với nhà cung cấp trên gói định dùng về đăng nhập, nguồn và đích dữ liệu, thời gian lưu, xuất nhật ký và kênh Lark.

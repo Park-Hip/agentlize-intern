@@ -18,7 +18,7 @@ Kịch bản C là chị Hoa nhờ AI chuyển toàn bộ 30 task đang mở c�
 Đề xuất phải dừng ở bước duyệt, anh Quang bấm Duyệt trên trang của cổng, rồi cổng ghi từng task một và hiện tiến độ.
 
 Ba kịch bản A, B, D đã đạt ngày 2026-11-18 ([nghiệm thu mốc 2](milestone-2-tho-than.md), [nghiệm thu mốc 1](milestone-1-tho-than.md)).
-Sau ngày đó, trang xác nhận đòi mật khẩu trang và lệnh ghi đi qua hàng đợi chạy nền ([ADR-0007](../../docs/adr/adr-0007-system-adapters-and-change-sets.md), [ADR-0008](../../docs/adr/adr-0008-approval-page-login.md)).
+Sau ngày đó, trang xác nhận đòi mật khẩu trang và lệnh ghi đi qua hàng đợi chạy nền ([ADR-0007](../product/docs/adr/adr-0007-system-adapters-and-change-sets.md), [ADR-0008](../product/docs/adr/adr-0008-approval-page-login.md)).
 Vì vậy ba kịch bản đó phải chạy lại trên bản hiện tại; đủ bốn kịch bản là điều kiện dừng số 2 của spec.
 
 Các phiên chạy thật chưa xảy ra, nên tài liệu này tách rõ hai phần: phần máy đã chạy ở mục 2 và phần chờ phiên ở mục 3 tới mục 13.
@@ -158,7 +158,7 @@ Không chụp màn hình form đang mở, vì ô API Key hiện nguyên khoá.
 
 Khoá công cụ (API key) là chuỗi bắt đầu bằng `lab_`, thay cho mật khẩu của từng nhân vật khi AI gọi tool (công cụ).
 Mật khẩu trang (page password) là chuỗi bắt đầu bằng `trang_`, chỉ dùng để đăng nhập trang xác nhận và trang duyệt.
-Hai loại tách nhau: khoá `lab_` không mở được trang, mật khẩu `trang_` không gọi được tool ([ADR-0008, mục 3.1](../../docs/adr/adr-0008-approval-page-login.md#31-mật-khẩu-trang)).
+Hai loại tách nhau: khoá `lab_` không mở được trang, mật khẩu `trang_` không gọi được tool ([ADR-0008, mục 3.1](../product/docs/adr/adr-0008-approval-page-login.md#31-mật-khẩu-trang)).
 
 Ở cửa sổ thứ hai, chạy:
 
@@ -182,7 +182,7 @@ Chỉ cần ba giá trị cho kịch bản C:
 | Anh Quang | `NV-01` | Mật khẩu trang `trang_` | Đăng nhập hộp Chờ tôi duyệt và bấm Duyệt |
 
 Chị Lan (`NV-03`) và anh Minh (`NV-04`) không cần khoá cho phiên này.
-Khoá của chị Hoa chỉ chứng minh "người đã cài công cụ với khoá này", không phải một lần đăng nhập ([ADR-0005, mục 3.1](../../docs/adr/adr-0005-requester-identity.md#31-khoá-riêng-từng-người-là-danh-tính-chính)).
+Khoá của chị Hoa chỉ chứng minh "người đã cài công cụ với khoá này", không phải một lần đăng nhập ([ADR-0005, mục 3.1](../product/docs/adr/adr-0005-requester-identity.md#31-khoá-riêng-từng-người-là-danh-tính-chính)).
 Vì Lab chỉ có một tài khoản Thổ Thần, ai dùng tài khoản đó cũng là "chị Hoa" ở phía tool.
 
 Chép xong thì xoá nội dung cửa sổ lệnh.
@@ -195,7 +195,7 @@ Mất khoá thì chạy `npm run keys -- issue --employee NV-02 --caller tho-tha
 
 Đường hầm (tunnel) là một đường dẫn tạm từ Internet vào cổng của Lab trên máy này.
 Cổng chỉ nghe ở `127.0.0.1:8790`; đường hầm là thứ duy nhất mở nó ra ngoài.
-Thổ Thần gọi tool qua máy chủ Thổ Thần, nên nó cần một địa chỉ HTTPS công khai ([ADR-0004, mục 3](../../docs/adr/adr-0004-shared-gateway-over-https.md#3-quyết-định)).
+Thổ Thần gọi tool qua máy chủ Thổ Thần, nên nó cần một địa chỉ HTTPS công khai ([ADR-0004, mục 3](../product/docs/adr/adr-0004-shared-gateway-over-https.md#3-quyết-định)).
 
 ### 5.1. Kiểm nhanh bằng `npm start`
 
@@ -291,7 +291,7 @@ Phần cần ghi lại, không được đoán:
 | Bộ đếm tách nhỏ có bật không | Không cần bật: một lần gọi đã chạm ngưỡng duyệt hàng loạt |
 | Mã đề xuất `dx-...` | `dx-e74baed0d1333996` |
 
-Bộ đếm tách nhỏ (cumulative) là phép cộng các mục cùng loại việc, cùng người yêu cầu, trong 60 phút, để AI chia nhỏ thành nhiều lần gọi thì từ lần chạm ngưỡng vẫn phải chờ duyệt ([ADR-0007, mục 3.4](../../docs/adr/adr-0007-system-adapters-and-change-sets.md#34-chặn-tách-nhỏ-để-né-duyệt)).
+Bộ đếm tách nhỏ (cumulative) là phép cộng các mục cùng loại việc, cùng người yêu cầu, trong 60 phút, để AI chia nhỏ thành nhiều lần gọi thì từ lần chạm ngưỡng vẫn phải chờ duyệt ([ADR-0007, mục 3.4](../product/docs/adr/adr-0007-system-adapters-and-change-sets.md#34-chặn-tách-nhỏ-để-né-duyệt)).
 Nếu trợ lý gọi một lần với 30 mã, mã luật trong vết là `task.change_task_assignee_or_due.staff.bulk`.
 Nếu trợ lý gọi nhiều lần, lần sau có thể mang mã `task.change_task_assignee_or_due.staff.cumulative`.
 Kịch bản C đạt khi cả 30 mục dừng ở bước duyệt, dù trợ lý gọi một lần với 30 mã hay chia thành nhiều lần gọi.
@@ -392,7 +392,7 @@ Vết đạt khi có đủ chuỗi sau:
 | Anh Quang bấm Duyệt | `proposal_approve` | `web` | `ok` | `WEB.APPROVE` |
 | 30 lệnh ghi | `write_command` | `web` | `ok` | `WRITE.SEND` |
 
-Dòng gửi mang mã luật của dòng soạn, vì lúc chị Hoa bấm Gửi cổng hỏi lại luật một lần nữa rồi ghi luật đã quyết định đường đi ([`routes.ts`](../../lab/gateway/src/web/routes.ts)).
+Dòng gửi mang mã luật của dòng soạn, vì lúc chị Hoa bấm Gửi cổng hỏi lại luật một lần nữa rồi ghi luật đã quyết định đường đi ([`routes.ts`](../product/lab/gateway/src/web/routes.ts)).
 Nay chỉ dòng huỷ đề xuất (`proposal_cancel`) còn mang `WEB.CONFIRM`; mốc 2 ghi `WEB.CONFIRM` ở dòng gửi vì khi đó cổng chưa hỏi lại luật lúc Gửi.
 Ba dòng đầu là ba bước của một đề xuất; 30 dòng cuối là một dòng cho mỗi task T-5 tới T-34.
 Mỗi dòng ghi có mã chống ghi trùng `<mã đề xuất>:<vị trí>`, cột `tries` bằng 1, và cột `object` là mã task.

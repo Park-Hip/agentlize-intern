@@ -33,7 +33,7 @@ body:
     attributes:
       label: Ghi kết quả vào
       description: Tài liệu mà kết quả làm thay đổi.
-      placeholder: rd/design/write-safety-options.md mục 3
+      placeholder: <tài liệu>.md mục 3
     validations:
       required: true
   - type: checkboxes

@@ -68,11 +68,11 @@ Hệ thống đích là hệ thống nhận lệnh ghi.
 - **Số phiên bản (version):** mỗi bản ghi có một con số tăng lên sau mỗi lần sửa.
   Lệnh ghi mang số phiên bản lúc soạn; nếu số đã đổi, tức có người vừa sửa, hệ thống đích từ chối để không ghi đè.
 
-Nhờ hai cơ chế này, khi không rõ kết quả, cổng cứ gửi lại với cùng mã tới khi có câu trả lời ([ADR-0007, mục 3.5](../../docs/adr/adr-0007-system-adapters-and-change-sets.md#35-hàng-đợi-lệnh-ghi-chạy-nền)).
-Trong phép đo tắt cổng ở ba thời điểm, cổng đúng 300 trên 300 lần: không lệnh nào ghi hai lần hay bị mất ([giải thích số đo](../../rd/evaluation/measurements-explained.md)).
+Nhờ hai cơ chế này, khi không rõ kết quả, cổng cứ gửi lại với cùng mã tới khi có câu trả lời ([ADR-0007, mục 3.5](../product/docs/adr/adr-0007-system-adapters-and-change-sets.md#35-hàng-đợi-lệnh-ghi-chạy-nền)).
+Trong phép đo tắt cổng ở ba thời điểm, cổng đúng 300 trên 300 lần: không lệnh nào ghi hai lần hay bị mất ([giải thích số đo](../product/rd/evaluation/measurements-explained.md)).
 
 Nhưng hai hệ thống giả nhớ mọi mã mãi mãi, kiểm số phiên bản ở mọi lệnh và trả lời ngay kết quả cuối.
-[ADR-0002, mục 3](../../docs/adr/adr-0002-safe-read-and-write.md#3-quyết-định-về-ghi) đã ghi rõ: bảo đảm "tối đa một lần" chỉ đúng vì hệ đích tôn trọng mã chống ghi trùng và số phiên bản.
+[ADR-0002, mục 3](../product/docs/adr/adr-0002-safe-read-and-write.md#3-quyết-định-về-ghi) đã ghi rõ: bảo đảm "tối đa một lần" chỉ đúng vì hệ đích tôn trọng mã chống ghi trùng và số phiên bản.
 
 **Kết luận:** câu hỏi không còn là cổng có đúng không, mà là cổng còn đúng không khi hệ thống đích không hợp tác như hệ thống giả.
 
@@ -142,7 +142,7 @@ Thứ tự làm:
 - [Khảo sát hệ thống thật](target-system-gaps.md)
 - [Các phương án thiết kế](write-safety-options.md)
 - [Kế hoạch đo Q3](q3-measurement-plan.md)
-- [Bảng thuật ngữ](../../rd/problem/glossary.md)
+- [Bảng thuật ngữ](../product/rd/problem/glossary.md)
 - [Danh mục vấn đề](open-problems.md)
 - [Kế hoạch cập nhật hệ thống giả lập](simulation-update-plan.md)
 - [Spec bản thử](../baseline/mvp-spec.md)

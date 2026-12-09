@@ -19,10 +19,10 @@ body:
     id: context
     attributes:
       label: Liên quan
-      description: Người dùng và chỉ số liên quan trong rd/problem/problem-statement.md, persona, spec hoặc tài liệu khác trong rd/.
+      description: Người dùng và chỉ số liên quan trong bài toán, persona, spec hoặc tài liệu khác.
       placeholder: |
-        - Chỉ số "tự khai báo xong không cần trợ giúp", mục 7 của rd/problem/problem-statement.md
-        - Ví dụ chăm sóc khách hàng game, mục 6 của rd/problem/problem-statement.md
+        - Chỉ số liên quan, mục nào của tài liệu bài toán
+        - Câu chuyện người dùng dùng làm ví dụ
   - type: textarea
     id: acceptance
     attributes:
@@ -37,7 +37,7 @@ body:
     attributes:
       label: Cách kiểm chứng
       description: Lệnh chạy lại được, test, hoặc số đo chứng minh tiêu chí đã đạt.
-      placeholder: Kết quả buổi thử với người dùng, ảnh chụp bản mẫu, hoặc npm test nếu issue chạm lab/.
+      placeholder: Kết quả buổi thử với người dùng, ảnh chụp bản mẫu, hoặc lệnh test đã chạy.
     validations:
       required: true
   - type: textarea
@@ -54,8 +54,8 @@ body:
         Ghi riêng từng file nóng phải sửa (router, menu, file test chung, danh sách export, câu hiện trạng trong AGENTS.md hay README).
         Hai issue làm song song không được có phạm vi ghi giao nhau (AGENTS.md mục 9).
       placeholder: |
-        Tạo mới: lab/console/src/pages/permissions.ts, lab/console/src/permissions-test.ts
-        File nóng: lab/console/src/handler.ts (thêm một route)
+        Tạo mới: <thư mục>/<file mới>, <thư mục>/<file test mới>
+        File nóng: <file router hoặc menu> (thêm một route)
     validations:
       required: true
   - type: textarea

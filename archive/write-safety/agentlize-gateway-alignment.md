@@ -25,7 +25,7 @@ Hai bên đã giống nhau ở bốn điểm:
 | --- | --- | --- |
 | Quyền theo từng người, không theo ứng dụng | Có | Có, SR8 (dùng lại, quyền theo người) |
 | AI chỉ soạn bản nháp, không ghi thẳng | `action_draft` | `propose_task_change`, `propose_employee_change` |
-| Duyệt trên trang của cổng, không trong khung chat | Trang duyệt | Trang xác nhận và trang duyệt, [ADR-0008](../../docs/adr/adr-0008-approval-page-login.md) |
+| Duyệt trên trang của cổng, không trong khung chat | Trang duyệt | Trang xác nhận và trang duyệt, [ADR-0008](../product/docs/adr/adr-0008-approval-page-login.md) |
 | Mã chống ghi trùng gửi kèm lệnh ghi | Một mã cho mỗi bản nháp | Một mã cho mỗi mục của đề xuất |
 
 **Kết luận:** không cần viết lại phần nào của bản thử; chỉ thêm một ràng buộc còn thiếu và đổi tên gọi ở chỗ hai bên nói chuyện với nhau.
@@ -156,6 +156,6 @@ Ba issue này sửa đường đọc và luật duyệt, không chung file với
 - [Kế hoạch đo Q3](q3-measurement-plan.md)
 - [PRD AI Platform](../../archive/write-safety/prd-ai-platform.md)
 - Hệ sinh thái AI của Appota: `docs/context/appota-ai-ecosystem.md` (bản chép nội bộ, không commit)
-- [ADR-0005, danh tính người yêu cầu](../../docs/adr/adr-0005-requester-identity.md)
-- [ADR-0008, trang duyệt](../../docs/adr/adr-0008-approval-page-login.md)
-- [Bảng thuật ngữ](../../rd/problem/glossary.md)
+- [ADR-0005, danh tính người yêu cầu](../product/docs/adr/adr-0005-requester-identity.md)
+- [ADR-0008, trang duyệt](../product/docs/adr/adr-0008-approval-page-login.md)
+- [Bảng thuật ngữ](../product/rd/problem/glossary.md)

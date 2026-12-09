@@ -47,7 +47,7 @@ Có phép thử hợp đồng hằng ngày để bắt lời khai sai.
 Mỗi ngày gọi từng thao tác trên một bản ghi thử và so câu trả lời với bản khai.
 Nhờ vậy biết sớm khi đích đổi API (P9).
 Bộ tiếp hợp (adapter) là phần mã nối cổng với một hệ thống.
-Hôm nay bộ tiếp hợp khai trường, phòng sở hữu và hành động ([`adapters/types.ts`](../../lab/gateway/src/adapters/types.ts)); bản khai năng lực thêm các dòng dưới.
+Hôm nay bộ tiếp hợp khai trường, phòng sở hữu và hành động ([`adapters/types.ts`](../product/lab/gateway/src/adapters/types.ts)); bản khai năng lực thêm các dòng dưới.
 
 | Dòng | Giá trị | Lark Task, tạo | Lark Task, sửa | Lark Approval, tạo phiếu |
 | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Năm dòng cần giải thích thêm:
   Đích có năng lực này thì gửi lại lúc nào cũng an toàn, không cần nhớ mã chống ghi trùng.
 - **Dấu gắn trong bản ghi** là mã lệnh của cổng, ghi vào một trường của bản ghi mới, ví dụ phần mô tả hay một trường tuỳ ý.
   Nhờ dấu này, cổng tra được "lệnh tạo này đã ra task nào chưa" khi đích không tra được theo mã chống ghi trùng.
-- **Bảng mã trả về** thay bảng chung hôm nay trong [`http.ts`](../../lab/gateway/src/adapters/http.ts).
+- **Bảng mã trả về** thay bảng chung hôm nay trong [`http.ts`](../product/lab/gateway/src/adapters/http.ts).
   Mã không có trong bảng thì lệnh dừng ở "cần người xem", kèm mã và câu trả lời, để người vận hành bổ sung bảng.
 - **Đọc nhất quán sau khi ghi** cho biết cổng phải chờ bao lâu trước khi tin kết quả tra.
   "Không biết" thì cổng coi như không tra được.
@@ -121,7 +121,7 @@ Bảng phải thêm một dòng bắt buộc.
 | E. Luôn tra trước rồi mới gửi lại, kể cả khi đích còn nhớ mã | Ít tin vào thời hạn nhớ mã | Thêm một lần đọc; trên đích đọc trễ, tra sai dẫn tới ghi trùng (P8) |
 
 **Đang nghiêng về C**, giữ sau khi đọc nguồn ngoài, vì chỉ C đọc được từng đích và chỉ dừng khi thật sự không biết.
-Hôm nay hàng đợi có bốn trạng thái: chưa gửi, đã gửi chưa rõ kết quả, xong, thất bại ([`command-store.ts`](../../lab/gateway/src/writes/command-store.ts)).
+Hôm nay hàng đợi có bốn trạng thái: chưa gửi, đã gửi chưa rõ kết quả, xong, thất bại ([`command-store.ts`](../product/lab/gateway/src/writes/command-store.ts)).
 Khi một lệnh chưa rõ kết quả, hàng đợi hỏi lần lượt ba câu, theo bản khai:
 
 1. **Đích còn nhận ra lệnh này không?** Có khi thao tác là tạo theo khoá ngoài.
@@ -259,7 +259,7 @@ Lệnh ghi có thêm hai trạng thái:
 - Trang tiến độ và `get_request_status` nói ba mức khác nhau: đã gửi, đã được nhận, đã xong.
 - Mỗi lần tra ghi một dòng vết, nên tra vết T-12 cho biết lệnh được xác nhận xong lúc nào; điều này phục vụ SR7 (vết xuyên suốt).
 
-Với đề xuất nhiều mục, các mục độc lập nhau ([ADR-0007, mục 3.3](../../docs/adr/adr-0007-system-adapters-and-change-sets.md#33-đề-xuất-nhiều-mục)):
+Với đề xuất nhiều mục, các mục độc lập nhau ([ADR-0007, mục 3.3](../product/docs/adr/adr-0007-system-adapters-and-change-sets.md#33-đề-xuất-nhiều-mục)):
 
 - Mục ở "đã được nhận" hay "cần người xem" không giữ các mục sau; hàng đợi vẫn gửi theo thứ tự, nhưng chỉ chờ mục trước rời trạng thái "đã gửi chưa rõ kết quả".
 - Đề xuất có thêm hai trạng thái tạm, "chờ kết quả cuối" và "chờ người xem", ngoài ba trạng thái kết thúc của ADR-0007.
@@ -376,8 +376,8 @@ Nguồn ngoài giữ A cộng B, nhưng B chỉ đúng khi đích có ETag mạn
 ## 7. Kiểm lại quyền trước khi gửi
 
 **Vấn đề:** P12 (thẩm quyền đổi giữa lúc duyệt và lúc ghi).
-Hôm nay cổng kiểm luật và danh bạ lúc bấm Gửi ([`web/routes.ts`](../../lab/gateway/src/web/routes.ts)) và lúc duyệt ([`proposal-store.ts`](../../lab/gateway/src/proposals/proposal-store.ts), hàm `approve`).
-Hàng đợi không kiểm lại trước từng mục, đúng như [ADR-0007, mục 3.5](../../docs/adr/adr-0007-system-adapters-and-change-sets.md#35-hàng-đợi-lệnh-ghi-chạy-nền) đã chọn.
+Hôm nay cổng kiểm luật và danh bạ lúc bấm Gửi ([`web/routes.ts`](../product/lab/gateway/src/web/routes.ts)) và lúc duyệt ([`proposal-store.ts`](../product/lab/gateway/src/proposals/proposal-store.ts), hàm `approve`).
+Hàng đợi không kiểm lại trước từng mục, đúng như [ADR-0007, mục 3.5](../product/docs/adr/adr-0007-system-adapters-and-change-sets.md#35-hàng-đợi-lệnh-ghi-chạy-nền) đã chọn.
 
 | Phương án | Được | Mất |
 | --- | --- | --- |
@@ -396,7 +396,7 @@ Kiểm lại ngay trước khi gửi là cách duy nhất dùng được khi dan
 
 Lệnh đã gửi mà chưa rõ kết quả thì không bao giờ bị báo thất bại vì quyền, vì có thể nó đã ghi.
 Nếu quyền đã mất, lệnh đó chỉ được tra kết quả, hoặc chuyển "cần người xem", không gửi lại.
-Điều này khôi phục [ADR-0002, điểm 4](../../docs/adr/adr-0002-safe-read-and-write.md#3-quyết-định-về-ghi) ("kiểm luật hai lần, lúc soạn và lúc ghi"), mà ADR-0007 mục 3.5 đã thu hẹp.
+Điều này khôi phục [ADR-0002, điểm 4](../product/docs/adr/adr-0002-safe-read-and-write.md#3-quyết-định-về-ghi) ("kiểm luật hai lần, lúc soạn và lúc ghi"), mà ADR-0007 mục 3.5 đã thu hẹp.
 
 **Nguồn ngoài:** A đúng, nhưng chỉ khi lần đọc danh bạ không cũ hơn lần duyệt.
 
@@ -628,4 +628,4 @@ Bảng thuật ngữ khi đó thêm tám từ: bản khai năng lực, ý địn
 - [Spec ghi an toàn](write-safety-spec.md)
 - [Khảo sát hệ thống thật](target-system-gaps.md)
 - [Kế hoạch đo Q3](q3-measurement-plan.md)
-- [ADR-0002](../../docs/adr/adr-0002-safe-read-and-write.md), [ADR-0007](../../docs/adr/adr-0007-system-adapters-and-change-sets.md)
+- [ADR-0002](../product/docs/adr/adr-0002-safe-read-and-write.md), [ADR-0007](../product/docs/adr/adr-0007-system-adapters-and-change-sets.md)

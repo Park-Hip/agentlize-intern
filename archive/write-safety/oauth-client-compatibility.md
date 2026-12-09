@@ -147,7 +147,7 @@ Lý do chọn đường này:
 - Không phải triển khai CIMD hay DCR, nằm ngoài phạm vi issue này.
 
 Mức trần hợp lý cho ứng dụng này là mức thấp nhất, tức lớp dữ liệu nội bộ chung, không gồm số điện thoại hay địa chỉ nhà.
-Ứng dụng tự cài trên máy người dùng không đáng tin để nhận dữ liệu cá nhân, đúng [ADR-0010](../../docs/adr/adr-0010-client-data-ceiling.md).
+Ứng dụng tự cài trên máy người dùng không đáng tin để nhận dữ liệu cá nhân, đúng [ADR-0010](../product/docs/adr/adr-0010-client-data-ceiling.md).
 
 Cấu hình Lab cần cho ứng dụng đó:
 

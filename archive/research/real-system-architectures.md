@@ -219,7 +219,7 @@ Nghĩa là A và B khác nhau đúng một biến: công cụ được phát hi�
 Chúng không khác nhau ở chỗ ai quyết định cho ghi, nên so A với B không trả lời được SR1, SR2, SR4, SR5.
 Trục quyết định theo bằng chứng ở mục 3 là: nơi đặt cổng duyệt, nơi đặt phán quyết, và danh tính được mang theo kiểu gì.
 
-Vì vậy ADR dùng P1 đến P5 làm đơn vị so sánh, còn PRD giữ vai trò khung đo ([ADR-0001](../../docs/adr/adr-0001-self-built-thin-gateway.md)).
+Vì vậy ADR dùng P1 đến P5 làm đơn vị so sánh, còn PRD giữ vai trò khung đo ([ADR-0001](../product/docs/adr/adr-0001-self-built-thin-gateway.md)).
 
 ## 5. So sánh tradeoff
 

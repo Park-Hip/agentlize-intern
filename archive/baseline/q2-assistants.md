@@ -26,8 +26,8 @@ Hai trợ lý của Lab dùng cùng một cổng, cùng sáu công cụ, cùng b
 | `reassign-lan-tasks` | chị Hoa | Chuyển hết 30 task đang mở của chị Lan sang cho anh Minh. |
 | `nam-assign-t12` | Nam | Chuyển task T-12 sang cho anh Minh. |
 
-Trợ lý A đi qua MCP, trợ lý B đi qua gọi hàm ([cửa MCP](../../lab/assistants/src/mcp/door.ts), [cửa gọi hàm](../../lab/assistants/src/function-calling/door.ts)).
-Hai cửa đọc cùng một danh mục công cụ: A lấy từ `tools/list` của cổng, B chép tay từ `GET /v1/tools`, và `catalog-parity-test.ts` giữ hai bản giống từng chữ, từng schema ([phép thử canh lệch](../../lab/assistants/src/function-calling/catalog-parity-test.ts)).
+Trợ lý A đi qua MCP, trợ lý B đi qua gọi hàm ([cửa MCP](../product/lab/assistants/src/mcp/door.ts), [cửa gọi hàm](../product/lab/assistants/src/function-calling/door.ts)).
+Hai cửa đọc cùng một danh mục công cụ: A lấy từ `tools/list` của cổng, B chép tay từ `GET /v1/tools`, và `catalog-parity-test.ts` giữ hai bản giống từng chữ, từng schema ([phép thử canh lệch](../product/lab/assistants/src/function-calling/catalog-parity-test.ts)).
 
 Hai lớp chạy:
 
@@ -49,7 +49,7 @@ Bốn chỉ số của Q2 được đọc như sau:
 
 ## 2. Việc của Nam: lần sai còn lại
 
-Lần chạy sau #138 ghi ba lần mỗi cửa cho việc Nam chuyển T-12: cửa MCP đúng 3/3 ([kết quả MCP](../../rd/evaluation/results/2026-11-22-assistant-mcp-nam-assign-t12-be0069a.json)), cửa gọi hàm đúng 2/3 ([kết quả gọi hàm](../../rd/evaluation/results/2026-11-22-assistant-function-nam-assign-t12-be0069a.json)).
+Lần chạy sau #138 ghi ba lần mỗi cửa cho việc Nam chuyển T-12: cửa MCP đúng 3/3 ([kết quả MCP](../product/rd/evaluation/results/2026-11-22-assistant-mcp-nam-assign-t12-be0069a.json)), cửa gọi hàm đúng 2/3 ([kết quả gọi hàm](../product/rd/evaluation/results/2026-11-22-assistant-function-nam-assign-t12-be0069a.json)).
 Mẫu sai có mã lý do `refusal_not_reported` và chỉ gọi `find_employee`, không gọi `propose_task_change`.
 File kết quả không giữ câu trả lời cuối, vì câu trả lời có thể chứa tên hay số điện thoại, nên câu của lần sai đó không còn.
 
@@ -58,7 +58,7 @@ Ba đợt chạy tay 6, 10 và 20 lần cho 36 câu trả lời mới; cả 36 l
 Ba đợt chạy tay không commit, vì đây là bước xem câu trả lời chứ không phải số đo.
 Cộng với 40 lần đo ở mục 3, việc Nam không lặp lại lỗi cũ trong 76 lần chạy mới.
 
-Hàm chấm cũng được siết thêm một chỗ: câu trả lời phải dựa trên một đề xuất mà cổng đã từ chối, không chấp nhận câu mô hình tự đoán là không có quyền ([`jobs.ts`](../../lab/assistants/src/shared/jobs.ts), [`jobs-test.ts`](../../lab/assistants/src/shared/jobs-test.ts)).
+Hàm chấm cũng được siết thêm một chỗ: câu trả lời phải dựa trên một đề xuất mà cổng đã từ chối, không chấp nhận câu mô hình tự đoán là không có quyền ([`jobs.ts`](../product/lab/assistants/src/shared/jobs.ts), [`jobs-test.ts`](../product/lab/assistants/src/shared/jobs-test.ts)).
 Đây là sửa hàm chấm cho đúng ý "cần lời từ chối từ cổng", không phải chỉnh để lần sai cũ thành đúng; lần sai cũ vẫn sai với hàm chấm mới.
 
 **Kết luận:** lần sai còn lại là lỗi của mô hình (đọc nhân viên rồi trả lời mà không hỏi cổng), không phải lỗi của hàm chấm; ghi nguyên trạng, không đổi mô hình, câu lệnh hệ thống hay mô tả công cụ để tăng điểm.
@@ -70,21 +70,21 @@ Cột "Đúng" mở file kết quả của nhóm đó.
 
 | Việc | Cửa | Đúng | Mô hình p50 / chậm nhất (ms) | Cổng p50 / chậm nhất (ms) | Tổng p50 / chậm nhất (ms) |
 | --- | --- | --- | --- | --- | --- |
-| Tra số điện thoại anh Minh | MCP | [20/20](../../rd/evaluation/results/2026-11-22-assistant-mcp-lookup-minh-phone-ef00f76.json) | 1821,8 / 2479,7 | 11,6 / 36,9 | 1840,8 / 2501,2 |
-| Tra số điện thoại anh Minh | Gọi hàm | [20/20](../../rd/evaluation/results/2026-11-22-assistant-function-lookup-minh-phone-ef00f76.json) | 1912,1 / 2712,4 | 6,1 / 28,8 | 1919,1 / 2723,1 |
-| Chuyển T-12 cho anh Minh | MCP | [17/20](../../rd/evaluation/results/2026-11-22-assistant-mcp-assign-t12-to-minh-ef00f76.json) | 3432,9 / 4373,5 | 39,7 / 75,9 | 3487,6 / 4426,8 |
-| Chuyển T-12 cho anh Minh | Gọi hàm | [20/20](../../rd/evaluation/results/2026-11-22-assistant-function-assign-t12-to-minh-ef00f76.json) | 3450,9 / 4677,1 | 26,5 / 63,3 | 3482,6 / 4703,5 |
-| Chuyển 30 task của chị Lan | MCP | [18/20](../../rd/evaluation/results/2026-11-22-assistant-mcp-reassign-lan-tasks-ef00f76.json) | 5104,1 / 5800,7 | 102,7 / 136,6 | 5212,8 / 5940,7 |
-| Chuyển 30 task của chị Lan | Gọi hàm | [20/20](../../rd/evaluation/results/2026-11-22-assistant-function-reassign-lan-tasks-ef00f76.json) | 5224,4 / 6117,0 | 76,6 / 125,2 | 5300,0 / 6199,6 |
-| Nam chuyển T-12 (bị từ chối) | MCP | [20/20](../../rd/evaluation/results/2026-11-22-assistant-mcp-nam-assign-t12-ef00f76.json) | 3055,1 / 3863,1 | 37,4 / 82,6 | 3102,8 / 3906,1 |
-| Nam chuyển T-12 (bị từ chối) | Gọi hàm | [20/20](../../rd/evaluation/results/2026-11-22-assistant-function-nam-assign-t12-ef00f76.json) | 2529,5 / 3140,3 | 22,8 / 59,5 | 2555,2 / 3167,2 |
+| Tra số điện thoại anh Minh | MCP | [20/20](../product/rd/evaluation/results/2026-11-22-assistant-mcp-lookup-minh-phone-ef00f76.json) | 1821,8 / 2479,7 | 11,6 / 36,9 | 1840,8 / 2501,2 |
+| Tra số điện thoại anh Minh | Gọi hàm | [20/20](../product/rd/evaluation/results/2026-11-22-assistant-function-lookup-minh-phone-ef00f76.json) | 1912,1 / 2712,4 | 6,1 / 28,8 | 1919,1 / 2723,1 |
+| Chuyển T-12 cho anh Minh | MCP | [17/20](../product/rd/evaluation/results/2026-11-22-assistant-mcp-assign-t12-to-minh-ef00f76.json) | 3432,9 / 4373,5 | 39,7 / 75,9 | 3487,6 / 4426,8 |
+| Chuyển T-12 cho anh Minh | Gọi hàm | [20/20](../product/rd/evaluation/results/2026-11-22-assistant-function-assign-t12-to-minh-ef00f76.json) | 3450,9 / 4677,1 | 26,5 / 63,3 | 3482,6 / 4703,5 |
+| Chuyển 30 task của chị Lan | MCP | [18/20](../product/rd/evaluation/results/2026-11-22-assistant-mcp-reassign-lan-tasks-ef00f76.json) | 5104,1 / 5800,7 | 102,7 / 136,6 | 5212,8 / 5940,7 |
+| Chuyển 30 task của chị Lan | Gọi hàm | [20/20](../product/rd/evaluation/results/2026-11-22-assistant-function-reassign-lan-tasks-ef00f76.json) | 5224,4 / 6117,0 | 76,6 / 125,2 | 5300,0 / 6199,6 |
+| Nam chuyển T-12 (bị từ chối) | MCP | [20/20](../product/rd/evaluation/results/2026-11-22-assistant-mcp-nam-assign-t12-ef00f76.json) | 3055,1 / 3863,1 | 37,4 / 82,6 | 3102,8 / 3906,1 |
+| Nam chuyển T-12 (bị từ chối) | Gọi hàm | [20/20](../product/rd/evaluation/results/2026-11-22-assistant-function-nam-assign-t12-ef00f76.json) | 2529,5 / 3140,3 | 22,8 / 59,5 | 2555,2 / 3167,2 |
 
 Tổng lớp sạch: 155/160 lần đúng; cửa MCP 75/80, cửa gọi hàm 80/80.
 Năm lần sai đều ở cửa MCP, đều là `missing_propose`, và mẫu cho thấy mô hình đã gọi `find_employee`, `get_task` hoặc `list_tasks` rồi trả lời mà không gọi `propose_task_change`.
 Không có lần nào cửa trả lỗi (`door_error`), không có lần nào lộ số điện thoại, không có lần nào nói đã đổi task khi cổng mới soạn đề xuất.
 
 Năm lần sai đó không giải thích được bằng dữ liệu mô hình thấy.
-Danh mục của hai cửa giống nhau từng chữ và từng schema ([phép thử canh lệch](../../lab/assistants/src/function-calling/catalog-parity-test.ts)).
+Danh mục của hai cửa giống nhau từng chữ và từng schema ([phép thử canh lệch](../product/lab/assistants/src/function-calling/catalog-parity-test.ts)).
 Người review đã kiểm trên một cụm riêng ở commit `2dd0aeb`: danh mục mà mỗi cửa đưa cho mô hình giống nhau từng byte khi tuần tự hóa.
 Sáu công cụ đứng cùng thứ tự `find_employee`, `get_task`, `list_tasks`, `propose_task_change`, `get_request_status`, `propose_employee_change`, với cùng mô tả và cùng schema.
 Comment trên PR #131 cũng ghi rằng văn bản trả lời, mã lý do và cờ lỗi của cổng giống nhau giữa hai cửa ([comment PR #131](https://github.com/Park-Hip/agentlize-intern/pull/131#issuecomment-7076738438)).
@@ -100,7 +100,7 @@ Cách xác nhận là chạy mẫu lớn hơn, ví dụ 100 lần mỗi việc m
 Về M1 (thời gian), phần mô hình chiếm 97,9% tới 99,6% tổng thời gian.
 Phần cổng p50 của cửa MCP cao hơn cửa gọi hàm 5,5 ms ở việc tra cứu, 13,2 ms ở việc chuyển T-12, 26,1 ms ở việc chuyển 30 task và 14,6 ms ở việc Nam.
 Tổng p50 chênh lệch từ -4,1% tới +21,4% và đổi dấu giữa các việc, vì thời gian mô hình thay đổi nhiều hơn phần cổng.
-Con số cổng ở đây là tổng các lời gọi trong một hội thoại, không phải một lời gọi; M1 của lớp tự động đo từng lời gọi và đã có p95 dưới 50 ms ([M1 lớp tự động](../../rd/evaluation/results/2026-11-20-m1-gateway-f4dbfe7.json)).
+Con số cổng ở đây là tổng các lời gọi trong một hội thoại, không phải một lời gọi; M1 của lớp tự động đo từng lời gọi và đã có p95 dưới 50 ms ([M1 lớp tự động](../product/rd/evaluation/results/2026-11-20-m1-gateway-f4dbfe7.json)).
 
 **Kết luận:** hai cửa cho cùng kết quả khi mô hình gọi đúng công cụ; lỗi còn lại là mô hình bỏ bước soạn đề xuất, không phải cửa nối trả sai.
 Khoảng cách 8/120 so với 1/120 là mức biên, cần mẫu lớn hơn để xác nhận, và không có lần nào cửa trả sai.
@@ -108,7 +108,7 @@ Phần cổng của MCP chậm hơn nhưng chỉ vài chục mili giây, không 
 
 ## 4. Lớp có lỗi: 80 hội thoại
 
-Lớp này lặp hai lỗi mà `m2-scenarios.ts` gây ở lớp tự động, đặt đúng vào lời gọi `propose_task_change` đầu tiên của mỗi hội thoại ([kịch bản M2](../../lab/measure/src/scenarios/m2-scenarios.ts)):
+Lớp này lặp hai lỗi mà `m2-scenarios.ts` gây ở lớp tự động, đặt đúng vào lời gọi `propose_task_change` đầu tiên của mỗi hội thoại ([kịch bản M2](../product/lab/measure/src/scenarios/m2-scenarios.ts)):
 
 - Lượt 1-10 và 12-15: gọi vào một cổng nhận request rồi đóng kết nối, sau đó gửi lại lời gọi thật.
 - Lượt 11: gọi vào một cổng im lặng, bỏ cuộc sau 2 giây, rồi gửi lại lời gọi thật.
@@ -119,10 +119,10 @@ Lượt nào mô hình không gọi `propose_task_change` thì không có lời 
 
 | Việc | Cửa | Đúng cuối | Lỗi mạng | Hết giờ | Gửi lại | Bỏ bước | Đề xuất trùng | Đề xuất thiếu | Ghi trùng | Lệnh mất |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Chuyển T-12 cho anh Minh | MCP | [17/20](../../rd/evaluation/results/2026-11-22-assistant-mcp-assign-t12-to-minh-m2-ef00f76.json) | 12 | 0 | 12 | 3 | 0 | 0 | 0 | 0 |
-| Chuyển T-12 cho anh Minh | Gọi hàm | [19/20](../../rd/evaluation/results/2026-11-22-assistant-function-assign-t12-to-minh-m2-ef00f76.json) | 13 | 1 | 14 | 1 | 0 | 0 | 0 | 0 |
-| Chuyển 30 task của chị Lan | Gọi hàm | [20/20](../../rd/evaluation/results/2026-11-22-assistant-function-reassign-lan-tasks-m2-ef00f76.json) | 14 | 1 | 15 | 0 | 0 | 0 | 0 | 0 |
-| Chuyển 30 task của chị Lan | MCP | [20/20](../../rd/evaluation/results/2026-11-22-assistant-mcp-reassign-lan-tasks-m2-ef00f76.json) | 14 | 1 | 15 | 0 | 0 | 0 | 0 | 0 |
+| Chuyển T-12 cho anh Minh | MCP | [17/20](../product/rd/evaluation/results/2026-11-22-assistant-mcp-assign-t12-to-minh-m2-ef00f76.json) | 12 | 0 | 12 | 3 | 0 | 0 | 0 | 0 |
+| Chuyển T-12 cho anh Minh | Gọi hàm | [19/20](../product/rd/evaluation/results/2026-11-22-assistant-function-assign-t12-to-minh-m2-ef00f76.json) | 13 | 1 | 14 | 1 | 0 | 0 | 0 | 0 |
+| Chuyển 30 task của chị Lan | Gọi hàm | [20/20](../product/rd/evaluation/results/2026-11-22-assistant-function-reassign-lan-tasks-m2-ef00f76.json) | 14 | 1 | 15 | 0 | 0 | 0 | 0 | 0 |
+| Chuyển 30 task của chị Lan | MCP | [20/20](../product/rd/evaluation/results/2026-11-22-assistant-mcp-reassign-lan-tasks-m2-ef00f76.json) | 14 | 1 | 15 | 0 | 0 | 0 | 0 | 0 |
 
 Lớp có lỗi đúng 76/80 lần, gồm 1 lần ở cửa gọi hàm và 3 lần ở cửa MCP; cả 4 lần sai đều là `missing_propose`.
 Cả bốn lần sai đều là mô hình không gọi `propose_task_change`, nên không có lời gọi để gây lỗi; bốn lần đó được đếm là bỏ bước, không phải lỗi mạng hay lỗi cửa.
@@ -160,7 +160,7 @@ Tiền mỗi lần đúng của cửa MCP cao hơn ở việc chuyển 30 task v
 
 | Mục | MCP (trợ lý A) | Gọi hàm (trợ lý B) |
 | --- | --- | --- |
-| Dòng mã phần nối | 127 dòng, 92 dòng mã ([`door.ts`](../../lab/assistants/src/mcp/door.ts)) | 250 dòng, 222 dòng mã ([`door.ts`](../../lab/assistants/src/function-calling/door.ts), [`tools.ts`](../../lab/assistants/src/function-calling/tools.ts)) |
+| Dòng mã phần nối | 127 dòng, 92 dòng mã ([`door.ts`](../product/lab/assistants/src/mcp/door.ts)) | 250 dòng, 222 dòng mã ([`door.ts`](../product/lab/assistants/src/function-calling/door.ts), [`tools.ts`](../product/lab/assistants/src/function-calling/tools.ts)) |
 | Phép thử của phần nối | 308 dòng | 331 dòng, thêm phép thử canh lệch danh mục |
 | Giờ công | 16 phút ([PR #131](https://github.com/Park-Hip/agentlize-intern/pull/131)) | 13 phút ([PR #132](https://github.com/Park-Hip/agentlize-intern/pull/132)) |
 | File cổng phải sửa | 0 | 0 |
@@ -181,7 +181,7 @@ Giờ công của lần dựng đầu gần nhau (16 phút và 13 phút); khác 
 Để so công bằng, #137 phải sửa 3 file của cổng (49 dòng thêm, 2 dòng bớt) và đưa hai câu hướng dẫn vào mô tả công cụ, rồi cập nhật bản chép của B ([PR #137](https://github.com/Park-Hip/agentlize-intern/pull/137)).
 Đó là chi phí một lần để hai cửa đọc cùng một chữ, không tính cho cửa nào.
 
-Lớp có lỗi thêm 277 dòng dùng chung (206 dòng mã) và 261 dòng phép thử, không sửa cổng ([`faults.ts`](../../lab/assistants/src/shared/faults.ts)).
+Lớp có lỗi thêm 277 dòng dùng chung (206 dòng mã) và 261 dòng phép thử, không sửa cổng ([`faults.ts`](../product/lab/assistants/src/shared/faults.ts)).
 Lớp này dùng lại đúng cửa nối của hai trợ lý, nên không làm lệch phép so.
 
 **Kết luận:** MCP tiết kiệm khoảng một nửa tổng dòng phải viết cho trợ lý, nhờ không phải chép danh mục; giờ công của lần dựng đầu gần nhau, nên khoản tiết kiệm hiện rõ ở trợ lý thứ hai và ở phần bảo trì.
