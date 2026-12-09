@@ -1,12 +1,14 @@
-# AgentLize Next Gen AI 2026 - enterprise AI platform R&D
+# AgentLize Next Gen AI 2026 - AI agent evaluation R&D
 
 R&D repository of the AgentLize Next Gen AI 2026 internship (Appota Group).
-The scope and the problem changed on 2026-12-09; the new problem statement has not been written yet.
+The current problem, since 2026-12-09, is a general method to evaluate the quality of AI agents and a system that scores any agent against it.
 Program rules and how to work in this repo are in [AGENTS.md](AGENTS.md).
 
 ## Where things are
 
-Nothing is active yet: every document, prototype and the Lab module of the earlier scope is frozen in `archive/`.
+- [rd](rd/README.md): the R&D loop, with its [questions](rd/questions.md) and the [plan of v0.1](rd/versions/v0.1/plan.md).
+
+Every document, prototype and the Lab module of the earlier scope is frozen in `archive/`.
 Each archived phase is marked with a git tag, so `git show <tag>:<path>` opens the exact snapshot.
 
 - [archive/product](archive/product) (tag `product`): the packaging problem and its research, the Egg Bot v0.1 prototype on MausBot, the bot-builder UI prototype, the Lab control gateway with its fake systems, and ADR-0001 to ADR-0013.
@@ -24,6 +26,6 @@ Reports handed to the program are Lark docs; the repo keeps no copy.
 ## Commands
 
 ```
-python tools/check-docs.py    # links, em dash, file names
+python tools/check-docs.py    # links, em dash, file names, R&D loop rules
 python tools/check-merge.py   # conflicts with main and with open PRs
 ```

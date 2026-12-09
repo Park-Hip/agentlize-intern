@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Markdown docs: relative links resolve, no em dash, file names follow the convention,
+"""Check Markdown docs: relative links resolve, no em dash, file names follow the convention, the R&D loop rules of rd/README.md hold,
 and no link points to a file git ignores.
 
 Run from anywhere: python tools/check-docs.py
@@ -29,6 +29,10 @@ META_FORBIDDEN = re.compile(
     r"(?:\*\*)?\s*:"
 )
 META_WINDOW = 20  # the metadata line lives in this many first lines, under the title
+RD = ROOT / "rd"
+QUESTION_CODE = re.compile(r"\bQ-(\d{2})\b")
+FINDING_LINK = re.compile(r"\]\(((?:\.\./)*sources/[a-z0-9-]+\.md#f\d+)\)")
+MIN_FINDINGS_PER_INSIGHT = 2
 
 
 def candidates():
@@ -64,10 +68,59 @@ def anchors(path: Path) -> set:
     return out
 
 
+def prose_lines(text: str):
+    """Yield (line number, line) outside fenced code blocks."""
+    in_code = False
+    for n, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            in_code = not in_code
+            continue
+        if not in_code:
+            yield n, line
+
+
+def check_rd_loop(published: set) -> list:
+    """The R&D loop in rd/README.md: every source note has a raw capture of the same name,
+    every insight cites enough findings, and every question code exists in questions.md."""
+    problems = []
+    if not RD.is_dir():
+        return problems
+    raw = {p.stem for p in (RD / "raw").glob("*") if p.resolve() in published and p.name != "README.md"}
+    for note in sorted((RD / "sources").glob("*.md")):
+        if note.name != "README.md" and note.resolve() in published and note.stem not in raw:
+            problems.append(f"rd/sources/{note.name}: no raw capture rd/raw/{note.stem}.* for this source")
+    insights = RD / "insights.md"
+    if insights.is_file():
+        current, cited = None, set()
+        for n, line in list(prose_lines(insights.read_text(encoding="utf-8"))) + [(0, "### ")]:
+            if line.startswith("### ") or n == 0:
+                if current and len(cited) < MIN_FINDINGS_PER_INSIGHT:
+                    problems.append(
+                        f"rd/insights.md:{current}: an insight needs links to at least {MIN_FINDINGS_PER_INSIGHT} findings (sources/<source>.md#fN), found {len(cited)}"
+                    )
+                current, cited = n, set()
+            elif current:
+                cited.update(FINDING_LINK.findall(line))
+    questions = RD / "questions.md"
+    known = set()
+    if questions.is_file():
+        known = {m.group(1) for _, line in prose_lines(questions.read_text(encoding="utf-8"))
+                 if line.startswith("| Q-") for m in [QUESTION_CODE.search(line)] if m}
+    for p in sorted(RD.rglob("*.md")):
+        if p.resolve() not in published:
+            continue
+        for n, line in prose_lines(p.read_text(encoding="utf-8")):
+            for code in QUESTION_CODE.findall(line):
+                if code not in known:
+                    problems.append(f"{p.relative_to(ROOT).as_posix()}:{n}: Q-{code} has no row in rd/questions.md")
+    return problems
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     problems = []
     published = {c.resolve() for c in candidates()}
+    problems += check_rd_loop(published)
     for p in files():
         rel = p.relative_to(ROOT).as_posix()
         name_ok = RESULTS_NAME_OK.match(p.name) if p.parent == RESULTS_DIR else NAME_OK.match(p.name)
