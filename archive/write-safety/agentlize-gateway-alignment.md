@@ -155,7 +155,7 @@ Ba issue này sửa đường đọc và luật duyệt, không chung file với
 - [Spec ghi an toàn](write-safety-spec.md)
 - [Kế hoạch đo Q3](q3-measurement-plan.md)
 - [PRD AI Platform](../../archive/write-safety/prd-ai-platform.md)
-- [Hệ sinh thái AI của Appota](../../docs/context/appota-ai-ecosystem.md)
+- Hệ sinh thái AI của Appota: `docs/context/appota-ai-ecosystem.md` (bản chép nội bộ, không commit)
 - [ADR-0005, danh tính người yêu cầu](../../docs/adr/adr-0005-requester-identity.md)
 - [ADR-0008, trang duyệt](../../docs/adr/adr-0008-approval-page-login.md)
 - [Bảng thuật ngữ](../../rd/problem/glossary.md)

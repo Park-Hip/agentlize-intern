@@ -4,6 +4,7 @@ scratch/
 docs/context/mentor-agentlize-gateway-spec.md
 docs/context/prd-agentlize-skill-studio.docx
 docs/context/mentor-product-direction.md
+docs/context/appota-ai-ecosystem.md
 .lavish/
 *.render.html
 __pycache__/

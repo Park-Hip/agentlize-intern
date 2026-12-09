@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Check Markdown docs: relative links resolve, no em dash, file names follow the convention.
+"""Check Markdown docs: relative links resolve, no em dash, file names follow the convention,
+and every question code Q-NN used under rd/ has one row in rd/questions.md.
+Raw captures in rd/raw/ are kept verbatim, so only their file names are checked.
 
 Run from anywhere: python tools/check-docs.py
 Exit code 1 when any problem is found.
@@ -28,6 +30,10 @@ META_FORBIDDEN = re.compile(
     r"(?:\*\*)?\s*:"
 )
 META_WINDOW = 20  # the metadata line lives in this many first lines, under the title
+RAW_DIR = ROOT / "rd" / "raw"
+QUESTIONS = ROOT / "rd" / "questions.md"
+QUESTION_ID = re.compile(r"\bQ-\d{2}\b")
+QUESTION_ROW = re.compile(r"^\|\s*(Q-\d{2})\s*\|")
 
 
 def candidates():
@@ -63,17 +69,35 @@ def anchors(path: Path) -> set:
     return out
 
 
+def is_raw_capture(p: Path) -> bool:
+    return RAW_DIR in p.parents and p.name != "README.md"
+
+
+def defined_questions(problems: list) -> set:
+    if not QUESTIONS.exists():
+        return set()
+    ids = [m.group(1) for line in QUESTIONS.read_text(encoding="utf-8").splitlines() if (m := QUESTION_ROW.match(line))]
+    for dup in sorted({i for i in ids if ids.count(i) > 1}):
+        problems.append(f"rd/questions.md: {dup} is defined more than once")
+    return set(ids)
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     problems = []
+    questions = defined_questions(problems)
+    published = {c.resolve() for c in candidates()}
     for p in files():
         rel = p.relative_to(ROOT).as_posix()
         name_ok = RESULTS_NAME_OK.match(p.name) if p.parent == RESULTS_DIR else NAME_OK.match(p.name)
         if p.name not in NAME_EXEMPT and not p.name.startswith(".") and not (set(p.relative_to(ROOT).parts) & NAME_EXEMPT_DIRS) and not name_ok:
             problems.append(f"{rel}: file name must be lowercase ASCII kebab-case (optional YYYY-MM-DD- prefix)")
-        if p.suffix != ".md":
+        if p.suffix != ".md" or is_raw_capture(p):
             continue
         text = p.read_text(encoding="utf-8")
+        if p.relative_to(ROOT).parts[0] == "rd":
+            for qid in sorted(set(QUESTION_ID.findall(text)) - questions):
+                problems.append(f"{rel}: {qid} has no row in rd/questions.md")
         if EM_DASH in text:
             problems.append(f"{rel}: contains an em dash")
         parts = set(p.relative_to(ROOT).parts)
@@ -103,6 +127,8 @@ def main() -> int:
                 dest = p if not path_part else (p.parent / unquote(path_part)).resolve()
                 if not dest.exists():
                     problems.append(f"{rel}:{n}: broken link {target}")
+                elif dest.is_file() and dest not in published:
+                    problems.append(f"{rel}:{n}: link to a git-ignored file {target}, which is missing on GitHub")
                 elif frag and dest.suffix == ".md" and slug(unquote(frag)) not in anchors(dest):
                     problems.append(f"{rel}:{n}: missing anchor #{frag} in {dest.name}")
     for msg in problems:

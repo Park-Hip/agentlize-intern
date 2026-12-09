@@ -83,6 +83,13 @@ check "https://austa.ai/articles/refund-tool-hijack-game-support" \
   "Hard caps outside the LLM" \
   "Austa: hạn mức cứng ngoài mô hình"
 
+check "https://feishu.hk/news/ban5" \
+  "built and managed uniformly by the administrator" \
+  "Lark aily: agent do quản trị viên dựng và quản"
+check "https://feishu.hk/news/ban5" \
+  "credentials are centrally managed by the system" \
+  "Lark aily: thông tin đăng nhập giữ tập trung"
+
 echo
 echo "Kết quả: $PASS đạt, $FAIL chưa đạt."
 [ "$FAIL" -eq 0 ]

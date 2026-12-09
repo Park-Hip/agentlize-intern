@@ -902,7 +902,7 @@ Chúng được dùng để xác định câu hỏi, cấu trúc và những gì
 | `mcp-technical-guide.html` (đã xóa) | Đã gộp vào báo cáo này | Cấu trúc sổ tay MCP, checklist, gợi ý thiết kế lab. |
 | `mcp-request-flow.html` (đã xóa) | Đã gộp vào mục 2 và 6 | Luồng request và vị trí control plane. |
 | `../research/04-khao-sat-5-mo-hinh.md` (đã xóa) | Đã xóa | Cách định vị năm mô hình theo tầng. |
-| [`../../docs/context/appota-ai-ecosystem.md`](../../docs/context/appota-ai-ecosystem.md) | Ngữ cảnh | Câu hỏi mở về Tool/MCP Runtime và AgentLize. |
+| `docs/context/appota-ai-ecosystem.md` (bản chép nội bộ, không commit) | Ngữ cảnh | Câu hỏi mở về Tool/MCP Runtime và AgentLize. |
 | `.lavish/research/fc-lane-1-spec.md`, `fc-lane-2-practice.md`, `fc-lane-3-risk.md` | File tạm, không tính vào repo | Ghi chú research về function calling, dùng để đối chiếu chéo. |
 
 ### 13.3. Điều chưa xác minh

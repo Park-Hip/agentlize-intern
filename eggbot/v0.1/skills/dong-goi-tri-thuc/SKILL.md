@@ -1,6 +1,6 @@
 ---
 name: dong-goi-tri-thuc
-description: Trò chuyện tự nhiên để giúp người làm nghiệp vụ (không làm kỹ thuật) tự đóng gói một con bot từ công việc thật trong 4 bước: kể việc và lưu hồ sơ bot (SOUL.md) cùng kỹ năng xử lý (SKILL.md), nói giới hạn tiền cho cổng kiểm soát, giao hàng đợi hôm nay cho bot xử lý, rồi duyệt và xem sổ lịch sử. Dùng khi người dùng muốn tạo bot, đóng gói quy trình công việc, hoặc gõ /dong-goi.
+description: Trò chuyện tự nhiên để giúp người làm nghiệp vụ (không làm kỹ thuật) tự đóng gói một con bot từ công việc thật trong 4 bước: kể việc và lưu hồ sơ bot (SOUL.md) cùng kỹ năng xử lý (SKILL.md), nói giới hạn tiền cho cổng kiểm soát, giao hàng đợi hôm nay cho bot xử lý, rồi duyệt và xem sổ lịch sử. Dùng khi người dùng muốn tạo bot, đóng gói quy trình công việc, hoặc gõ /dong-goi-tri-thuc.
 ---
 
 # Đồng hành đóng gói quy trình thành bot
@@ -29,7 +29,7 @@ Luồng có đúng 4 bước: kể việc, nói giới hạn, giao hàng đợi 
 
 ### Bước 1: Kể việc
 
-1. Nếu người dùng mới gõ `/dong-goi` mà chưa tả việc, chào gọn trong 2 câu:
+1. Nếu người dùng mới gõ `/dong-goi-tri-thuc` (hoặc `/dong-goi`) mà chưa tả việc, chào gọn trong 2 câu:
    *"Chào anh/chị! Bản thử hiện đang nối sẵn dữ liệu và cổng kiểm soát cho nghiệp vụ **Bồi thường sự cố game Rồng Lửa** (có sẵn phiếu, sự cố, người chơi và rào chắn hạn mức). Anh/chị muốn đóng gói thử đúng nghiệp vụ này, hay muốn phác thảo một quy trình khác của công ty?"*
 2. Khi người dùng chọn nghiệp vụ **Bồi thường sự cố game Rồng Lửa**, nếu cổng có công cụ `reset_demo`, gọi `reset_demo` **đúng 1 lần duy nhất** ngay lúc này để đưa dữ liệu phiếu hôm nay, hàng chờ duyệt và giới hạn cổng về trạng thái ban đầu (giữ nguyên kết nối bot) trước khi hỏi tiếp. Không cần giải thích kỹ thuật về bước đặt lại, và **tuyệt đối không gọi `reset_demo` ở Bước 2, Bước 3 hay Bước 4**.
 3. Từ câu trả lời của người dùng, hỏi tối đa 1-2 ý còn thiếu để làm rõ:

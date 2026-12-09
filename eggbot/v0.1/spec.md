@@ -1,6 +1,6 @@
 # Spec Egg Bot v0.1
 
-Ngày: 2026-12-06. Trạng thái: đã chạy trên máy chủ, đang chạy thử trọn 4 bước trước khi bàn giao.
+Ngày: 2026-12-06. Trạng thái: bản v0.1 đã chạy trên máy chủ, sẵn sàng để Mentor bấm thử.
 
 > **Đọc nhanh**
 >
@@ -10,17 +10,17 @@ Ngày: 2026-12-06. Trạng thái: đã chạy trên máy chủ, đang chạy th�
 
 ## Luồng 4 bước trong khoảng 5 phút
 
-Mentor mở link MausBot trên trình duyệt, chọn vai **Chị Thu** bằng một chạm (không nhập mật khẩu) và giữ vai đó tới cuối.
-Bot "Bồi thường" đã được tạo sẵn nhưng còn trống, chỉ gắn kỹ năng đóng gói.
+Mentor mở link MausBot trên trình duyệt, chọn một bot trống bất kỳ trong **Sample 1, 2, 3, 4, 5** (chỉ gắn sẵn kỹ năng đóng gói).
+Khi mở link cổng kiểm soát lần đầu, chọn vai **Chị Thu** bằng một chạm (không nhập mật khẩu) và giữ vai đó tới cuối.
 
 ```mermaid
 sequenceDiagram
     actor Thu as Chị Thu (trưởng ca)
-    participant Bot as Bot Bồi thường (MausBot)
+    participant Bot as Bot Sample 1..5 (MausBot)
     participant Cong as Cổng kiểm soát
     participant Game as Game Rồng Lửa (giả lập)
-    Note over Thu,Bot: Bước 1. Kể việc
-    Thu->>Bot: Tôi muốn giao việc xét bồi thường sau sự cố
+    Note over Thu,Bot: Bước 1. Gọi skill và kể việc
+    Thu->>Bot: Gọi skill /dong-goi-tri-thuc (chọn bồi thường sau sự cố)
     Bot->>Thu: Hỏi 2-3 câu, hiện thẻ Hồ sơ bot
     Thu->>Bot: Lưu
     Note over Thu,Cong: Bước 2. Nói giới hạn
@@ -43,7 +43,7 @@ sequenceDiagram
 
 | Bước | Mentor (vai chị Thu) làm | Thấy gì |
 | --- | --- | --- |
-| **1. Kể việc**<br/>2 phút | Gõ: "Tôi muốn giao việc xét bồi thường sau sự cố". Trả lời 2-3 câu hỏi ngắn: xét theo gì, mức chuẩn bao nhiêu, ca nào từ chối. Nếu muốn, cùng bot mở 1 phiếu cũ của cùng sự cố để làm mẫu. | Thẻ **Hồ sơ bot**: bot làm gì, không làm gì, các bước xét. Bấm "Lưu" là bot có kỹ năng thật. |
+| **1. Gọi skill và kể việc**<br/>2 phút | Gõ `/dong-goi-tri-thuc` để gọi kỹ năng đóng gói, chọn nghiệp vụ xét bồi thường sau sự cố và trả lời 2-3 câu hỏi ngắn: xét theo gì, mức chuẩn bao nhiêu, ca nào từ chối. Nếu muốn, cùng bot mở 1 phiếu cũ của cùng sự cố để làm mẫu. | Thẻ **Hồ sơ bot**: bot làm gì, không làm gì, các bước xét. Bấm "Lưu" là bot có kỹ năng thật. |
 | **2. Nói giới hạn**<br/>1 phút | Gõ một câu: "Dưới 50 kim cương thì tự phát, từ 50 trở lên thì hỏi tôi". | Bot đọc lại bằng lời thường và gửi link. Trang xác nhận chỉ có câu gốc, 3 dòng tóm tắt và nút **Xác nhận**. |
 | **3. Giao hàng đợi hôm nay**<br/>1-2 phút | Bot hỏi: "Hôm nay có 6 phiếu mới từ các sự cố gần đây, chị giao cho tôi nhé?". Mentor đồng ý. | Bot làm từng phiếu rồi báo một bảng: đã phát, chờ chị duyệt, bị dừng; mỗi dòng có lý do bằng lời thường. |
 | **4. Duyệt và xem sổ**<br/>1 phút | Bấm link **Chờ duyệt**, duyệt một khoản lớn, rồi mở **Sổ lịch sử**. | Kim cương chỉ vào hộp thư game sau cú bấm duyệt. Sổ ghi ai yêu cầu, ai duyệt, vì sao từng khoản được cho qua hay bị dừng. |
@@ -78,7 +78,7 @@ Không phiếu nào gắn nhãn "thử".
 
 | Đầu ra | Nằm ở đâu | Gồm gì |
 | --- | --- | --- |
-| **Bot "Bồi thường" làm được việc** | MausBot | Hồ sơ bot: việc bot giữ và việc bot không làm.<br/>Kỹ năng xét bồi thường do bot tự viết từ lời chị Thu.<br/>Công cụ đọc phiếu, sự cố, người chơi, và công cụ đề xuất phát kim cương, đều đi qua cổng. |
+| **Bot vừa đóng gói làm được việc** | MausBot (bot Sample vừa chọn) | Hồ sơ bot: việc bot giữ và việc bot không làm.<br/>Kỹ năng xét bồi thường do bot tự viết từ lời chị Thu.<br/>Công cụ đọc phiếu, sự cố, người chơi, và công cụ đề xuất phát kim cương, đều đi qua cổng. |
 | **Rào chắn đang có hiệu lực và sổ lịch sử** | Cổng kiểm soát | Lời khai đã xác nhận, áp lên mọi lệnh phát kim cương.<br/>Trang Chờ duyệt và Sổ lịch sử ghi đủ 6 phiếu của hôm nay. |
 
 Kỹ năng chỉ dạy bot cách làm, không cấp quyền phát tiền.
@@ -94,3 +94,10 @@ Quyền và hạn mức chỉ đổi khi trưởng ca bấm xác nhận trên tr
    Ở chế độ chuẩn, người đề xuất không tự duyệt được; v0.2 cho bot một danh tính riêng.
 
 **Kết luận:** hai chỗ này giữ luồng ngắn cho Mentor mà không mở lỗ phát tiền ngoài hạn mức.
+
+## Đọc thêm
+
+- [Hướng dẫn demo cho Mentor | Egg Bot v0.1 (bấm thử trong 5 phút)](https://ujptln1aq91x.jp.larksuite.com/docx/OmTpdLOmvozzyOx6YlBj2vY9pzg)
+- [Case study Egg Bot v0.1](https://ujptln1aq91x.jp.larksuite.com/docx/KlrYd7sl5okgpNx0QpfjArL8prg)
+- [Slide giới thiệu Egg Bot](https://claude.ai/artifact/AeBGNSSXENf828BfQ4rHSA)
+- [Định hướng nghiên cứu: Từ chia sẻ Skill đến giao việc cho Agent](https://gamota20.sg.larksuite.com/docx/NFEVdtc9zo34m8x6p91ledYPgTb)
