@@ -6,15 +6,8 @@ Guidance for agents working in this repository.
 
 R&D repository for **AgentLize Next Gen AI 2026** (Appota Group), an 8 week internship program starting 09/11/2026.
 
-- **Product goal.** The program serves one product: an enterprise AI platform sold as B2B SaaS, used inside Appota first and then sold to other companies.
-  Its aim is that employees in any department package their own work into bots, share them with colleagues, and hand real work to them.
-- **The approach changed on 2026-12-01.** The project now starts from users and business value.
-  Technology is a tool, not the subject: no new R&D on write safety, idempotency or OAuth unless a user question needs it.
-- **This repo's problem.** A non-technical employee says in plain words what a shared bot may do, up to what limit, and who approves, so colleagues dare to hand it real work.
-  The full statement, the market and the measures are in `rd/problem/problem-statement.md`.
-- **Central question of the current phase.** Can non-technical employees package a multi-step job into a bot, share it, and trust it with real work; what stops them, and what must the product do about it?
-- **The Lab is the prototype's execution backend.** `lab/` holds the control gateway built in the earlier phases and has been reopened to enforce plain-language declarations for the packaging prototype (`fake-game`, ADR-0012 and ADR-0013).
-  Work in `lab/` serves the prototype and user-facing questions, not standalone infrastructure R&D.
+- **The scope and the problem changed on 2026-12-09.** The intern will provide the new scope and problem; until then no document in this repo describes the current problem.
+  Do not restart work from the archived problem, prototypes or Lab without being asked.
 - **Lark docs are the official record; the repo is internal.** Mentors read only Lark docs.
   Documents in this repo are the intern's working notes: drafts, evidence and analysis behind the Lark docs.
   A finding reaches the mentor only when it is written into a Lark doc.
@@ -25,27 +18,19 @@ The authoritative program source is `docs/program/Appota_AgentLize_Next_Gen_AI_R
 
 ## 2. Current state
 
-The current phase is `product`, building fast in small versions: v0.1 lets the mentor package a bot on MausBot plus the Lab gateway in about five minutes, and the next version starts only after the mentor confirms the direction:
+Nothing is active: every earlier document, prototype and the Lab module is frozen in `archive/`, one folder per closed phase, each marked by a git tag.
 
-- **Problem:** `rd/problem/problem-statement.md` (the problem, five bottlenecks, market, two simulated examples and measures), `rd/problem/business-pain.md` and `rd/problem/glossary.md`.
-- **Research:** `rd/research/enterprise-ai-platforms.md`, `rd/research/agent-action-safety.md`, `rd/research/knowledge-packaging.md` and `rd/research/bot-building-practices.md`.
-- **R&D loop:** `rd/README.md` defines five steps (ask, study, decide, test with people, learn); `rd/questions.md` is the spine that links each question to its study, design and user test, with its status and conclusion.
-- **UI prototype:** `prototypes/bot-builder/` is a standalone clickable page where an employee hands a meeting-summary job to a bot; its design is `rd/design/bot-syncup-tutorial.md` and `rd/design/bot-configuration.md`.
-- **Design and prototype:** `rd/design/packaging-framework.md`, `rd/design/game-compensation-case.md` and `rd/design/packaging-prototype.md`, backed by `eggbot/` (one folder per version with the spec copied from Lark, skills, bot templates and HTTPS stack) and `lab/` (`fake-game`, ADR-0012 and ADR-0013); the v0.1 scope and what moves to v0.2 are in section 3 of `rd/design/packaging-prototype.md`.
+- `product` (tag `product`): the packaging problem (a non-technical employee states in plain words what a shared bot may do), its research and question list, the Egg Bot v0.1 prototype on MausBot, the bot-builder UI prototype, the Lab control gateway with its fake systems, and ADR-0001 to ADR-0013.
+  Start from `archive/product/rd/README.md` and `archive/product/rd/questions.md`.
+- `write-safety` (tag `write-safety`): target-system write-once analysis, Lark and Thổ Thần studies, the old SR1-SR8 PRD, and OAuth with MausBot.
+- `baseline` (tag `baseline`): milestones 1-3 in Thổ Thần desktop, outbox crash tests and the Q2 MCP vs function-calling comparison.
+- `research` (tag `research`): choosing the thin gateway over five connection options.
 
-The examples are simulated: game customer support granting items and compensation (the demo story), and a payment request in finance (the test that the mechanism moves to another domain by declaration only).
-Overlap with existing products in the example is fine; the contribution is the plain-language declaration and its enforcement, not the bot itself.
-
-Three earlier technical phases are closed in `archive/`, each marked by a git tag: `research` (choosing the thin gateway over five connection options), `baseline` (milestones 1-3 in Thổ Thần desktop, outbox crash tests and the Q2 MCP vs function-calling comparison), and `write-safety` (target-system write-once analysis, Lark and Thổ Thần studies, the old SR1-SR8 PRD, and OAuth with MausBot; closed when the program pivoted to product).
-ADR-0001 to ADR-0013 in `docs/adr/` record the stack and the prototype's declaration design (ADR-0009 was never written).
-Read the ADRs that touch an area before changing the lab.
-
-`docs/context/appota-ai-ecosystem.md` describes where the work lands in the company; it transcribes an internal slide, so it stays local and git-ignored (section 5), and it is context, not a decision, until Kevin confirms it.
+`docs/context/` holds local, git-ignored company context (section 5); it is context, not a decision.
 
 ## 3. Way of working
 
-- **Build on research.** Before starting research, read `rd/README.md`, the question in `rd/questions.md` and the studies it links.
-  Each study is one self-contained file in `rd/research/` with its own sources and findings; after it, update the question's status, conclusion and next step, and the affected design documents.
+- **Build on research.** Before starting research, check what the archive already answers; reuse its evidence instead of redoing it.
   A direction counts as validated only after real users tried it, not when market documents support it.
 - **Users and business first.** Start from a named user who is stuck, what they do today, the evidence that it hurts, and what the market already solves; only then design.
 - **One problem, deep.** Solve one important problem for real rather than covering many directions thinly.
@@ -54,24 +39,15 @@ Read the ADRs that touch an area before changing the lab.
 - **Measure user outcomes.** A baseline (how people do it today) exists before any claim; report task success, time, mistakes and trust as before and after numbers.
 - **Make it visible.** Every result has a demo a non-technical reader understands: an interface, a diagram, a video or a side by side comparison.
 - **Research on demand.** Read an outside product or system only to answer a question the work raises, with a time box, and record the answer in the document it changes.
-- **Technology only when asked.** Touch `lab/` only when a user-facing question needs it, and say which question.
+- **Technology only when asked.** Build or reopen technical components only when a user-facing question needs them, and say which question.
 - **Package at the end.** Docs, demo, user test results, business case, follow up backlog, and what it takes to sell the result to another company.
 - No comments in code.
 
 ## 4. Definition of done
 
-For the problem:
+The definition of done for the new problem is set together with its scope.
 
-- The problem names its users, what they do today, the evidence that it hurts, and what existing products already solve.
-- A prototype that non-technical people can use shows the same scenarios the old way and the new way.
-- At least 5 non-technical people tried it; task success, time, declaration mistakes and trust are reported with their limits.
-- The same mechanism is shown in a second domain by changing only the declaration.
-- A business case states who buys, who uses, how value is measured, and how it would be sold to another company.
-
-For Track 01, which the program still lists:
-
-- The acceptance criteria (three architecture models compared; permission, write, failure and rerun tests; a second agent reusing the tools; latency, stability and cost; when MCP is the wrong choice) are met by the evidence of the closed phases.
-  The mapping is in section 9 of `rd/problem/problem-statement.md`; no new technical work is planned for it.
+For Track 01, which the program still lists, the acceptance criteria are met by the evidence of the closed phases; the mapping is in section 9 of `archive/product/rd/problem/problem-statement.md`, and no new technical work is planned for it.
 
 Three kinds of value must survive: Research Finding, Experimental Evidence, Reusable Asset.
 Every artifact needs an owner, a definition of done and verifiable evidence.
@@ -86,7 +62,7 @@ Every artifact needs an owner, a definition of done and verifiable evidence.
 
 ## 6. Commands
 
-Check that every relative link in the docs resolves, no em dash slipped in, file names follow section 8, and every question code `Q-NN` under `rd/` has one row in `rd/questions.md`.
+Check that every relative link in the docs resolves, no link points to a git-ignored file, no em dash slipped in, and file names follow section 8.
 Run it before every commit.
 
 ```
@@ -101,40 +77,7 @@ It exits 1 on a conflict with `main`, and prints a conflict with another open PR
 python tools/check-merge.py
 ```
 
-Re-run the source quote checks of the current documents, one script per document (they open the cited URLs, so they need network).
-
-```
-for f in rd/checks/*.sh; do bash "$f"; done
-```
-
-### Lab module
-
-`lab/` has been reopened as the execution backend for the packaging prototype (`fake-game`, ADR-0012 and ADR-0013); run these whenever a change touches `lab/`.
-It is an npm workspace and needs Node 22 or newer.
-
-```
-cd lab
-npm install
-npm run lint
-npm test
-npm run sr
-npm start
-```
-
-`npm run lint` type-checks the workspace; `npm test` builds, then runs every `*-test.js` file, including a smoke test of the six services.
-`npm run test:oauth-browser` builds, then drives a real Chrome over the demo's HTTPS on its fixed ports; it is separate from `npm test` because it needs a browser and cannot share those ports with another test file.
-`npm run test:oauth-docker` builds an image and runs the gateway behind an HTTPS facade and a client container on a private Docker network, then checks discovery, authorize, token, MCP and revoke from inside the client container; it needs Docker running and stops both containers when done, see `lab/oauth-demo/docker/README.md`.
-`npm run sr` runs the same tests once and prints one row per requirement SR1-SR8 from `lab/scripts/sr-map.json`; it exits 1 when a requirement has no test or a failing test.
-`npm start` opens the gateway on 127.0.0.1:8790, the fake directory on 8791, the fake task list on 8792, the fake leave system on 8794, the fake game system on 8795 and the console on 8793.
-Run one package's tests with `npm test -w <folder>` (for example `npm test -w console`), or a subset with `npm test -w gateway -- --test-name-pattern policy`.
-Runtime data lives in `lab/.data` (git-ignored); the gateway reads its live rules from `rules.json` there, so `lab/gateway/policy/rules.json` is only the base copy.
-
-The other commands (keys and page passwords, trace, measure, assistant, oauth-demo, tunnel) are listed in `lab/README.md`, and each package's own README explains its command.
-Read them before changing the lab.
-`npm run assistant` spends real model credit: it needs `LAB_MODEL_API_KEY`, refuses to run in Vietnamese peak hours without `--allow-peak`, and stops when the balance falls under 0.20 USD.
-`npm run tunnel` exposes the gateway's `/mcp` for at most 45 minutes; the latest acceptance script that uses it is `archive/baseline/milestone-3-tho-than.md`.
-
-`archive/research/mcp-probe` is the throwaway MCP server that recorded how Thổ Thần behaves as an MCP host, not a lab component; see its `README.md`.
+The commands of the archived Lab, prototypes and quote checks are in the archived `AGENTS.md` at tag `product` (`git show product:AGENTS.md`).
 
 ## 7. Writing conventions
 
@@ -150,11 +93,9 @@ Write so the non-technical reader gets the point and the engineer loses nothing.
   No codes (SR1, I1...), no acronyms, no English jargon in this part.
 - **Technical depth goes after.** Codes, tables, sources and edge cases live in later sections. The plain summary must stay true without them.
 - **Examples come from the user's day.** Tell the story from the customer's side: who is stuck, what they do today, and what changes for them.
-  Use the two simulated examples of `rd/problem/problem-statement.md`: game customer support granting items and compensation, and a payment request in finance.
-  Use the Lab's employee directory and task list only when the point is about the lab module itself.
 - **Explain every term on first use** with one everyday sentence, keeping the English term in parentheses.
   Example: "chống ghi trùng (idempotency): gửi lại cùng một lệnh thì hệ thống không làm thêm lần nữa".
-  Prefer the Vietnamese wording after that. Keep shared terms in `rd/problem/glossary.md` and reuse them across reports.
+  Prefer the Vietnamese wording after that, and reuse the same term across reports.
 - **Codes always carry a name.** Write "SR6 (không ghi trùng)", never a bare "SR6". Do not use a code before the section that defines it.
 - **One sentence, one idea.** Aim for at most about 25 words. Name who does what ("agent gửi lệnh", "người duyệt bấm duyệt"), and avoid abstract nouns as the subject.
 - **No talking about the document itself.** Cut sentences such as "phần này không trả lời...", "đọc như giả thuyết", "sai phạm trù". Say the point directly.
@@ -164,8 +105,7 @@ Write so the non-technical reader gets the point and the engineer loses nothing.
   Do not add an owner, mentor, revision or version line: the intern owns every artifact, and git holds the history.
   `python tools/check-docs.py` rejects those lines.
 - **Every section ends with "so what".** A conclusion, a decision, or a concrete next check. A section that only lists considerations is not finished.
-- **One set of criteria across documents.** All proposals and comparisons judge against the measures in section 7 of `rd/problem/problem-statement.md`, until the product PRD replaces them. Do not invent a parallel list. If the set changes, update it at the source.
-  SR1-SR8 in `archive/write-safety/prd-ai-platform.md` describe only the lab module.
+- **One set of criteria across documents.** All proposals and comparisons judge against the measures of the current problem statement. Do not invent a parallel list. If the set changes, update it at the source.
 - **Readability check before submitting.** A non-technical reader should be able to read "Đọc nhanh" in 2 minutes and answer the three questions above. An engineer should be able to trace every claim to a source, a number or a test.
 
 ## 8. Repository layout and naming
@@ -177,46 +117,27 @@ AGENTS.md        this file
 docs/
   program/       the official program document, read only
   context/       company context; internal documents stay local and git-ignored (section 5)
-  adr/           one file per decision: adr-0001-<slug>.md
-rd/              the R&D work of the current phase, grouped by topic
-  problem/       business pain, the problem statement, the product PRD, glossary
-  users/         personas, today's journeys, user test plans and results (created when user testing starts after the prototype)
-  README.md      the R&D loop: five steps, question status, evidence grades
-  questions.md   one row per question Q-NN: who is stuck, the decision, status, conclusion, next step
-  research/      one self-contained study per topic: question, sources, findings, what follows
-  design/        packaging framework, reference case and prototype spec
-  evaluation/    how the measurements work; measurement results of every phase in results/
-  checks/        scripts that re-verify quoted claims, one per document: <doc-slug>.sh
-  raw/           filtered raw captures kept verbatim, one folder per document that uses them: raw/<doc-slug>/
-archive/         documents of closed phases (research, baseline, write-safety), one folder per phase
-prototypes/      clickable UI prototypes for user tests, one folder per prototype: page, sample assets, check script and verification record
-eggbot/          the packaging prototype Egg Bot on MausBot, one folder per version (v0.1/): spec copied from Lark, skills, bot templates and HTTPS deployment
-lab/             the control gateway, fake systems (including fake-game), OAuth and tests for the prototype
+archive/         closed phases, one folder per phase (product, write-safety, baseline, research), frozen
 tools/           doc-check and merge-check scripts
 scratch/         agent working files and unfiltered raw captures (git-ignored)
 ```
+
+The layout for the new scope is added here when its first documents arrive.
 
 Rules:
 
 - Put a document in the folder of its topic. File names carry no number or step.
   Add a new topic folder only when it will hold at least two documents.
-- When a phase closes, tag its last commit with the phase name, push the tag, and move the documents that only this phase used to `archive/<phase>/`.
-  A document the next phase still uses stays in `rd/`.
+- When a phase closes, tag its last commit with the phase name, push the tag, and move everything that only this phase used to `archive/<phase>/`, keeping its folder structure so relative links still resolve.
 - Files in `archive/` are frozen: only fix their paths and links.
-- Everything shown to mentors is a Lark doc, and the repo keeps no copy of it, with one exception: each Egg Bot version keeps `eggbot/<version>/spec.md`, a copy of its Lark spec updated in the same pull request as every Lark edit.
+- Everything shown to mentors is a Lark doc, and the repo keeps no copy of it.
   A Lark doc stands on its own: it carries its evidence (numbers, images, videos, outside sources) inline and never sends the reader to a repo document.
 - File names are lowercase ASCII kebab-case with a short English slug, for example `option-comparison.md`. Content stays Vietnamese.
 - Files whose name GitHub fixes (`.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`) keep that name.
-- Two exceptions allow a number or date:
-  - `adr-0001-<slug>.md`, never renumbered.
-  - A measurement result in `rd/evaluation/results/`: a `.json` summary and a matching `.samples.ndjson.gz`, both named with the measurement date first and the 7 character commit measured last, and written by the command itself.
-    `npm run measure` writes `<YYYY-MM-DD>-<scenario>-<target>-<variant>-<commit>`, and `npm run assistant` writes `<YYYY-MM-DD>-assistant-<door>-<job>-<plan>-<commit>`; the target, variant and plan segments are dropped when absent.
-- No version or draft markers in file names (`v2`, `final`, `old`); the only version folders are `eggbot/<version>/`, one per released prototype version. Version history is git. A document that is replaced is deleted, not kept beside the new one.
-- A summary page for a document sits next to it with the same slug (`<slug>.md` and `<slug>.html`).
-- Every claim that rests on an external quote has a script in `rd/checks/`, named after its document, that can re-verify it. An archived document keeps its script in `archive/<phase>/checks/`.
-- A raw capture worth keeping goes to `rd/raw/<doc-slug>/` after filtering (no credentials, machine paths, real participant names or internal documents; copyrighted pages only as summaries and short quotes), with the tool, query, date and source URL at the top. It is never edited afterwards, and `tools/check-docs.py` checks only its file name; the rules are in `rd/raw/README.md`.
-- Question codes `Q-NN` are issued in `rd/questions.md`, never reused, and always written with a short name; they stay inside the repo, Lark docs use the name.
-- Generated files are not committed, except a measurement result in `rd/evaluation/results/` (commit it with the change it measures).
+- ADR files are named `adr-NNNN-<slug>.md` and never renumbered; a new ADR continues after ADR-0013.
+- No version or draft markers in file names (`v2`, `final`, `old`). Version history is git. A document that is replaced is deleted, not kept beside the new one.
+- Every claim that rests on an external quote has a script that can re-verify it, named after its document.
+- Generated files are not committed.
 
 ## 9. Issues and pull requests
 
@@ -236,9 +157,9 @@ Parallel work:
 
 - Two issues run at the same time only when their write scopes do not overlap: the files each one creates or edits, listed in the issue form.
   When they overlap, run them one after the other, or stack the second branch on the first.
-- A shared piece that several issues need (the CSRF check of a form, an export of `@lab/gateway`, a page header) is its own issue and merges first.
+- A shared piece that several issues need (the CSRF check of a form, a shared export, a page header) is its own issue and merges first.
   A rule written under "Quy ước chung" does not deliver the code: when the code does not exist yet, the issues that need it depend on the issue that builds it.
-- Hot files are the files every feature of an area has to edit: a router, the navigation, a shared test file, an export list such as `lab/gateway/src/lib.ts`, and the status lines of `AGENTS.md` and `lab/README.md`.
+- Hot files are the files every feature of an area has to edit: a router, the navigation, a shared test file, an export list, and the status lines of `AGENTS.md`.
   At most one open PR edits a hot file at a time.
   When every new feature must edit the same hot file, give the area an extension point in its own PR, so a feature arrives as new files.
 - Docs that describe the current state point to where features live instead of listing each feature, so two features never edit the same sentence.

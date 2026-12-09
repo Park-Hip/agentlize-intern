@@ -32,16 +32,16 @@ Phép thử đã chạy trong `scratch/oauth-probe/`, không nằm trong mã Lab
 
 | Bằng chứng trong mã | Hệ quả cho thiết kế |
 | --- | --- |
-| [`IdentityProvider`](../../lab/gateway/src/identity/types.ts) đã tách việc nhận ra người gọi khỏi công cụ | Có thể thêm cách xác thực mà không viết lại từng công cụ |
-| [`ApiKeyIdentity`](../../lab/gateway/src/identity/api-key-identity.ts) trả cả người, nơi gọi, phạm vi và mã khóa | OAuth phải cung cấp đủ bốn ý nghĩa, không chỉ một mã nhân viên |
-| [`ProposalStore`](../../lab/gateway/src/proposals/proposal-store.ts) lưu `draftedByKeyId` | Đề xuất cần tham chiếu lần cấp quyền ổn định thay vì một token ngắn hạn |
-| [`checkWrite`](../../lab/gateway/src/writes/authorize.ts) và các [trang duyệt](../../lab/gateway/src/web/approval-routes.ts) đọc lại khóa gốc | Phải đổi các điểm kiểm trước khi cho đề xuất OAuth ghi dữ liệu |
-| [`SessionStore`](../../lab/gateway/src/web/session-store.ts) dùng mật khẩu trang và phiên riêng | Token công cụ tiếp tục không đăng nhập hay bấm duyệt được |
-| [`NEXT_PATTERN`](../../lab/gateway/src/web/page-util.ts) chỉ nhận các trang xác nhận và duyệt đã biết | Không nới thành địa chỉ quay về tùy ý; lưu lượt đăng nhập OAuth ở phía máy chủ |
-| [`Outbox`](../../lab/gateway/src/writes/outbox.ts) có trạng thái đã gửi nhưng chưa rõ kết quả | Thu hồi quyền không được xóa dấu vết hay gọi một lệnh đã gửi là chưa thực hiện |
-| [`app.ts`](../../lab/gateway/src/app.ts) dùng cùng lớp xác thực cho hai cửa | Token cấp cho `/mcp` phải bị từ chối ở cửa HTTP khác nếu chưa được cấp cho cửa đó |
+| [`IdentityProvider`](../product/lab/gateway/src/identity/types.ts) đã tách việc nhận ra người gọi khỏi công cụ | Có thể thêm cách xác thực mà không viết lại từng công cụ |
+| [`ApiKeyIdentity`](../product/lab/gateway/src/identity/api-key-identity.ts) trả cả người, nơi gọi, phạm vi và mã khóa | OAuth phải cung cấp đủ bốn ý nghĩa, không chỉ một mã nhân viên |
+| [`ProposalStore`](../product/lab/gateway/src/proposals/proposal-store.ts) lưu `draftedByKeyId` | Đề xuất cần tham chiếu lần cấp quyền ổn định thay vì một token ngắn hạn |
+| [`checkWrite`](../product/lab/gateway/src/writes/authorize.ts) và các [trang duyệt](../product/lab/gateway/src/web/approval-routes.ts) đọc lại khóa gốc | Phải đổi các điểm kiểm trước khi cho đề xuất OAuth ghi dữ liệu |
+| [`SessionStore`](../product/lab/gateway/src/web/session-store.ts) dùng mật khẩu trang và phiên riêng | Token công cụ tiếp tục không đăng nhập hay bấm duyệt được |
+| [`NEXT_PATTERN`](../product/lab/gateway/src/web/page-util.ts) chỉ nhận các trang xác nhận và duyệt đã biết | Không nới thành địa chỉ quay về tùy ý; lưu lượt đăng nhập OAuth ở phía máy chủ |
+| [`Outbox`](../product/lab/gateway/src/writes/outbox.ts) có trạng thái đã gửi nhưng chưa rõ kết quả | Thu hồi quyền không được xóa dấu vết hay gọi một lệnh đã gửi là chưa thực hiện |
+| [`app.ts`](../product/lab/gateway/src/app.ts) dùng cùng lớp xác thực cho hai cửa | Token cấp cho `/mcp` phải bị từ chối ở cửa HTTP khác nếu chưa được cấp cho cửa đó |
 
-Các ranh giới hiện hành nằm trong [ADR-0005 về danh tính](../../docs/adr/adr-0005-requester-identity.md), [ADR-0008 về đăng nhập trang duyệt](../../docs/adr/adr-0008-approval-page-login.md) và [ADR-0010 về trần dữ liệu](../../docs/adr/adr-0010-client-data-ceiling.md).
+Các ranh giới hiện hành nằm trong [ADR-0005 về danh tính](../product/docs/adr/adr-0005-requester-identity.md), [ADR-0008 về đăng nhập trang duyệt](../product/docs/adr/adr-0008-approval-page-login.md) và [ADR-0010 về trần dữ liệu](../product/docs/adr/adr-0010-client-data-ceiling.md).
 OAuth là thay đổi kiến trúc được đề xuất, chưa thay thế các quyết định đã chấp nhận.
 
 **Kết luận:** phần đáng chú ý nhất là vòng đời quyền của đề xuất, không phải riêng trang đăng nhập.
@@ -287,7 +287,7 @@ Hợp đồng HTTPS:
 ### 7.6. Kết luận
 
 `oidc-provider` 9.15.1 đáp ứng luồng cấp mã tối thiểu, hai metadata nhất quán, resource bắt buộc, PKCE S256, không refresh và hợp đồng lưu trữ mã hóa.
-Quyết định dùng thư viện này được ghi ở [ADR-0011](../../docs/adr/adr-0011-lab-oauth-authorization.md).
+Quyết định dùng thư viện này được ghi ở [ADR-0011](../product/docs/adr/adr-0011-lab-oauth-authorization.md).
 Issue sau dùng đúng hợp đồng ở mục 7.4, không tạo một biến thể cấu hình thứ hai.
 Phép thử không chứng minh tương thích client bên ngoài hay Thổ Thần; hai mốc đó vẫn cần bằng chứng riêng.
 
@@ -336,7 +336,7 @@ Bộ kiểm trình duyệt nằm ngoài `npm test` (nên `npm test` là 706, kh�
 ### 8.4. Độ trễ
 
 Đo 12 lần chạy trên máy Lab, mỗi lần một phiên Chrome mới kết nối Hoa rồi bấm một kịch bản đọc.
-Hai loại thời gian tách riêng, theo [cách giải thích phép đo](../../rd/evaluation/measurements-explained.md#32-hai-loại-thời-gian):
+Hai loại thời gian tách riêng, theo [cách giải thích phép đo](../product/rd/evaluation/measurements-explained.md#32-hai-loại-thời-gian):
 
 | Việc | p50 | p95 | Lớn nhất | Số mẫu |
 | --- | --- | --- | --- | --- |

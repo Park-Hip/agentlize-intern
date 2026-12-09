@@ -75,7 +75,7 @@ Hai cánh đã có giữ nguyên: gửi lại mù (cách cũ) và gửi lại th
 - Báo thất bại dù đã ghi: cổng báo thất bại, bộ đếm phía đích bằng 1.
 - Kẹt ở trạng thái đang chạy: sau 10 phút mục vẫn ở "đã gửi, chưa rõ kết quả".
 
-**Mã chạm tới:** một tuỳ chọn của hàng đợi ([`outbox.ts`](../../lab/gateway/src/writes/outbox.ts)) chỉ phép đo dùng, và kịch bản đo trong `lab/measure/src/scenarios/`.
+**Mã chạm tới:** một tuỳ chọn của hàng đợi ([`outbox.ts`](../product/lab/gateway/src/writes/outbox.ts)) chỉ phép đo dùng, và kịch bản đo trong `lab/measure/src/scenarios/`.
 
 **Xong khi:** `q3-targets` chạy đủ ba cánh trên mọi hồ sơ, và file kết quả có hai bộ đếm mới.
 
@@ -84,7 +84,7 @@ Hai cánh đã có giữ nguyên: gửi lại mù (cách cũ) và gửi lại th
 ### 4.2. U2. Hệ thống đơn nghỉ phép giả
 
 **Làm gì.**
-Thêm hệ thống giả thứ ba, đơn nghỉ phép, theo bốn bước của [ADR-0007, mục 3.6](../../docs/adr/adr-0007-system-adapters-and-change-sets.md#36-thêm-một-hệ-thống-nghiệp-vụ).
+Thêm hệ thống giả thứ ba, đơn nghỉ phép, theo bốn bước của [ADR-0007, mục 3.6](../product/docs/adr/adr-0007-system-adapters-and-change-sets.md#36-thêm-một-hệ-thống-nghiệp-vụ).
 Hệ thống có ba hành vi:
 
 - Tạo đơn: loại nghỉ, từ ngày, tới ngày, lý do; không có số phiên bản.
@@ -114,7 +114,7 @@ Trợ lý báo "đã xin nghỉ" ngay khi tạo đơn, trong khi đơn còn ch�
 **Vấn đề kiểm:** P3, P4, và lời hứa mở rộng của ADR-0007.
 
 **Mã chạm tới:** gói mới `lab/fake-leave/`, bộ tiếp hợp mới trong `lab/gateway/src/adapters/`, file luật gốc.
-Thêm một dịch vụ chạm các file nóng: danh sách dịch vụ và cổng mạng trong [`ports.ts`](../../lab/shared/src/ports.ts), danh sách workspace và lệnh dựng trong `lab/package.json`, lệnh khởi động, cụm dịch vụ của lệnh đo, phép thử khói, và dòng trạng thái của `lab/README.md`.
+Thêm một dịch vụ chạm các file nóng: danh sách dịch vụ và cổng mạng trong [`ports.ts`](../product/lab/shared/src/ports.ts), danh sách workspace và lệnh dựng trong `lab/package.json`, lệnh khởi động, cụm dịch vụ của lệnh đo, phép thử khói, và dòng trạng thái của `lab/README.md`.
 Vì vậy U2 đi một mình, không chạy song song với PR nào khác chạm các file đó.
 
 **Xong khi:** trợ lý soạn được đề xuất xin nghỉ qua cổng; phép thử chứng minh `proposals/`, `writes/` và `web/` không phải sửa cho riêng đơn nghỉ phép, ngoài phần đổi hợp đồng ghi cho thao tác tạo mới.
@@ -151,7 +151,7 @@ Cổng có một chỗ giữ token của từng người cho từng hệ thống
 **Vấn đề kiểm:** P12 (thẩm quyền đổi giữa duyệt và ghi), P9 (token hết hạn và làm mới cùng lúc), P16 (nhật ký nguồn không biết ai ghi).
 Trong danh mục, P9 đang xếp thấp vì "Lab chưa có token người dùng"; cập nhật này nâng nó vào phạm vi.
 
-**Mã chạm tới:** chế độ xác thực của hệ thống giả, nơi cấp token giả, phần gọi hệ thống trong [`adapters/http.ts`](../../lab/gateway/src/adapters/http.ts), một bảng token trong cơ sở dữ liệu của cổng.
+**Mã chạm tới:** chế độ xác thực của hệ thống giả, nơi cấp token giả, phần gọi hệ thống trong [`adapters/http.ts`](../product/lab/gateway/src/adapters/http.ts), một bảng token trong cơ sở dữ liệu của cổng.
 Token giả cũng không được vào vết hay log, theo [AGENTS.md, mục 5](../../AGENTS.md#5-data-boundary).
 
 **Xong khi:** bốn phép thử trên đạt trên hồ sơ `standard` và `rate-limited`.
@@ -187,8 +187,8 @@ Một "người dùng khác" giả sửa cùng bản ghi vào thời điểm ng�
 **Làm gì.**
 Cho file luật chọn một trong hai cách tìm người duyệt cho từng loại bản ghi:
 
-- Trưởng phòng của người yêu cầu, như hôm nay ([`approvers.ts`](../../lab/gateway/src/proposals/approvers.ts)).
-- Trưởng phòng sở hữu bản ghi, đọc từ trường phòng mà bộ tiếp hợp đã khai (`ownerField` trong [`adapters/types.ts`](../../lab/gateway/src/adapters/types.ts)).
+- Trưởng phòng của người yêu cầu, như hôm nay ([`approvers.ts`](../product/lab/gateway/src/proposals/approvers.ts)).
+- Trưởng phòng sở hữu bản ghi, đọc từ trường phòng mà bộ tiếp hợp đã khai (`ownerField` trong [`adapters/types.ts`](../product/lab/gateway/src/adapters/types.ts)).
 
 **Vì sao.**
 

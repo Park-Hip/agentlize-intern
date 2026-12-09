@@ -14,7 +14,7 @@ Ngày: 2026-11-29. Trạng thái: kế hoạch đã triển khai; nghiệm thu c
 
 Người dùng đã chọn dữ liệu giả và Lab tự cấp token ngày 28/11/2026.
 Phát hiện và so sánh ba thư viện nằm trong [nghiên cứu cấp quyền](../../archive/write-safety/oauth-authorization.md).
-Thuật ngữ chung nằm trong [bảng thuật ngữ](../../rd/problem/glossary.md).
+Thuật ngữ chung nằm trong [bảng thuật ngữ](../product/rd/problem/glossary.md).
 
 Mốc đầu đề xuất dùng một ứng dụng thử của Lab với máy chủ riêng và trình duyệt thật.
 Ứng dụng dùng kịch bản cố định để gọi công cụ, không gọi mô hình trả phí.
@@ -193,7 +193,7 @@ Không hiển thị token hay bí mật ứng dụng trên trang thành công, U
 Vết mạng trong trình duyệt và ảnh chụp tự động cũng phải được kiểm trước khi lưu làm bằng chứng.
 
 Kiểm màn hình rộng và rộng 390 pixel, thứ tự tab, nhãn ô nhập, vị trí focus và lỗi có thể hiểu được.
-Dùng lại màu, chữ, thẻ và trạng thái sáng tối từ [giao diện gateway](../../lab/gateway/src/web/html.ts).
+Dùng lại màu, chữ, thẻ và trạng thái sáng tối từ [giao diện gateway](../product/lab/gateway/src/web/html.ts).
 
 **Kết luận:** nghiệm thu phải đi qua chuyển hướng thật trong trình duyệt với hai phía được tách phiên rõ ràng.
 
@@ -297,7 +297,7 @@ Chưa có yêu cầu bắt buộc Thổ Thần ở mốc đầu; kế hoạch hi
 Nếu người dùng chọn Thổ Thần, cập nhật kế hoạch theo phụ thuộc thực tế trước khi bắt đầu mã chạy.
 
 Bước thử thư viện chỉ đạt khi chứng minh cấu hình tối thiểu, HTTPS, chống dùng lại mã, lưu bí mật đúng và khởi động lại an toàn.
-Ngày 28/11/2026, phép thử trong `scratch/oauth-probe/` đã đạt 47/47 mục kiểm; quyết định dùng `oidc-provider` 9.15.1 được ghi tại [ADR-0011](../../docs/adr/adr-0011-lab-oauth-authorization.md).
+Ngày 28/11/2026, phép thử trong `scratch/oauth-probe/` đã đạt 47/47 mục kiểm; quyết định dùng `oidc-provider` 9.15.1 được ghi tại [ADR-0011](../product/docs/adr/adr-0011-lab-oauth-authorization.md).
 Hai ràng buộc triển khai đi kèm: không ghi đè `issueRefreshToken`, và trang đồng ý không đặt `form-action 'self'` khi ứng dụng ở origin khác.
 Nếu không đạt trong một ngày công, ghi điều không đạt và đối chiếu lại ba phương án trong nghiên cứu.
 Không tự chuyển sang tự viết toàn bộ giao thức hay mở rộng sang đăng nhập công ty.

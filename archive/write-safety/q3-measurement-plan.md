@@ -88,7 +88,7 @@ Kiểm lại quyền và hạn thực thi trước khi gửi (P12, P30) không p
 
 ## 3. Hệ thống đích giả khó tính
 
-Danh sách task giả đã có móc gây lỗi cho phép thử: làm rơi câu trả lời sau khi ghi, trả lời muộn, giữ lệnh trước khi ghi ([`fake-tasks/src/server.ts`](../../lab/fake-tasks/src/server.ts)).
+Danh sách task giả đã có móc gây lỗi cho phép thử: làm rơi câu trả lời sau khi ghi, trả lời muộn, giữ lệnh trước khi ghi ([`fake-tasks/src/server.ts`](../product/lab/fake-tasks/src/server.ts)).
 Lần cập nhật này tách hành vi của nó thành mười công tắc, bật bằng cấu hình khi khởi động:
 
 - Nhớ mã: mãi mãi; N giây; không nhớ.
@@ -264,4 +264,4 @@ Không thêm yêu cầu mới vào SR1-SR8; phép thử mới gắn vào `lab/sc
 - [Các phương án thiết kế](write-safety-options.md)
 - [Khảo sát hệ thống thật](target-system-gaps.md)
 - [Kế hoạch cập nhật hệ thống giả lập](simulation-update-plan.md)
-- [Giải thích số đo](../../rd/evaluation/measurements-explained.md)
+- [Giải thích số đo](../product/rd/evaluation/measurements-explained.md)

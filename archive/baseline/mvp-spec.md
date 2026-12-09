@@ -110,19 +110,19 @@ Kết quả ngày 2026-11-19:
 
 Bộ kết quả đo ngày 2026-11-20 nằm trong `rd/evaluation/results/`:
 
-- [Q1](../../rd/evaluation/results/2026-11-20-q1-outbox-gateway-7b7ae94.json): 300/300 lần đúng kết quả cuối, 0 ghi trùng, 0 lệnh mất.
-- [M2](../../rd/evaluation/results/2026-11-20-m2-scenarios-gateway-7b7ae94.json): 600/600 lần đúng kết quả cuối, 0 ghi trùng, 0 lệnh mất.
-- [M5](../../rd/evaluation/results/2026-11-20-m5-complexity-gateway-62e309e.json): 587 dòng vật lý và 476 dòng mã cho hai file chạy tiếp, trong đó `outbox.ts` là 319/267.
-- [M1](../../rd/evaluation/results/2026-11-20-m1-gateway-f4dbfe7.json) và [M4](../../rd/evaluation/results/2026-11-20-m4-load-6bd898d.json): số đo thời gian, không phải bằng chứng cho Q1.
+- [Q1](../product/rd/evaluation/results/2026-11-20-q1-outbox-gateway-7b7ae94.json): 300/300 lần đúng kết quả cuối, 0 ghi trùng, 0 lệnh mất.
+- [M2](../product/rd/evaluation/results/2026-11-20-m2-scenarios-gateway-7b7ae94.json): 600/600 lần đúng kết quả cuối, 0 ghi trùng, 0 lệnh mất.
+- [M5](../product/rd/evaluation/results/2026-11-20-m5-complexity-gateway-62e309e.json): 587 dòng vật lý và 476 dòng mã cho hai file chạy tiếp, trong đó `outbox.ts` là 319/267.
+- [M1](../product/rd/evaluation/results/2026-11-20-m1-gateway-f4dbfe7.json) và [M4](../product/rd/evaluation/results/2026-11-20-m4-load-6bd898d.json): số đo thời gian, không phải bằng chứng cho Q1.
 
 **Bản đối chứng Temporal ngày 2026-11-20.**
 Bản đối chứng dựng trong nửa ngày, dùng cùng 30 task, cùng danh sách lệnh mà cổng tạo sau khi anh Quang duyệt, cùng bộ tiếp hợp task và cùng mã chống ghi trùng.
 Temporal giữ vị trí từng bước; mỗi task là một activity.
 
-- [Q1 Temporal](../../rd/evaluation/results/2026-11-20-q1-outbox-temporal-87d50f9.json): 300/300 lần đúng kết quả cuối, 0 ghi trùng, 0 lệnh mất.
+- [Q1 Temporal](../product/rd/evaluation/results/2026-11-20-q1-outbox-temporal-87d50f9.json): 300/300 lần đúng kết quả cuối, 0 ghi trùng, 0 lệnh mất.
   Bước 1 chia 100 lần cho ba thời điểm tắt và đạt 100/100; bước 2 ngắt danh sách task 20 giây và bước 3 làm rơi phản hồi cũng đạt 100/100 mỗi bước.
-- [M5 Temporal](../../rd/evaluation/results/2026-11-20-m5-complexity-temporal-87d50f9.json): 4 file, 384 dòng vật lý và 330 dòng mã; 5 dịch vụ cần cho đường ghi, 1 file cấu hình, 4 bước cài, 2 bước sau khi sập; đổi một ô luật vẫn sửa đúng 1 chỗ.
-- [M5 bản tự viết](../../rd/evaluation/results/2026-11-20-m5-complexity-gateway-62e309e.json): 2 file, 587 dòng vật lý và 476 dòng mã; 3 dịch vụ cần cho đường ghi, 1 file cấu hình, 4 bước cài, 1 bước sau khi sập; đổi một ô luật sửa đúng 1 chỗ.
+- [M5 Temporal](../product/rd/evaluation/results/2026-11-20-m5-complexity-temporal-87d50f9.json): 4 file, 384 dòng vật lý và 330 dòng mã; 5 dịch vụ cần cho đường ghi, 1 file cấu hình, 4 bước cài, 2 bước sau khi sập; đổi một ô luật vẫn sửa đúng 1 chỗ.
+- [M5 bản tự viết](../product/rd/evaluation/results/2026-11-20-m5-complexity-gateway-62e309e.json): 2 file, 587 dòng vật lý và 476 dòng mã; 3 dịch vụ cần cho đường ghi, 1 file cấu hình, 4 bước cài, 1 bước sau khi sập; đổi một ô luật sửa đúng 1 chỗ.
 
 | Việc | Bản tự viết | Bản Temporal |
 |-|-|-|
@@ -409,7 +409,7 @@ Bốn nguyên tắc:
 - Mỗi lệnh ghi có mã chống ghi trùng cố định và chạy qua hàng đợi nền, nên gửi lại hay khởi động lại không ghi lần hai.
 - Vết chỉ ghi thêm, không sửa, không chứa dữ liệu cá nhân hay khoá.
 
-Lý do của từng lựa chọn nằm ở chín bản ghi quyết định: [ADR-0001](../../docs/adr/adr-0001-self-built-thin-gateway.md) (tự dựng cổng mỏng), [ADR-0002](../../docs/adr/adr-0002-safe-read-and-write.md) (đọc và ghi an toàn), [ADR-0003](../../docs/adr/adr-0003-technology-stack.md) (công nghệ), [ADR-0004](../../docs/adr/adr-0004-shared-gateway-over-https.md) (cổng chung qua HTTPS), [ADR-0005](../../docs/adr/adr-0005-requester-identity.md) (danh tính người yêu cầu), [ADR-0006](../../docs/adr/adr-0006-operator-console.md) (trang điều khiển), [ADR-0007](../../docs/adr/adr-0007-system-adapters-and-change-sets.md) (bộ tiếp hợp, luật dạng dữ liệu, hàng đợi ghi), [ADR-0008](../../docs/adr/adr-0008-approval-page-login.md) (đăng nhập trang và hộp duyệt), [ADR-0010](../../docs/adr/adr-0010-client-data-ceiling.md) (mức trần dữ liệu theo loại client).
+Lý do của từng lựa chọn nằm ở chín bản ghi quyết định: [ADR-0001](../product/docs/adr/adr-0001-self-built-thin-gateway.md) (tự dựng cổng mỏng), [ADR-0002](../product/docs/adr/adr-0002-safe-read-and-write.md) (đọc và ghi an toàn), [ADR-0003](../product/docs/adr/adr-0003-technology-stack.md) (công nghệ), [ADR-0004](../product/docs/adr/adr-0004-shared-gateway-over-https.md) (cổng chung qua HTTPS), [ADR-0005](../product/docs/adr/adr-0005-requester-identity.md) (danh tính người yêu cầu), [ADR-0006](../product/docs/adr/adr-0006-operator-console.md) (trang điều khiển), [ADR-0007](../product/docs/adr/adr-0007-system-adapters-and-change-sets.md) (bộ tiếp hợp, luật dạng dữ liệu, hàng đợi ghi), [ADR-0008](../product/docs/adr/adr-0008-approval-page-login.md) (đăng nhập trang và hộp duyệt), [ADR-0010](../product/docs/adr/adr-0010-client-data-ceiling.md) (mức trần dữ liệu theo loại client).
 
 **Kết luận:** một cổng, một bộ luật, hai cửa vào mỏng; thêm nơi gọi chỉ thêm cửa, không sửa cổng hay bộ tiếp hợp.
 
@@ -594,4 +594,4 @@ Các bước đang giả lập, và kết luận nào bị giới hạn theo:
 - [PRD](../../archive/write-safety/prd-ai-platform.md): bài toán, người dùng, tám yêu cầu, sáu chỉ số.
 - [Các giai đoạn đã đóng](../../README.md): năm cách nối, thị trường, kết luận Q1 và Q2.
 - [So sánh phương án](../research/option-comparison.md): năm cách tích hợp chấm theo tám yêu cầu.
-- [Hướng dẫn chạy bản thử](../../lab/README.md).
+- [Hướng dẫn chạy bản thử](../product/lab/README.md).

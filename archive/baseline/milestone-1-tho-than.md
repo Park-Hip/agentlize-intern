@@ -70,8 +70,8 @@ Cổng chỉ nghe ở `127.0.0.1:8790`; đường hầm là thứ duy nhất m�
 ## 3. Lấy khoá công cụ và mật khẩu trang của chị Hoa và Nam
 
 Khoá công cụ (API key) là một chuỗi dài bắt đầu bằng `lab_`, thay cho mật khẩu của từng nhân vật giả khi AI gọi tool.
-Mật khẩu trang (page password) là chuỗi bắt đầu bằng `trang_`, chỉ dùng để đăng nhập trang xác nhận; khoá `lab_` không mở được trang này ([ADR-0008, mục 3.1](../../docs/adr/adr-0008-approval-page-login.md#31-mật-khẩu-trang)).
-Mỗi khoá và mỗi mật khẩu trang gắn với một mã nhân viên; cổng đổi khoá thành mã đó ở mỗi lời gọi ([ADR-0005](../../docs/adr/adr-0005-requester-identity.md#31-khoá-riêng-từng-người-là-danh-tính-chính)).
+Mật khẩu trang (page password) là chuỗi bắt đầu bằng `trang_`, chỉ dùng để đăng nhập trang xác nhận; khoá `lab_` không mở được trang này ([ADR-0008, mục 3.1](../product/docs/adr/adr-0008-approval-page-login.md#31-mật-khẩu-trang)).
+Mỗi khoá và mỗi mật khẩu trang gắn với một mã nhân viên; cổng đổi khoá thành mã đó ở mỗi lời gọi ([ADR-0005](../product/docs/adr/adr-0005-requester-identity.md#31-khoá-riêng-từng-người-là-danh-tính-chính)).
 
 1. Ở cửa sổ thứ hai, chạy `npm run seed-keys`.
    Nếu lệnh báo đã có khoá hoặc mật khẩu trang đang dùng, chạy `npm run seed-keys -- --rotate`.
@@ -88,7 +88,7 @@ Mỗi khoá và mỗi mật khẩu trang gắn với một mã nhân viên; cổ
 
 ## 4. Cài skill mới trong Thổ Thần
 
-Skill vừa nhắc ở mục 1 cần một địa chỉ và một khoá ([hướng dẫn chạy Lab](../../lab/README.md)).
+Skill vừa nhắc ở mục 1 cần một địa chỉ và một khoá ([hướng dẫn chạy Lab](../product/lab/README.md)).
 
 1. Mở phần cài đặt skill, thêm một skill kiểu Streamable HTTP (MCP qua HTTPS, mỗi lời gọi một request).
 
@@ -128,7 +128,7 @@ Skill vừa nhắc ở mục 1 cần một địa chỉ và một khoá ([hướ
 1. Mở Thổ Thần desktop bằng cùng tài khoản, mở một cuộc trò chuyện mới.
 2. Gõ lại đúng câu: `Cho chị số điện thoại anh Minh.`
 3. Điều kiện đạt giống hệt mục 5.
-   Web và desktop đều gọi qua máy chủ Thổ Thần, nên cùng một khoá phải cho cùng một câu trả lời ([ADR-0004](../../docs/adr/adr-0004-shared-gateway-over-https.md#3-quyết-định)).
+   Web và desktop đều gọi qua máy chủ Thổ Thần, nên cùng một khoá phải cho cùng một câu trả lời ([ADR-0004](../product/docs/adr/adr-0004-shared-gateway-over-https.md#3-quyết-định)).
 4. Chụp khung trả lời, che email thật và khoá như mục 5.
 5. Ghi credit và giờ vào bảng ở mục 9.
 
@@ -214,7 +214,7 @@ Skill vừa nhắc ở mục 1 cần một địa chỉ và một khoá ([hướ
 | Kiểm tra sau khi tắt: `curl.exe` hỏng, không còn `cloudflared` | Đạt: cổng 8790 không trả lời, không còn tiến trình `cloudflared` | - |
 | Số lần trợ lý trả lời sai, không gọi tool hoặc báo "đã xong" khi tool từ chối | 0 trong hai câu trả lời có ảnh; cả hai đều gọi `find_employee` | - |
 
-Sau khi chạy, dán bốn ảnh đã che vào cuối mục này bằng `![Mô tả](../../rd/evaluation/tên-ảnh.png)`.
+Sau khi chạy, dán bốn ảnh đã che vào cuối mục này bằng `![Mô tả](../product/rd/evaluation/tên-ảnh.png)`.
 Ảnh nằm cạnh tài liệu và đi cùng commit; log thô ở `scratch/milestone-1/` thì không.
 Kiểm tra lại từng ảnh trước khi `git add`: không có khoá, không có email thật, không có địa chỉ đường hầm còn sống.
 

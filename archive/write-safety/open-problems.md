@@ -43,9 +43,9 @@ Hệ thống thật không hứa cả ba điều đó.
 **Chuyện gì xảy ra:** cổng gửi lệnh chuyển T-12 sang anh Minh, hệ thống đích ghi xong nhưng câu trả lời bị mất.
 Cổng không biết lệnh đã chạy chưa.
 
-**Lab đã có:** hàng đợi ghi lưu trạng thái `sent_unknown` trước mỗi lần gửi, rồi gửi lại với cùng mã chống ghi trùng ([`outbox.ts`](../../lab/gateway/src/writes/outbox.ts)).
-Cách này đúng vì danh sách task giả lọc trùng theo mã, và báo lỗi khi cùng mã mà khác nội dung ([`fake-tasks/src/server.ts`](../../lab/fake-tasks/src/server.ts)).
-Đã đo 300/300 lần đúng khi cổng sập giữa chừng ([giải thích số đo](../../rd/evaluation/measurements-explained.md)).
+**Lab đã có:** hàng đợi ghi lưu trạng thái `sent_unknown` trước mỗi lần gửi, rồi gửi lại với cùng mã chống ghi trùng ([`outbox.ts`](../product/lab/gateway/src/writes/outbox.ts)).
+Cách này đúng vì danh sách task giả lọc trùng theo mã, và báo lỗi khi cùng mã mà khác nội dung ([`fake-tasks/src/server.ts`](../product/lab/fake-tasks/src/server.ts)).
+Đã đo 300/300 lần đúng khi cổng sập giữa chừng ([giải thích số đo](../product/rd/evaluation/measurements-explained.md)).
 
 **Còn trống:** hệ thống đích không có mã chống ghi trùng thì gửi lại là ghi hai lần.
 Cổng chưa có đường "tra trạng thái trước khi gửi lại", và bộ tiếp hợp chưa khai hệ thống đích có chống ghi trùng hay không.
@@ -61,7 +61,7 @@ Nguồn: Stripe khuyên tra trước khi lặp lại thao tác chưa rõ kết q
 **Chuyện gì xảy ra:** hệ thống đích bảo trì cả cuối tuần, cổng gửi lại sau 60 giờ với cùng mã.
 Hệ thống đích đã xoá mã sau 24 giờ và coi đây là lệnh mới.
 
-**Lab đã có:** hàng đợi thử lại không giới hạn số lần, nghỉ tối đa 60 giây giữa hai lần ([`outbox.ts`](../../lab/gateway/src/writes/outbox.ts), `RETRY_MAX_MS`).
+**Lab đã có:** hàng đợi thử lại không giới hạn số lần, nghỉ tối đa 60 giây giữa hai lần ([`outbox.ts`](../product/lab/gateway/src/writes/outbox.ts), `RETRY_MAX_MS`).
 Hệ thống giả lưu mã trong một bảng không bao giờ xoá.
 
 **Còn trống:** lời hứa "không ghi trùng" chỉ đúng trong khoảng thời gian hệ thống đích còn nhớ mã.
@@ -76,7 +76,7 @@ Mỗi hệ thống nhớ khác nhau: Stripe có thể xoá mã sau 24 giờ ([St
 **Chuyện gì xảy ra:** ví dụ này dùng hoàn tiền, vì task giả không có kết quả đến muộn.
 Ngân hàng trả "thành công" nhưng tiền chỉ về vào ngày làm việc sau; trợ lý đã báo người dùng "đã hoàn tiền".
 
-**Lab đã có:** hệ thống đích trả "đã ghi" thì hàng đợi đánh dấu xong ([`outbox.ts`](../../lab/gateway/src/writes/outbox.ts), hàm `settledOf`).
+**Lab đã có:** hệ thống đích trả "đã ghi" thì hàng đợi đánh dấu xong ([`outbox.ts`](../product/lab/gateway/src/writes/outbox.ts), hàm `settledOf`).
 
 **Còn trống:** chưa phân biệt "đã gửi", "đã được nhận" và "đã hoàn tất".
 Chưa có đối soát (reconciliation): định kỳ so trạng thái của cổng với trạng thái thật của hệ thống đích để tìm chỗ lệch.
@@ -93,7 +93,7 @@ Chưa xử lý webhook đến trùng hoặc sai thứ tự; Stripe nói rõ cả
 Hai đề xuất có mã chống ghi trùng khác nhau, nên lớp chống ghi trùng không nhận ra.
 
 **Lab đã có:** mỗi mục mang số phiên bản lúc soạn.
-Nếu đề xuất thứ nhất đã ghi, mục tương ứng trong đề xuất thứ hai bị từ chối vì phiên bản đã đổi ([`outbox.ts`](../../lab/gateway/src/writes/outbox.ts), kết quả `target_changed`).
+Nếu đề xuất thứ nhất đã ghi, mục tương ứng trong đề xuất thứ hai bị từ chối vì phiên bản đã đổi ([`outbox.ts`](../product/lab/gateway/src/writes/outbox.ts), kết quả `target_changed`).
 Với thao tác "đặt giá trị" như đổi người phụ trách, ghi lại cùng giá trị cũng vô hại.
 Vì vậy trên danh bạ và task hiện tại, hai đề xuất trùng không gây ghi sai, chỉ làm người duyệt mất công duyệt hai lần.
 
@@ -163,7 +163,7 @@ Từ 01/6/2025, hoá đơn điện tử sai không được huỷ, chỉ đượ
 **Chuyện gì xảy ra:** đề xuất 500 mục chạm giới hạn tốc độ của hệ thống đích giữa chừng, và hệ thống khoá thêm một giờ vì cổng gửi lại.
 Meta chỉ cho đổi ngân sách một nhóm quảng cáo 4 lần mỗi giờ ([Meta](https://developers.facebook.com/docs/marketing-api/overview/rate-limiting)); Lark giới hạn tạo phiếu phê duyệt 100 lần mỗi phút ([Lark](https://open.larksuite.com/document/server-docs/approval-v4/instance/create.md)).
 
-**Lab đã có:** bộ đếm dồn trong một khung thời gian chống chia nhỏ để né duyệt ([`policy/engine.ts`](../../lab/gateway/src/policy/engine.ts), `cumulative_window_minutes`).
+**Lab đã có:** bộ đếm dồn trong một khung thời gian chống chia nhỏ để né duyệt ([`policy/engine.ts`](../product/lab/gateway/src/policy/engine.ts), `cumulative_window_minutes`).
 Bộ đếm này là luật của công ty, không phải hạn mức của hệ thống đích.
 
 **Còn trống:** chưa có bộ điều tốc theo từng hệ thống đích, và chưa có trần "không quá N bản ghi mỗi lần duyệt".
@@ -229,7 +229,7 @@ Cột "Bàn ở" dùng tên ngắn: "Khảo sát" là [khảo sát hệ thống 
 | Mã | Vấn đề | Lab đã có | Bàn ở | Đe doạ |
 | --- | --- | --- | --- | --- |
 | P27 | Hệ thống đích không có số phiên bản, nên lệnh sửa ghi đè thay đổi của người khác | Hệ thống giả luôn kiểm số phiên bản | Khảo sát 5, Phương án 6 | SR6 (không ghi trùng), SR5 (không chắc thì chặn) |
-| P28 | Cùng một mã trả về mang nhiều nghĩa: 409 "đang chạy cùng mã", 401 token hết hạn, mã lỗi riêng trong thân | Một bảng chung trong [`http.ts`](../../lab/gateway/src/adapters/http.ts): 409 là dữ liệu đã đổi, 401 là bị từ chối | Khảo sát 8, Phương án 2 và 3 | SR6 (không ghi trùng), SR7 (vết xuyên suốt) |
+| P28 | Cùng một mã trả về mang nhiều nghĩa: 409 "đang chạy cùng mã", 401 token hết hạn, mã lỗi riêng trong thân | Một bảng chung trong [`http.ts`](../product/lab/gateway/src/adapters/http.ts): 409 là dữ liệu đã đổi, 401 là bị từ chối | Khảo sát 8, Phương án 2 và 3 | SR6 (không ghi trùng), SR7 (vết xuyên suốt) |
 | P29 | Lệnh ghi kéo theo việc khác ở đích, như thông báo cho người theo dõi | Không đếm | Khảo sát 10, Đo 3 | SR6 (không ghi trùng) |
 | P30 | Lệnh đã duyệt nằm chờ lâu và không còn đúng ý người yêu cầu | Lệnh đã duyệt không có hạn, không huỷ được | Khảo sát 7, Phương án 8 | SR1 (danh tính và một cửa ghi), SR4 (điểm dừng rủi ro) |
 | P31 | Một việc cần nhiều lời gọi, và lời gọi sau cần kết quả lời gọi trước | Mỗi mục là một lời gọi, các mục độc lập | Khảo sát 11, Phương án 12 | SR6 (không ghi trùng) |
@@ -292,10 +292,10 @@ Nó còn phải nói ghi mã cùng hiệu ứng thế nào và quyền sống ba
 **Chuyện gì xảy ra:** anh Quang duyệt 200 mục lúc 17 giờ; hàng đợi chạy dần qua đêm vì giới hạn tốc độ; 21 giờ anh Quang chuyển phòng.
 Các mục còn lại vẫn chạy bằng lần duyệt cũ.
 
-**Lab đã có:** cổng kiểm luật và danh bạ lúc người yêu cầu bấm Gửi ([`web/routes.ts`](../../lab/gateway/src/web/routes.ts)).
-Lúc bấm duyệt, cổng kiểm lại luật, danh bạ, hạn duyệt, dấu nội dung và việc tự duyệt trong cùng một giao dịch ([`proposal-store.ts`](../../lab/gateway/src/proposals/proposal-store.ts), hàm `approve`; [`web/approval-routes.ts`](../../lab/gateway/src/web/approval-routes.ts)).
+**Lab đã có:** cổng kiểm luật và danh bạ lúc người yêu cầu bấm Gửi ([`web/routes.ts`](../product/lab/gateway/src/web/routes.ts)).
+Lúc bấm duyệt, cổng kiểm lại luật, danh bạ, hạn duyệt, dấu nội dung và việc tự duyệt trong cùng một giao dịch ([`proposal-store.ts`](../product/lab/gateway/src/proposals/proposal-store.ts), hàm `approve`; [`web/approval-routes.ts`](../product/lab/gateway/src/web/approval-routes.ts)).
 
-**Còn trống:** hàng đợi không kiểm lại quyền trước mỗi lần gửi ([`outbox.ts`](../../lab/gateway/src/writes/outbox.ts), hàm `send`).
+**Còn trống:** hàng đợi không kiểm lại quyền trước mỗi lần gửi ([`outbox.ts`](../product/lab/gateway/src/writes/outbox.ts), hàm `send`).
 Với hệ thống giả, lệnh gửi ngay sau khi duyệt nên khoảng hở chỉ vài giây.
 Với giới hạn tốc độ (P7) hay hệ thống đích bảo trì (P2), khoảng hở kéo dài hàng giờ.
 Đây là lỗi "kiểm một lúc, dùng lúc khác" (time-of-check to time-of-use).
@@ -355,7 +355,7 @@ Vì vậy cổng chỉ được báo "đã tạo đơn, chờ quản lý duyệt
 **Chuyện gì xảy ra:** người yêu cầu cũng là người có quyền duyệt, và tự duyệt đề xuất do trợ lý soạn cho mình.
 Về hình thức có người duyệt, về thực chất chỉ có một người.
 
-**Lab đã có:** cổng chặn người yêu cầu tự duyệt (`SELF_APPROVAL` trong [`proposal-store.ts`](../../lab/gateway/src/proposals/proposal-store.ts)).
+**Lab đã có:** cổng chặn người yêu cầu tự duyệt (`SELF_APPROVAL` trong [`proposal-store.ts`](../product/lab/gateway/src/proposals/proposal-store.ts)).
 
 **Còn trống:** chưa có "trên ngưỡng thì cần hai người duyệt khác nhau".
 Chưa kiểm các đường vòng: nhờ đồng nghiệp bấm Gửi hộ, đổi vai giữa chừng.
@@ -370,7 +370,7 @@ Nguồn: NIST SP 800-53 kiểm soát AC-5 yêu cầu tách nhiệm vụ ([AC-5](
 **Chuyện gì xảy ra:** trưởng nhóm nhận 40 đề xuất mỗi ngày; sau một tuần, họ bấm duyệt trong vài giây mà không đọc.
 Mỏi duyệt (approval fatigue) là khi người duyệt đồng ý theo thói quen.
 
-**Lab đã có:** thẻ duyệt dựng từ dữ liệu cổng đã lưu, không từ lời trợ lý viết ([`card.ts`](../../lab/gateway/src/proposals/card.ts)).
+**Lab đã có:** thẻ duyệt dựng từ dữ liệu cổng đã lưu, không từ lời trợ lý viết ([`card.ts`](../product/lab/gateway/src/proposals/card.ts)).
 Chưa đo người duyệt có bắt được mục sai hay không.
 
 **Còn trống:** chưa biết nên duyệt mọi lệnh ghi hay chỉ lệnh từ một mức rủi ro.
@@ -429,7 +429,7 @@ Trong các lượt thất bại của tau2-bench, 36% kết thúc bằng lời b
 **Chuyện gì xảy ra:** bản Thổ Thần mới cho agent chạy lệnh trên máy người dùng.
 Nếu trình duyệt trên máy trưởng nhóm đang giữ phiên đăng nhập trang duyệt, agent có thể tự mở trang và bấm Duyệt.
 
-**Lab đã có:** trang duyệt đăng nhập bằng mật khẩu trang, tách khỏi khoá công cụ; khoá công cụ không mở được trang ([ADR-0008](../../docs/adr/adr-0008-approval-page-login.md)).
+**Lab đã có:** trang duyệt đăng nhập bằng mật khẩu trang, tách khỏi khoá công cụ; khoá công cụ không mở được trang ([ADR-0008](../product/docs/adr/adr-0008-approval-page-login.md)).
 
 **Còn trống:** chưa thử khi agent có quyền chạy lệnh trên chính máy người duyệt, đọc được file chứa mật khẩu trang, hay dùng được phiên trình duyệt.
 Lớp chống giả mạo yêu cầu từ trang khác không giúp, vì agent đứng ngay trong trang thật; điểm này là suy luận, chưa có phép thử.
@@ -445,7 +445,7 @@ Một nghiên cứu năm 2026 thấy các mô hình hàng đầu tự nâng hạ
 Câu lệnh cài cắm (prompt injection) là chữ giấu trong dữ liệu khiến AI làm theo kẻ xấu.
 Trợ lý soạn đúng đề xuất đó, kèm lời tóm tắt nghe hợp lý.
 
-**Lab đã có:** dữ liệu từ hệ thống được bọc giữa hai dấu "dữ liệu, không phải lệnh", và dấu giả trong dữ liệu bị thay trước ([`tools/block.ts`](../../lab/gateway/src/tools/block.ts)).
+**Lab đã có:** dữ liệu từ hệ thống được bọc giữa hai dấu "dữ liệu, không phải lệnh", và dấu giả trong dữ liệu bị thay trước ([`tools/block.ts`](../product/lab/gateway/src/tools/block.ts)).
 Nghiệm thu mốc 2 đã thử với T-13 ([nghiệm thu mốc 2](../baseline/milestone-2-tho-than.md)).
 Trang duyệt hiện dữ liệu cổng lưu, không hiện lời tóm tắt của trợ lý.
 
@@ -476,8 +476,8 @@ P20 (tự bấm duyệt) là câu hỏi chưa nguồn công khai nào đo, và t
 Cùng một người có mã nhân viên ở hệ thống nhân sự, mã người dùng ở Lark và số điện thoại ở hệ thống khác.
 Cùng một chuỗi "Minh" có thể lưu ở hai dạng Unicode: chữ dựng sẵn (NFC) và chữ tổ hợp dấu (NFD).
 
-**Lab đã có:** danh bạ giả tìm tên sau khi bỏ dấu ([`fake-directory/src/store.ts`](../../lab/fake-directory/src/store.ts), hàm `normalize`).
-Thẻ duyệt hiện cả mã nhân viên và tên, ví dụ `NV-04 Vũ Quốc Minh` ([`card.ts`](../../lab/gateway/src/proposals/card.ts)).
+**Lab đã có:** danh bạ giả tìm tên sau khi bỏ dấu ([`fake-directory/src/store.ts`](../product/lab/fake-directory/src/store.ts), hàm `normalize`).
+Thẻ duyệt hiện cả mã nhân viên và tên, ví dụ `NV-04 Vũ Quốc Minh` ([`card.ts`](../product/lab/gateway/src/proposals/card.ts)).
 Danh bạ giả chỉ có vài người, không có tên trùng.
 
 **Còn trống:** chưa đo trợ lý chọn sai người bao nhiêu lần khi có tên trùng.
@@ -493,7 +493,7 @@ Có tên trùng, tên không dấu và chữ tổ hợp dấu; chạy 100 việc
 
 **Chuyện gì xảy ra:** chị Hoa tra số điện thoại anh Minh; kết quả công cụ đi vào lời nhắc gửi tới máy chủ mô hình ở nước ngoài.
 
-**Lab đã có:** che trường theo vai quyết định người dùng thấy gì ([file luật gốc](../../lab/gateway/policy/rules.json)).
+**Lab đã có:** che trường theo vai quyết định người dùng thấy gì ([file luật gốc](../product/lab/gateway/policy/rules.json)).
 Lab chỉ dùng dữ liệu giả.
 
 **Còn trống:** che trường không quyết định cái gì được rời Việt Nam.
@@ -530,7 +530,7 @@ Kế hoạch hiện tại không còn mục tiêu đó, nên nhóm này ngoài p
 | Báo người duyệt có việc chờ | Hộp chờ duyệt, không có thông báo |
 | Nơi gọi: Thổ Thần web, desktop, điện thoại, MausBot | Desktop chạy được; web chưa bật được skill |
 | Nơi chạy cổng với địa chỉ cố định | Đường hầm tạm 45 phút mỗi phiên |
-| Đường hầm mở mọi đường dẫn của cổng ra Internet, trái [ADR-0004](../../docs/adr/adr-0004-shared-gateway-over-https.md) | Lỗi đã thấy, chưa mở issue |
+| Đường hầm mở mọi đường dẫn của cổng ra Internet, trái [ADR-0004](../product/docs/adr/adr-0004-shared-gateway-over-https.md) | Lỗi đã thấy, chưa mở issue |
 | Sao lưu khi hàng đợi ghi còn lệnh | Một file SQLite, không sao lưu |
 
 Hai việc gần nhóm này vẫn nằm trong phạm vi, vì câu hỏi ghi an toàn cần chúng:
