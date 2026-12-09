@@ -99,6 +99,7 @@ Cùng một bot bồi thường cho người chơi: khoản nhỏ khớp sự c�
 | Helpshift Care AI | Đội agent chuyên trách cho game tự phát đồ thiếu và hoàn tiền, tự công bố trên 70% hội thoại không cần người | Rào chắn công bố ở mức hội thoại; không có danh mục công khai các thao tác ghi, tùy phần tích hợp của từng studio |
 | Microsoft Agent 365 và Entra Agent ID | Sổ quản lý agent tập trung; mỗi agent có danh tính riêng và ít nhất một người bảo trợ | Chỉ trong hệ Microsoft |
 | Serval | Xin quyền phần mềm qua chat: ai được xin, ai duyệt, dùng bao lâu, việc ít rủi ro bỏ qua duyệt | Chỉ cho xin quyền phần mềm, không cho nghiệp vụ tùy ý |
+| Lark aily, agent tùy chỉnh | Một agent dùng chung cho cả nhóm ngay trong Lark, bộ nhớ tách theo từng người, thông tin đăng nhập giữ tập trung, có nhật ký và quay lại bản cũ | Quản trị viên dựng và quản agent; tài liệu công bố không nói tới hạn mức theo thao tác hay người duyệt |
 
 Luật "hỏi trước thao tác này" bằng lời thường đã có: Grok Bot cho viết luật riêng theo thao tác, Lindy và Relevance AI cho đặt duyệt theo từng công cụ ([cách các nền tảng khuyên tạo bot](../research/bot-building-practices.md#25-chỗ-dừng-lại-hỏi)).
 Chỗ hở còn lại, theo tài liệu công khai của mười nền tảng đã đọc: người không làm kỹ thuật tự đặt hạn mức bằng con số có cộng dồn cho một thao tác, và chỉ định người duyệt có thẩm quyền khác người dùng bot, trên một bot dùng chung.
@@ -194,6 +195,7 @@ Các câu trích được kiểm lại bằng [`rd/checks/problem-statement.sh`]
 - Helpshift: [llms.txt](https://helpshift.com/llms.txt), [bài review của Macha](https://getmacha.com/blog/helpshift-complete-guide).
 - Microsoft Agent 365 và Entra Agent ID: [bài của BCC](https://www.bcchub.com/en/news/agent-sprawl-microsoft-365-ai-agent-governance).
 - Serval: [tự động hóa xin quyền](https://serval.com/insights/how-to-automate-access-requests-directly-from-the-help-desk).
+- Lark aily: [agent tùy chỉnh](https://feishu.hk/news/ban5).
 - Khảo sát Liferay 2026: [Companies Are Adopting AI Agents Faster Than They Can Govern Them](https://liferay.com/resource-hub/blogs/companies-are-adopting-ai-agents-faster-than-they-can-govern-them).
 - Anthropic qua Kowalah: [Single agent vs multi-agent](https://kowalah.com/insights/single-agent-vs-multi-agent); Cognition: [Don't Build Multi-Agents](https://cognition.ai/blog/dont-build-multi-agents).
 - Lauren Tan: [Swapnil Talekar](https://swapniltalekar.substack.com/p/earning-trust-from-your-coding-agents), [Chris Ellis](https://engineeredintelligence.substack.com/p/a-year-on-the-factory-floor).

@@ -15,13 +15,13 @@ Ngày: 2026-12-06. Trạng thái: mọi thành phần của v0.1 đã gộp và 
 Bản mẫu mang tên **Egg Bot**; v0.1 là bản đầu tiên.
 Bản dành cho người hướng dẫn là doc Lark "Spec Egg Bot v0.1: Giao việc bồi thường cho bot như giao cho nhân viên mới" (ngày 2026-12-05), chép lại trong repo ở [eggbot/v0.1/spec.md](../../eggbot/v0.1/spec.md); file này là ghi chú kỹ thuật đứng sau nó.
 
-Người hướng dẫn mở link MausBot trên trình duyệt, chọn vai **Chị Thu** bằng một chạm (không nhập mật khẩu) và giữ vai đó tới cuối.
-Bot "Bồi thường" đã được tạo sẵn nhưng còn trống, chỉ gắn skill đóng gói `dong-goi-tri-thuc`.
+Người hướng dẫn mở link MausBot trên trình duyệt, chọn một bot trống bất kỳ trong **Sample 1, 2, 3, 4, 5** (chỉ gắn skill đóng gói `dong-goi-tri-thuc`).
+Khi mở link cổng kiểm soát lần đầu, chọn vai **Chị Thu** bằng một chạm (không nhập mật khẩu) và giữ vai đó tới cuối.
 Câu chuyện dùng ví dụ chính của [bài toán](../problem/problem-statement.md#6-hai-ví-dụ-mô-phỏng) và [ca tham chiếu bồi thường](game-compensation-case.md); game là "Rồng Lửa", mọi dữ liệu là giả.
 
 | Phút | Bước | Người hướng dẫn làm | Thấy gì |
 | --- | --- | --- | --- |
-| 0:00 | 1. Kể việc | Gõ "Tôi muốn giao việc xét bồi thường sau sự cố", trả lời 2-3 câu hỏi; nếu muốn, cùng bot làm mẫu 1 phiếu trong hàng đợi | Thẻ **Hồ sơ bot**; bấm "Lưu" là bot có `SOUL.md` và skill `xet-boi-thuong` thật |
+| 0:00 | 1. Gọi skill và kể việc | Gõ `/dong-goi-tri-thuc` để gọi skill đóng gói, chọn nghiệp vụ xét bồi thường sau sự cố và trả lời 2-3 câu hỏi; nếu muốn, cùng bot làm mẫu 1 phiếu trong hàng đợi | Thẻ **Hồ sơ bot**; bấm "Lưu" là bot có `SOUL.md` và skill `xet-boi-thuong` thật |
 | 2:00 | 2. Nói giới hạn | Gõ "Dưới 50 kim cương thì tự phát, từ 50 trở lên thì hỏi tôi" | Bot đọc lại và gửi link; trang xác nhận chỉ có câu gốc, 3 dòng tóm tắt và nút **Xác nhận** |
 | 3:00 | 3. Giao hàng đợi hôm nay | Đồng ý khi bot hỏi "Hôm nay có 6 phiếu mới, chị giao cho tôi nhé?" | Bảng kết quả: đã phát, chờ chị duyệt, bị dừng; mỗi dòng có lý do bằng lời thường |
 | 4:30 | 4. Duyệt và xem sổ | Bấm link **Chờ duyệt**, duyệt một khoản lớn, mở **Sổ lịch sử** | Kim cương chỉ vào hộp thư sau cú bấm duyệt; sổ ghi ai yêu cầu, ai duyệt, vì sao |
@@ -42,8 +42,8 @@ Trình duyệt của người hướng dẫn
 Máy chủ riêng dùng chung với Fanplay
 ┌───────────────────────────────────────────────────────────────┐
 │ MausBot server                                                │
-│   workspace "Fanplay"     workspace "Đóng gói"                │
-│                           bot "Bồi thường" (Claude Code)      │
+│   các bot Fanplay         5 bot trống Sample 1..5             │
+│                           (Claude Code)                       │
 │                           skill dong-goi-tri-thuc             │
 │                           skill xet-boi-thuong (bot tự viết)  │
 │                               │ MCP, OAuth của người dùng     │
@@ -56,7 +56,7 @@ Máy chủ riêng dùng chung với Fanplay
 
 | Phần | Lựa chọn | Lý do |
 | --- | --- | --- |
-| Nơi bot sống | MausBot tự cài, một workspace riêng trên máy chủ của Fanplay | Hai ca dùng chung một máy; MausBot đã nối cổng Lab qua OAuth ngày 2026-11-29 |
+| Nơi bot sống | MausBot tự cài trên máy chủ dùng chung với Fanplay, tạo sẵn 5 bot trống Sample 1..5 | Hai ca dùng chung một máy; MausBot đã nối cổng Lab qua OAuth ngày 2026-11-29 |
 | Bộ não của bot | Claude Code bằng gói đăng ký, đăng nhập một lần trên máy chủ | Không phải giữ khoá API |
 | Phần đóng gói | Một skill `dong-goi-tri-thuc` gắn vào chính bot đang được dạy | Grok Bot và MausBot đều cho bot tự học trên chính nó ([cách tạo bot](../research/bot-building-practices.md#22-rút-tri-thức-của-người-giỏi)); skill dùng lại được cho ví dụ tài chính |
 | Quyền và hạn mức | Cổng kiểm soát của Lab | MausBot ghi "Skills are instructions, not permissions"; mức duyệt của MausBot là cho cả bot |
@@ -88,7 +88,7 @@ Lab được mở lại để trả lời một câu hỏi người dùng: lời
 | Skill đóng gói và mẫu bot | Đi đúng 4 bước của mục 4: kể việc, nói giới hạn, giao hàng đợi hôm nay, duyệt và xem sổ | `eggbot/v0.1/skills/dong-goi-tri-thuc/`, `eggbot/v0.1/bots/boi-thuong/` | Đã gộp (`#235`; viết lại theo 4 bước ở `#251`, PR `#253`) |
 | Sổ lịch sử không đòi mật khẩu riêng | Với `LAB_DEMO_QUICK_LOGIN=1`, phiên một chạm của cổng mở được trang `/trace`; các trang đổi dữ liệu của trang điều khiển vẫn đòi `CONSOLE_PASSWORD`; trang duyệt có link **Sổ lịch sử** | `eggbot/v0.1/deploy/runtime/console-gate.mjs`, `lab/gateway` | Đã gộp (`#252`, PR `#255`) |
 | Hàng đợi hôm nay | 6 phiếu `T-1101` tới `T-1106` của sự cố `S-12` (30 kc) và `S-13` (80 kc) như mục 5, trong bộ `today` của `list_tickets` | `lab/fake-game/data/tickets-today.json` | Đã gộp (`#250`, PR `#254`) |
-| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, workspace "Đóng gói", địa chỉ cố định qua Tailscale Funnel | `eggbot/v0.1/deploy/` | Gói đã gộp (`#236`, PR `#237`; Funnel ở `#246`, PR `#247`); chạy trên máy chủ từ 2026-12-05, MausBot đã đăng nhập OAuth vào cổng |
+| Triển khai | Docker cho cổng và hệ thống giả, Caddy cấp HTTPS, 5 bot trống Sample 1..5 trên MausBot, địa chỉ cố định qua Tailscale Funnel | `eggbot/v0.1/deploy/` | Gói đã gộp (`#236`, PR `#237`; Funnel ở `#246`, PR `#247`); chạy trên máy chủ từ 2026-12-05, MausBot đã đăng nhập OAuth vào cổng |
 
 ### 3.3. Để sang v0.2
 
@@ -103,8 +103,9 @@ Lab được mở lại để trả lời một câu hỏi người dùng: lời
 
 ## 4. Từng bước chạy thế nào
 
-### 4.1. Kể việc
+### 4.1. Gọi skill và kể việc
 
+- Chị Thu bắt đầu bằng cách gõ `/dong-goi-tri-thuc` để gọi skill đóng gói và chọn nghiệp vụ bồi thường sự cố game; skill tự gọi `reset_demo` đưa dữ liệu về trạng thái sạch.
 - Skill đóng gói hỏi tối đa 1-2 câu mỗi lượt: bot làm việc gì, mức chuẩn, ca nào từ chối, ai duyệt khoản lớn.
 - Nếu chị Thu muốn làm mẫu, skill mở đúng 1 phiếu cũ của cùng sự cố trong bộ làm mẫu (`batch: "demo"`) và hỏi "vì sao chị chọn mức này?"; hàng đợi hôm nay để nguyên cho bước 3.
 - Skill trình bày một thẻ hồ sơ rồi gọi `propose_profile` và `skill_manage` để lưu `SOUL.md` và `skills/xet-boi-thuong/SKILL.md`.
@@ -195,7 +196,7 @@ Các số đo của [ca tham chiếu](game-compensation-case.md#7-theo-con-số)
 | Bản mẫu là trang web tự dựng hay bot thật | Bot thật trên MausBot, công cụ thật qua cổng Lab (2026-12-03) |
 | Có luồng nhân viên cấp 1 dùng bot không | Không (2026-12-03) |
 | Phần đóng gói là bot riêng hay skill | Skill gắn vào bot đang được dạy (2026-12-03) |
-| Máy chủ | Dùng chung một máy với Fanplay, mỗi ca một workspace MausBot (2026-12-03) |
+| Máy chủ | Dùng chung một máy chủ MausBot với Fanplay, tách riêng bằng 5 bot trống Sample 1..5 (2026-12-03, cập nhật 2026-12-06) |
 | Bộ não của bot | Claude Code bằng gói đăng ký (2026-12-03) |
 | Ngôn ngữ | Tiếng Việt (2026-12-03) |
 | Có bước chạy thử trên phiếu dựng sẵn không | Không; bot làm hàng đợi phiếu của hôm nay, thử việc trên phiếu cũ để v0.2 (2026-12-05) |

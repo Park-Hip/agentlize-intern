@@ -124,22 +124,21 @@ Người có tài khoản Tailscale và người vận hành máy chủ thực h
 
 **Kết luận:** máy chủ mở cổng 443 có thể dùng chứng chỉ công khai trực tiếp; máy chủ không mở cổng dùng Tailscale Funnel để giữ địa chỉ ổn định.
 
-## 4. Tạo không gian làm việc "Đóng gói" trên MausBot
+## 4. Tạo các bot trống Sample 1..5 trên MausBot
 
-Trên máy chủ đã cài MausBot (theo hướng dẫn vận hành MausBot sẵn có trên máy chủ đó), tách riêng một không gian của doanh nghiệp (workspace) để hai ca không chạm dữ liệu hay hội thoại của nhau:
+Trên máy chủ đã cài MausBot (theo hướng dẫn vận hành MausBot sẵn có trên máy chủ đó), tạo sẵn các bot trống dùng riêng cho buổi thử để nhiều người hoặc nhiều lượt chạy không đè lên nhau:
 
-1. Mở giao diện MausBot trên trình duyệt, đăng nhập bằng mã ghép của máy chủ.
-2. Tạo một không gian làm việc mới đặt tên đúng là **`Đóng gói`** (tách biệt với không gian `Fanplay`).
-3. Trên máy chủ chạy MausBot, kiểm tra phiên đăng nhập Claude Code dùng gói đăng ký đang hoạt động; nếu dùng chung một gói với ca kia, tránh chạy buổi trình diễn cùng lúc với tác vụ dài theo mục 8 của [thiết kế bản mẫu](../../../rd/design/packaging-prototype.md#8-rủi-ro).
-4. Trong không gian **`Đóng gói`**, tạo bot mới tên **`Bồi thường`** còn trống, chỉ gắn skill đóng gói `dong-goi-tri-thuc` từ `eggbot/v0.1/skills/`; hồ sơ tham chiếu sau khi đóng gói là `eggbot/v0.1/bots/boi-thuong/bot.md`.
+1. Mở giao diện MausBot trên trình duyệt, đăng nhập bằng email Appota hoặc mã ghép của máy chủ.
+2. Trên máy chủ chạy MausBot, kiểm tra phiên đăng nhập Claude Code dùng gói đăng ký đang hoạt động; nếu dùng chung một gói với ca kia, tránh chạy buổi trình diễn cùng lúc với tác vụ dài theo mục 8 của [thiết kế bản mẫu](../../../rd/design/packaging-prototype.md#8-rủi-ro).
+3. Tạo sẵn 5 bot trống tên **`Sample 1`**, **`Sample 2`**, **`Sample 3`**, **`Sample 4`**, **`Sample 5`**, chỉ gắn skill đóng gói `dong-goi-tri-thuc` từ `eggbot/v0.1/skills/`; hồ sơ tham chiếu sau khi đóng gói là `eggbot/v0.1/bots/boi-thuong/bot.md`.
 
-**Kết luận:** không gian "Đóng gói" cô lập toàn bộ bot, skill và lịch sử chat của bản mẫu trên cùng một máy chủ MausBot.
+**Kết luận:** 5 bot trống Sample 1..5 cho phép mỗi người thử chọn một bot sạch để đóng gói ngay mà không cần tạo workspace mới.
 
 ## 5. Nối MausBot với cổng kiểm soát qua OAuth
 
 Cổng kiểm soát chỉ nhận ứng dụng đã khai báo trước địa chỉ nhận mã trả về (redirect URI), theo hợp đồng bảo vệ mã bằng bí mật riêng (PKCE) ở [ADR-0011](../../../docs/adr/adr-0011-lab-oauth-authorization.md):
 
-1. Trong không gian **`Đóng gói`** của MausBot, mở phần cấu hình máy chủ công cụ MCP, bấm thêm máy chủ mới với địa chỉ:
+1. Trên MausBot, mở phần cấu hình máy chủ công cụ MCP, bấm thêm máy chủ mới với địa chỉ:
    `https://<ten-mien-cong>/mcp` (hoặc `https://localhost:8443/mcp` khi thử trên máy cá nhân).
 2. Nhìn địa chỉ nhận mã trả về (callback URL) mà MausBot hiện trên màn hình cấu hình:
    - Với bản MausBot để bàn, màn hình hiện cổng cục bộ dạng `http://127.0.0.1:<cong>/mcp-oauth/callback` (ví dụ `35582`). Điền số cổng hoặc toàn bộ địa chỉ đó vào `LAB_OAUTH_EXTERNAL_CALLBACKS` trong `.env`.

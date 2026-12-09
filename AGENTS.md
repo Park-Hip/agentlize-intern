@@ -29,6 +29,8 @@ The current phase is `product`, building fast in small versions: v0.1 lets the m
 
 - **Problem:** `rd/problem/problem-statement.md` (the problem, five bottlenecks, market, two simulated examples and measures), `rd/problem/business-pain.md` and `rd/problem/glossary.md`.
 - **Research:** `rd/research/enterprise-ai-platforms.md`, `rd/research/agent-action-safety.md`, `rd/research/knowledge-packaging.md` and `rd/research/bot-building-practices.md`.
+- **R&D loop:** `rd/README.md` defines five steps (ask, study, decide, test with people, learn); `rd/questions.md` is the spine that links each question to its study, design and user test, with its status and conclusion.
+- **UI prototype:** `prototypes/bot-builder/` is a standalone clickable page where an employee hands a meeting-summary job to a bot; its design is `rd/design/bot-syncup-tutorial.md` and `rd/design/bot-configuration.md`.
 - **Design and prototype:** `rd/design/packaging-framework.md`, `rd/design/game-compensation-case.md` and `rd/design/packaging-prototype.md`, backed by `eggbot/` (one folder per version with the spec copied from Lark, skills, bot templates and HTTPS stack) and `lab/` (`fake-game`, ADR-0012 and ADR-0013); the v0.1 scope and what moves to v0.2 are in section 3 of `rd/design/packaging-prototype.md`.
 
 The examples are simulated: game customer support granting items and compensation (the demo story), and a payment request in finance (the test that the mechanism moves to another domain by declaration only).
@@ -38,10 +40,13 @@ Three earlier technical phases are closed in `archive/`, each marked by a git ta
 ADR-0001 to ADR-0013 in `docs/adr/` record the stack and the prototype's declaration design (ADR-0009 was never written).
 Read the ADRs that touch an area before changing the lab.
 
-`docs/context/appota-ai-ecosystem.md` describes where the work lands in the company; it is context, not a decision, and it needs Kevin to confirm it.
+`docs/context/appota-ai-ecosystem.md` describes where the work lands in the company; it transcribes an internal slide, so it stays local and git-ignored (section 5), and it is context, not a decision, until Kevin confirms it.
 
 ## 3. Way of working
 
+- **Build on research.** Before starting research, read `rd/README.md`, the question in `rd/questions.md` and the studies it links.
+  Each study is one self-contained file in `rd/research/` with its own sources and findings; after it, update the question's status, conclusion and next step, and the affected design documents.
+  A direction counts as validated only after real users tried it, not when market documents support it.
 - **Users and business first.** Start from a named user who is stuck, what they do today, the evidence that it hurts, and what the market already solves; only then design.
 - **One problem, deep.** Solve one important problem for real rather than covering many directions thinly.
 - **Prototype the experience, test with real people.** Build the smallest thing a non-technical person can click through, then watch 5 to 8 of them use it.
@@ -81,7 +86,7 @@ Every artifact needs an owner, a definition of done and verifiable evidence.
 
 ## 6. Commands
 
-Check that every relative link in the docs resolves, no em dash slipped in, and file names follow section 8.
+Check that every relative link in the docs resolves, no em dash slipped in, file names follow section 8, and every question code `Q-NN` under `rd/` has one row in `rd/questions.md`.
 Run it before every commit.
 
 ```
@@ -176,15 +181,19 @@ docs/
 rd/              the R&D work of the current phase, grouped by topic
   problem/       business pain, the problem statement, the product PRD, glossary
   users/         personas, today's journeys, user test plans and results (created when user testing starts after the prototype)
-  research/      the market: AI platforms, products that let people build and govern bots
+  README.md      the R&D loop: five steps, question status, evidence grades
+  questions.md   one row per question Q-NN: who is stuck, the decision, status, conclusion, next step
+  research/      one self-contained study per topic: question, sources, findings, what follows
   design/        packaging framework, reference case and prototype spec
   evaluation/    how the measurements work; measurement results of every phase in results/
   checks/        scripts that re-verify quoted claims, one per document: <doc-slug>.sh
+  raw/           filtered raw captures kept verbatim, one folder per document that uses them: raw/<doc-slug>/
 archive/         documents of closed phases (research, baseline, write-safety), one folder per phase
+prototypes/      clickable UI prototypes for user tests, one folder per prototype: page, sample assets, check script and verification record
 eggbot/          the packaging prototype Egg Bot on MausBot, one folder per version (v0.1/): spec copied from Lark, skills, bot templates and HTTPS deployment
 lab/             the control gateway, fake systems (including fake-game), OAuth and tests for the prototype
 tools/           doc-check and merge-check scripts
-scratch/         agent working files and raw captures (git-ignored)
+scratch/         agent working files and unfiltered raw captures (git-ignored)
 ```
 
 Rules:
@@ -205,6 +214,8 @@ Rules:
 - No version or draft markers in file names (`v2`, `final`, `old`); the only version folders are `eggbot/<version>/`, one per released prototype version. Version history is git. A document that is replaced is deleted, not kept beside the new one.
 - A summary page for a document sits next to it with the same slug (`<slug>.md` and `<slug>.html`).
 - Every claim that rests on an external quote has a script in `rd/checks/`, named after its document, that can re-verify it. An archived document keeps its script in `archive/<phase>/checks/`.
+- A raw capture worth keeping goes to `rd/raw/<doc-slug>/` after filtering (no credentials, machine paths, real participant names or internal documents; copyrighted pages only as summaries and short quotes), with the tool, query, date and source URL at the top. It is never edited afterwards, and `tools/check-docs.py` checks only its file name; the rules are in `rd/raw/README.md`.
+- Question codes `Q-NN` are issued in `rd/questions.md`, never reused, and always written with a short name; they stay inside the repo, Lark docs use the name.
 - Generated files are not committed, except a measurement result in `rd/evaluation/results/` (commit it with the change it measures).
 
 ## 9. Issues and pull requests

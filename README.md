@@ -9,15 +9,20 @@ Owner of every artifact in this repo: Phạm Bách Hiệp. Mentor: Kevin.
 
 ## Where things are
 
+Start with the [R&D loop](rd/README.md) and its [question list](rd/questions.md): each question links to its study, design and user test results.
+
 Current phase (rapid prototyping on MausBot and the Lab gateway for the product problem):
 
 | Topic | Folder | Contents |
 | --- | --- | --- |
 | Problem | [rd/problem](rd/problem) | [The problem](rd/problem/problem-statement.md), [business pain](rd/problem/business-pain.md), [bảng thuật ngữ](rd/problem/glossary.md) |
-| Market | [rd/research](rd/research) | [Enterprise AI platforms](rd/research/enterprise-ai-platforms.md), [agent action safety](rd/research/agent-action-safety.md), [knowledge packaging](rd/research/knowledge-packaging.md), [bot-building practices](rd/research/bot-building-practices.md) |
+| Questions | [rd/questions.md](rd/questions.md) | One row per question: who is stuck, the decision it blocks, status, conclusion and next step |
+| Research | [rd/research](rd/research) | One self-contained study per topic (question, sources, findings, what follows) about products that let people build and govern bots |
+| Raw captures | [rd/raw](rd/raw/README.md) | Filtered raw inputs kept verbatim, one folder per document that uses them |
 | Design | [rd/design](rd/design) | [Packaging framework](rd/design/packaging-framework.md), [game compensation case](rd/design/game-compensation-case.md), [packaging prototype](rd/design/packaging-prototype.md) |
 | Evaluation | [rd/evaluation](rd/evaluation) | [How the lab measurements work](rd/evaluation/measurements-explained.md), and the [results](rd/evaluation/results) of every phase |
 | Source checks | [rd/checks](rd/checks) | One script per document that re-opens the cited URLs |
+| UI prototype | [prototypes/bot-builder](prototypes/bot-builder/README.md) | Clickable page where an employee hands a meeting-summary job to a bot; all data simulated |
 | Prototype | [eggbot](eggbot) | Egg Bot, one folder per version: [v0.1 spec](eggbot/v0.1/spec.md) copied from Lark, skills, bot template and [HTTPS deployment stack](eggbot/v0.1/deploy/README.md) next to MausBot |
 | Lab module | [lab](lab) | Execution backend for the prototype: control gateway, fake systems (including `fake-game`), `/mcp`, OAuth and tests ([README](lab/README.md)) |
 
@@ -31,7 +36,7 @@ Other places:
 
 - [docs/adr](docs/adr): one file per architecture decision.
 - [docs/program](docs/program): the official 8 week program text.
-- [docs/context](docs/context): Appota AI ecosystem.
+- `docs/context/`: Appota company context, kept local and git-ignored because it transcribes internal material.
 
 Reports handed to the program are Lark docs; the repo keeps no copy, except the Egg Bot spec of each version in `eggbot/<version>/spec.md`.
 

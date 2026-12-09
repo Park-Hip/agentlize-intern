@@ -17,7 +17,7 @@ Câu hỏi của file này hẹp: khi repo này nói "chạy trên Thổ Thần 
 
 Câu hỏi thứ hai, thêm ngày 2026-11-17: mã LobeHub 2.1.56 có gắn danh tính người dùng vào lời gọi MCP trong chat và lời gọi tới nhà cung cấp mô hình không, và có chế độ duyệt công cụ nào bị ẩn không.
 
-Nguồn gốc câu hỏi: [`../context/appota-ai-ecosystem.md`](../../docs/context/appota-ai-ecosystem.md) đặt Thổ Thần AI vào vai AI Execution Plane, nhưng ghi rõ đó là bản chép từ ảnh chụp chưa ai xác nhận.
+Nguồn gốc câu hỏi: `docs/context/appota-ai-ecosystem.md` (bản chép nội bộ, không commit) đặt Thổ Thần AI vào vai AI Execution Plane, nhưng ghi rõ đó là bản chép từ ảnh chụp chưa ai xác nhận.
 Báo cáo MCP để mở ba câu hỏi đúng vào chỗ này: Tool/MCP Runtime đã có chưa, duyệt người trước khi ghi nằm ở đâu, và telemetry có đủ trường không.
 
 Ngoài phạm vi: chọn nơi chạy cho lab, xếp hạng phương án, báo giá, đo độ trễ.
