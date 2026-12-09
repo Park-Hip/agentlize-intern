@@ -79,7 +79,7 @@ Phát hiện sai thì giữ lại, ghi đã bác bỏ cùng lý do, để quyế
 
 ## Dữ liệu và bàn giao
 
-Chỉ ghi dữ liệu công khai, mô phỏng hoặc được phép theo [ranh giới dữ liệu](../../../AGENTS.md#5-data-boundary).
+Chỉ ghi dữ liệu công khai, mô phỏng hoặc được phép theo [ranh giới dữ liệu](../../../AGENTS.md#3-data-boundary).
 Bản thu thô chưa lọc nằm ở `scratch/`; chỉ bản đã lọc vào [raw/](raw/README.md).
 Với nguồn có bản quyền, ghi liên kết, tóm tắt và trích dẫn ngắn thay vì sao chép tài liệu.
 Tài liệu trích nguồn bên ngoài có kịch bản kiểm lại trong `checks/`, cùng tên với tài liệu.

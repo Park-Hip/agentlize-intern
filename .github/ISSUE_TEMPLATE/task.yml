@@ -24,7 +24,7 @@ body:
     id: write-scope
     attributes:
       label: Phạm vi ghi
-      description: File tạo mới hoặc sửa, ghi riêng file nóng. Hai việc làm song song không được giao nhau (AGENTS.md mục 9).
+      description: File tạo mới hoặc sửa, ghi riêng file nóng. Hai việc làm song song không được giao nhau (AGENTS.md mục 7).
   - type: checkboxes
     id: data
     attributes:

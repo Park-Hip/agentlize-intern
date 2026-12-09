@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Issue này cũng là prompt cho agent: viết sao cho người hoặc agent làm được chỉ từ nội dung issue.
-        Không dán dữ liệu thật, khóa, token hay dữ liệu khách hàng (AGENTS.md mục 5).
+        Không dán dữ liệu thật, khóa, token hay dữ liệu khách hàng (AGENTS.md mục 3).
   - type: textarea
     id: summary
     attributes:
@@ -52,7 +52,7 @@ body:
       description: |
         File hoặc thư mục issue này tạo mới hoặc sửa. Ưu tiên file mới.
         Ghi riêng từng file nóng phải sửa (router, menu, file test chung, danh sách export, câu hiện trạng trong AGENTS.md hay README).
-        Hai issue làm song song không được có phạm vi ghi giao nhau (AGENTS.md mục 9).
+        Hai issue làm song song không được có phạm vi ghi giao nhau (AGENTS.md mục 7).
       placeholder: |
         Tạo mới: <thư mục>/<file mới>, <thư mục>/<file test mới>
         File nóng: <file router hoặc menu> (thêm một route)
