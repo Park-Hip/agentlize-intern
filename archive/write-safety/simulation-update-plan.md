@@ -152,7 +152,7 @@ Cổng có một chỗ giữ token của từng người cho từng hệ thống
 Trong danh mục, P9 đang xếp thấp vì "Lab chưa có token người dùng"; cập nhật này nâng nó vào phạm vi.
 
 **Mã chạm tới:** chế độ xác thực của hệ thống giả, nơi cấp token giả, phần gọi hệ thống trong [`adapters/http.ts`](../product/lab/gateway/src/adapters/http.ts), một bảng token trong cơ sở dữ liệu của cổng.
-Token giả cũng không được vào vết hay log, theo [AGENTS.md, mục 5](../../AGENTS.md#5-data-boundary).
+Token giả cũng không được vào vết hay log, theo [AGENTS.md, mục 5](../../AGENTS.md#3-data-boundary).
 
 **Xong khi:** bốn phép thử trên đạt trên hồ sơ `standard` và `rate-limited`.
 
@@ -233,7 +233,7 @@ Cho file luật chọn một trong hai cách tìm người duyệt cho từng lo
 | 6 | U5 | U2 | Có giá trị nhất khi đã có đơn nghỉ phép | Xong, #165 |
 
 U4 và U5 chạy song song được với U3 vì không chung file.
-Mỗi cập nhật là một issue `feature` với phạm vi file ghi ở mục 4, theo [AGENTS.md, mục 9](../../AGENTS.md#9-issues-and-pull-requests).
+Mỗi cập nhật là một issue `feature` với phạm vi file ghi ở mục 4, theo [AGENTS.md, mục 9](../../AGENTS.md#7-issues-and-pull-requests).
 
 ### 6.2. Những chỗ spec ghi an toàn phải đổi
 

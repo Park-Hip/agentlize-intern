@@ -35,7 +35,7 @@ Quyết định 5 trong [spec bản thử, mục 6](../../../baseline/mvp-spec.m
 | Cổng mạng | Cổng 8790, danh bạ giả 8791, task giả 8792, chỉ nghe ở `127.0.0.1` | Không mở ra ngoài khi chưa có ADR về nơi chạy |
 | Khoá | Khoá người dùng dạng `lab_` cộng 32 byte ngẫu nhiên; lưu mã băm SHA-256; so sánh thời gian hằng; log chỉ hiện 6 ký tự đầu. Khoá dịch vụ của cổng sinh lúc khởi tạo, chỉ nằm trong biến môi trường | Khoá đủ dài nên băm một lần là đủ; repo không chứa khoá thô |
 | Phép thử | `node:test` có sẵn, chạy trên mã đã build; một client giả Thổ Thần mở tiến trình mới cho mỗi lần gọi và cắt ở 60 giây | Không thêm công cụ; client giả lấy từ cách probe tự kiểm |
-| Lệnh | Một lệnh khởi động cả ba dịch vụ, một lệnh chạy toàn bộ phép thử; ghi vào [AGENTS.md, mục 6](../../../../AGENTS.md#6-commands) khi có mã | Đúng điều kiện của [spec, mục 5.2](../../../baseline/mvp-spec.md#52-điểm-dừng) |
+| Lệnh | Một lệnh khởi động cả ba dịch vụ, một lệnh chạy toàn bộ phép thử; ghi vào [AGENTS.md, mục 6](../../../../AGENTS.md#4-commands) khi có mã | Đúng điều kiện của [spec, mục 5.2](../../../baseline/mvp-spec.md#52-điểm-dừng) |
 
 Mã truy cập SQLite nằm sau một module lưu trữ nhỏ, để đổi thư viện hay đổi sang Postgres không chạm tới phần còn lại.
 

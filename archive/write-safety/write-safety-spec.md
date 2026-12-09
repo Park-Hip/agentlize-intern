@@ -131,7 +131,7 @@ Thứ tự làm:
    Đã xong: nguồn ngoài nằm trong [các phương án thiết kế](write-safety-options.md) (#158), API Lark nằm trong [Lark Open API](../../archive/write-safety/lark-open-api.md) (#160).
 3. Chọn phương án, viết ADR-0009, sửa cổng, đo cách mới.
 4. Nối Lark Task trên một nhóm task thử, khi đủ ba điều kiện:
-   - Chủ dữ liệu và mentor đồng ý bằng văn bản, theo [AGENTS.md, mục 5](../../AGENTS.md#5-data-boundary).
+   - Chủ dữ liệu và mentor đồng ý bằng văn bản, theo [AGENTS.md, mục 5](../../AGENTS.md#3-data-boundary).
    - Bản khai năng lực của Lark Task không còn ô "Chưa kiểm", và khớp hồ sơ `lark-task` đã đo.
    - Cách mới đạt mọi ngưỡng ở [kế hoạch đo, mục 4.2](q3-measurement-plan.md#42-bộ-đếm-và-ngưỡng) trên hồ sơ đó.
 
