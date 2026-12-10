@@ -1,38 +1,45 @@
 # Kế hoạch v0.1
 
-Ngày: 2026-12-09. Trạng thái: bản nháp; mục tiêu và phạm vi chờ chốt với mentor.
+Ngày: 2026-12-10. Trạng thái: đang dựng; mười quyết định đã chấp nhận, đang viết dữ liệu mô phỏng.
 
 ## Đọc nhanh
 
-- v0.1 là vòng đầu: một bộ tiêu chí cơ bản và một hệ thống chấm chạy được trên một loại agent.
-- Câu hỏi của vòng này là tiêu chí, cách đo và trọng số, và độ tin cậy của chính hệ thống chấm.
-- Loại agent, đầu vào của hệ thống và người dùng kết quả được chốt sau buổi trao đổi với mentor.
+- v0.1 dựng một giao diện bấm được, cho thấy một agent mẫu được chấm từ đầu đến cuối.
+- Giao diện có phần hướng dẫn làm nổi từng vùng, để người không chuyên hiểu cách chấm.
+- Dữ liệu là mô phỏng; chưa chấm thật và chưa đo mức khớp với người chấm.
+- Giao diện đọc kết quả từ một file theo định dạng cố định, để hệ thống chấm thật ở vòng sau dùng lại.
+- Hạn của vòng là 2026-12-17.
 
 ## Câu hỏi
 
-- Q-01 (tiêu chí chất lượng) trong [danh mục câu hỏi](../../questions.md).
-- Q-02 (cách đo và trọng số).
-- Q-06 (độ tin cậy của hệ thống chấm).
+- Q-01 (tiêu chí chất lượng): giao diện trình bày một bộ tiêu chí đề xuất cho agent mẫu.
+- Q-02 (cách đo và trọng số): giao diện trình bày cách một ô được chấm và cách gộp thành kết luận.
 
-## Phạm vi cần chốt
+Q-06 (độ tin cậy của hệ thống chấm) cần chấm thật, nên chuyển sang v0.2.
 
-| Điểm | Đề xuất | Đã chốt |
+## Quyết định của vòng
+
+Vòng này dựa trên mười quyết định ADR-0014 đến ADR-0023 trong [decisions/](../../decisions/README.md).
+Trạng thái và căn cứ của từng quyết định chỉ ghi trong file ADR của nó, không chép sang đây.
+
+## Việc trong vòng
+
+Việc được xếp theo mức chưa biết, việc nhiều điều chưa biết nhất làm trước.
+
+| Việc | Quyết định | Trạng thái |
 | --- | --- | --- |
-| Loại agent | Một loại công ty đang có, ví dụ agent hỏi đáp theo tài liệu | Chưa |
-| Đầu vào của hệ thống | Gọi agent qua API hoặc khung chat để tự chạy bộ ca thử | Chưa |
-| Người dùng kết quả | Người dựng agent, cần điểm theo tiêu chí và gợi ý sửa | Chưa |
-| Giai đoạn | Trước khi vận hành, chưa có nhật ký thật | Chưa |
-| Dữ liệu | Dữ liệu mô phỏng hoặc công khai | Chưa |
+| Duyệt các ADR của vòng, chọn cách dựng giao diện và nhóm tiêu chí cho agent mẫu | ADR-0014 đến ADR-0023 | Xong |
+| Viết schema, script kiểm và file báo cáo JSON mô phỏng cho agent mẫu | ADR-0020, ADR-0023, ADR-0018, ADR-0017 | Lên dốc |
+| Viết kịch bản hướng dẫn tám đến mười bước | ADR-0019, ADR-0016 | Lên dốc |
+| Dựng năm màn hình đọc file báo cáo | ADR-0016, ADR-0022 | Lên dốc |
+| Kiểm giao diện trên điện thoại và ở chế độ tối | ADR-0022 | Lên dốc |
+| Thí nghiệm tùy chọn: [người không chuyên đi hết hướng dẫn](experiments/non-expert-walkthrough.md) | ADR-0014, ADR-0016, ADR-0019 | Lên dốc |
 
-## Tiêu chí xong
+Ngoài phạm vi: chấm thật, đo mức khớp với người chấm, so hai phiên bản agent và giám sát khi vận hành.
+Bước tiếp theo: viết file báo cáo mô phỏng và kiểm nó bằng script, rồi viết kịch bản hướng dẫn.
 
-- Hệ thống nhận một agent mẫu, chạy bộ ca thử và trả điểm tổng, điểm theo từng tiêu chí, điểm mạnh, điểm yếu và gợi ý sửa.
-- Điểm hệ thống chấm được so với điểm người chấm trên cùng bộ ca, có con số mức khớp.
-- Mỗi tiêu chí và trọng số trong khung trỏ được tới nhận định hoặc thử nghiệm đứng sau nó.
+## Xong khi
 
-Ngưỡng khớp cần đạt được chốt sau khi có lần đo đầu tiên.
-
-## Thử nghiệm và tổng kết
-
-Mỗi lần chạy hệ thống là một file trong `experiments/` của thư mục này, ghi giả thuyết, cách chạy, lệnh chạy lại và số đo.
-Khi xong vòng, `review.md` so kết quả với tiêu chí xong, ghi bài học và câu hỏi cho v0.2, rồi gắn tag git `v0.1`.
+- Mở giao diện, đi hết phần hướng dẫn và thấy agent mẫu được chấm qua cả năm màn.
+- Giao diện dùng được trên điện thoại và ở chế độ tối.
+- `review.md` ghi các ADR đã đổi trạng thái và việc chuyển sang v0.2.

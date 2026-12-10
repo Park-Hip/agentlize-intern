@@ -16,7 +16,8 @@ The program document is `docs/program/Appota_AgentLize_Next_Gen_AI_RnD_8_Tuan_20
 ## 2. Way of working
 
 - Solve one problem deeply. Start from who uses the result and what changes for them.
-- Follow the R&D loop in `rd/README.md`: one version at a time, from raw captures to findings, insights and framework decisions, then build and measure.
+- Follow the R&D loop in `rd/README.md`: one version of about a week at a time; decide the minimum, build and measure first, then write findings and insights, and close the version with a review.
+  Open research only as a time-boxed spike that unlocks a decision in `rd/decisions/`, and write each finding once; later layers link to it.
 - Check the archive before new research. Research with a question and a time box.
 - Back every claim with evidence: a link, a number, or a command that can be rerun.
 - Give every result a demo a non-technical reader understands.
@@ -53,7 +54,7 @@ Docs are in Vietnamese and have two readers: engineers and non-technical manager
 .github/        issue forms and the pull request template
 docs/program/   the official program document, read only
 docs/context/   internal company context, git-ignored
-rd/             the R&D loop: questions, raw, sources, insights, framework, versions
+rd/             the R&D loop: questions, decisions, insights, raw, case studies, versions
 system/         code of the evaluation system, created when building starts
 archive/        closed phases, frozen
 tools/          doc and merge checks
@@ -63,7 +64,7 @@ scratch/        working files and raw captures, git-ignored
 - A new topic folder needs at least two files.
 - File names are lowercase kebab-case English slugs, with no number, step or version marker (`v2`, `final`). A replaced document is deleted; git keeps the history.
   The only version marker is a folder `rd/versions/vX.Y/`, which holds the plan, experiments and review of that iteration; each finished version gets the git tag `vX.Y`.
-- ADRs are named `adr-NNNN-<slug>.md` and continue after ADR-0013.
+- Every decision, on the framework or on code, is an ADR in `rd/decisions/`, named `adr-NNNN-<slug>.md` and numbered after ADR-0013.
 - Generated files are not committed.
 - Files in `archive/` change only to fix paths and links.
   When a phase closes, tag its last commit with the phase name, push the tag, and move its files to `archive/<phase>/` with their structure.
