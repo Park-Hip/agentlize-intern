@@ -1,6 +1,6 @@
 # Kế hoạch v0.1
 
-Ngày: 2026-12-10. Trạng thái: đang dựng; mười quyết định đã chấp nhận, đang viết dữ liệu mô phỏng.
+Ngày: 2026-12-10. Trạng thái: đang dựng; mười quyết định đã chấp nhận, file báo cáo mô phỏng đã xong, tiếp theo là kịch bản hướng dẫn.
 
 ## Đọc nhanh
 
@@ -29,14 +29,14 @@ Việc được xếp theo mức chưa biết, việc nhiều điều chưa bi�
 | Việc | Quyết định | Trạng thái |
 | --- | --- | --- |
 | Duyệt các ADR của vòng, chọn cách dựng giao diện và nhóm tiêu chí cho agent mẫu | ADR-0014 đến ADR-0023 | Xong |
-| Viết schema, script kiểm và file báo cáo JSON mô phỏng cho agent mẫu | ADR-0020, ADR-0023, ADR-0018, ADR-0017 | Lên dốc |
+| Viết schema, script kiểm và [file báo cáo JSON mô phỏng](../../../system/README.md) cho agent mẫu | ADR-0020, ADR-0023, ADR-0018, ADR-0017 | Xong |
 | Viết kịch bản hướng dẫn tám đến mười bước | ADR-0019, ADR-0016 | Lên dốc |
 | Dựng năm màn hình đọc file báo cáo | ADR-0016, ADR-0022 | Lên dốc |
 | Kiểm giao diện trên điện thoại và ở chế độ tối | ADR-0022 | Lên dốc |
 | Thí nghiệm tùy chọn: [người không chuyên đi hết hướng dẫn](experiments/non-expert-walkthrough.md) | ADR-0014, ADR-0016, ADR-0019 | Lên dốc |
 
 Ngoài phạm vi: chấm thật, đo mức khớp với người chấm, so hai phiên bản agent và giám sát khi vận hành.
-Bước tiếp theo: viết file báo cáo mô phỏng và kiểm nó bằng script, rồi viết kịch bản hướng dẫn.
+Bước tiếp theo: viết kịch bản hướng dẫn theo bảy ca của báo cáo mẫu, rồi dựng năm màn.
 
 ## Xong khi
 

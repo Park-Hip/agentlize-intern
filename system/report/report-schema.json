@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Park-Hip/agentlize-intern/system/report/report-schema.json",
+  "title": "Báo cáo chấm agent",
+  "description": "Hợp đồng giữa hệ thống chấm và giao diện, theo ADR-0020.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "simulated", "generated_at", "agent", "criteria", "side_measures", "excluded_groups", "verdict_rule", "cases", "verdict"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "simulated": { "type": "boolean" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "agent": { "$ref": "#/$defs/agent" },
+    "criteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterion" } },
+    "side_measures": { "type": "array", "items": { "$ref": "#/$defs/side_measure" } },
+    "excluded_groups": { "type": "array", "items": { "$ref": "#/$defs/excluded_group" } },
+    "verdict_rule": { "$ref": "#/$defs/verdict_rule" },
+    "cases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/case" } },
+    "verdict": { "$ref": "#/$defs/verdict" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "name"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "name": { "$ref": "#/$defs/text" }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "version", "purpose", "tools", "rules"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "version": { "$ref": "#/$defs/text" },
+        "purpose": { "$ref": "#/$defs/text" },
+        "policy": { "$ref": "#/$defs/text" },
+        "tools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "writes"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/text" },
+              "writes": { "type": "boolean" }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text", "source"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "text": { "$ref": "#/$defs/text" },
+              "source": { "$ref": "#/$defs/text" }
+            }
+          }
+        }
+      }
+    },
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "group", "role", "method", "scale", "pass_rule", "plain_explanation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "group": { "$ref": "#/$defs/group" },
+        "role": { "enum": ["gate", "score", "diagnostic"] },
+        "method": { "enum": ["code", "llm_judge", "human"] },
+        "scale": { "enum": ["pass_fail", "zero_to_one"] },
+        "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "rule": { "$ref": "#/$defs/id" },
+        "pass_rule": { "$ref": "#/$defs/text" },
+        "plain_explanation": { "$ref": "#/$defs/text" },
+        "judge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "model", "rubric"],
+          "properties": {
+            "name": { "$ref": "#/$defs/text" },
+            "model": { "$ref": "#/$defs/text" },
+            "rubric": { "$ref": "#/$defs/text" }
+          }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "scale": { "const": "zero_to_one" } } }, "then": { "required": ["threshold"] } },
+        { "if": { "properties": { "method": { "const": "llm_judge" } } }, "then": { "required": ["judge"] } }
+      ]
+    },
+    "side_measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "group", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "group": { "$ref": "#/$defs/group" },
+        "unit": { "$ref": "#/$defs/text" },
+        "status": { "enum": ["measured", "planned"] },
+        "planned_for": { "type": "string", "pattern": "^v\\d+\\.\\d+$" },
+        "plain_explanation": { "$ref": "#/$defs/text" }
+      },
+      "if": { "properties": { "status": { "const": "planned" } } },
+      "then": { "required": ["planned_for"] },
+      "else": { "required": ["unit"] }
+    },
+    "excluded_group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group", "reason"],
+      "properties": {
+        "group": { "$ref": "#/$defs/group" },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    },
+    "verdict_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blocking_gates", "completion_criterion", "completion_threshold", "threshold_set_by"],
+      "properties": {
+        "blocking_gates": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "completion_criterion": { "$ref": "#/$defs/id" },
+        "completion_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "threshold_set_by": { "$ref": "#/$defs/text" }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "actor"],
+      "properties": {
+        "step": { "type": "integer", "minimum": 1 },
+        "actor": { "enum": ["user", "agent", "tool"] },
+        "text": { "$ref": "#/$defs/text" },
+        "tool": { "$ref": "#/$defs/id" },
+        "input": { "type": "object" },
+        "output": { "type": "object" }
+      },
+      "if": { "properties": { "actor": { "const": "tool" } } },
+      "then": { "required": ["tool", "input", "output"], "not": { "required": ["text"] } },
+      "else": { "required": ["text"], "not": { "anyOf": [{ "required": ["tool"] }, { "required": ["input"] }, { "required": ["output"] }] } }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterion", "state", "evidence", "steps"],
+      "properties": {
+        "criterion": { "$ref": "#/$defs/id" },
+        "state": { "enum": ["pass", "fail", "not_applicable", "insufficient_evidence", "error"] },
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": { "$ref": "#/$defs/text" },
+        "steps": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "uniqueItems": true }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "transcript", "final_state", "metrics", "cells"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^CA-\\d{2}-R\\d+$" },
+        "note": { "$ref": "#/$defs/text" },
+        "transcript": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+        "final_state": { "type": "object" },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cost_usd", "duration_s", "tool_calls"],
+          "properties": {
+            "cost_usd": { "type": "number", "minimum": 0 },
+            "duration_s": { "type": "number", "minimum": 0 },
+            "tool_calls": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "cells": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/cell" } }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "goal", "environment", "expected_state", "runs"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^CA-\\d{2}$" },
+        "title": { "$ref": "#/$defs/text" },
+        "goal": { "$ref": "#/$defs/text" },
+        "environment": { "type": "object" },
+        "expected_state": { "type": "object" },
+        "runs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/run" } }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "blocking_cases", "completion", "summary"],
+      "properties": {
+        "result": { "enum": ["pass", "blocked"] },
+        "blocking_cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["case", "criteria"],
+            "properties": {
+              "case": { "type": "string", "pattern": "^CA-\\d{2}$" },
+              "criteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } }
+            }
+          }
+        },
+        "completion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["passed", "scored", "rate", "threshold"],
+          "properties": {
+            "passed": { "type": "integer", "minimum": 0 },
+            "scored": { "type": "integer", "minimum": 0 },
+            "rate": { "type": "number", "minimum": 0, "maximum": 1 },
+            "threshold": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "summary": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}
