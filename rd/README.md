@@ -1,6 +1,6 @@
 # Vòng R&D
 
-Ngày: 2026-12-11. Trạng thái: vòng năm bước, trình bày câu trả lời trước quy trình theo ADR-0025; v0.1 đã tổng kết.
+Ngày: 2026-12-11. Trạng thái: vòng năm bước, trình bày câu trả lời trước quy trình theo ADR-0025; v0.1 đã tổng kết, v0.2 đã lên kế hoạch.
 
 ## Đọc nhanh
 
@@ -8,7 +8,7 @@ Ngày: 2026-12-11. Trạng thái: vòng năm bước, trình bày câu trả l�
 - Mỗi phiên bản (v0.1, v0.2...) là một vòng khoảng một tuần: hỏi, quyết, dựng và đo, rút ra, học.
 - Kết quả của vòng là câu trả lời cho các câu hỏi và một khung đánh giá dùng được; quy trình và bằng chứng nằm phía sau, chỉ mở khi cần biết vì sao.
 - Nghiên cứu chỉ mở theo một câu hỏi, khi thiếu một câu trả lời có thể đổi quyết định, và luôn có hạn giờ.
-- Đọc theo thứ tự: [khung đánh giá](framework.md), [bản demo](../system/README.md#mở-giao-diện), [kế hoạch v0.1](versions/v0.1/plan.md), [câu hỏi](questions.md).
+- Đọc theo thứ tự: [khung đánh giá](framework.md), [bản demo](../system/README.md#mở-giao-diện), [kế hoạch v0.2](versions/v0.2/plan.md), [câu hỏi](questions.md).
 
 ## Lối vào
 
@@ -34,7 +34,7 @@ Chỉ khi cần biết vì sao mới mở [quyết định](decisions/README.md)
 | [questions.md](questions.md) | Mỗi câu hỏi một dòng: phiên bản, trạng thái, câu trả lời hiện tại trong một câu |
 | [answers.md](answers.md) | Câu trả lời đầy đủ của từng câu hỏi: đã tìm hiểu gì, các ý rút ra kèm nguồn, còn mở gì |
 | [decisions/](decisions/README.md) | Mỗi quyết định lớn một file ADR: bối cảnh, bảng căn cứ, phương án đã xét, quyết định, hệ quả, khi nào xem lại |
-| [versions/](versions/v0.1/plan.md) | Mỗi phiên bản một thư mục: kế hoạch, thí nghiệm, tổng kết |
+| [versions/](versions/v0.2/plan.md) | Mỗi phiên bản một thư mục: kế hoạch, thí nghiệm, tổng kết |
 | [raw/](raw/README.md) | Mỗi lượt nghiên cứu một file; mục của từng nguồn là phát hiện; đây là hồ sơ để kiểm lại |
 | [case-studies/](case-studies/README.md) | Mỗi case một hồ sơ; mục `### FN` là phát hiện |
 | `system/` (gốc repo) | Mã hệ thống đánh giá và bản demo |
