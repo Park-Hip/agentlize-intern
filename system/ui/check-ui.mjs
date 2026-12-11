@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { startServer } from "./serve.mjs";
 import { tourSteps } from "./tour-steps.js";
+import { singleFileHtml } from "./build-single-file.mjs";
 
 const SHOTS = fileURLToPath(new URL("../../scratch/ui-checks/", import.meta.url));
 const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
@@ -405,6 +406,41 @@ async function checkLoadError(browser, baseUrl) {
   await context.close();
 }
 
+async function checkSandboxedFrame(browser, url) {
+  const label = { name: "sandbox" };
+  const html = await singleFileHtml();
+  const frameUrl = "http://demo.test/demo.html";
+  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  context.setDefaultTimeout(10000);
+  const page = await context.newPage();
+  page.on("pageerror", (error) => problems.push(`${label.name}: page error ${error.message}`));
+  page.on("console", (message) => {
+    if (message.type() === "error" && !isFontUrl(message.location()?.url || "")) {
+      problems.push(`${label.name}: console error ${message.text()}`);
+    }
+  });
+  await context.route(`${frameUrl}*`, (route) =>
+    route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: html }),
+  );
+  await page.setContent(
+    `<iframe src="${frameUrl}#/setup" sandbox="allow-scripts" style="width:1200px;height:900px;border:0"></iframe>`,
+  );
+  const frame = page.frames().find((candidate) => candidate.url().startsWith(frameUrl));
+  await frame.waitForSelector(".agent-form");
+  await frame.click(".button-primary");
+  await frame.waitForSelector(".run-start", { timeout: 5000 }).catch(() => null);
+  check(label, await frame.isVisible(".run-start"), "the single file does not leave the setup screen when the frame is sandboxed");
+  if (await frame.isVisible(".run-start")) {
+    await frame.click(".run-start");
+    await frame.waitForSelector("#done-title, .skip-wait", { timeout: 15000 }).catch(() => null);
+    if (await frame.locator(".skip-wait").count()) await frame.click(".skip-wait");
+    await frame.waitForSelector("#done-title", { timeout: 10000 }).catch(() => null);
+    check(label, await frame.isVisible("#done-title"), "the single file never finishes the run when the frame is sandboxed");
+  }
+  await page.screenshot({ path: `${SHOTS}sandbox.png` });
+  await context.close();
+}
+
 async function runProfile(browser, baseUrl, profile) {
   const { name, interact, ...options } = profile;
   const context = await browser.newContext({ ...options, deviceScaleFactor: profile.isMobile ? 2 : 1 });
@@ -453,6 +489,7 @@ async function main() {
       await runProfile(browser, url, profile).catch((error) => problems.push(`${profile.name}: check stopped, ${firstLine(error)}`));
     }
     await checkLoadError(browser, url).catch((error) => problems.push(`load-error: check stopped, ${firstLine(error)}`));
+    await checkSandboxedFrame(browser, url).catch((error) => problems.push(`sandbox: check stopped, ${firstLine(error)}`));
   } finally {
     await browser.close();
     server.close();

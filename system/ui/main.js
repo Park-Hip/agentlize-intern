@@ -180,11 +180,16 @@ function showLoadError(error) {
   </div>`;
 }
 
+async function loadReport() {
+  if (window.__REPORT__) return window.__REPORT__;
+  const response = await fetch(REPORT_URL, { cache: "no-store" });
+  if (!response.ok) throw new Error(`${REPORT_URL} trả về mã ${response.status}`);
+  return response.json();
+}
+
 async function start() {
   try {
-    const response = await fetch(REPORT_URL, { cache: "no-store" });
-    if (!response.ok) throw new Error(`${REPORT_URL} trả về mã ${response.status}`);
-    report = await response.json();
+    report = await loadReport();
   } catch (error) {
     showLoadError(error);
     return;
