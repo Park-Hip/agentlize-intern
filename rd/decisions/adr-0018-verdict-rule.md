@@ -18,10 +18,10 @@ Các cách gộp đã xét nằm ở [bảng cách gộp](../raw/agent-quality-m
 
 | Mã | Điều ta dựa vào | Bằng chứng | Độ tin |
 | --- | --- | --- | --- |
-| C1 | Tiêu chí bắt buộc là cổng đạt hoặc trượt, không được bù bằng điểm của tiêu chí khác | [N-06](../insights.md#n-06) | Vừa |
-| C2 | Không nguồn nào có bộ trọng số dùng chung | [N-07](../insights.md#n-07) | Vừa |
-| C3 | Chi phí và thời gian nên đặt cạnh chất lượng, không cộng vào điểm | [N-08](../insights.md#n-08) | Thấp |
-| C4 | AI giám khảo có thể chấm sai; chỉ đổi giám khảo đã làm tỷ lệ tuân thủ dao động từ 80% đến 95% | [N-05](../insights.md#n-05) | Vừa |
+| C1 | Tiêu chí bắt buộc là cổng đạt hoặc trượt, không được bù bằng điểm của tiêu chí khác | [Bắt buộc là cổng](../answers.md#tiêu-chí-bắt-buộc-là-cổng-không-bù-điểm) | Vừa |
+| C2 | Không nguồn nào có bộ trọng số dùng chung | [Không có trọng số mặc định](../answers.md#không-có-trọng-số-mặc-định) | Vừa |
+| C3 | Chi phí và thời gian nên đặt cạnh chất lượng, không cộng vào điểm | [Chi phí báo cạnh](../answers.md#chi-phí-báo-cạnh-không-cộng-vào-điểm) | Thấp |
+| C4 | AI giám khảo có thể chấm sai; chỉ đổi giám khảo đã làm tỷ lệ tuân thủ dao động từ 80% đến 95% | [Cách đo theo bằng chứng](../answers.md#mã-khi-kiểm-được-ai-khi-câu-trả-lời-mở-người-để-hiệu-chỉnh) | Vừa |
 | C5 | Cổng phát hành của Amazon xét tỷ lệ ca dưới ngưỡng và so với lần trước, không chặn vì một ca | [Amazon F1](../case-studies/amazon-agent-evaluation.md#f1) | Thấp |
 | C6 | Agent mẫu làm thao tác thật như hoàn tiền, nên một vi phạm quy tắc đã đủ gây hại | Suy luận của ta | Thấp |
 

@@ -41,4 +41,6 @@ Khi nghiên cứu tiếp cùng câu hỏi trong hạn giờ, cập nhật file h
 
 Hồ sơ theo từng case được tổ chức riêng tại [case-studies/](../case-studies/README.md).
 
-Nhận định trong [insights.md](../insights.md) link thẳng tới mục nguồn trong các file này hoặc tới mục `### FN` của [hồ sơ case](../case-studies/README.md).
+Các ý trong [answers.md](../answers.md) link thẳng tới mục nguồn trong các file này hoặc tới mục `### FN` của [hồ sơ case](../case-studies/README.md).
+Người đọc không cần mở thư mục này: nó là hồ sơ để kiểm lại một câu trích, còn câu trả lời nằm trong `answers.md` và khung nằm trong [framework.md](../framework.md).
+Bảng tổng hợp mười nhóm tiêu chí và bảng cách đo trong hai lượt theo câu hỏi là bản nháp của lượt; bản hiện hành nằm trong `framework.md`.

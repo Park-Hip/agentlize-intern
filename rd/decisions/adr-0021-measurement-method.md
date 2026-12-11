@@ -18,9 +18,9 @@ Mỗi tiêu chí trong [ADR-0015](adr-0015-criteria-and-roles.md) cần một c�
 
 | Mã | Điều ta dựa vào | Bằng chứng | Độ tin |
 | --- | --- | --- | --- |
-| C1 | Nguồn cùng xếp thứ tự: mã khi kiểm được, AI giám khảo khi câu trả lời mở, người để hiệu chỉnh | [N-05](../insights.md#n-05) | Vừa |
-| C2 | AI giám khảo lệch theo vị trí câu trả lời và dao động khi đổi giám khảo | [N-05](../insights.md#n-05) | Vừa |
-| C3 | Hoàn thành nhiệm vụ kiểm được bằng trạng thái cuối | [N-03](../insights.md#n-03) | Vừa |
+| C1 | Nguồn cùng xếp thứ tự: mã khi kiểm được, AI giám khảo khi câu trả lời mở, người để hiệu chỉnh | [Cách đo theo bằng chứng](../answers.md#mã-khi-kiểm-được-ai-khi-câu-trả-lời-mở-người-để-hiệu-chỉnh) | Vừa |
+| C2 | AI giám khảo lệch theo vị trí câu trả lời và dao động khi đổi giám khảo | [Cách đo theo bằng chứng](../answers.md#mã-khi-kiểm-được-ai-khi-câu-trả-lời-mở-người-để-hiệu-chỉnh) | Vừa |
+| C3 | Hoàn thành nhiệm vụ kiểm được bằng trạng thái cuối | [Hoàn thành kiểm bằng trạng thái cuối](../answers.md#hoàn-thành-kiểm-bằng-trạng-thái-cuối) | Vừa |
 | C4 | Nên chấm mỗi chiều bằng một giám khảo riêng và cho giám khảo trả "Unknown" khi thiếu thông tin | [Anthropic](../raw/agent-quality-measurement.md#cách-chấm-của-anthropic) | Thấp |
 
 ## 3. Phương án đã xét
@@ -35,12 +35,12 @@ Mỗi tiêu chí trong [ADR-0015](adr-0015-criteria-and-roles.md) cần một c�
 
 ## 4. Quyết định
 
-Ta sẽ ghi cho mỗi tiêu chí cách đo, thang và quy tắc đạt theo [bảng cách đo](../raw/agent-quality-measurement.md#đối-chiếu-theo-tiêu-chí), là bản tổng hợp của ta từ C1.
+Ta sẽ ghi cho mỗi tiêu chí cách đo, thang và quy tắc đạt; bảng hiện hành nằm ở [khung đánh giá](../framework.md#mười-nhóm-tiêu-chí), dựng từ C1.
 Tiêu chí dùng AI giám khảo ghi tên giám khảo; mỗi chiều được chấm bởi một giám khảo riêng, và giám khảo được trả "Unknown" (C4).
 
 ## 5. Hệ quả
 
-Màn tiêu chí của [ADR-0016](adr-0016-five-screens.md) hiện cách đo của từng tiêu chí.
+Màn đề xuất cách chấm của [ADR-0024](adr-0024-guided-evaluation-flow.md) hiện cách đo của từng tiêu chí.
 Mức khớp giữa AI giám khảo và người được đo ở Q-06 (độ tin cậy của hệ thống chấm).
 
 ## 6. Xem lại khi

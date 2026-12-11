@@ -85,6 +85,8 @@ Khung nói không phải đặc tính nào cũng áp dụng cho mọi bối cả
 
 ## Đối chiếu theo tiêu chí
 
+Bảng dưới là bản nháp của lượt; bản hiện hành nằm ở [khung đánh giá](../framework.md#mười-nhóm-tiêu-chí).
+
 Bảng dưới là kết quả chính của lượt, gom tiêu chí của mọi nguồn đã đọc vào mười nhóm.
 Lớp là vai trò của nhóm khi ra kết luận: kết quả và ràng buộc quyết định đạt, quá trình dùng để chẩn đoán, độ tin cậy cần nhiều lần chạy, kiểm soát được là yêu cầu khi agent hành động thay người.
 

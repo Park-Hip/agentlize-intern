@@ -117,6 +117,8 @@ Kết luận: ưu tiên mã, dùng AI khi mã không kiểm được, dùng ngư
 
 ## Đối chiếu theo tiêu chí
 
+Bảng dưới là bản nháp của lượt; bản hiện hành nằm ở [khung đánh giá](../framework.md#mười-nhóm-tiêu-chí).
+
 Bảng dưới là kết quả chính của lượt, gán cách đo cho mười nhóm của [lượt Q-01](agent-quality-criteria.md#đối-chiếu-theo-tiêu-chí).
 Vai trò "cổng" nghĩa là trượt nhóm này thì ca trượt, "điểm" nghĩa là góp vào mức chất lượng, "báo cạnh" nghĩa là hiện riêng, không gộp.
 
