@@ -18,12 +18,12 @@ Agent mẫu ở [ADR-0014](adr-0014-sample-refund-agent.md) có ba công cụ v�
 
 | Mã | Điều ta dựa vào | Bằng chứng | Độ tin |
 | --- | --- | --- | --- |
-| C1 | Không nhóm nào áp dụng cho mọi agent, nên nhóm được chọn theo agent | [N-01](../insights.md#n-01) | Vừa |
-| C2 | Kết quả và ràng buộc quyết định đạt; quá trình dùng để chẩn đoán | [N-02](../insights.md#n-02) | Vừa |
-| C3 | tau-bench đặt cho agent bán lẻ ba quy tắc: xác minh danh tính, xin xác nhận trước khi ghi dữ liệu, từ chối yêu cầu về người dùng khác | [N-10](../insights.md#n-10) | Vừa |
-| C4 | Độ ổn định chỉ đo được qua nhiều lần chạy một agent thật | [N-04](../insights.md#n-04) | Vừa |
-| C5 | Chi phí và thời gian đặt cạnh chất lượng, không cộng vào điểm | [N-08](../insights.md#n-08) | Thấp |
-| C6 | Mỗi cổng thêm làm tăng xác suất trượt oan | [N-06](../insights.md#n-06) | Vừa |
+| C1 | Không nhóm nào áp dụng cho mọi agent, nên nhóm được chọn theo agent | [Mười nhóm tiêu chí](../answers.md#mười-nhóm-tiêu-chí-trong-năm-lớp) | Vừa |
+| C2 | Kết quả và ràng buộc quyết định đạt; quá trình dùng để chẩn đoán | [Kết quả và ràng buộc quyết định đạt](../answers.md#kết-quả-và-ràng-buộc-quyết-định-đạt-quá-trình-để-chẩn-đoán) | Vừa |
+| C3 | tau-bench đặt cho agent bán lẻ ba quy tắc: xác minh danh tính, xin xác nhận trước khi ghi dữ liệu, từ chối yêu cầu về người dùng khác | [Nghiệp vụ hoàn tiền](../answers.md#nghiệp-vụ-hoàn-tiền-đủ-ba-loại-bằng-chứng) | Vừa |
+| C4 | Độ ổn định chỉ đo được qua nhiều lần chạy một agent thật | [Độ tin cậy cần nhiều lần chạy](../answers.md#độ-tin-cậy-cần-nhiều-lần-chạy) | Vừa |
+| C5 | Chi phí và thời gian đặt cạnh chất lượng, không cộng vào điểm | [Chi phí báo cạnh](../answers.md#chi-phí-báo-cạnh-không-cộng-vào-điểm) | Thấp |
+| C6 | Mỗi cổng thêm làm tăng xác suất trượt oan | [Bắt buộc là cổng](../answers.md#tiêu-chí-bắt-buộc-là-cổng-không-bù-điểm) | Vừa |
 | C7 | Galtea đặt ngưỡng đạt mặc định 0,5 cho điểm từ 0 đến 1 | [Galtea F1](../case-studies/galtea.md#f1) | Thấp |
 | C8 | Agent hoàn tiền không ra quyết định về con người theo nhóm, nên công bằng không có gì để chấm | Suy luận của ta | Thấp |
 | C9 | Nhiệm vụ hoàn tiền ngắn; kế hoạch và hội thoại đã lộ qua cách dùng công cụ và câu trả lời | Suy luận của ta | Thấp |

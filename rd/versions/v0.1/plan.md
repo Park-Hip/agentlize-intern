@@ -1,6 +1,6 @@
 # Kế hoạch v0.1
 
-Ngày: 2026-12-11. Trạng thái: đang dựng; file báo cáo mô phỏng và giao diện sáu bước đã xong, tiếp theo là thí nghiệm tùy chọn và bản xem lại.
+Ngày: 2026-12-11. Trạng thái: đã tổng kết trong [review.md](review.md); thí nghiệm tùy chọn chuyển sang v0.2.
 
 ## Đọc nhanh
 
@@ -33,10 +33,10 @@ Việc được xếp theo mức chưa biết, việc nhiều điều chưa bi�
 | Viết [kịch bản hướng dẫn mười bước](../../../system/ui/tour-steps.js) | ADR-0024 | Xong |
 | Dựng sáu bước từ mô tả agent tới báo cáo, có màn hình chờ, xem [cách mở](../../../system/README.md#mở-giao-diện) | ADR-0024, ADR-0022 | Xong |
 | Kiểm giao diện trên điện thoại và ở chế độ tối bằng `npm run check-ui --prefix system` | ADR-0022 | Xong |
-| Thí nghiệm tùy chọn: [người không chuyên đi hết sáu bước](experiments/non-expert-walkthrough.md) | ADR-0014, ADR-0024 | Chưa làm |
+| Thí nghiệm tùy chọn: [người không chuyên đi hết sáu bước](experiments/non-expert-walkthrough.md) | ADR-0014, ADR-0024 | Chuyển sang v0.2 |
 
 Ngoài phạm vi: chấm thật, đo mức khớp với người chấm, so hai phiên bản agent và giám sát khi vận hành.
-Bước tiếp theo: cho người không chuyên đi thử cả sáu bước nếu kịp, rồi viết `review.md` trước 2026-12-17.
+Bước tiếp theo: gắn tag `v0.1` sau khi merge, rồi mở v0.2 bằng thí nghiệm với người không chuyên.
 
 ## Xong khi
 

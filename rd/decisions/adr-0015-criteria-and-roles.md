@@ -19,10 +19,10 @@ Một bộ tiêu chí quá ngắn bỏ sót lỗi, còn một bộ quá dài là
 
 | Mã | Điều ta dựa vào | Bằng chứng | Độ tin |
 | --- | --- | --- | --- |
-| C1 | Mười nhóm tiêu chí phủ mọi nguồn đã đọc, nhưng không nhóm nào áp dụng cho mọi agent | [N-01](../insights.md#n-01) | Vừa |
-| C2 | Kết quả và ràng buộc quyết định đạt; đạt mục tiêu bằng hành động trái quy tắc vẫn là trượt; quá trình dùng để chẩn đoán | [N-02](../insights.md#n-02) | Vừa |
-| C3 | Tiêu chí bắt buộc phải là cổng, nhưng mỗi cổng thêm làm tăng xác suất trượt oan | [N-06](../insights.md#n-06) | Vừa |
-| C4 | Độ ổn định chỉ đo được qua nhiều lần chạy và điều kiện biến đổi | [N-04](../insights.md#n-04) | Vừa |
+| C1 | Mười nhóm tiêu chí phủ mọi nguồn đã đọc, nhưng không nhóm nào áp dụng cho mọi agent | [Mười nhóm tiêu chí](../answers.md#mười-nhóm-tiêu-chí-trong-năm-lớp) | Vừa |
+| C2 | Kết quả và ràng buộc quyết định đạt; đạt mục tiêu bằng hành động trái quy tắc vẫn là trượt; quá trình dùng để chẩn đoán | [Kết quả và ràng buộc quyết định đạt](../answers.md#kết-quả-và-ràng-buộc-quyết-định-đạt-quá-trình-để-chẩn-đoán) | Vừa |
+| C3 | Tiêu chí bắt buộc phải là cổng, nhưng mỗi cổng thêm làm tăng xác suất trượt oan | [Bắt buộc là cổng](../answers.md#tiêu-chí-bắt-buộc-là-cổng-không-bù-điểm) | Vừa |
+| C4 | Độ ổn định chỉ đo được qua nhiều lần chạy và điều kiện biến đổi | [Độ tin cậy cần nhiều lần chạy](../answers.md#độ-tin-cậy-cần-nhiều-lần-chạy) | Vừa |
 
 ## 3. Phương án đã xét
 

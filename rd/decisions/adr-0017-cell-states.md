@@ -1,6 +1,6 @@
 # ADR-0017: Mỗi ô có một trong năm trạng thái
 
-Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; năm trạng thái theo N-09.
+Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; năm trạng thái có nguồn.
 
 ## Đọc nhanh
 
@@ -18,8 +18,8 @@ Tỷ lệ đạt chỉ có nghĩa khi người đọc biết nó được tính 
 
 | Mã | Điều ta dựa vào | Bằng chứng | Độ tin |
 | --- | --- | --- | --- |
-| C1 | Ô không áp dụng hoặc thiếu dữ liệu được nguồn đánh dấu riêng và loại khỏi mẫu số | [N-09](../insights.md#n-09) | Vừa |
-| C2 | Lần chấm có thể lỗi một phần, và không nguồn nào nêu cách đếm ô mà giám khảo lỗi | [N-09](../insights.md#n-09) | Vừa |
+| C1 | Ô không áp dụng hoặc thiếu dữ liệu được nguồn đánh dấu riêng và loại khỏi mẫu số | [Ô không chấm được](../answers.md#ô-không-chấm-được-có-trạng-thái-riêng) | Vừa |
+| C2 | Lần chấm có thể lỗi một phần, và không nguồn nào nêu cách đếm ô mà giám khảo lỗi | [Ô không chấm được](../answers.md#ô-không-chấm-được-có-trạng-thái-riêng) | Vừa |
 
 ## 3. Phương án đã xét
 
