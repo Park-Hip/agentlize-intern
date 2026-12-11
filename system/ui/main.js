@@ -7,6 +7,7 @@ import { tourSteps } from "./tour-steps.js";
 
 const REPORT_URL = "../report/sample-refund-report.json";
 const APP_NAME = "Chấm agent";
+const GUIDE_KEY = "cham-agent-guide-seen";
 
 const RENDERERS = {
   setup: (report, route, ctx) => setupScreen(report, ctx),
@@ -75,6 +76,20 @@ function markNav(screen) {
 
 function tourActive() {
   return document.body.classList.contains("touring");
+}
+
+function guideSeen() {
+  try {
+    return localStorage.getItem(GUIDE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markGuideSeen() {
+  try {
+    localStorage.setItem(GUIDE_KEY, "1");
+  } catch {}
 }
 
 function updateCellSelection(route) {
@@ -188,6 +203,7 @@ async function loadReport() {
 }
 
 async function start() {
+  const firstOpen = !location.hash;
   try {
     report = await loadReport();
   } catch (error) {
@@ -202,12 +218,14 @@ async function start() {
   const tour = createTour(tourSteps, {
     navigate,
     fallbackFocus: () => main.querySelector("h1"),
+    onEnd: markGuideSeen,
   });
   document.getElementById("tour-button").addEventListener("click", () => tour.start());
   document.querySelector("[data-skip]").addEventListener("click", (event) => {
     event.preventDefault();
     main.querySelector("h1").focus();
   });
+  if (firstOpen && !guideSeen()) tour.start();
 }
 
 start();
