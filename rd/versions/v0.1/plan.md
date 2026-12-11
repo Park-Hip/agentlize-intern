@@ -1,11 +1,11 @@
 # Kế hoạch v0.1
 
-Ngày: 2026-12-10. Trạng thái: đang dựng; mười quyết định đã chấp nhận, file báo cáo mô phỏng đã xong, tiếp theo là kịch bản hướng dẫn.
+Ngày: 2026-12-11. Trạng thái: đang dựng; file báo cáo mô phỏng và giao diện sáu bước đã xong, tiếp theo là thí nghiệm tùy chọn và bản xem lại.
 
 ## Đọc nhanh
 
 - v0.1 dựng một giao diện bấm được, cho thấy một agent mẫu được chấm từ đầu đến cuối.
-- Giao diện có phần hướng dẫn làm nổi từng vùng, để người không chuyên hiểu cách chấm.
+- Người dùng tự mô tả agent, xem hệ thống đề xuất cách chấm, chạy chấm rồi đọc kết quả, như một lần chấm thật.
 - Dữ liệu là mô phỏng; chưa chấm thật và chưa đo mức khớp với người chấm.
 - Giao diện đọc kết quả từ một file theo định dạng cố định, để hệ thống chấm thật ở vòng sau dùng lại.
 - Hạn của vòng là 2026-12-17.
@@ -19,7 +19,7 @@ Q-06 (độ tin cậy của hệ thống chấm) cần chấm thật, nên chuy�
 
 ## Quyết định của vòng
 
-Vòng này dựa trên mười quyết định ADR-0014 đến ADR-0023 trong [decisions/](../../decisions/README.md).
+Vòng này dựa trên mười một quyết định ADR-0014 đến ADR-0024 trong [decisions/](../../decisions/README.md).
 Trạng thái và căn cứ của từng quyết định chỉ ghi trong file ADR của nó, không chép sang đây.
 
 ## Việc trong vòng
@@ -28,18 +28,18 @@ Việc được xếp theo mức chưa biết, việc nhiều điều chưa bi�
 
 | Việc | Quyết định | Trạng thái |
 | --- | --- | --- |
-| Duyệt các ADR của vòng, chọn cách dựng giao diện và nhóm tiêu chí cho agent mẫu | ADR-0014 đến ADR-0023 | Xong |
+| Duyệt các ADR của vòng, chọn cách dựng giao diện và nhóm tiêu chí cho agent mẫu | ADR-0014 đến ADR-0024 | Xong |
 | Viết schema, script kiểm và [file báo cáo JSON mô phỏng](../../../system/README.md) cho agent mẫu | ADR-0020, ADR-0023, ADR-0018, ADR-0017 | Xong |
-| Viết kịch bản hướng dẫn tám đến mười bước | ADR-0019, ADR-0016 | Lên dốc |
-| Dựng năm màn hình đọc file báo cáo | ADR-0016, ADR-0022 | Lên dốc |
-| Kiểm giao diện trên điện thoại và ở chế độ tối | ADR-0022 | Lên dốc |
-| Thí nghiệm tùy chọn: [người không chuyên đi hết hướng dẫn](experiments/non-expert-walkthrough.md) | ADR-0014, ADR-0016, ADR-0019 | Lên dốc |
+| Viết [kịch bản hướng dẫn mười bước](../../../system/ui/tour-steps.js) | ADR-0024 | Xong |
+| Dựng sáu bước từ mô tả agent tới báo cáo, có màn hình chờ, xem [cách mở](../../../system/README.md#mở-giao-diện) | ADR-0024, ADR-0022 | Xong |
+| Kiểm giao diện trên điện thoại và ở chế độ tối bằng `npm run check-ui --prefix system` | ADR-0022 | Xong |
+| Thí nghiệm tùy chọn: [người không chuyên đi hết sáu bước](experiments/non-expert-walkthrough.md) | ADR-0014, ADR-0024 | Chưa làm |
 
 Ngoài phạm vi: chấm thật, đo mức khớp với người chấm, so hai phiên bản agent và giám sát khi vận hành.
-Bước tiếp theo: viết kịch bản hướng dẫn theo bảy ca của báo cáo mẫu, rồi dựng năm màn.
+Bước tiếp theo: cho người không chuyên đi thử cả sáu bước nếu kịp, rồi viết `review.md` trước 2026-12-17.
 
 ## Xong khi
 
-- Mở giao diện, đi hết phần hướng dẫn và thấy agent mẫu được chấm qua cả năm màn.
+- Mở giao diện, tự mô tả agent, chạy chấm và đọc báo cáo qua cả sáu bước.
 - Giao diện dùng được trên điện thoại và ở chế độ tối.
 - `review.md` ghi các ADR đã đổi trạng thái và việc chuyển sang v0.2.

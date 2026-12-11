@@ -1,0 +1,12 @@
+{
+  "name": "agent-evaluation-system",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "node ui/serve.mjs",
+    "check-ui": "node ui/check-ui.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}
