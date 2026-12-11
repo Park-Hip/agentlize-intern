@@ -23,7 +23,7 @@ Ngày: 2026-12-10. Trạng thái: mười một nhận định cho hai câu hỏ
 | [N-08](#n-08) | Chi phí báo cạnh chất lượng, không cộng vào điểm | Q-02 | Thấp | ADR-0018 |
 | [N-09](#n-09) | Ô không chấm được có trạng thái riêng | Q-02 | Vừa | ADR-0017 |
 | [N-10](#n-10) | Nghiệp vụ hoàn tiền cho đủ ba loại bằng chứng | Q-01 | Vừa | ADR-0014 |
-| [N-11](#n-11) | Đánh giá đi từ kỳ vọng, tiêu chí, ca thử tới chấm và kết luận | Q-02 | Vừa | ADR-0016 |
+| [N-11](#n-11) | Đánh giá đi từ kỳ vọng, tiêu chí, ca thử tới chấm và kết luận | Q-02 | Vừa | ADR-0016, ADR-0024 |
 
 ## Cách viết
 
@@ -186,4 +186,4 @@ Nên làm: [ADR-0017](decisions/adr-0017-cell-states.md) dùng năm trạng thá
 - Cổng phát hành của Amazon chạy bộ ca cố định rồi so với lần trước và với ngưỡng để ra quyết định ([Amazon F1](case-studies/amazon-agent-evaluation.md#f1)).
 
 Độ tin: vừa; ba nguồn cấp B độc lập, mỗi nguồn mô tả một phần của chuỗi.
-Nên làm: [ADR-0016](decisions/adr-0016-five-screens.md) dựng màn hình theo đúng chuỗi này.
+Nên làm: [ADR-0016](decisions/adr-0016-five-screens.md) và [ADR-0024](decisions/adr-0024-guided-evaluation-flow.md) dựng màn hình theo đúng chuỗi này.

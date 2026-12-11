@@ -18,3 +18,4 @@ archive/product/eggbot/*/deploy/.env
 archive/product/eggbot/*/deploy/.env.*
 !archive/product/eggbot/*/deploy/.env.example
 archive/product/eggbot/*/deploy/.data/
+node_modules/

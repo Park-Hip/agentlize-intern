@@ -16,14 +16,15 @@ Ngày: 2026-12-10. Trạng thái: mười quyết định cho v0.1 đã chấp n
 | --- | --- | --- | --- |
 | [ADR-0014](adr-0014-sample-refund-agent.md) | Agent mẫu là trợ lý hoàn tiền mô phỏng | Thấp | Đã chấp nhận |
 | [ADR-0015](adr-0015-criteria-and-roles.md) | Mười nhóm tiêu chí, mỗi nhóm một vai trò, ba nhóm là cổng | Vừa | Đã chấp nhận |
-| [ADR-0016](adr-0016-five-screens.md) | Năm màn hình theo thứ tự chấm | Vừa | Đã chấp nhận |
+| [ADR-0016](adr-0016-five-screens.md) | Năm màn hình theo thứ tự chấm | Vừa | Bị thay |
 | [ADR-0017](adr-0017-cell-states.md) | Mỗi ô có một trong năm trạng thái | Vừa | Đã chấp nhận |
 | [ADR-0018](adr-0018-verdict-rule.md) | Kết luận theo cổng, không có trọng số mặc định | Thấp | Đã chấp nhận |
-| [ADR-0019](adr-0019-guided-tour.md) | Hướng dẫn từng bước làm nổi từng vùng của giao diện | Thấp | Đã chấp nhận |
+| [ADR-0019](adr-0019-guided-tour.md) | Hướng dẫn từng bước làm nổi từng vùng của giao diện | Thấp | Bị thay |
 | [ADR-0020](adr-0020-simulated-report-file.md) | Giao diện đọc kết quả từ một file báo cáo JSON | Thấp | Đã chấp nhận |
 | [ADR-0021](adr-0021-measurement-method.md) | Chọn cách đo của từng tiêu chí theo bằng chứng | Vừa | Đã chấp nhận |
 | [ADR-0022](adr-0022-static-web-ui.md) | Giao diện v0.1 là một trang web tĩnh không cần bước build | Thấp | Đã chấp nhận |
 | [ADR-0023](adr-0023-sample-agent-criteria.md) | Bảy nhóm tiêu chí áp dụng cho trợ lý hoàn tiền | Thấp | Đã chấp nhận |
+| [ADR-0024](adr-0024-guided-evaluation-flow.md) | Giao diện đi như một lần chấm thật, từ lúc người dùng tự nhập agent | Thấp | Đã chấp nhận |
 
 ADR-0001 đến ADR-0013 thuộc giai đoạn trước và nằm ở `archive/product/docs/adr/`.
 
