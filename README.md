@@ -7,7 +7,7 @@ Program rules and how to work in this repo are in [AGENTS.md](AGENTS.md).
 ## Where things are
 
 - [rd](rd/README.md): the R&D loop, with its [questions](rd/questions.md) and the [plan of v0.1](rd/versions/v0.1/plan.md).
-- [system](system/README.md): code of the evaluation system; v0.1 holds the report contract and a simulated report.
+- [system](system/README.md): code of the evaluation system; v0.1 holds the report contract, a simulated report and a guided web UI over it.
 
 Every document, prototype and the Lab module of the earlier scope is frozen in `archive/`.
 Each archived phase is marked with a git tag, so `git show <tag>:<path>` opens the exact snapshot.
@@ -30,4 +30,5 @@ Reports handed to the program are Lark docs; the repo keeps no copy.
 python tools/check-docs.py    # links, em dash, file names, R&D loop rules
 python tools/check-merge.py   # conflicts with main and with open PRs
 python system/report/check-report.py   # report files match the schema and the verdict rule
+npm run check-ui --prefix system       # the UI in real Chrome: six-step flow, tour, phone and dark mode
 ```

@@ -1,6 +1,6 @@
 # ADR-0019: Hướng dẫn từng bước làm nổi từng vùng của giao diện
 
-Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; độ dễ theo của hướng dẫn chưa đo, sẽ đo bằng thí nghiệm của v0.1.
+Ngày: 2026-12-10. Trạng thái: bị thay bởi [ADR-0024](adr-0024-guided-evaluation-flow.md) ngày 2026-12-10; hướng dẫn mười bước được giữ nhưng chỉ mở khi người dùng bấm.
 
 ## Đọc nhanh
 

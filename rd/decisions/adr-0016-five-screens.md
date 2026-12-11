@@ -1,6 +1,6 @@
 # ADR-0016: Năm màn hình theo thứ tự chấm
 
-Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; thứ tự màn theo chuỗi đánh giá của N-11.
+Ngày: 2026-12-10. Trạng thái: bị thay bởi [ADR-0024](adr-0024-guided-evaluation-flow.md) ngày 2026-12-10; ba màn kết quả được giữ, hai màn đầu thành màn mô tả agent và màn đề xuất.
 
 ## Đọc nhanh
 
