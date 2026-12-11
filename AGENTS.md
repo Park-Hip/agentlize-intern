@@ -16,8 +16,8 @@ The program document is `docs/program/Appota_AgentLize_Next_Gen_AI_RnD_8_Tuan_20
 ## 2. Way of working
 
 - Solve one problem deeply. Start from who uses the result and what changes for them.
-- Follow the R&D loop in `rd/README.md`: one version of about a week at a time; decide the minimum, build and measure first, then write findings and insights, and close the version with a review.
-  Open research only as a time-boxed spike that unlocks a decision in `rd/decisions/`, and write each finding once; later layers link to it.
+- Follow the R&D loop in `rd/README.md`: one version of about a week at a time; decide the minimum, build and measure first, then write findings into answers and the framework, and close the version with a review.
+  Open research only on one question, as a time-boxed spike that unlocks a decision in `rd/decisions/`, and write each finding once; later layers link to it.
 - Check the archive before new research. Research with a question and a time box.
 - Back every claim with evidence: a link, a number, or a command that can be rerun.
 - Give every result a demo a non-technical reader understands.
@@ -56,7 +56,7 @@ Docs are in Vietnamese and have two readers: engineers and non-technical manager
 .github/        issue forms and the pull request template
 docs/program/   the official program document, read only
 docs/context/   internal company context, git-ignored
-rd/             the R&D loop: questions, decisions, insights, raw, case studies, versions
+rd/             the R&D loop: framework, questions, answers, decisions, raw, case studies, versions
 system/         code of the evaluation system, created when building starts
 archive/        closed phases, frozen
 tools/          doc and merge checks
@@ -66,7 +66,9 @@ scratch/        working files and raw captures, git-ignored
 - A new topic folder needs at least two files.
 - File names are lowercase kebab-case English slugs, with no number, step or version marker (`v2`, `final`). A replaced document is deleted; git keeps the history.
   The only version marker is a folder `rd/versions/vX.Y/`, which holds the plan, experiments and review of that iteration; each finished version gets the git tag `vX.Y`.
-- Every decision, on the framework or on code, is an ADR in `rd/decisions/`, named `adr-NNNN-<slug>.md` and numbered after ADR-0013.
+- A decision that changes how agents are scored, or is hard to reverse, is an ADR in `rd/decisions/`, named `adr-NNNN-<slug>.md` and numbered after ADR-0013.
+  Smaller choices are one line in the version plan or `system/README.md`. A replaced ADR is deleted and its number kept in the "Đã xóa" table.
+  A PR that changes the evaluation framework also updates `rd/framework.md`.
 - Generated files are not committed.
 - Files in `archive/` change only to fix paths and links.
   When a phase closes, tag its last commit with the phase name, push the tag, and move its files to `archive/<phase>/` with their structure.
@@ -75,7 +77,7 @@ scratch/        working files and raw captures, git-ignored
 
 The remote is `Park-Hip/agentlize-intern` on GitHub.
 
-- One issue per outcome, from a form in `.github/ISSUE_TEMPLATE/`, with a definition of done, a way to verify it, and the milestone of its week. A change of about an hour needs no issue.
+- One issue per outcome, from a form in `.github/ISSUE_TEMPLATE/`, with a definition of done, a way to verify it, and the milestone of its week; an issue of an R&D version takes the milestone of the week that holds the version deadline. A change of about an hour needs no issue.
 - Two issues run in parallel only when the files they edit do not overlap.
 - Never push to `main`. Branch as `<issue>-<slug>`, keep one purpose per PR, use the PR template, and title it with a short imperative English sentence.
 - The last PR of an issue says `Closes #<n>`; earlier ones say `Refs #<n>`.

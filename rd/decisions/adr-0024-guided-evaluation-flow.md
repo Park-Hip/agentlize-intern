@@ -1,6 +1,6 @@
 # ADR-0024: Giao diện đi như một lần chấm thật, từ lúc người dùng tự nhập agent
 
-Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; thay ADR-0016 và ADR-0019; việc người dùng tự đi hết luồng có dễ hiểu hơn xem dữ liệu dựng sẵn hay không là chưa đo.
+Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; thay ADR-0016 và ADR-0019, nay đã xóa; việc người dùng tự đi hết luồng có dễ hiểu hơn xem dữ liệu dựng sẵn hay không là chưa đo.
 
 ## Đọc nhanh
 
@@ -13,7 +13,7 @@ Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; thay ADR-
 ## 1. Bối cảnh
 
 Quyết định này phục vụ Q-01 (tiêu chí chất lượng) và Q-02 (cách đo và trọng số), vì giao diện trình bày câu trả lời của hai câu hỏi.
-[ADR-0016](adr-0016-five-screens.md) chia năm màn theo thứ tự chấm, và [ADR-0019](adr-0019-guided-tour.md) thêm hướng dẫn làm nổi từng vùng, tự chạy ở lần mở đầu.
+Bản dựng đầu tiên chia năm màn theo thứ tự chấm (ADR-0016), và thêm hướng dẫn làm nổi từng vùng, tự chạy ở lần mở đầu (ADR-0019).
 Khi xem bản dựng, người làm R&D muốn người xem tự nhập agent và thấy hệ thống đề xuất, có màn chờ như thật, theo cách Galtea làm.
 
 ## 2. Căn cứ
@@ -21,11 +21,11 @@ Khi xem bản dựng, người làm R&D muốn người xem tự nhập agent v�
 | Mã | Điều ta dựa vào | Bằng chứng | Độ tin |
 | --- | --- | --- | --- |
 | C1 | Mục tiêu của v0.1 là người không chuyên hiểu cách chấm, không chỉ xem kết quả | Ràng buộc: [kế hoạch v0.1](../versions/v0.1/plan.md#đọc-nhanh) | Ràng buộc |
-| C2 | Một lượt đánh giá đi theo chuỗi: đặt kỳ vọng, chọn tiêu chí, chạy ca thử, chấm, rồi ra kết luận | [N-11](../insights.md#n-11) | Vừa |
-| C3 | Phần chính của kết quả là bảng từng ca và từng tiêu chí, không phải một điểm tổng | [N-07](../insights.md#n-07) | Vừa |
+| C2 | Một lượt đánh giá đi theo chuỗi: đặt kỳ vọng, chọn tiêu chí, chạy ca thử, chấm, rồi ra kết luận | [Chuỗi đánh giá](../answers.md#đánh-giá-đi-từ-kỳ-vọng-tới-kết-luận) | Vừa |
+| C3 | Phần chính của kết quả là bảng từng ca và từng tiêu chí, không phải một điểm tổng | [Không có trọng số mặc định](../answers.md#không-có-trọng-số-mặc-định) | Vừa |
 | C4 | Sản phẩm thật bắt người dùng mô tả agent trước, rồi AI đề xuất đặc tả, tiêu chí và ca thử để người dùng duyệt | [Đăng ký agent trong Galtea](../raw/evaluation-onboarding-flow.md#đăng-ký-agent-trong-galtea), [đề xuất đặc tả, tiêu chí và ca thử](../raw/evaluation-onboarding-flow.md#đề-xuất-đặc-tả-tiêu-chí-và-ca-thử) | Thấp |
 | C5 | Mỗi lần chạy có trạng thái riêng, rồi kết quả được xem theo từng ca và từng tiêu chí | [Lần chạy và kết quả](../raw/evaluation-onboarding-flow.md#lần-chạy-và-kết-quả) | Thấp |
-| C6 | Giao diện v0.1 là trang tĩnh, không có máy chủ để gọi AI | Ràng buộc: [ADR-0022](adr-0022-static-web-ui.md) | Ràng buộc |
+| C6 | Giao diện v0.1 là trang tĩnh, không có máy chủ để gọi AI | Ràng buộc: [trang tĩnh của system/](../../system/README.md#mở-giao-diện) | Ràng buộc |
 | C7 | Dữ liệu là mô phỏng và phải được ghi rõ là mô phỏng | Ràng buộc: [ADR-0020](adr-0020-simulated-report-file.md) | Ràng buộc |
 | C8 | Người xem tự nhập và tự bấm chạy thì hiểu cách chấm nhanh hơn người chỉ đọc kết quả dựng sẵn | Suy luận của ta | Thấp |
 
@@ -56,7 +56,7 @@ Hướng dẫn làm nổi từng vùng không tự chạy; mỗi bước có m�
 
 ## 5. Hệ quả
 
-ADR-0016 và ADR-0019 bị thay bởi quyết định này; căn cứ của hai ADR đó được giữ trong bảng trên.
+ADR-0016 và ADR-0019 bị thay bởi quyết định này và đã được xóa theo [ADR-0025](adr-0025-answers-before-process.md); căn cứ của hai ADR đó được giữ trong bảng trên.
 Kịch bản hướng dẫn đổi đích của bốn bước đầu sang màn mô tả agent và màn đề xuất.
 Script kiểm giao diện đi hết luồng sáu bước trước khi kiểm các màn kết quả.
 
