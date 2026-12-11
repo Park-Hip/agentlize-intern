@@ -19,7 +19,7 @@ Ngày: 2026-12-11. Trạng thái: có hợp đồng file báo cáo, dữ liệu 
 | [report/sample-refund-report.json](report/sample-refund-report.json) | Báo cáo mô phỏng cho trợ lý hoàn tiền của [ADR-0014](../rd/decisions/adr-0014-sample-refund-agent.md), với tiêu chí của [ADR-0023](../rd/decisions/adr-0023-sample-agent-criteria.md) |
 | [report/check-report.py](report/check-report.py) | Kiểm file báo cáo theo schema, rồi kiểm số liệu không tự mâu thuẫn và kết luận khớp luật của [ADR-0018](../rd/decisions/adr-0018-verdict-rule.md) |
 | [requirements.txt](requirements.txt) | Phụ thuộc Python của script kiểm |
-| [ui/index.html](ui/index.html) | Trang giao diện tĩnh của [ADR-0022](../rd/decisions/adr-0022-static-web-ui.md), không có bước build |
+| [ui/index.html](ui/index.html) | Trang giao diện tĩnh bằng HTML, CSS và JavaScript thuần, không có bước build, mở bằng bất kỳ máy chủ tĩnh nào |
 | [ui/flow.js](ui/flow.js) | Ba bước đầu của [ADR-0024](../rd/decisions/adr-0024-guided-evaluation-flow.md): form mô tả agent, đề xuất cách chấm và lần chạy, kèm màn hình chờ |
 | [ui/screens.js](ui/screens.js) | Ba màn kết quả: ca thử, từng ô và báo cáo |
 | [ui/parts.js](ui/parts.js) | Danh sách sáu bước và các khối dùng chung giữa các màn |

@@ -19,9 +19,9 @@ Người xem giao diện không nhất thiết làm kỹ thuật.
 
 | Mã | Điều ta dựa vào | Bằng chứng | Độ tin |
 | --- | --- | --- | --- |
-| C1 | Hoàn thành phải kiểm bằng trạng thái cuối của môi trường, không bằng lời agent tự báo | [N-03](../insights.md#n-03) | Vừa |
-| C2 | Nghiệp vụ hoàn tiền đã được dùng để chấm agent, và cho đủ ba loại bằng chứng: trạng thái cuối, quy tắc bắt buộc, lời trả lời | [N-10](../insights.md#n-10) | Vừa |
-| C3 | Câu trả lời mở, như bản tóm tắt nghiên cứu, phải chấm chủ yếu bằng AI giám khảo, kém ổn định hơn kiểm bằng mã | [N-05](../insights.md#n-05) | Vừa |
+| C1 | Hoàn thành phải kiểm bằng trạng thái cuối của môi trường, không bằng lời agent tự báo | [Hoàn thành kiểm bằng trạng thái cuối](../answers.md#hoàn-thành-kiểm-bằng-trạng-thái-cuối) | Vừa |
+| C2 | Nghiệp vụ hoàn tiền đã được dùng để chấm agent, và cho đủ ba loại bằng chứng: trạng thái cuối, quy tắc bắt buộc, lời trả lời | [Nghiệp vụ hoàn tiền](../answers.md#nghiệp-vụ-hoàn-tiền-đủ-ba-loại-bằng-chứng) | Vừa |
+| C3 | Câu trả lời mở, như bản tóm tắt nghiên cứu, phải chấm chủ yếu bằng AI giám khảo, kém ổn định hơn kiểm bằng mã | [Cách đo theo bằng chứng](../answers.md#mã-khi-kiểm-được-ai-khi-câu-trả-lời-mở-người-để-hiệu-chỉnh) | Vừa |
 | C4 | Mục tiêu của v0.1 là người không chuyên hiểu cách chấm | Ràng buộc: [kế hoạch v0.1](../versions/v0.1/plan.md#đọc-nhanh) | Ràng buộc |
 | C5 | Hoàn tiền là nghiệp vụ người không chuyên đã quen, còn kiểm thử mã thì không | Suy luận của ta | Thấp |
 

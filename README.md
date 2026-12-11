@@ -6,7 +6,7 @@ Program rules and how to work in this repo are in [AGENTS.md](AGENTS.md).
 
 ## Where things are
 
-- [rd](rd/README.md): the R&D loop, with its [questions](rd/questions.md) and the [plan of v0.1](rd/versions/v0.1/plan.md).
+- [rd](rd/README.md): the R&D loop, with the current [evaluation framework](rd/framework.md), the [questions](rd/questions.md) and their [answers](rd/answers.md).
 - [system](system/README.md): code of the evaluation system; v0.1 holds the report contract, a simulated report and a guided web UI over it.
 
 Every document, prototype and the Lab module of the earlier scope is frozen in `archive/`.

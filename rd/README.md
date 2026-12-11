@@ -1,67 +1,71 @@
 # Vòng R&D
 
-Ngày: 2026-12-10. Trạng thái: vòng năm bước, mỗi lượt nghiên cứu là một spike mở khóa một quyết định; v0.1 có tám quyết định đề xuất.
+Ngày: 2026-12-11. Trạng thái: vòng năm bước, trình bày câu trả lời trước quy trình theo ADR-0025; v0.1 đã tổng kết.
 
 ## Đọc nhanh
 
 - Bài toán là tìm cách chấm chất lượng một agent bất kỳ và dựng hệ thống chấm được thật.
 - Mỗi phiên bản (v0.1, v0.2...) là một vòng khoảng một tuần: hỏi, quyết, dựng và đo, rút ra, học.
-- Mọi việc trong vòng đổ về [quyết định](decisions/README.md), mỗi quyết định một file ADR: nghiên cứu mở khóa quyết định, nhận định đề xuất quyết định, thí nghiệm (khi có) chấp nhận hoặc bác quyết định.
-- Nghiên cứu chỉ mở khi thiếu một câu trả lời có thể đổi quyết định, và luôn có hạn giờ.
-- Đọc theo thứ tự: [câu hỏi](questions.md), [quyết định](decisions/README.md), [kế hoạch v0.1](versions/v0.1/plan.md); các file khác chỉ mở qua link.
+- Kết quả của vòng là câu trả lời cho các câu hỏi và một khung đánh giá dùng được; quy trình và bằng chứng nằm phía sau, chỉ mở khi cần biết vì sao.
+- Nghiên cứu chỉ mở theo một câu hỏi, khi thiếu một câu trả lời có thể đổi quyết định, và luôn có hạn giờ.
+- Đọc theo thứ tự: [khung đánh giá](framework.md), [bản demo](../system/README.md#mở-giao-diện), [kế hoạch v0.1](versions/v0.1/plan.md), [câu hỏi](questions.md).
 
 ## Lối vào
 
-Ba file đầu tiên cho người và agent biết vòng đang ở đâu mà không phải đọc nghiên cứu.
+Bốn chỗ đầu tiên cho người và agent biết ta đang tin gì và vòng đang ở đâu, mà không phải đọc nghiên cứu.
 
 | Thứ tự | File | Trả lời |
 | --- | --- | --- |
-| 1 | [questions.md](questions.md) | Ta đang hỏi gì, mỗi câu ở trạng thái nào, kết luận nằm ở quyết định nào |
-| 2 | [decisions/README.md](decisions/README.md) | Ta đã quyết gì, quyết định nào còn đề xuất và đang chờ gì |
+| 1 | [framework.md](framework.md) | Hiện ta chấm một agent thế nào: tiêu chí, cách đo, luật kết luận, báo cáo |
+| 2 | [system/README.md](../system/README.md#mở-giao-diện) | Khung đó chạy trông thế nào, qua bản demo bấm được |
 | 3 | `versions/vX.Y/plan.md` | Vòng hiện tại làm việc gì, việc nào còn nhiều điều chưa biết |
+| 4 | [questions.md](questions.md) | Ta đang hỏi gì, câu trả lời hiện tại của từng câu, và link tới câu trả lời đầy đủ trong [answers.md](answers.md) |
 
 Mỗi file lối vào dài không quá 150 dòng; chi tiết nằm ở file khác và được link tới.
-Agent đọc ba file này trước, rồi chỉ mở bản nghiên cứu qua link tới đúng mục.
+Dòng trạng thái của file lối vào nói vòng đang ở đâu, không chép số đếm đã có trong bảng, vì số chép lại sẽ cũ khi bảng đổi.
+Trạng thái của từng việc chỉ ghi trong `plan.md`; issue của vòng link tới đó thay vì chép danh sách việc.
+Chỉ khi cần biết vì sao mới mở [quyết định](decisions/README.md); chỉ khi cần kiểm một câu trích mới mở `raw/`.
 
 ## Tìm gì ở đâu
 
 | Nơi | Giữ gì |
 | --- | --- |
-| [questions.md](questions.md) | Mỗi câu hỏi một dòng: phiên bản, trạng thái, link tới quyết định |
-| [decisions/](decisions/README.md) | Mỗi quyết định một file ADR: trạng thái, bối cảnh, bảng căn cứ, phương án đã xét, quyết định, hệ quả, khi nào xem lại |
+| [framework.md](framework.md) | Khung đánh giá hiện hành; mỗi phần link tới ADR nói vì sao |
+| [questions.md](questions.md) | Mỗi câu hỏi một dòng: phiên bản, trạng thái, câu trả lời hiện tại trong một câu |
+| [answers.md](answers.md) | Câu trả lời đầy đủ của từng câu hỏi: đã tìm hiểu gì, các ý rút ra kèm nguồn, còn mở gì |
+| [decisions/](decisions/README.md) | Mỗi quyết định lớn một file ADR: bối cảnh, bảng căn cứ, phương án đã xét, quyết định, hệ quả, khi nào xem lại |
 | [versions/](versions/v0.1/plan.md) | Mỗi phiên bản một thư mục: kế hoạch, thí nghiệm, tổng kết |
-| [insights.md](insights.md) | Nhận định xếp theo câu hỏi, mỗi cái dựa trên ít nhất hai phát hiện và trỏ tới một quyết định |
-| [raw/](raw/README.md) | Mỗi lượt nghiên cứu một file; mục của từng nguồn là phát hiện |
+| [raw/](raw/README.md) | Mỗi lượt nghiên cứu một file; mục của từng nguồn là phát hiện; đây là hồ sơ để kiểm lại |
 | [case-studies/](case-studies/README.md) | Mỗi case một hồ sơ; mục `### FN` là phát hiện |
-| `system/` (gốc repo) | Mã hệ thống đánh giá, tạo khi bắt đầu dựng |
+| `system/` (gốc repo) | Mã hệ thống đánh giá và bản demo |
 
-Các ADR đã chấp nhận về tiêu chí, cách đo và cách gộp chính là khung đánh giá hiện hành; không có bản khung riêng chép lại chúng.
 Kết quả công cụ để nguyên, ảnh lớn và tệp tạm nằm ở `scratch/`, được Git bỏ qua.
-Bản chính thức nằm trên Lark; thư mục này là ghi chép làm việc và bằng chứng phía sau.
+Bản chính thức nằm trên Lark; mỗi vòng kết thúc bằng một trang Lark dựng từ `framework.md` và bản demo.
 
 ## Một vòng phiên bản
 
 ```
 1. Hỏi       chọn 1-3 câu hỏi trong questions.md; đặt hạn cho vòng, mặc định một tuần
-2. Quyết     viết ADR ở trạng thái đề xuất trong decisions/; nếu vòng có thí nghiệm, viết thẻ thử trước khi dựng
+2. Quyết     viết ADR ở trạng thái đề xuất cho quyết định lớn; nếu vòng có thí nghiệm, viết thẻ thử trước khi dựng
 3. Dựng, đo  làm việc nhiều điều chưa biết nhất trước; nghiên cứu chỉ chạy như spike có hạn giờ
-4. Rút ra    phát hiện và thẻ học (nếu có) -> nhận định -> duyệt ADR: đã chấp nhận hoặc bị thay
-5. Học       viết versions/vX.Y/review.md, cập nhật questions.md, gắn tag git vX.Y
+4. Rút ra    phát hiện và thẻ học (nếu có) -> ý trong answers.md -> duyệt ADR -> sửa framework.md
+5. Học       viết versions/vX.Y/review.md, cập nhật questions.md, gắn tag git vX.Y, viết trang Lark
 ```
 
 Thí nghiệm là tùy chọn: có vòng chỉ nghiên cứu và dựng, không đo.
-Vòng không có thí nghiệm vẫn duyệt ADR như thường; nhận định của nó dừng ở độ tin vừa hoặc thấp cho tới khi có số đo của ta (cấp A).
+Vòng không có thí nghiệm vẫn duyệt ADR như thường, và tổng kết ghi rõ câu trả lời nào vẫn chưa đo.
 Thời gian của vòng cố định, phạm vi co giãn: việc chưa xong trước hạn được cắt hoặc chuyển sang vòng sau và ghi trong `review.md`.
 Kế hoạch xếp việc theo mức chưa biết, mỗi việc ở một trong ba trạng thái: Lên dốc khi còn đang tìm cách làm, Xuống dốc khi chỉ còn làm theo cách đã rõ, Xong.
 Khi vòng có thí nghiệm, phiên bản mới chỉ tốt hơn bản trước khi đo được: điểm máy chấm khớp điểm người chấm hơn, hoặc chấm được thêm loại agent mà không khớp kém đi.
 Kết quả không đạt cũng được ghi, vì nó đổi trạng thái quyết định như kết quả đạt.
 
 `system/` chỉ có một bản, luôn là bản mới nhất; bản cũ xem bằng `git show vX.Y:<đường dẫn>`.
-`raw/`, `case-studies/`, `insights.md` và `decisions/` dùng chung cho mọi phiên bản, vì hiểu biết tích lũy qua các vòng.
+`raw/`, `case-studies/`, `answers.md`, `framework.md` và `decisions/` dùng chung cho mọi phiên bản, vì hiểu biết tích lũy qua các vòng.
 
 ## Lượt nghiên cứu là một spike
 
-Một lượt nghiên cứu chỉ mở khi bước 2 hoặc bước 3 thiếu một câu trả lời có thể đổi quyết định.
+Một lượt nghiên cứu chỉ mở theo một câu hỏi, khi bước 2 hoặc bước 3 thiếu một câu trả lời có thể đổi quyết định.
+Quét rộng theo thị trường hay sản phẩm chỉ dùng để tìm đầu mối; khi đóng v0.1, chỉ khoảng một phần mười nguồn của các lượt quét rộng được quyết định nào dùng tới, còn lượt theo câu hỏi dùng gần hết.
 Trước khi bắt đầu, file của lượt trong `raw/` ghi bốn dòng: câu hỏi, quyết định mở khóa, hạn giờ và điều kiện dừng.
 
 ```markdown
@@ -73,7 +77,7 @@ Hạn giờ: <N> giờ.
 
 Đến nửa hạn giờ, xem lại điều đã biết; nếu chưa có gì dùng được thì đổi cách tìm hoặc dừng.
 Hết giờ thì dừng; muốn kéo dài là một quyết định, ghi lý do và số giờ thêm vào chính file đó.
-Lượt kết thúc khi quyết định mở khóa có căn cứ mới, kể cả khi căn cứ đó là "chưa đủ bằng chứng".
+Lượt kết thúc khi câu trả lời của câu hỏi trong `answers.md` có ý mới, kể cả khi ý đó là "chưa đủ bằng chứng".
 Bốn lượt nghiên cứu theo sản phẩm làm trước luật này được đóng băng: chúng là bằng chứng để link tới, không viết thêm.
 
 ## Thí nghiệm có thẻ thử và thẻ học
@@ -97,33 +101,35 @@ Ta học được: <điều rút ra, kể cả điều ngoài giả thuyết>.
 Vì vậy ta sẽ: [ADR-NNNN](../../../decisions/adr-nnnn-<slug>.md) <chấp nhận, bác hoặc đo thêm>.
 ```
 
-Thẻ học là phát hiện cấp A; nhận định link tới nó bằng `versions/vX.Y/experiments/<slug>.md#thẻ-học`.
+Thẻ học là phát hiện cấp A; một ý trong `answers.md` link tới nó bằng `versions/vX.Y/experiments/<slug>.md#thẻ-học`.
 
-## Từ bằng chứng tới quyết định
+## Từ bằng chứng tới khung
 
 | Tầng | Là gì | Nơi |
 | --- | --- | --- |
 | Phát hiện | Một điều quan sát được từ một nguồn hoặc một lần đo, có link và vị trí trích | Mục nguồn có dòng `Nguồn:` trong `raw/`, mục `### FN` trong hồ sơ case, thẻ học của thí nghiệm |
-| Nhận định | Kết luận rút từ ít nhất hai phát hiện, kết bằng "Nên làm" trỏ tới một quyết định | `insights.md`, xếp theo câu hỏi |
-| Quyết định | Điều ta sẽ làm, có phương án đã xét, trạng thái và hệ quả | Một file ADR trong `decisions/` |
+| Câu trả lời | Trả lời một câu hỏi; mỗi ý rút ra dựa trên ít nhất hai phát hiện | `answers.md`, một phần cho mỗi câu hỏi |
+| Quyết định | Điều ta sẽ làm, có phương án đã xét và hệ quả | Một file ADR trong `decisions/` |
+| Khung | Cách chấm hiện hành, gom từ các quyết định | `framework.md` |
 
 Mỗi điều chỉ được viết một lần; tầng sau tóm ý và link tới tầng trước.
-Mỗi nhận định có mã `N-NN`, một câu kết luận in đậm, các phát hiện có link, dòng "Độ tin" và dòng "Nên làm"; khung đầy đủ nằm trong [insights.md](insights.md#cách-viết).
-Bảng danh mục đầu `insights.md` có một dòng cho mỗi nhận định, để quét nhanh mà không đọc từng mục.
-Độ tin cao cần thẻ học của ta; không có thí nghiệm thì độ tin cao nhất là vừa.
-Bằng chứng mới về một ý đã có thì sửa nhận định cũ, không thêm nhận định mới.
-Không gắn thẻ phân loại cho phát hiện, vì kho nhỏ chưa cần.
+Khung đầy đủ của một câu trả lời nằm trong [answers.md](answers.md#cách-đọc-và-cách-viết).
+Nguồn được gọi bằng tên dễ nhận ra, như Anthropic hay NIST, để người đọc không cần mở `raw/`.
+Bằng chứng mới về một ý đã có thì sửa ý cũ, không thêm ý mới.
+`python tools/check-docs.py` in dòng `R&D funnel` cho biết bao nhiêu phát hiện đã đi vào câu trả lời, quyết định và khung.
 
 ## Quyết định là ADR
 
-Mỗi quyết định, về khung đánh giá hay về mã trong `system/`, là một file `decisions/adr-NNNN-<slug>.md`, nối tiếp số ADR-0013 của giai đoạn trước.
+Chỉ quyết định đổi cách chấm agent hoặc khó đảo ngược mới là một file `decisions/adr-NNNN-<slug>.md`, nối tiếp số ADR-0013 của giai đoạn trước.
+Lựa chọn nhỏ hơn, như cách dựng một màn hình, là một dòng trong `plan.md` hoặc `system/README.md`.
 Một ADR có bối cảnh, bảng căn cứ, phương án đã xét, quyết định, hệ quả và điều kiện xem lại; khung, trạng thái và luật căn cứ nằm trong [decisions/README.md](decisions/README.md).
-Mỗi lý do của ADR là một dòng `C1`, `C2`... trong bảng căn cứ, trỏ tới bằng chứng, tới một ràng buộc của dự án, hoặc ghi thẳng là suy luận của ta.
+Mỗi lý do của ADR là một dòng `C1`, `C2`... trong bảng căn cứ, trỏ tới một ý trong `answers.md`, một phát hiện, một ràng buộc của dự án, hoặc ghi thẳng là suy luận của ta.
 Phương án chọn, mỗi phương án bị loại và dòng kết luận đều nêu mã lý do, nên người đọc đi từ một lựa chọn tới câu trích của nguồn qua nhiều nhất hai link.
 Bảng tổng hợp và đề xuất của ta trong `raw/` không phải bằng chứng, vì chúng là suy luận đã viết thành bảng.
-Ba trạng thái là đề xuất, đã chấp nhận và bị thay; ADR bị thay được giữ lại và trỏ tới ADR thay nó.
-Hệ quả của một ADR thường là bối cảnh của ADR sau.
+Hai trạng thái là đề xuất và đã chấp nhận; ADR bị thay được xóa, và số của nó được giữ trong bảng "Đã xóa" của danh mục.
+PR nào đổi khung đánh giá thì sửa cả `framework.md`.
 Người làm R&D duyệt ADR ở bước 4; không cần chờ người ngoài vòng.
+Quyết định về cách người dùng đi qua giao diện chỉ được chấp nhận sau khi có bản bấm được, dù thô, vì đọc ADR không thấy được luồng.
 
 ## Tổng kết vòng
 
@@ -148,7 +154,7 @@ Ngày: YYYY-MM-DD. Trạng thái: <một câu>.
 ## Sửa vòng R&D
 ```
 
-"Đã làm và đã đo" ghi "không có thí nghiệm" nếu vòng không đo.
+"Đã làm và đã đo" ghi "không có thí nghiệm" nếu vòng không đo, và nêu câu trả lời nào vẫn chưa đo.
 "Sửa vòng R&D" ghi điều làm vòng chậm hay rối, và sửa luôn README này hoặc máy kiểm.
 
 ## Cấp bằng chứng
@@ -163,11 +169,11 @@ Ngày: YYYY-MM-DD. Trạng thái: <một câu>.
 
 Mỗi câu hỏi có mã `Q-NN`, cấp tăng dần và không dùng lại khi bỏ.
 Khi nhắc tới, mã luôn đi kèm tên ngắn, ví dụ "Q-02 (cách đo và trọng số)".
-Ô "Kết luận" trong [questions.md](questions.md) link tới các quyết định trả lời câu hỏi đó.
+Ô "Trả lời hiện tại" trong [questions.md](questions.md) là một câu, link tới phần của câu hỏi đó trong [answers.md](answers.md).
 
 | Trạng thái | Nghĩa |
 | --- | --- |
-| Mở | Đã ghi câu hỏi, chưa tìm hiểu |
+| Mở | Đã ghi câu hỏi, chưa có lượt nghiên cứu riêng; câu trả lời, nếu có, là hướng sơ bộ |
 | Đang tìm hiểu | Có quyết định đề xuất, hoặc đang đọc nguồn hay làm thí nghiệm |
 | Có hướng | Các quyết định trả lời câu hỏi đã được chấp nhận, chưa đo trên hệ thống |
 | Đã đo | Hệ thống đã chạy và có số đo cho câu trả lời |
@@ -177,15 +183,17 @@ Khi nhắc tới, mã luôn đi kèm tên ngắn, ví dụ "Q-02 (cách đo và 
 
 `python tools/check-docs.py` kiểm các luật của vòng:
 
-- link và anchor đều tồn tại, mã `Q-NN` có trong danh mục câu hỏi, mã `ADR-NNNN` có file trong `decisions/` hoặc trong archive;
-- mỗi ADR có tên và tiêu đề khớp số, đủ các mục bắt buộc, trạng thái hợp lệ khớp bảng danh mục, và ADR bị thay trỏ tới ADR thay nó;
+- link và anchor đều tồn tại, mã `Q-NN` có trong danh mục câu hỏi, mã `ADR-NNNN` có file trong `decisions/`, trong bảng "Đã xóa" hoặc trong archive;
+- mỗi ADR có tên và tiêu đề khớp số, đủ các mục bắt buộc, trạng thái hợp lệ khớp bảng danh mục, và ADR đã xóa không còn file;
 - mỗi lý do trong bảng căn cứ của ADR là bằng chứng, ràng buộc có link hoặc suy luận, với độ tin không cao hơn bằng chứng cho phép; phương án chọn, phương án bị loại và dòng kết luận nêu mã lý do; cột "Căn cứ yếu nhất" khớp dòng kết luận;
+- mỗi câu hỏi trong danh mục có một phần trong `answers.md` với đủ năm dòng mở đầu, và mỗi ý rút ra có ít nhất hai link tới phát hiện;
 - mỗi lượt nghiên cứu chưa đóng băng có đủ bốn dòng: câu hỏi, quyết định mở khóa, hạn giờ và điều kiện dừng;
 - mỗi hồ sơ case có mục "Phát hiện" với ít nhất một `### FN`, và mỗi phát hiện có link bằng chứng;
-- mỗi nhận định có mã `N-NN` khớp bảng danh mục, ít nhất hai phát hiện trỏ tới mục nguồn chứ không tới bảng tổng hợp của ta, độ tin hợp lệ, và dòng "Nên làm" trỏ tới đúng các ADR ở cột "Dẫn tới"; độ tin cao phải link tới một thẻ học;
 - mỗi thí nghiệm có thẻ thử đủ bốn dòng, và thẻ học, khi có, trỏ tới một quyết định;
 - mỗi `review.md` có đủ các mục của khung tổng kết;
-- mỗi file lối vào dài không quá 150 dòng.
+- mỗi file lối vào trong `rd/` dài không quá 150 dòng.
+
+Luật mới chỉ được thêm khi nó bắt một lỗi đã thật sự xảy ra.
 
 ## Căn cứ của vòng
 
@@ -196,5 +204,6 @@ Khi nhắc tới, mã luôn đi kèm tên ngắn, ví dụ "Q-02 (cách đo và 
 - Ghi chú theo khái niệm để hiểu biết dồn lại: [Andy Matuschak](https://notes.andymatuschak.org/Evergreen_notes_should_be_concept-oriented).
 - Thời gian cố định, phạm vi co giãn, làm phần chưa biết trước: [Shape Up, Set Boundaries](https://basecamp.com/shapeup/1.2-chapter-03), [Shape Up, Show Progress](https://basecamp.com/shapeup/3.4-chapter-13).
 - Lối vào nhỏ, mở chi tiết qua đường dẫn khi cần: [Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents).
+- Cách trình bày câu trả lời trước quy trình: [ADR-0025](decisions/adr-0025-answers-before-process.md).
 
 Kết quả tải thô của lượt đọc này nằm ở `scratch/rd-loop-research/`.

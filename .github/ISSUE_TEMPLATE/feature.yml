@@ -75,7 +75,7 @@ body:
     id: breakdown
     attributes:
       label: Việc con
-      description: Checklist các bước, hoặc để trống nếu đã tạo sub-issue.
+      description: Checklist các bước, hoặc để trống nếu đã tạo sub-issue. Issue của một vòng R&D chỉ link tới plan.md của vòng, không chép danh sách việc.
   - type: checkboxes
     id: data
     attributes:
