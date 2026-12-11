@@ -177,8 +177,7 @@ export function mountSetup(root, report, ctx) {
     ctx.setDraft(sampleDraft(report));
     ctx.refresh({ focus: "#f-name" });
   });
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
+  const propose = () => {
     const draft = readForm(form);
     const missing = ["name", "purpose"].filter((field) => !draft[field].trim());
     for (const field of ["name", "purpose"]) showError(form, field, missing.includes(field));
@@ -189,6 +188,14 @@ export function mountSetup(root, report, ctx) {
     ctx.setDraft(draft);
     ctx.pending.analysis = true;
     ctx.navigate("proposal");
+  };
+  form.querySelector(".button-primary").addEventListener("click", (event) => {
+    event.preventDefault();
+    propose();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    propose();
   });
 }
 

@@ -13,6 +13,7 @@ Ngày: 2026-12-11. Trạng thái: có hợp đồng file báo cáo, dữ liệu 
 
 ## Thành phần
 
+
 | Đường dẫn | Là gì |
 | --- | --- |
 | [report/report-schema.json](report/report-schema.json) | JSON Schema của file báo cáo: agent, tiêu chí, ca, lần chạy, ô và kết luận |
@@ -25,6 +26,7 @@ Ngày: 2026-12-11. Trạng thái: có hợp đồng file báo cáo, dữ liệu 
 | [ui/parts.js](ui/parts.js) | Danh sách sáu bước và các khối dùng chung giữa các màn |
 | [ui/tour-steps.js](ui/tour-steps.js) | Kịch bản hướng dẫn mười bước, chỉ mở khi bấm "Xem hướng dẫn" |
 | [ui/serve.mjs](ui/serve.mjs) | Máy chủ tĩnh nhỏ, phục vụ thư mục `system/` và chuyển `/` sang `/ui/` |
+| [ui/build-single-file.mjs](ui/build-single-file.mjs) | Gộp giao diện, CSS và báo cáo mẫu thành một file HTML tự chứa để tải lên Drive của Lark |
 | [ui/check-ui.mjs](ui/check-ui.mjs) | Kiểm giao diện bằng Chrome thật qua Playwright |
 | [package.json](package.json) | Phụ thuộc Node của script kiểm giao diện |
 
@@ -57,6 +59,13 @@ Mỗi màn có một dòng "Việc của bạn" nói việc cần làm tiếp; p
 Trình duyệt nhớ mô tả agent đã sửa trong bộ nhớ cục bộ (localStorage) của trang; nút "Dùng lại agent mẫu" đưa form về như cũ.
 Đường dẫn thẳng tới một màn mở màn đó ở trạng thái đã xong, không có màn hình chờ.
 
+## Bản một file để tải lên Drive của Lark
+
+Drive của Lark xem trước được file `.html`, nhưng chỉ một file và không có máy chủ tĩnh.
+Chạy `npm run build-demo --prefix system` để gộp CSS, JavaScript và báo cáo mẫu vào `scratch/demo/cham-agent-demo.html`.
+File đó mở được bằng cách bấm đúp, tải lên Drive và bấm xem trước để thấy giao diện chạy thật.
+Bản gộp không thay cho bản nhiều file: `check-ui` vẫn chạy trên `system/ui/`.
+
 ## Chạy kiểm
 
 Chạy từ gốc repo:
@@ -75,4 +84,5 @@ Nó chạy ở năm khung: máy tính, máy tính nhỏ ở chế độ tối, m
 Khung máy tính chờ đủ thời gian thật; các khung khác bấm "Bỏ qua chờ".
 Sau đó nó mở hướng dẫn bằng nút, đi hết mười bước, mở thẳng cả sáu màn và kiểm trang không tràn ngang, console không có lỗi.
 Nó cũng thử gửi form thiếu tên, bấm thử một ô, đi tới bước được dẫn làm bằng chứng, dùng bàn phím trong hướng dẫn và mở trang khi thiếu file báo cáo.
+Cuối cùng nó dựng bản một file rồi nhúng vào một khung chỉ cho chạy script, giống cách Lark xem trước file HTML, để chắc nút "Đề xuất cách chấm" vẫn đi tiếp.
 Ảnh chụp nằm ở `scratch/ui-checks/`, để người duyệt xem lại bằng mắt.

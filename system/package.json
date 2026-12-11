@@ -4,9 +4,11 @@
   "type": "module",
   "scripts": {
     "serve": "node ui/serve.mjs",
-    "check-ui": "node ui/check-ui.mjs"
+    "check-ui": "node ui/check-ui.mjs",
+    "build-demo": "node ui/build-single-file.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.25.10",
     "playwright-core": "1.65.1"
   }
 }
