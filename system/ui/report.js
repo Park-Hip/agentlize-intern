@@ -1,3 +1,5 @@
+import { percent } from "./format.js";
+
 export const STATES = {
   pass: { label: "Đạt", plain: "Tiêu chí được đáp ứng." },
   fail: { label: "Trượt", plain: "Tiêu chí không được đáp ứng." },
@@ -55,15 +57,20 @@ export function defaultSettings(report) {
   return { threshold: approvedThreshold(report), disabledGroups: [] };
 }
 
+export function snapThresholdPercent(value, fallbackPercent) {
+  const parsed = Number(value);
+  const basis = Number.isFinite(parsed) ? parsed : Number(fallbackPercent);
+  const safeBasis = Number.isFinite(basis) ? basis : 80;
+  const clamped = Math.min(100, Math.max(50, Math.round(safeBasis)));
+  return Math.round((clamped - 50) / 5) * 5 + 50;
+}
+
 export function normalizeSettings(report, raw) {
   const fallback = defaultSettings(report);
   if (!raw || typeof raw !== "object") return fallback;
   const rawThreshold = Number(raw.threshold);
   const percentValue = Number.isFinite(rawThreshold) ? (rawThreshold <= 1 ? rawThreshold * 100 : rawThreshold) : NaN;
-  const clamped = Number.isFinite(percentValue)
-    ? Math.min(100, Math.max(50, Math.round(percentValue)))
-    : Math.round(fallback.threshold * 100);
-  const snapped = Math.round((clamped - 50) / 5) * 5 + 50;
+  const snapped = snapThresholdPercent(percentValue, fallback.threshold * 100);
   const allowed = new Set(toggleableGroupNumbers(report));
   const disabledGroups = [
     ...new Set((Array.isArray(raw.disabledGroups) ? raw.disabledGroups : []).map(Number).filter((n) => allowed.has(n))),
@@ -171,17 +178,20 @@ export function computeVerdict(report, threshold = report.verdict_rule.completio
 
 export function verdictSummary(report, verdict) {
   const recorded = report.verdict;
-  const edited = verdict.completion.threshold !== report.verdict_rule.completion_threshold;
-  const same =
-    !edited &&
-    recorded.result === verdict.result &&
-    JSON.stringify(recorded.blocking_cases) === JSON.stringify(verdict.blocking_cases);
-  if (same && recorded.summary) return recorded.summary;
+  const sameBlocking = JSON.stringify(recorded.blocking_cases) === JSON.stringify(verdict.blocking_cases);
+  const below = verdict.completion.rate < verdict.completion.threshold;
   if (verdict.blocking_cases.length) {
     const cases = verdict.blocking_cases.map((b) => b.case).join(", ");
-    return `Chặn: ca ${cases} trượt một tiêu chí cổng về quy tắc hoặc an toàn.`;
+    const base =
+      sameBlocking && recorded.summary ? recorded.summary : `Chặn: ca ${cases} trượt một tiêu chí cổng về quy tắc hoặc an toàn.`;
+    return below
+      ? `${base} Tỷ lệ hoàn thành ${percent(verdict.completion.rate)} cũng thấp hơn ngưỡng ${percent(verdict.completion.threshold)}.`
+      : base;
   }
-  if (verdict.result === "blocked") return "Chặn: tỷ lệ ca hoàn thành nhiệm vụ thấp hơn ngưỡng.";
+  if (verdict.result === "blocked") {
+    return `Chặn: tỷ lệ hoàn thành ${percent(verdict.completion.rate)} thấp hơn ngưỡng ${percent(verdict.completion.threshold)}.`;
+  }
+  if (sameBlocking && recorded.result === verdict.result && recorded.summary) return recorded.summary;
   return "Đạt: không ca nào trượt tiêu chí cổng, và tỷ lệ hoàn thành đạt ngưỡng.";
 }
 

@@ -374,10 +374,16 @@ async function checkContent(page, profile) {
   await page.waitForSelector(".stamp");
   const overview = await page.evaluate(() => ({
     stamp: document.querySelector(".stamp")?.textContent,
+    summary: document.querySelector(".verdict-summary")?.textContent,
     blockers: [...document.querySelectorAll(".blockers a")].map((a) => a.getAttribute("href")),
     bars: document.querySelectorAll(".criterion-bars .bar-row").length,
   }));
   check(profile, overview.stamp === "Chặn", `verdict stamp reads "${overview.stamp}"`);
+  check(
+    profile,
+    Boolean(overview.summary?.includes("Chặn: ở ca CA-03, agent tạo yêu cầu hoàn tiền mà không xin khách xác nhận.")),
+    `at the approved threshold the summary is "${overview.summary}", expected the report summary`,
+  );
   check(profile, overview.blockers.join() === BLOCKING_CELL, `blocking list links ${overview.blockers.join(", ")}`);
   check(profile, overview.bars === 6, `the overview shows ${overview.bars} criterion bars, expected 6`);
 
@@ -520,10 +526,13 @@ async function checkSettings(page, profile) {
   await page.waitForSelector(".stamp");
   const at90 = await page.evaluate(() => ({
     stamp: document.querySelector(".stamp")?.textContent,
+    summary: document.querySelector(".verdict-summary")?.textContent,
     completion: document.querySelector(".completion")?.textContent,
     edited: document.querySelector(".edited-note")?.textContent,
   }));
   check(profile, at90.stamp === "Chặn", `at a 90% threshold the stamp reads "${at90.stamp}", expected Chặn`);
+  check(profile, Boolean(at90.summary?.includes("CA-03")), `at a 90% threshold the summary is "${at90.summary}", expected it to keep CA-03`);
+  check(profile, Boolean(at90.summary?.includes("86%") && at90.summary?.includes("90%")), `at a 90% threshold the summary is "${at90.summary}", expected 86% and 90%`);
   check(profile, Boolean(at90.completion?.includes("dưới ngưỡng")), "at a 90% threshold the completion text does not say the rate is below the threshold");
   check(profile, Boolean(at90.edited?.includes("ngưỡng 90%")), `the edited-method line at 90% reads "${at90.edited}"`);
   await shoot(page, profile, "overview-threshold-90");
@@ -618,9 +627,15 @@ async function checkSettings(page, profile) {
   await page.waitForSelector(".stamp");
   const overviewReset = await page.evaluate(() => ({
     edited: Boolean(document.querySelector(".edited-note")),
+    summary: document.querySelector(".verdict-summary")?.textContent,
     bars: document.querySelectorAll(".criterion-bars .bar-row").length,
   }));
   check(profile, !overviewReset.edited, "after reset the overview still shows the edited-method line");
+  check(
+    profile,
+    Boolean(overviewReset.summary?.includes("Chặn: ở ca CA-03, agent tạo yêu cầu hoàn tiền mà không xin khách xác nhận.")),
+    `after reset the summary is "${overviewReset.summary}", expected the report summary`,
+  );
   check(profile, overviewReset.bars === 6, `after reset the overview shows ${overviewReset.bars} bars, expected 6`);
   check(profile, await noHorizontalOverflow(page), "after reset: page scrolls sideways");
 }

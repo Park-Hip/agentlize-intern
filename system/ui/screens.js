@@ -19,6 +19,7 @@ import {
   runTotals,
   sameState,
   settingsEdited,
+  snapThresholdPercent,
   stateCounts,
   toggleableGroupNumbers,
   unverifiedGates,
@@ -530,14 +531,8 @@ export function mountMethod(root, report, ctx) {
   const range = root.querySelector("#threshold-range");
   const number = root.querySelector("#threshold-number");
   if (!settings || !range || !number) return null;
-  const snapPercent = (value) => {
-    const parsed = Number(value);
-    if (!Number.isFinite(parsed)) return Math.round(settings.threshold * 100);
-    const clamped = Math.min(100, Math.max(50, Math.round(parsed)));
-    return Math.round((clamped - 50) / 5) * 5 + 50;
-  };
   const applyThreshold = (value, source) => {
-    const snapped = snapPercent(value);
+    const snapped = snapThresholdPercent(value, Math.round(settings.threshold * 100));
     settings.threshold = snapped / 100;
     ctx.saveSettings();
     ctx.refreshSettings({ focus: `#${source.id}` });
@@ -547,7 +542,7 @@ export function mountMethod(root, report, ctx) {
   });
   range.addEventListener("change", () => applyThreshold(range.value, range));
   number.addEventListener("input", () => {
-    if (number.value !== "") range.value = String(snapPercent(number.value));
+    if (number.value !== "") range.value = String(snapThresholdPercent(number.value, Math.round(settings.threshold * 100)));
   });
   number.addEventListener("change", () => applyThreshold(number.value, number));
   for (const box of root.querySelectorAll(".group-toggle input[type='checkbox']")) {
