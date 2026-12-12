@@ -38,6 +38,7 @@ Khi nghiên cứu tiếp cùng câu hỏi trong hạn giờ, cập nhật file h
 | [Cách đo và gộp kết quả](agent-quality-measurement.md) | Spike cho [ADR-0018](../decisions/adr-0018-verdict-rule.md), [ADR-0021](../decisions/adr-0021-measurement-method.md) | Lượt theo câu hỏi Q-02 (cách đo và trọng số): ba cách đo, cách đo của mười nhóm tiêu chí, bảy cách gộp, ô không có điểm; đọc thêm Anthropic, Kapoor, MT-Bench và Rabanser |
 | [Nghiệp vụ của agent mẫu](sample-agent-domain.md) | Spike cho [ADR-0014](../decisions/adr-0014-sample-refund-agent.md) | Lượt hai giờ cho Q-01 (tiêu chí chất lượng): miền bán lẻ và cách chấm của tau-bench, kiểm xem nghiệp vụ hoàn tiền có nguồn ngoài nào đã dùng |
 | [Luồng bắt đầu đánh giá](evaluation-onboarding-flow.md) | Spike cho [ADR-0024](../decisions/adr-0024-guided-evaluation-flow.md) | Lượt một giờ cho Q-01 (tiêu chí chất lượng): Galtea đưa người dùng từ mô tả agent tới đề xuất cách chấm, lần chạy và kết quả |
+| [Giao diện thật của một sản phẩm chấm agent](evaluation-workspace-ui.md) | Spike cho [ADR-0031](../decisions/adr-0031-agent-page-from-expectations.md) | Lượt hai giờ cho Q-01 (tiêu chí chất lượng): các màn của Galtea qua video demo đầu cuối, từ màn trống tới chi tiết một lượt chấm, và nhãn ghi dữ liệu của công cụ MCP |
 
 Hồ sơ theo từng case được tổ chức riêng tại [case-studies/](../case-studies/README.md).
 

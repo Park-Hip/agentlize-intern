@@ -24,6 +24,7 @@ Ngày: 2026-12-11. Trạng thái: chỉ giữ quyết định đổi cách chấ
 | [ADR-0023](adr-0023-sample-agent-criteria.md) | Bảy nhóm tiêu chí áp dụng cho trợ lý hoàn tiền | Thấp | Đã chấp nhận |
 | [ADR-0024](adr-0024-guided-evaluation-flow.md) | Giao diện đi như một lần chấm thật, từ lúc người dùng tự nhập agent | Thấp | Đã chấp nhận |
 | [ADR-0025](adr-0025-answers-before-process.md) | Trình bày câu trả lời trước quy trình, và chỉ ghi ADR cho quyết định lớn | Thấp | Đã chấp nhận |
+| [ADR-0031](adr-0031-agent-page-from-expectations.md) | Giao diện là trang của agent, đi từ kỳ vọng tới tiêu chí và ca thử | Thấp | Đề xuất |
 
 ADR-0001 đến ADR-0013 thuộc giai đoạn trước và nằm ở `archive/product/docs/adr/`.
 
