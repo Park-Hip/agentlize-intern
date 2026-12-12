@@ -1,8 +1,8 @@
 import { esc } from "./format.js";
 import { mountProposal, mountRun, mountSetup, proposalScreen, runScreen, setupScreen, startScreen } from "./flow.js";
 import { SCREENS } from "./parts.js";
-import { computeVerdict } from "./report.js";
-import { casesScreen, cellDetailContent, methodScreen, overviewScreen, resultsScreen, runsScreen, selectedCell } from "./screens.js";
+import { computeVerdict, normalizeSettings } from "./report.js";
+import { casesScreen, cellDetailContent, methodScreen, mountMethod, overviewScreen, resultsScreen, runsScreen, selectedCell } from "./screens.js";
 import { createTour } from "./tour.js";
 import { tourSteps } from "./tour-steps.js";
 
@@ -10,23 +10,25 @@ const REPORT_URL = "../report/sample-refund-report.json";
 const APP_NAME = "Chấm agent";
 const GUIDE_KEY = "cham-agent-guide-seen";
 const RUN_KEY = "cham-agent-run-done";
+const SETTINGS_KEY = "cham-agent-settings";
 
 const RENDERERS = {
   start: (report) => startScreen(report),
   setup: (report) => setupScreen(report),
   proposal: (report, route, ctx) => proposalScreen(report, ctx),
   run: (report, route, ctx) => runScreen(report, ctx),
-  overview: (report) => overviewScreen(report),
-  results: (report, route) => resultsScreen(report, route),
-  cases: (report, route) => casesScreen(report, route),
-  method: (report) => methodScreen(report),
-  runs: (report) => runsScreen(report),
+  overview: (report, route, ctx) => overviewScreen(report, ctx.settings),
+  results: (report, route, ctx) => resultsScreen(report, route, ctx.settings),
+  cases: (report, route, ctx) => casesScreen(report, route, ctx.settings),
+  method: (report, route, ctx) => methodScreen(report, ctx.settings),
+  runs: (report, route, ctx) => runsScreen(report, ctx.settings),
 };
 
 const MOUNTS = {
   setup: mountSetup,
   proposal: mountProposal,
   run: mountRun,
+  method: mountMethod,
 };
 
 const main = document.getElementById("main");
@@ -36,8 +38,16 @@ let cleanup = null;
 
 const ctx = {
   pending: { analysis: false, run: false },
+  settings: null,
   navigate,
   refresh,
+  saveSettings() {
+    persistSettings();
+  },
+  refreshSettings({ focus } = {}) {
+    updateAgentStamp();
+    refresh({ focus, keepScroll: true });
+  },
   markRunDone() {
     remember(RUN_KEY);
   },
@@ -54,6 +64,21 @@ function remembered(key) {
 function remember(key) {
   try {
     localStorage.setItem(key, "1");
+  } catch {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    return normalizeSettings(report, raw ? JSON.parse(raw) : null);
+  } catch {
+    return normalizeSettings(report, null);
+  }
+}
+
+function persistSettings() {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(ctx.settings));
   } catch {}
 }
 
@@ -81,10 +106,15 @@ function navItem(screen, index, numbered) {
   return `<li><a href="#/${screen.id}" data-screen="${screen.id}">${number}<span class="step-label">${screen.nav}</span></a></li>`;
 }
 
+function updateAgentStamp() {
+  if (!report) return;
+  const verdict = computeVerdict(report, ctx.settings?.threshold);
+  const blocked = verdict.result === "blocked";
+  document.getElementById("agent-meta").innerHTML = `Lần chạy #1, ${report.cases.length} ca thử. Kết luận <a class="mini-stamp mini-${verdict.result}" href="#/overview">${blocked ? "Chặn" : "Đạt"}</a>`;
+}
+
 function buildChrome() {
   const agent = report.agent;
-  const verdict = computeVerdict(report);
-  const blocked = verdict.result === "blocked";
   document.getElementById("subject").textContent = agent.name;
   document.getElementById("sim-badge").hidden = !report.simulated;
   document.getElementById("tour-button").hidden = false;
@@ -95,7 +125,7 @@ function buildChrome() {
     .map((s, i) => navItem(s, i, false))
     .join("");
   document.getElementById("agent-name").textContent = agent.name;
-  document.getElementById("agent-meta").innerHTML = `Lần chạy #1, ${report.cases.length} ca thử. Kết luận <a class="mini-stamp mini-${verdict.result}" href="#/overview">${blocked ? "Chặn" : "Đạt"}</a>`;
+  updateAgentStamp();
 }
 
 function setMode(kind) {
@@ -122,7 +152,7 @@ function tourActive() {
 }
 
 function updateCellSelection(route) {
-  const selected = selectedCell(report, route);
+  const selected = selectedCell(report, route, ctx.settings);
   for (const link of main.querySelectorAll(".cell-link")) {
     const on = link.dataset.case === selected.caseId && link.dataset.criterion === selected.criterionId;
     link.classList.toggle("is-selected", on);
@@ -130,7 +160,7 @@ function updateCellSelection(route) {
     else link.removeAttribute("aria-current");
   }
   const detail = document.getElementById("cell-detail");
-  detail.innerHTML = cellDetailContent(report, selected);
+  detail.innerHTML = cellDetailContent(report, selected, ctx.settings);
   if (tourActive()) return;
   const rect = detail.getBoundingClientRect();
   if (rect.top > window.innerHeight - 80 || rect.bottom < 0) detail.scrollIntoView({ block: "start" });
@@ -193,11 +223,12 @@ function render() {
   main.querySelector("h1").focus({ preventScroll: true });
 }
 
-function refresh({ focus } = {}) {
+function refresh({ focus, keepScroll = false } = {}) {
   if (!current) return;
+  const scrollY = window.scrollY;
   paint(current);
   if (tourActive()) return;
-  window.scrollTo(0, 0);
+  window.scrollTo(0, keepScroll ? scrollY : 0);
   const target = focus && main.querySelector(focus);
   if (target) target.focus({ preventScroll: true });
 }
@@ -235,6 +266,7 @@ async function start() {
     showLoadError(error);
     return;
   }
+  ctx.settings = loadSettings();
   buildChrome();
   render();
   window.addEventListener("hashchange", render);

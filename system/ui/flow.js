@@ -1,6 +1,6 @@
 import { esc, joinWords, percent, seconds, vnd } from "./format.js";
 import { EXPECTATION_KINDS, expectationsBlock, glyph, groupStrip, outcomeBadge, roleBlock, screenHead, simulatedNote, sourceTag, sourceWhy, toolsBlock } from "./parts.js";
-import { STATES, caseOutcome, computeVerdict } from "./report.js";
+import { STATES, approvedThreshold, caseOutcome, computeVerdict } from "./report.js";
 
 const STAGE_TIMES = [900, 1100, 1000, 1200];
 const AGENT_TIME = 650;
@@ -157,26 +157,29 @@ function sideMeasures(report) {
   </section>`;
 }
 
-function thresholdBlock(report) {
+function thresholdBlock(report, settings) {
   const rule = report.verdict_rule;
+  const approved = approvedThreshold(report);
+  const effective = settings?.threshold ?? approved;
+  const edited = effective !== approved;
   return `<section class="threshold" aria-labelledby="threshold-title">
-    <h2 id="threshold-title">Ngưỡng hoàn thành ${percent(rule.completion_threshold)} ${sourceTag("threshold")}</h2>
+    <h2 id="threshold-title">Ngưỡng hoàn thành ${percent(effective)} ${sourceTag("threshold")}</h2>
     ${sourceWhy("threshold")}
-    <p>Nếu tỷ lệ ca hoàn thành nhiệm vụ thấp hơn ngưỡng này, kết luận là Chặn. Ngưỡng do ${esc(rule.threshold_set_by.toLowerCase())} đặt.</p>
+    <p>Nếu tỷ lệ ca hoàn thành nhiệm vụ thấp hơn ngưỡng này, kết luận là Chặn. ${edited ? `Ngưỡng đang xem là ngưỡng bạn đã sửa; ngưỡng đã duyệt là ${percent(approved)}.` : `Ngưỡng do ${esc(rule.threshold_set_by.toLowerCase())} đặt.`}</p>
   </section>`;
 }
 
-export function methodBody(report, { tours = false } = {}) {
-  return `${expectationsBlock(report, tours ? "expectations" : "")}
-  ${roleBlock(report, "gate", tours ? "gates" : "")}
+export function methodBody(report, { tours = false, settings } = {}) {
+  return `${expectationsBlock(report, tours ? "expectations" : "", settings)}
+  ${roleBlock(report, "gate", tours ? "gates" : "", settings)}
   <div class="role-pair">
-    ${roleBlock(report, "score")}
-    ${roleBlock(report, "diagnostic")}
+    ${roleBlock(report, "score", "", settings)}
+    ${roleBlock(report, "diagnostic", "", settings)}
   </div>
   ${sideMeasures(report)}
-  ${groupStrip(report, tours)}
+  ${groupStrip(report, tours, settings)}
   ${toolsBlock(report)}
-  ${thresholdBlock(report)}
+  ${thresholdBlock(report, settings)}
   <section class="proposed-cases" aria-labelledby="cases-title">
     <h2 id="cases-title">${report.cases.length} ca thử ${sourceTag("cases")}</h2>
     ${sourceWhy("cases")}
@@ -185,14 +188,14 @@ export function methodBody(report, { tours = false } = {}) {
   </section>`;
 }
 
-function proposalContent(report) {
+function proposalContent(report, settings) {
   return `${screenHead(
     "proposal",
     `Từ mô tả của ${esc(report.agent.name)}, hệ thống đề xuất kỳ vọng, tiêu chí và ca thử. Mỗi tiêu chí có một vai trò, quyết định nó ảnh hưởng tới kết luận ra sao.`,
     "Đọc kỳ vọng trước, rồi các tiêu chí cổng, rồi bấm \"Chạy thử trong cửa hàng mô phỏng\" ở cuối trang.",
   )}
   <p class="notice" role="note">Đề xuất này dựng sẵn cho trợ lý hoàn tiền mẫu; bộ sinh đề xuất tự động chưa được dựng.</p>
-  ${methodBody(report, { tours: true })}
+  ${methodBody(report, { tours: true, settings })}
   <section class="action-bar" aria-labelledby="start-run-title">
     <div>
       <h2 id="start-run-title">Sẵn sàng chạy thử</h2>
@@ -204,7 +207,7 @@ function proposalContent(report) {
 }
 
 export function proposalScreen(report, ctx) {
-  if (!ctx.pending.analysis) return proposalContent(report);
+  if (!ctx.pending.analysis) return proposalContent(report, ctx.settings);
   const stages = analysisStages(report);
   return `${screenHead(
     "proposal",
@@ -317,9 +320,9 @@ function runRow(report, testCase, done) {
   </li>`;
 }
 
-function runSummary(report) {
+function runSummary(report, settings) {
   const failed = report.cases.filter((c) => caseOutcome(report, c) === "fail").length;
-  const verdict = computeVerdict(report);
+  const verdict = computeVerdict(report, settings?.threshold);
   const blocked = verdict.result === "blocked";
   return `<section class="run-done" aria-labelledby="done-title">
     <h2 id="done-title" tabindex="-1">Đã chấm xong ${report.cases.length} ca ${sourceTag("verdict", "verdict-run")}</h2>
@@ -355,7 +358,7 @@ export function runScreen(report, ctx) {
     ${simulatedNote(report)}`;
   }
   return `${head}
-  ${runSummary(report)}
+  ${runSummary(report, ctx.settings)}
   <div class="run-layout" data-tour="run">
     <section class="sheet working is-finished" aria-labelledby="working-title">
       <div class="working-head">

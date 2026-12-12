@@ -1,6 +1,6 @@
 # Hệ thống đánh giá
 
-Ngày: 2026-12-12. Trạng thái: giao diện v0.1.2 bấm được thô, gồm luồng thêm agent và trang agent năm tab, trên báo cáo mô phỏng định dạng 0.2.
+Ngày: 2026-12-12. Trạng thái: giao diện v0.1.2 bấm được, gồm luồng thêm agent, trang agent năm tab và phần sửa ngưỡng với bật tắt nhóm, trên báo cáo mô phỏng định dạng 0.2.
 
 ## Đọc nhanh
 
@@ -8,7 +8,8 @@ Ngày: 2026-12-12. Trạng thái: giao diện v0.1.2 bấm được thô, gồm 
 - File báo cáo là hợp đồng giữa hệ thống chấm và giao diện, theo [ADR-0020](../rd/decisions/adr-0020-simulated-report-file.md).
 - Báo cáo mẫu chấm một trợ lý hoàn tiền mô phỏng qua bảy ca, và ra kết luận Chặn vì một ca quên xin khách xác nhận.
 - Giao diện ở `ui/` cho người dùng thêm agent qua ba bước, rồi đọc kết quả ở trang agent có năm tab, theo [kế hoạch v0.1.2](../rd/versions/v0.1.2/plan.md).
-- Bước tiếp theo là cho sửa ngưỡng và bật tắt nhóm tiêu chí, rồi cho người không chuyên đi thử.
+- Người dùng sửa được ngưỡng hoàn thành và bật tắt nhóm không phải cổng ở tab Cách chấm, và kết luận tính lại ngay.
+- Bước tiếp theo là cho người không chuyên đi thử luồng mới.
 
 ## Thành phần
 
@@ -22,7 +23,7 @@ Ngày: 2026-12-12. Trạng thái: giao diện v0.1.2 bấm được thô, gồm 
 | [requirements.txt](requirements.txt) | Phụ thuộc Python của script kiểm |
 | [ui/index.html](ui/index.html) | Trang giao diện tĩnh bằng HTML, CSS và JavaScript thuần, không có bước build, mở bằng bất kỳ máy chủ tĩnh nào |
 | [ui/flow.js](ui/flow.js) | Màn bắt đầu và ba bước thêm agent: mô tả agent, đề xuất cách chấm và chạy thử, kèm màn hình chờ; cùng phần thân của tab "Cách chấm" |
-| [ui/screens.js](ui/screens.js) | Năm tab của trang agent: tổng quan, kết quả, ca thử, cách chấm và lần chạy |
+| [ui/screens.js](ui/screens.js) | Năm tab của trang agent: tổng quan, kết quả, ca thử, cách chấm và lần chạy; tab cách chấm có phần sửa ngưỡng và bật tắt nhóm không phải cổng |
 | [ui/parts.js](ui/parts.js) | Danh sách màn và các khối dùng chung như kỳ vọng, công cụ và dải nhóm tiêu chí |
 | [ui/tour-steps.js](ui/tour-steps.js) | Kịch bản hướng dẫn mười bước, tự mở ở lần xem đầu và mở lại được bằng nút "Xem hướng dẫn" |
 | [ui/serve.mjs](ui/serve.mjs) | Máy chủ tĩnh nhỏ, phục vụ thư mục `system/` và chuyển `/` sang `/ui/` |
@@ -52,10 +53,10 @@ Mỗi ca được chọn để giao diện cho thấy một điều về cách c
 | `#/setup` | Mô tả agent | Chọn trợ lý hoàn tiền mẫu; "Agent của bạn" chưa hỗ trợ; tên và mô tả chỉ đọc |
 | `#/proposal` | Đề xuất | Kỳ vọng ba loại, tiêu chí theo vai trò, nhóm tiêu chí, công cụ, ngưỡng và ca thử; đề xuất dựng sẵn |
 | `#/run` | Chạy thử | Lần chạy trong cửa hàng mô phỏng, từng ca và nhật ký |
-| `#/overview` | Tổng quan | Kết luận Chặn hay Đạt, ô cổng chưa kiểm được, tỷ lệ hoàn thành, chi phí và tỷ lệ đạt từng tiêu chí |
+| `#/overview` | Tổng quan | Kết luận Chặn hay Đạt, ô cổng chưa kiểm được, tỷ lệ hoàn thành, chi phí và tỷ lệ đạt từng tiêu chí; một dòng báo cách chấm đã sửa khi ngưỡng hoặc nhóm đang xem khác bản đã duyệt |
 | `#/results` | Kết quả | Bảng ô ca nhân tiêu chí và chi tiết ô đang chọn, `#/results/<ca>/<tiêu chí>` mở thẳng một ô |
 | `#/cases` | Ca thử | Bản ghi từng bước và dữ liệu cuối so với kết quả đúng, `#/cases/<ca>?steps=5,6` tô các bước được dẫn |
-| `#/method` | Cách chấm | Cách chấm đã duyệt, cùng nội dung với bước đề xuất, và đường vào của agent |
+| `#/method` | Cách chấm | Cách chấm đã duyệt, đường vào của agent, và phần sửa ngưỡng hoàn thành cùng bật tắt nhóm không phải cổng; nhóm có tiêu chí cổng luôn bật |
 | `#/runs` | Lần chạy | Bảng các lần chạy; bản này chỉ có lần chạy #1 |
 
 Ba bước đầu có thanh bước bên trái; năm tab có thanh tên agent và thanh tab ở trên.
@@ -69,10 +70,17 @@ Nhãn Mô phỏng nghĩa là nội dung được viết sẵn, thay cho một ph
 
 | Nhãn | Phần |
 | --- | --- |
-| Thật | Kết luận Chặn hay Đạt, danh sách ô cổng chưa kiểm được, tỷ lệ hoàn thành so với ngưỡng, thanh tỷ lệ đạt từng tiêu chí |
-| Mô phỏng | Agent mẫu, màn chờ đề xuất, kỳ vọng, tiêu chí, đo riêng, nhóm, công cụ, ngưỡng, ca thử, lần chạy và nhật ký, chi phí và thời gian, người chấm, bảng ô, chi tiết ô, dữ liệu cuối, bản ghi, đường vào, danh sách lần chạy |
+| Thật | Kết luận Chặn hay Đạt, danh sách ô cổng chưa kiểm được, tỷ lệ hoàn thành so với ngưỡng, thanh tỷ lệ đạt từng tiêu chí, phần sửa ngưỡng và bật tắt nhóm ở tab Cách chấm |
+| Mô phỏng | Agent mẫu, màn chờ đề xuất, kỳ vọng, tiêu chí, đo riêng, nhóm, công cụ, ngưỡng đã duyệt, ca thử, lần chạy và nhật ký, chi phí và thời gian, người chấm, bảng ô, chi tiết ô, dữ liệu cuối, bản ghi, đường vào, danh sách lần chạy |
 
 Giao diện tự tính kết luận bằng `computeVerdict` trong [ui/report.js](ui/report.js), theo cùng luật mà `check-report.py` dùng để kiểm file báo cáo.
+`computeVerdict` nhận ngưỡng đang xem, nên ngưỡng sửa ở tab Cách chấm đổi ngay kết luận và phần tỷ lệ hoàn thành.
+Người dùng sửa ngưỡng hoàn thành và bật tắt nhóm không phải cổng ở tab Cách chấm.
+Tiêu chí của nhóm đã tắt không hiện ở bảng Kết quả, thanh tỷ lệ đạt và mục Ai chấm.
+Nhóm có tiêu chí cổng không tắt được, và nhóm đo riêng không có nút bật tắt.
+Cấu hình đó lưu trong bộ nhớ cục bộ của trình duyệt dưới khóa `cham-agent-settings`.
+Khi bộ nhớ đó không dùng được, cấu hình vẫn giữ trong bộ nhớ của trang tới khi tải lại.
+Nút "Dùng lại cách chấm đã duyệt" bỏ mọi sửa đổi và đưa ngưỡng về giá trị đã duyệt.
 `check-ui` báo lỗi khi một phần có dữ liệu không mang nhãn; chỉ màn bắt đầu, khung "sau khi bấm", thanh chạy thử và mục "Vì sao không có điểm tổng" được miễn, vì chúng không chứa dữ liệu.
 
 ## Đường vào của agent
@@ -131,5 +139,10 @@ Nó chạy ở năm khung: máy tính, máy tính nhỏ ở chế độ tối, m
 Khung máy tính chờ đủ thời gian thật; các khung khác bấm "Bỏ qua chờ".
 Sau đó nó mở hướng dẫn bằng nút, đi hết mười bước, mở thẳng cả chín màn và kiểm thanh bước, thanh tab, nhãn Thật hay Mô phỏng của mọi phần có dữ liệu, tab đang xem không bị cuộn khuất, trang không tràn ngang, console không có lỗi.
 Nó cũng bấm thử một ô, đi tới bước được dẫn làm bằng chứng, mở một tab từ thanh tab, bấm mở và đóng lý do của một nhãn, dùng bàn phím trong hướng dẫn và mở trang khi thiếu file báo cáo.
+Ở khung máy tính và điện thoại 360 điểm ảnh chế độ tối, nó sửa ngưỡng lên 90% và tắt nhóm 7 ở tab Cách chấm.
+Nó kiểm tỷ lệ hoàn thành báo dưới ngưỡng, kết luận vẫn Chặn, bảng Kết quả còn năm cột và thanh tỷ lệ còn năm thanh.
+Nó tải lại trang để kiểm ngưỡng và nhóm đã tắt còn đó.
+Nó bấm nút dùng lại cách chấm đã duyệt để kiểm ngưỡng về 80%, bảng Kết quả đủ sáu cột và dòng báo cách chấm đã sửa biến mất.
 Cuối cùng nó dựng bản một file rồi nhúng vào một khung chỉ cho chạy script, giống cách nền tảng xem trước file HTML, để chắc luồng thêm agent vẫn đi tới hết lần chạy.
+Nó cũng đổi ngưỡng trong khung bị chặn đó để chắc trang không lỗi khi bộ nhớ cục bộ không dùng được.
 Ảnh chụp nằm ở `scratch/ui-checks/`, để người duyệt xem lại bằng mắt.
