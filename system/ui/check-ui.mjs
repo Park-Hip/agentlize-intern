@@ -369,6 +369,22 @@ async function checkContent(page, profile) {
   check(profile, matrix.selected === BLOCKING_CELL, `default cell is ${matrix.selected}`);
 
   await page.evaluate(() => {
+    location.hash = "#/results?state=fail&criterion=tool_use";
+  });
+  await page.waitForFunction(
+    () => document.querySelectorAll("table.matrix .crit-col").length === 1 && document.querySelectorAll("table.matrix tbody tr").length === 1,
+    null,
+    { timeout: 5000 },
+  ).catch(() => null);
+  const filteredDirect = await page.evaluate(() => ({
+    rows: [...document.querySelectorAll("table.matrix tbody tr")].map((row) => row.querySelector(".case-cell .case-id")?.textContent),
+    columns: document.querySelectorAll("table.matrix .crit-col").length,
+  }));
+  check(profile, filteredDirect.rows.join() === "CA-07", `a filtered link shows rows ${filteredDirect.rows.join(", ")}, expected CA-07`);
+  check(profile, filteredDirect.columns === 1, `a filtered link shows ${filteredDirect.columns} criterion columns, expected 1`);
+  check(profile, await noHorizontalOverflow(page), "a filtered results link: page scrolls sideways");
+
+  await page.evaluate(() => {
     location.hash = "#/overview";
   });
   await page.waitForSelector(".stamp");
@@ -431,6 +447,89 @@ async function checkContent(page, profile) {
   await page.waitForSelector(".runs-table");
   const runs = await page.$$eval(".runs-table tbody tr", (rows) => rows.length);
   check(profile, runs === 1, `the runs tab lists ${runs} runs, expected 1`);
+}
+
+async function checkResultsFilters(page, profile) {
+  const resultsState = () =>
+    page.evaluate(() => ({
+      hash: location.hash,
+      rows: [...document.querySelectorAll("table.matrix tbody tr")]
+        .map((row) => row.querySelector(".case-cell .case-id")?.textContent)
+        .filter(Boolean),
+      columns: document.querySelectorAll("table.matrix .crit-col").length,
+      live: document.querySelector(".results-filter-count")?.textContent.trim(),
+      pressed: document.querySelector('[data-state-filter="fail"]')?.getAttribute("aria-pressed"),
+      criterion: document.querySelector("#results-criterion-filter")?.value,
+      detail: document.querySelector("#cell-detail h2")?.firstChild?.textContent?.trim(),
+      empty: document.querySelector(".filters-empty")?.textContent.includes("Không có ô nào khớp bộ lọc."),
+    }));
+
+  await page.evaluate(() => {
+    location.hash = "#/results";
+  });
+  await page.waitForSelector("table.matrix");
+  await page.waitForFunction(() => document.querySelectorAll("table.matrix tbody tr").length === 7, null, { timeout: 5000 }).catch(() => null);
+
+  await page.click('[data-state-filter="fail"]');
+  await page.waitForFunction(() => document.querySelectorAll("table.matrix tbody tr").length === 2, null, { timeout: 5000 }).catch(() => null);
+  const failOnly = await resultsState();
+  check(profile, failOnly.rows.join() === "CA-03,CA-07", `the Trượt filter shows rows ${failOnly.rows.join(", ")}, expected CA-03, CA-07`);
+  check(profile, failOnly.hash.includes("state=fail"), `the Trượt filter hash is ${failOnly.hash}`);
+  check(profile, failOnly.live === "Đang hiện 2 trên 7 ca.", `the Trượt filter live line reads "${failOnly.live}"`);
+  check(profile, failOnly.pressed === "true", `the Trượt toggle aria-pressed is ${failOnly.pressed}`);
+  check(profile, await noHorizontalOverflow(page), "the Trượt filter: page scrolls sideways");
+  await shoot(page, profile, "results-filter-fail");
+
+  await page.selectOption("#results-criterion-filter", "tool_use");
+  await page.waitForFunction(() => document.querySelectorAll("table.matrix .crit-col").length === 1, null, { timeout: 5000 }).catch(() => null);
+  const failTool = await resultsState();
+  check(profile, failTool.rows.join() === "CA-07", `Trượt plus Dùng công cụ shows rows ${failTool.rows.join(", ")}, expected CA-07`);
+  check(profile, failTool.columns === 1, `Trượt plus Dùng công cụ shows ${failTool.columns} criterion columns, expected 1`);
+  check(profile, await noHorizontalOverflow(page), "Trượt plus Dùng công cụ: page scrolls sideways");
+
+  await page.click('.cell-link[data-case="CA-07"][data-criterion="tool_use"]');
+  await page.waitForFunction(() => document.querySelector("#cell-detail h2")?.firstChild?.textContent.trim() === "Dùng công cụ", null, {
+    timeout: 5000,
+  }).catch(() => null);
+  const clicked = await resultsState();
+  check(profile, clicked.detail === "Dùng công cụ", `the CA-07 tool_use cell detail reads "${clicked.detail}"`);
+  check(
+    profile,
+    clicked.hash.includes("state=fail") && clicked.hash.includes("criterion=tool_use"),
+    `clicking a filtered cell drops a filter: ${clicked.hash}`,
+  );
+  await shoot(page, profile, "results-filter-fail-tool");
+
+  await page.reload();
+  await page.waitForSelector("table.matrix");
+  await page.waitForFunction(() => document.querySelectorAll("table.matrix .crit-col").length === 1, null, { timeout: 5000 }).catch(() => null);
+  const reloaded = await resultsState();
+  check(profile, reloaded.rows.join() === "CA-07", `after reload the filtered rows are ${reloaded.rows.join(", ")}, expected CA-07`);
+  check(profile, reloaded.hash.includes("state=fail") && reloaded.hash.includes("criterion=tool_use"), `after reload the hash is ${reloaded.hash}`);
+  check(profile, reloaded.pressed === "true" && reloaded.criterion === "tool_use", `after reload the filters are pressed ${reloaded.pressed}, criterion ${reloaded.criterion}`);
+
+  await page.click(".results-filters [data-clear-filters]");
+  await page.waitForFunction(() => document.querySelectorAll("table.matrix tbody tr").length === 7, null, { timeout: 5000 }).catch(() => null);
+  const cleared = await resultsState();
+  check(profile, cleared.rows.length === 7, `Bỏ lọc shows ${cleared.rows.length} rows, expected 7`);
+  check(profile, cleared.columns === 6, `Bỏ lọc shows ${cleared.columns} criterion columns, expected 6`);
+  check(profile, !cleared.hash.includes("?"), `Bỏ lọc leaves a query in the hash ${cleared.hash}`);
+  check(profile, await noHorizontalOverflow(page), "after Bỏ lọc: page scrolls sideways");
+
+  await page.click('[data-state-filter="error"]');
+  await page.selectOption("#results-criterion-filter", "verify_identity");
+  await page.waitForSelector(".filters-empty", { timeout: 5000 }).catch(() => null);
+  const empty = await resultsState();
+  check(profile, Boolean(empty.empty), "state Lỗi with criterion verify_identity does not show the empty message");
+  check(profile, empty.rows.length === 0, `the empty filter shows ${empty.rows.length} case rows, expected 0`);
+  check(profile, empty.live === "Đang hiện 0 trên 7 ca.", `the empty filter live line reads "${empty.live}"`);
+  check(profile, await noHorizontalOverflow(page), "the empty filter: page scrolls sideways");
+  await shoot(page, profile, "results-filter-empty");
+
+  await page.click(".filters-empty [data-clear-filters]");
+  await page.waitForFunction(() => document.querySelectorAll("table.matrix tbody tr").length === 7, null, { timeout: 5000 }).catch(() => null);
+  const restored = await resultsState();
+  check(profile, restored.rows.length === 7 && !restored.hash.includes("?"), `clearing the empty filter gives ${restored.rows.length} rows and hash ${restored.hash}`);
 }
 
 async function checkInteractions(page, profile) {
@@ -497,6 +596,7 @@ async function checkInteractions(page, profile) {
   const focus = await page.evaluate(() => document.activeElement?.id);
   check(profile, focus === "tour-button", `focus after Escape is on "${focus}", not the tour button`);
 
+  await checkResultsFilters(page, profile);
   await checkSettings(page, profile);
 }
 

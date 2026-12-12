@@ -54,7 +54,7 @@ Mỗi ca được chọn để giao diện cho thấy một điều về cách c
 | `#/proposal` | Đề xuất | Kỳ vọng ba loại, tiêu chí theo vai trò, nhóm tiêu chí, công cụ, ngưỡng và ca thử; đề xuất dựng sẵn |
 | `#/run` | Chạy thử | Lần chạy trong cửa hàng mô phỏng, từng ca và nhật ký |
 | `#/overview` | Tổng quan | Kết luận Chặn hay Đạt, ô cổng chưa kiểm được, tỷ lệ hoàn thành, chi phí và tỷ lệ đạt từng tiêu chí; một dòng báo cách chấm đã sửa khi ngưỡng hoặc nhóm đang xem khác bản đã duyệt |
-| `#/results` | Kết quả | Bảng ô ca nhân tiêu chí và chi tiết ô đang chọn, `#/results/<ca>/<tiêu chí>` mở thẳng một ô |
+| `#/results` | Kết quả | Bảng ô ca nhân tiêu chí và chi tiết ô đang chọn, `#/results/<ca>/<tiêu chí>` mở thẳng một ô; lọc theo trạng thái ô bằng `?state=fail,error` và theo tiêu chí bằng `&criterion=<mã tiêu chí>`, giữ bộ lọc trong đường dẫn khi bấm ô, nút "Bỏ lọc" xoá bộ lọc |
 | `#/cases` | Ca thử | Bản ghi từng bước và dữ liệu cuối so với kết quả đúng, `#/cases/<ca>?steps=5,6` tô các bước được dẫn |
 | `#/method` | Cách chấm | Cách chấm đã duyệt, đường vào của agent, và phần sửa ngưỡng hoàn thành cùng bật tắt nhóm không phải cổng; nhóm có tiêu chí cổng luôn bật |
 | `#/runs` | Lần chạy | Bảng các lần chạy; bản này chỉ có lần chạy #1 |
@@ -143,6 +143,11 @@ Nó cũng bấm thử một ô, đi tới bước được dẫn làm bằng ch�
 Nó kiểm tỷ lệ hoàn thành báo dưới ngưỡng, kết luận vẫn Chặn, bảng Kết quả còn năm cột và thanh tỷ lệ còn năm thanh.
 Nó tải lại trang để kiểm ngưỡng và nhóm đã tắt còn đó.
 Nó bấm nút dùng lại cách chấm đã duyệt để kiểm ngưỡng về 80%, bảng Kết quả đủ sáu cột và dòng báo cách chấm đã sửa biến mất.
+Ở khung máy tính và điện thoại 360 điểm ảnh chế độ tối, nó bấm lọc ô Trượt ở tab Kết quả để còn hai ca CA-03 và CA-07, rồi chọn tiêu chí Dùng công cụ để còn một ca và một cột.
+Nó bấm ô Dùng công cụ của ca CA-07 để chắc chi tiết ô vẫn mở và đường dẫn giữ cả hai bộ lọc, rồi tải lại trang để chắc bộ lọc còn nguyên.
+Nó bấm "Bỏ lọc" để chắc bảng về bảy ca và sáu cột mà đường dẫn không còn dấu hỏi.
+Nó lọc trạng thái Lỗi với tiêu chí Xác minh danh tính để chắc trang báo "Không có ô nào khớp bộ lọc." và bấm "Bỏ lọc" trong thông báo đó để về bảng đầy đủ.
+Ở mọi khung, nó mở thẳng một đường dẫn Kết quả đã lọc để chắc trang không tràn ngang khi có bộ lọc.
 Cuối cùng nó dựng bản một file rồi nhúng vào một khung chỉ cho chạy script, giống cách nền tảng xem trước file HTML, để chắc luồng thêm agent vẫn đi tới hết lần chạy.
 Nó cũng đổi ngưỡng trong khung bị chặn đó để chắc trang không lỗi khi bộ nhớ cục bộ không dùng được.
 Ảnh chụp nằm ở `scratch/ui-checks/`, để người duyệt xem lại bằng mắt.

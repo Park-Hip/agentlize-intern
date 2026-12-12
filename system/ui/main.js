@@ -2,7 +2,18 @@ import { esc } from "./format.js";
 import { mountProposal, mountRun, mountSetup, proposalScreen, runScreen, setupScreen, startScreen } from "./flow.js";
 import { SCREENS } from "./parts.js";
 import { computeVerdict, normalizeSettings } from "./report.js";
-import { casesScreen, cellDetailContent, methodScreen, mountMethod, overviewScreen, resultsScreen, runsScreen, selectedCell } from "./screens.js";
+import {
+  casesScreen,
+  cellDetailContent,
+  effectiveSelectedCell,
+  methodScreen,
+  mountMethod,
+  mountResults,
+  overviewScreen,
+  resultsFiltersKey,
+  resultsScreen,
+  runsScreen,
+} from "./screens.js";
 import { createTour } from "./tour.js";
 import { tourSteps } from "./tour-steps.js";
 
@@ -29,6 +40,7 @@ const MOUNTS = {
   proposal: mountProposal,
   run: mountRun,
   method: mountMethod,
+  results: mountResults,
 };
 
 const main = document.getElementById("main");
@@ -47,6 +59,16 @@ const ctx = {
   refreshSettings({ focus } = {}) {
     updateAgentStamp();
     refresh({ focus, keepScroll: true });
+  },
+  refreshResults({ focus } = {}) {
+    const route = parseRoute(location.hash);
+    const scrollY = window.scrollY;
+    current = route;
+    paint(route);
+    if (tourActive()) return;
+    window.scrollTo(0, scrollY);
+    const target = focus && main.querySelector(focus);
+    if (target && !target.disabled) target.focus({ preventScroll: true });
   },
   markRunDone() {
     remember(RUN_KEY);
@@ -152,9 +174,9 @@ function tourActive() {
 }
 
 function updateCellSelection(route) {
-  const selected = selectedCell(report, route, ctx.settings);
+  const selected = effectiveSelectedCell(report, route, ctx.settings);
   for (const link of main.querySelectorAll(".cell-link")) {
-    const on = link.dataset.case === selected.caseId && link.dataset.criterion === selected.criterionId;
+    const on = Boolean(selected) && link.dataset.case === selected.caseId && link.dataset.criterion === selected.criterionId;
     link.classList.toggle("is-selected", on);
     if (on) link.setAttribute("aria-current", "true");
     else link.removeAttribute("aria-current");
@@ -209,7 +231,12 @@ function render() {
   setMode(screen.kind);
   markNav(route.screen);
   document.title = `${screen.title} - ${APP_NAME}`;
-  if (previous && previous.screen === "results" && route.screen === "results") {
+  if (
+    previous &&
+    previous.screen === "results" &&
+    route.screen === "results" &&
+    resultsFiltersKey(report, previous, ctx.settings) === resultsFiltersKey(report, route, ctx.settings)
+  ) {
     updateCellSelection(route);
     return;
   }

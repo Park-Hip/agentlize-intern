@@ -222,18 +222,112 @@ function roleGroups(criteria) {
   return groups;
 }
 
-function cellLink(testCase, criterion, selected) {
+export function resultsFiltersFromParams(report, params, settings) {
+  const wanted = new Set((params.get("state") || "").split(",").map((s) => s.trim()).filter(Boolean));
+  const states = Object.keys(STATES).filter((s) => wanted.has(s));
+  const requested = params.get("criterion") || "";
+  const criterionId = visibleCriteria(report, settings).some((c) => c.id === requested) ? requested : null;
+  return { states, criterionId };
+}
+
+export function resultsFilters(report, route, settings) {
+  return resultsFiltersFromParams(report, route.params, settings);
+}
+
+export function resultsFilterQuery(filters) {
+  const parts = [];
+  if (filters.states.length) parts.push(`state=${filters.states.join(",")}`);
+  if (filters.criterionId) parts.push(`criterion=${filters.criterionId}`);
+  return parts.length ? `?${parts.join("&")}` : "";
+}
+
+export function resultsFiltersKey(report, route, settings) {
+  const filters = resultsFilters(report, route, settings);
+  return `${filters.states.join(",")}|${filters.criterionId || ""}`;
+}
+
+function shownCriteria(criteria, filters) {
+  return filters.criterionId ? criteria.filter((c) => c.id === filters.criterionId) : criteria;
+}
+
+function cellMatches(cell, filters) {
+  return Boolean(cell) && (!filters.states.length || filters.states.includes(cell.state));
+}
+
+function caseMatchesFilters(testCase, shown, filters) {
+  if (!filters.states.length) return true;
+  return shown.some((c) => cellMatches(cellOf(testCase.runs[0], c.id), filters));
+}
+
+export function effectiveSelectedCell(report, route, settings, filters = resultsFilters(report, route, settings)) {
+  const shown = shownCriteria(visibleCriteria(report, settings), filters);
+  const rows = report.cases.filter((testCase) => caseMatchesFilters(testCase, shown, filters));
+  if (!rows.length || !shown.length) return null;
+  const requested = { caseId: route.args[0], criterionId: route.args[1] };
+  const explicit =
+    findCase(report, requested.caseId) && shown.some((c) => c.id === requested.criterionId) ? requested : null;
+  if (explicit && rows.some((c) => c.id === explicit.caseId)) return explicit;
+  const preferred = selectedCell(report, route, settings);
+  const preferredCase = findCase(report, preferred.caseId);
+  if (
+    preferredCase &&
+    rows.some((c) => c.id === preferred.caseId) &&
+    shown.some((c) => c.id === preferred.criterionId) &&
+    cellMatches(cellOf(preferredCase.runs[0], preferred.criterionId), filters)
+  ) {
+    return preferred;
+  }
+  for (const testCase of rows) {
+    for (const criterion of shown) {
+      if (cellMatches(cellOf(testCase.runs[0], criterion.id), filters)) {
+        return { caseId: testCase.id, criterionId: criterion.id };
+      }
+    }
+  }
+  return { caseId: rows[0].id, criterionId: shown[0].id };
+}
+
+function cellLink(testCase, criterion, selected, filters) {
   const cell = cellOf(testCase.runs[0], criterion.id);
-  const isSelected = selected.caseId === testCase.id && selected.criterionId === criterion.id;
+  const isSelected = Boolean(selected) && selected.caseId === testCase.id && selected.criterionId === criterion.id;
+  const dimmed = filters.states.length > 0 && !filters.states.includes(cell.state);
   const score = cell.score === undefined ? "" : `, điểm ${decimal(cell.score)}`;
   return `<td class="cell">
-    <a class="cell-link state-${cell.state}${isSelected ? " is-selected" : ""}" href="#/results/${testCase.id}/${criterion.id}"
+    <a class="cell-link state-${cell.state}${isSelected ? " is-selected" : ""}${dimmed ? " is-dimmed" : ""}" href="#/results/${testCase.id}/${criterion.id}${resultsFilterQuery(filters)}"
       data-case="${testCase.id}" data-criterion="${criterion.id}"
       aria-label="${testCase.id}, ${esc(criterion.name)}: ${STATES[cell.state].label}${score}"
       ${isSelected ? 'aria-current="true"' : ""}>
       ${glyph(cell.state)}${cell.score === undefined ? "" : `<span class="cell-score">${decimal(cell.score)}</span>`}
     </a>
   </td>`;
+}
+
+function resultsFilterBar(criteria, filters) {
+  const hasFilter = filters.states.length > 0 || Boolean(filters.criterionId);
+  return `<div class="results-filters" role="group" aria-label="Lọc bảng kết quả theo trạng thái và tiêu chí">
+    <div class="results-filter-states">
+      <span class="results-filter-label">Trạng thái ô</span>
+      <span class="state-filters">${Object.entries(STATES)
+        .map(
+          ([key, s]) =>
+            `<button type="button" class="state-filter state-${key}${filters.states.includes(key) ? " is-on" : ""}" data-state-filter="${key}" aria-pressed="${filters.states.includes(key)}">${glyph(key)}<span>${s.label}</span></button>`,
+        )
+        .join("")}</span>
+    </div>
+    <div class="results-filter-criterion">
+      <label for="results-criterion-filter">Tiêu chí</label>
+      <select id="results-criterion-filter" data-criterion-filter>
+        <option value=""${filters.criterionId ? "" : " selected"}>Tất cả tiêu chí</option>
+        ${criteria
+          .map(
+            (c) =>
+              `<option value="${c.id}"${filters.criterionId === c.id ? " selected" : ""}>${esc(c.name)}</option>`,
+          )
+          .join("")}
+      </select>
+    </div>
+    <button type="button" class="button-secondary clear-filters" data-clear-filters${hasFilter ? "" : " disabled"}>Bỏ lọc</button>
+  </div>`;
 }
 
 function stepsLink(testCase, cell) {
@@ -250,6 +344,11 @@ export function selectedCell(report, route, settings) {
 }
 
 export function cellDetailContent(report, selected, settings) {
+  if (!selected) {
+    return `<h2 id="cell-detail-title">Không có ô nào khớp bộ lọc.</h2>
+    <p>Chưa có ô nào khớp bộ lọc đang chọn ở bảng trên.</p>
+    <p><button type="button" class="button-secondary clear-filters" data-clear-filters>Bỏ lọc</button></p>`;
+  }
   const testCase = findCase(report, selected.caseId);
   const criterion = findCriterion(report, selected.criterionId);
   if (isCriterionOff(criterion, settings)) {
@@ -280,8 +379,22 @@ export function cellDetailContent(report, selected, settings) {
 }
 
 export function resultsScreen(report, route, settings) {
-  const selected = selectedCell(report, route, settings);
+  const filters = resultsFilters(report, route, settings);
   const criteria = visibleCriteria(report, settings);
+  const shown = shownCriteria(criteria, filters);
+  const rows = report.cases.filter((testCase) => caseMatchesFilters(testCase, shown, filters));
+  const selected = effectiveSelectedCell(report, route, settings, filters);
+  const body = rows.length
+    ? rows
+        .map(
+          (c) => `<tr>
+              <th scope="row" class="case-cell"><a href="#/cases/${c.id}"><span class="case-id">${c.id}</span><span class="case-title">${esc(c.title)}</span></a></th>
+              ${shown.map((k) => cellLink(c, k, selected, filters)).join("")}
+              <td class="outcome-col">${outcomeBadge(caseOutcome(report, c))}</td>
+            </tr>`,
+        )
+        .join("")
+    : `<tr class="filters-empty"><td colspan="${shown.length + 2}"><p>Không có ô nào khớp bộ lọc.</p><p><button type="button" class="button-secondary clear-filters" data-clear-filters>Bỏ lọc</button></p></td></tr>`;
   return `${screenHead(
     "results",
     "Mỗi ô là kết quả của một tiêu chí trên một ca.",
@@ -294,29 +407,23 @@ export function resultsScreen(report, route, settings) {
     <h2 id="matrix-title">${report.cases.length} ca nhân ${criteria.length} tiêu chí ${sourceTag("matrix")}</h2>
     ${sourceWhy("matrix")}
   </div>
+  ${resultsFilterBar(criteria, filters)}
+  <p class="results-filter-count" aria-live="polite">Đang hiện ${rows.length} trên ${report.cases.length} ca.</p>
   <div class="cells-layout">
-    <p class="scroll-hint">Bảng rộng hơn màn hình: vuốt ngang trong bảng để xem đủ ${criteria.length} tiêu chí và kết quả ca.</p>
+    <p class="scroll-hint">Bảng rộng hơn màn hình: vuốt ngang trong bảng để xem đủ ${shown.length} tiêu chí và kết quả ca.</p>
     <div class="matrix-wrap" data-tour="matrix" role="region" aria-label="Bảng ca nhân tiêu chí" tabindex="0">
-      <table class="matrix">
+      <table class="matrix${shown.length === 1 ? " matrix-single" : ""}">
         <thead>
           <tr class="role-row">
             <th scope="col" rowspan="2" class="corner">Ca</th>
-            ${roleGroups(criteria)
+            ${roleGroups(shown)
               .map((g) => `<th scope="colgroup" colspan="${g.count}" class="role-cell role-${g.role}">${ROLES[g.role].short}</th>`)
               .join("")}
             <th scope="col" rowspan="2" class="outcome-col">Kết quả ca</th>
           </tr>
-          <tr>${criteria.map((c) => `<th scope="col" class="crit-col role-${c.role}">${esc(c.name)}</th>`).join("")}</tr>
+          <tr>${shown.map((c) => `<th scope="col" class="crit-col role-${c.role}">${esc(c.name)}</th>`).join("")}</tr>
         </thead>
-        <tbody>${report.cases
-          .map(
-            (c) => `<tr>
-              <th scope="row" class="case-cell"><a href="#/cases/${c.id}"><span class="case-id">${c.id}</span><span class="case-title">${esc(c.title)}</span></a></th>
-              ${criteria.map((k) => cellLink(c, k, selected)).join("")}
-              <td class="outcome-col">${outcomeBadge(caseOutcome(report, c))}</td>
-            </tr>`,
-          )
-          .join("")}</tbody>
+        <tbody>${body}</tbody>
       </table>
     </div>
     <aside class="cell-detail" id="cell-detail" data-tour="cell-detail" aria-live="polite" aria-labelledby="cell-detail-title">
@@ -324,6 +431,53 @@ export function resultsScreen(report, route, settings) {
     </aside>
   </div>
 `;
+}
+
+export function mountResults(root, report, ctx) {
+  if (!root.querySelector(".results-filters")) return null;
+  const settings = ctx.settings;
+  function currentFilters() {
+    const query = location.hash.split("?")[1] || "";
+    return resultsFiltersFromParams(report, new URLSearchParams(query), settings);
+  }
+  function applyFilters(next, focus) {
+    const raw = location.hash.replace(/^#\/?/, "");
+    const parts = (raw.split("?")[0] || "results").split("/").filter(Boolean).map(decodeURIComponent);
+    let path = parts.join("/") || "results";
+    if (parts.length < 3) {
+      const route = { args: parts.slice(1), params: new URLSearchParams(raw.split("?")[1] || "") };
+      const effective = effectiveSelectedCell(report, route, settings);
+      if (effective) path = `results/${effective.caseId}/${effective.criterionId}`;
+    }
+    history.replaceState(null, "", `#/${path}${resultsFilterQuery(next)}`);
+    ctx.refreshResults({ focus });
+  }
+  for (const button of root.querySelectorAll("[data-state-filter]")) {
+    button.addEventListener("click", () => {
+      const key = button.dataset.stateFilter;
+      const filters = currentFilters();
+      const states = new Set(filters.states);
+      if (states.has(key)) states.delete(key);
+      else states.add(key);
+      applyFilters(
+        { states: Object.keys(STATES).filter((s) => states.has(s)), criterionId: filters.criterionId },
+        `[data-state-filter="${key}"]`,
+      );
+    });
+  }
+  const select = root.querySelector("[data-criterion-filter]");
+  if (select) {
+    select.addEventListener("change", () => {
+      const filters = currentFilters();
+      applyFilters({ states: filters.states, criterionId: select.value || null }, "#results-criterion-filter");
+    });
+  }
+  function onRootClick(event) {
+    if (!event.target.closest("[data-clear-filters]")) return;
+    applyFilters({ states: [], criterionId: null }, '[data-state-filter="pass"]');
+  }
+  root.addEventListener("click", onRootClick);
+  return () => root.removeEventListener("click", onRootClick);
 }
 
 function blockersList(report, verdict) {
