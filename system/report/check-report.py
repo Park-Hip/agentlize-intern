@@ -114,8 +114,35 @@ def expected_verdict(report: dict, criteria: dict) -> dict:
     }
 
 
+def expectation_problems(report: dict, criteria: dict) -> list:
+    problems = []
+    expectations = report.get("expectations")
+    if expectations is None:
+        return problems
+    cases = {case["id"] for case in report["cases"]}
+    seen = set()
+    covered = set()
+    for expectation in expectations:
+        where = f"expectations/{expectation['id']}"
+        if expectation["id"] in seen:
+            problems.append(f"{where}: is defined twice")
+        seen.add(expectation["id"])
+        for criterion in expectation["criteria"]:
+            if criterion not in criteria:
+                problems.append(f"{where}: criterion {criterion} does not exist")
+            covered.add(criterion)
+        for case in expectation["cases"]:
+            if case not in cases:
+                problems.append(f"{where}: case {case} does not exist")
+    for criterion in criteria:
+        if criterion not in covered:
+            problems.append(f"criteria/{criterion}: no expectation leads to it")
+    return problems
+
+
 def consistency_problems(report: dict) -> list:
     problems, criteria = criteria_problems(report)
+    problems += expectation_problems(report, criteria)
     tools = {tool["id"] for tool in report["agent"]["tools"]}
     ids = [case["id"] for case in report["cases"]]
     problems += [f"cases: {i} is used twice" for i in sorted({i for i in ids if ids.count(i) > 1})]

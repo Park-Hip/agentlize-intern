@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Báo cáo chấm một agent hoàn tiền mô phỏng, có hướng dẫn từng bước cho người đọc không chuyên.">
+  <meta name="description" content="Chấm một agent trước khi cho nó chạy thật: mô tả agent, xem đề xuất cách chấm, chạy thử và đọc kết luận, trên dữ liệu mô phỏng.">
   <title>Chấm agent</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,10 +30,20 @@
       <button type="button" class="tour-button" id="tour-button" hidden>Xem hướng dẫn</button>
     </div>
   </header>
+  <div class="agent-bar" id="agent-bar" data-sticky hidden>
+    <div class="agent-bar-inner">
+      <div class="agent-id">
+        <p class="agent-name" id="agent-name"></p>
+        <p class="agent-meta" id="agent-meta"></p>
+      </div>
+      <nav class="tabs" aria-label="Trang của agent">
+        <ul id="tab-list"></ul>
+      </nav>
+    </div>
+  </div>
   <div class="frame">
-    <nav class="stepper" aria-label="Các bước của báo cáo" data-sticky>
+    <nav class="stepper" id="stepper" aria-label="Các bước thêm agent" data-sticky hidden>
       <ol id="stepper-list"></ol>
-      <a class="mini-verdict" id="mini-verdict" href="#/report" hidden></a>
     </nav>
     <main id="main" tabindex="-1">
       <p class="loading">Đang tải báo cáo…</p>

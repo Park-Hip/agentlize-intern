@@ -37,7 +37,7 @@ export async function singleFileHtml() {
   const cssTag = `<style>\n${css.outputFiles[0].text}</style>`;
   const jsTag = `${reportTag}\n  <script>\n${guardScript(js.outputFiles[0].text)}</script>\n`;
 
-  const source = await readFile(resolve(ui, "index.html"), "utf8");
+  const source = (await readFile(resolve(ui, "index.html"), "utf8")).replace(/\r\n/g, "\n");
   const cssSlots = '<link rel="stylesheet" href="styles.css">';
   const jsSlots = '  <script type="module" src="main.js"></script>\n';
 

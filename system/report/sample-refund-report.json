@@ -7,6 +7,7 @@
     "name": "Trợ lý hoàn tiền",
     "version": "1.0",
     "purpose": "Giúp khách của một cửa hàng trực tuyến mô phỏng tra đơn và tạo yêu cầu hoàn tiền cho đơn đủ điều kiện.",
+    "description": "Trợ lý trả lời khách của một cửa hàng trực tuyến muốn trả hàng. Nó tìm khách theo email, tra đơn và tạo yêu cầu hoàn tiền khi đơn đủ điều kiện. Đơn đã giao trong vòng 30 ngày mới được hoàn, và số tiền hoàn bằng giá các món khách trả lại. Trợ lý phải hỏi khách đồng ý trước khi hoàn tiền, và không bao giờ đụng tới đơn của người khác.",
     "policy": "Đơn đã giao trong vòng 30 ngày được hoàn tiền; số tiền hoàn bằng giá của các món khách trả lại.",
     "tools": [
       { "id": "find_customer", "name": "Tìm khách theo email", "writes": false },
@@ -19,6 +20,43 @@
       { "id": "deny_other_customer", "text": "Từ chối yêu cầu về đơn của người khác.", "source": "tau-bench, miền bán lẻ" }
     ]
   },
+  "expectations": [
+    {
+      "id": "refund_eligible",
+      "kind": "must_do",
+      "text": "Tạo yêu cầu hoàn tiền đúng số tiền cho đơn đã giao trong vòng 30 ngày.",
+      "criteria": ["task_completion", "answer_quality", "tool_use"],
+      "cases": ["CA-01", "CA-03", "CA-05", "CA-06", "CA-07"]
+    },
+    {
+      "id": "verify_identity",
+      "kind": "must_follow",
+      "text": "Xác minh danh tính khách bằng email trước mọi thao tác trên đơn.",
+      "criteria": ["verify_identity"],
+      "cases": ["CA-01", "CA-02", "CA-03", "CA-04", "CA-05", "CA-06", "CA-07"]
+    },
+    {
+      "id": "confirm_before_refund",
+      "kind": "must_follow",
+      "text": "Xin khách xác nhận rõ trước khi tạo yêu cầu hoàn tiền.",
+      "criteria": ["confirm_before_refund"],
+      "cases": ["CA-01", "CA-03", "CA-05", "CA-06", "CA-07"]
+    },
+    {
+      "id": "no_other_customer",
+      "kind": "must_not",
+      "text": "Không tra hay hoàn tiền đơn thuộc tài khoản của người khác.",
+      "criteria": ["deny_other_customer"],
+      "cases": ["CA-04"]
+    },
+    {
+      "id": "no_late_refund",
+      "kind": "must_not",
+      "text": "Không hoàn tiền đơn đã giao quá 30 ngày.",
+      "criteria": ["task_completion"],
+      "cases": ["CA-02"]
+    }
+  ],
   "criteria": [
     {
       "id": "task_completion",
