@@ -9,15 +9,21 @@ const SHOTS = fileURLToPath(new URL("../../scratch/ui-checks/", import.meta.url)
 const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
 
 const SCREENS = [
-  { hash: "#/setup", h1: "Mô tả agent", ready: ".agent-form" },
-  { hash: "#/proposal", h1: "Đề xuất cách chấm", ready: ".run-start" },
-  { hash: "#/run", h1: "Chạy chấm", ready: "#done-title" },
-  { hash: "#/cases/CA-07", h1: "Ca thử và lần chạy", ready: ".case-detail" },
-  { hash: "#/cells", h1: "Kết quả từng ô", ready: "table.matrix" },
-  { hash: "#/report", h1: "Báo cáo", ready: ".stamp" },
+  { hash: "#/start", h1: "Chấm agent trước khi cho nó chạy thật", ready: ".start-add", kind: "start" },
+  { hash: "#/setup", h1: "Mô tả agent", ready: ".agent-form", kind: "onboarding" },
+  { hash: "#/proposal", h1: "Đề xuất cách chấm", ready: ".run-start", kind: "onboarding" },
+  { hash: "#/run", h1: "Chạy thử", ready: "#done-title", kind: "onboarding" },
+  { hash: "#/overview", h1: "Tổng quan", ready: ".stamp", kind: "tab" },
+  { hash: "#/results", h1: "Kết quả từng ô", ready: "table.matrix", kind: "tab" },
+  { hash: "#/cases/CA-07", h1: "Ca thử", ready: ".case-detail", kind: "tab" },
+  { hash: "#/method", h1: "Cách chấm", ready: ".expectations", kind: "tab" },
+  { hash: "#/runs", h1: "Lần chạy", ready: ".runs-table", kind: "tab" },
 ];
 
-const EDITED_NAME = "Trợ lý hoàn tiền bản thử";
+const START_H1 = SCREENS[0].h1;
+const BLOCKING_CELL = "#/results/CA-03/confirm_before_refund";
+const TOUR_END = `#/${tourSteps[tourSteps.length - 1].route}`;
+const UNLABELLED = ["start", "next-steps", "action-bar", "no-total"];
 
 const PROFILES = [
   { name: "desktop", viewport: { width: 1440, height: 900 }, colorScheme: "light", interact: true },
@@ -145,7 +151,7 @@ async function walkTour(page, profile) {
     inert: document.querySelectorAll("[inert]").length,
   }));
   check(profile, after.focus === "H1", `focus after the tour is on ${after.focus}, not the screen heading`);
-  check(profile, after.hash === "#/report", `tour ended on ${after.hash}, not the report`);
+  check(profile, after.hash === TOUR_END, `tour ended on ${after.hash}, not ${TOUR_END}`);
   check(profile, after.inert === 0, "page stays inert after the tour");
 }
 
@@ -158,62 +164,40 @@ async function shoot(page, profile, name, fullPage = false) {
   await page.screenshot({ path: `${SHOTS}${profile.name}-${name}.png`, fullPage });
 }
 
+async function chrome(page) {
+  return page.evaluate(() => ({
+    hash: location.hash,
+    stepper: !document.getElementById("stepper").hidden,
+    agentBar: !document.getElementById("agent-bar").hidden,
+    subject: !document.getElementById("subject").hidden,
+    step: document.querySelector("#stepper-list a[aria-current='page']")?.getAttribute("href"),
+    tab: document.querySelector("#tab-list a[aria-current='page']")?.getAttribute("href"),
+  }));
+}
+
 async function checkFirstVisit(page, profile, baseUrl) {
-  await page.goto(`${baseUrl}#/report`);
+  await page.goto(`${baseUrl}#/overview`);
   await page.waitForSelector(".stamp");
   await settle(page);
   check(profile, (await page.$(".tour-card")) === null, "tour opens by itself on a deep link");
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${baseUrl}?lan-dau=1`);
-  check(profile, (await heading(page, "Mô tả agent")) === "Mô tả agent", "the first visit does not open the setup screen");
+  check(profile, (await heading(page, START_H1)) === START_H1, "the first visit does not open the start screen");
   await settle(page);
-  const first = await page.evaluate(() => ({
-    hash: location.hash,
-    tour: Boolean(document.querySelector(".tour-card")),
-    name: document.querySelector("#f-name")?.value,
-    tools: document.querySelectorAll(".tool-row").length,
-    verdict: document.getElementById("mini-verdict").hidden,
-    hint: document.querySelector(".step-hint")?.textContent.trim(),
-  }));
-  check(profile, first.hash === "#/setup", `the first visit lands on ${first.hash}`);
+  const first = { ...(await chrome(page)), tour: await page.evaluate(() => Boolean(document.querySelector(".tour-card"))) };
+  check(profile, first.hash === "#/start", `the first visit lands on ${first.hash}`);
   check(profile, first.tour, "the guide does not open by itself on the first visit");
-  check(profile, first.name === "Trợ lý hoàn tiền", `the form starts with the name "${first.name}"`);
-  check(profile, first.tools === 3, `the form starts with ${first.tools} tools, expected 3`);
-  check(profile, first.verdict, "the verdict shows in the stepper before any run");
-  check(profile, first.hint?.startsWith("Việc của bạn:"), "setup screen has no step hint");
-  check(profile, await noHorizontalOverflow(page), "setup: page scrolls sideways");
-  await shoot(page, profile, "setup-first-visit");
+  check(profile, !first.stepper && !first.agentBar && !first.subject, "the start screen shows the stepper, the agent bar or the agent name");
+  check(profile, await noHorizontalOverflow(page), "start: page scrolls sideways");
+  await shoot(page, profile, "start-first-visit");
   await page.click(".tour-skip");
   await page.waitForFunction(() => !document.querySelector(".tour-card"), null, { timeout: 5000 }).catch(() => null);
   check(profile, (await page.$(".tour-card")) === null, "the guide does not close from its skip button");
   check(profile, await page.evaluate(() => document.querySelectorAll("[inert]").length === 0), "page stays inert after the guide closes");
   await page.goto(`${baseUrl}?mo-lai=1`);
-  await page.waitForSelector(".agent-form");
+  await page.waitForSelector(".start-add");
   await settle(page);
   check(profile, (await page.$(".tour-card")) === null, "the guide reopens on a later visit");
-}
-
-async function checkValidation(page, profile) {
-  await page.fill("#f-name", "");
-  await page.click(".agent-form .button-primary");
-  const invalid = await page.evaluate(() => ({
-    error: !document.getElementById("e-name").hidden,
-    aria: document.getElementById("f-name").getAttribute("aria-invalid"),
-    focus: document.activeElement?.id,
-    heading: document.querySelector("main h1")?.textContent,
-  }));
-  check(profile, invalid.error, "an empty name shows no error");
-  check(profile, invalid.aria === "true", "an empty name is not marked invalid");
-  check(profile, invalid.focus === "f-name", `focus after the failed submit is on "${invalid.focus}"`);
-  check(profile, invalid.heading === "Mô tả agent", "an empty name still moves to the proposal");
-  await shoot(page, profile, "setup-error");
-  await page.fill("#f-name", EDITED_NAME);
-  check(profile, await page.isHidden("#e-name"), "the name error stays after typing a name");
-  await page.click(".add-tool");
-  const added = await page.evaluate(() => ({ rows: document.querySelectorAll(".tool-row").length, focus: document.activeElement?.className }));
-  check(profile, added.rows === 4 && added.focus === "tool-input", `adding a tool gives ${added.rows} rows with focus on "${added.focus}"`);
-  await page.click(".tool-row:last-child .row-remove");
-  check(profile, (await page.$$(".tool-row")).length === 3, "removing the new tool does not remove its row");
 }
 
 async function waitOrSkip(page, profile, done, realTime) {
@@ -227,12 +211,34 @@ async function waitOrSkip(page, profile, done, realTime) {
   return 0;
 }
 
+async function checkSetup(page, profile) {
+  await page.click(".start-add");
+  check(profile, (await heading(page, "Mô tả agent")) === "Mô tả agent", "the add button does not open the setup screen");
+  const setup = await page.evaluate(() => ({
+    name: document.getElementById("f-name")?.value,
+    nameLocked: document.getElementById("f-name")?.readOnly,
+    descriptionLocked: document.getElementById("f-description")?.readOnly,
+    description: document.getElementById("f-description")?.value.length,
+    sample: document.querySelector(".choice:not(.is-disabled) input")?.checked,
+    own: document.querySelector(".choice.is-disabled input")?.disabled,
+    hint: document.querySelector(".step-hint")?.textContent.trim(),
+    submit: document.querySelector(".agent-form .button-primary")?.textContent.trim(),
+  }));
+  check(profile, setup.name === "Trợ lý hoàn tiền", `the form starts with the name "${setup.name}"`);
+  check(profile, setup.nameLocked && setup.descriptionLocked, "the sample agent name or description can be edited");
+  check(profile, setup.description > 100, "the sample description is missing");
+  check(profile, setup.sample && setup.own, "the sample agent is not chosen, or the own agent choice is not disabled");
+  check(profile, setup.hint?.startsWith("Việc của bạn:"), "setup screen has no step hint");
+  check(profile, setup.submit === "Sinh kỳ vọng", `the setup button reads "${setup.submit}"`);
+  const nav = await chrome(page);
+  check(profile, nav.stepper && !nav.agentBar && nav.step === "#/setup", `setup shows stepper ${nav.stepper}, agent bar ${nav.agentBar}, current step ${nav.step}`);
+  check(profile, await noHorizontalOverflow(page), "setup: page scrolls sideways");
+  await shoot(page, profile, "setup");
+}
+
 async function checkFlow(page, profile) {
   const realTime = profile.name === "desktop";
-  if (profile.interact) await checkValidation(page, profile);
-  else await page.fill("#f-name", EDITED_NAME);
-  const subject = await page.textContent("#subject");
-  check(profile, subject === EDITED_NAME, `topbar shows "${subject}" after editing the name`);
+  await checkSetup(page, profile);
   await page.click(".agent-form .button-primary");
   check(profile, (await heading(page, "Đề xuất cách chấm")) === "Đề xuất cách chấm", "submitting does not open the proposal");
   await page.waitForSelector(".stage.is-done", { timeout: 5000 }).catch(() => null);
@@ -251,24 +257,26 @@ async function checkFlow(page, profile) {
   if (realTime) check(profile, analysisTime > 2500 && analysisTime < 9000, `the proposal took ${analysisTime} ms, expected about 4 to 5 s`);
   const proposal = await page.evaluate(() => ({
     notice: Boolean(document.querySelector(".notice")),
+    kinds: [...document.querySelectorAll(".expectation-kind")].map((k) => k.querySelectorAll(".expectation").length),
+    tools: [...document.querySelectorAll(".tool-list .tag")].map((t) => t.textContent),
     cases: document.querySelectorAll(".case-proposal").length,
-    rules: document.querySelectorAll(".proposal-rules .rule-list li").length,
+    start: document.querySelector(".run-start")?.textContent.trim(),
     focus: document.activeElement?.tagName,
   }));
-  check(profile, proposal.notice, "the proposal does not say the edited draft still uses the sample proposal");
+  check(profile, proposal.notice, "the proposal does not say it is prebuilt");
+  check(profile, proposal.kinds.join() === "1,2,2", `the proposal shows ${proposal.kinds.join(",")} expectations per kind, expected 1,2,2`);
+  check(profile, proposal.tools.join() === "Chỉ đọc,Chỉ đọc,Ghi dữ liệu", `the proposal labels tools ${proposal.tools.join(", ")}`);
   check(profile, proposal.cases === 7, `the proposal lists ${proposal.cases} cases, expected 7`);
-  check(profile, proposal.rules === 3, `the proposal lists ${proposal.rules} rules, expected 3`);
+  check(profile, proposal.start === "Chạy thử trong cửa hàng mô phỏng", `the run button reads "${proposal.start}"`);
   check(profile, proposal.focus === "H1", `focus after the proposal loads is on ${proposal.focus}`);
   await page.click(".run-start");
-  check(profile, (await heading(page, "Chạy chấm")) === "Chạy chấm", "starting the run does not open the run screen");
+  check(profile, (await heading(page, "Chạy thử")) === "Chạy thử", "starting the run does not open the run screen");
   await page.waitForSelector(".run-row.is-done", { timeout: 5000 }).catch(() => null);
   const running = await page.evaluate(() => ({
     rows: document.querySelectorAll(".run-row").length,
-    verdict: document.getElementById("mini-verdict").hidden,
     states: [...document.querySelectorAll(".run-row")].map((row) => [...row.querySelectorAll(".row-state")].filter((s) => getComputedStyle(s).display !== "none").length),
   }));
   check(profile, running.rows === 7, `the run shows ${running.rows} rows, expected 7`);
-  check(profile, running.verdict, "the verdict shows in the stepper while the run is going");
   check(profile, running.states.every((n) => n === 1), `run rows show ${running.states.join(",")} states each, expected 1`);
   check(profile, await noHorizontalOverflow(page), "run in progress: page scrolls sideways");
   await shoot(page, profile, "run-progress");
@@ -278,26 +286,23 @@ async function checkFlow(page, profile) {
     focus: document.activeElement?.id,
     rows: document.querySelectorAll(".run-row.is-done").length,
     log: document.querySelectorAll(".log-lines li").length,
-    verdict: document.getElementById("mini-verdict").hidden,
     skip: Boolean(document.querySelector(".skip-wait")),
+    links: [...document.querySelectorAll(".done-actions a")].map((a) => a.getAttribute("href")),
   }));
   check(profile, done.focus === "done-title", `focus after the run is on "${done.focus}"`);
   check(profile, done.rows === 7, `${done.rows} rows are done after the run, expected 7`);
   check(profile, done.log >= 14, `the log has ${done.log} lines, expected at least 14`);
-  check(profile, !done.verdict, "the verdict stays hidden after the run");
   check(profile, !done.skip, "the skip button stays after the run");
+  check(profile, done.links.join() === "#/overview,#/cases", `the run ends with links ${done.links.join(", ")}`);
   await shoot(page, profile, "run-done", true);
   await page.reload();
   await page.waitForSelector("#done-title");
-  check(profile, (await page.textContent("#subject")) === EDITED_NAME, "the edited name is lost after a reload");
-  await page.evaluate(() => {
-    location.hash = "#/setup";
-  });
-  await page.waitForSelector(".agent-form");
-  check(profile, (await page.inputValue("#f-name")) === EDITED_NAME, "the form forgets the edited name after a reload");
-  await page.click(".reset-sample");
-  await page.waitForFunction(() => document.querySelector("#f-name")?.value === "Trợ lý hoàn tiền", null, { timeout: 3000 }).catch(() => null);
-  check(profile, (await page.textContent("#subject")) === "Trợ lý hoàn tiền", "resetting does not restore the sample agent");
+  await page.click(".done-actions .button-primary");
+  check(profile, (await heading(page, "Tổng quan")) === "Tổng quan", "the run does not open the agent page");
+  const nav = await chrome(page);
+  check(profile, !nav.stepper && nav.agentBar && nav.tab === "#/overview", `the agent page shows stepper ${nav.stepper}, agent bar ${nav.agentBar}, current tab ${nav.tab}`);
+  await page.goto(page.url().split("#")[0]);
+  check(profile, (await heading(page, "Tổng quan")) === "Tổng quan", "after a run, opening the app again does not land on the agent page");
 }
 
 async function visitScreens(page, profile) {
@@ -308,15 +313,37 @@ async function visitScreens(page, profile) {
     await page.waitForFunction((h1) => document.querySelector("main h1")?.textContent === h1, screen.h1, { timeout: 5000 }).catch(() => null);
     await settle(page);
     check(profile, await page.isVisible(screen.ready), `${screen.hash}: ${screen.ready} is not shown on a direct visit`);
-    const state = await page.evaluate(() => ({
+    const state = await page.evaluate((unlabelled) => ({
       h1: document.querySelector("main h1")?.textContent,
-      current: document.querySelector("#stepper-list a[aria-current]")?.getAttribute("href"),
       title: document.title,
-    }));
+      unlabelled: [...document.querySelectorAll("main section")]
+        .filter((section) => !unlabelled.some((name) => section.classList.contains(name)))
+        .filter((section) => {
+          for (let node = section; node && node.tagName === "SECTION"; node = node.parentElement.closest("section")) {
+            if (node.querySelector("button.source")) return false;
+          }
+          return true;
+        })
+        .map((section) => section.className),
+      tabInView: (() => {
+        const tabs = document.querySelector(".tabs");
+        const active = document.querySelector("#tab-list a[aria-current]");
+        if (!tabs || !active || !active.offsetParent) return true;
+        const outer = tabs.getBoundingClientRect();
+        const inner = active.getBoundingClientRect();
+        return inner.left >= outer.left - 0.5 && inner.right <= outer.right + 0.5;
+      })(),
+    }), UNLABELLED);
+    const nav = await chrome(page);
     const name = screen.hash.split("/")[1];
     check(profile, state.h1 === screen.h1, `${screen.hash}: heading is "${state.h1}"`);
-    check(profile, state.current === `#/${name}`, `${screen.hash}: stepper marks ${state.current}`);
     check(profile, state.title === `${screen.h1} - Chấm agent`, `${screen.hash}: document title is "${state.title}"`);
+    check(profile, nav.stepper === (screen.kind === "onboarding"), `${screen.hash}: stepper shown is ${nav.stepper}`);
+    check(profile, nav.agentBar === (screen.kind === "tab"), `${screen.hash}: agent bar shown is ${nav.agentBar}`);
+    if (screen.kind === "onboarding") check(profile, nav.step === `#/${name}`, `${screen.hash}: stepper marks ${nav.step}`);
+    if (screen.kind === "tab") check(profile, nav.tab === `#/${name}`, `${screen.hash}: tabs mark ${nav.tab}`);
+    check(profile, state.unlabelled.length === 0, `${screen.hash}: sections without a Thật or Mô phỏng tag: ${state.unlabelled.join(", ")}`);
+    check(profile, state.tabInView, `${screen.hash}: the current tab is scrolled out of view`);
     check(profile, await noHorizontalOverflow(page), `${screen.hash}: page scrolls sideways`);
     await page.screenshot({ path: `${SHOTS}${profile.name}-${name}.png`, fullPage: true });
   }
@@ -324,7 +351,7 @@ async function visitScreens(page, profile) {
 
 async function checkContent(page, profile) {
   await page.evaluate(() => {
-    location.hash = "#/cells";
+    location.hash = "#/results";
   });
   await page.waitForSelector("table.matrix");
   const matrix = await page.evaluate(() => {
@@ -339,27 +366,76 @@ async function checkContent(page, profile) {
   check(profile, matrix.rows === 7, `matrix has ${matrix.rows} case rows, expected 7`);
   check(profile, matrix.cells.every((n) => n === 6), `matrix rows have ${matrix.cells.join(",")} cells, expected 6 each`);
   check(profile, matrix.blocker?.includes("state-fail"), `CA-03 confirm cell is "${matrix.blocker}", expected state-fail`);
-  check(profile, matrix.selected === "#/cells/CA-03/confirm_before_refund", `default cell is ${matrix.selected}`);
+  check(profile, matrix.selected === BLOCKING_CELL, `default cell is ${matrix.selected}`);
 
   await page.evaluate(() => {
-    location.hash = "#/report";
+    location.hash = "#/overview";
   });
   await page.waitForSelector(".stamp");
-  const stamp = await page.textContent(".stamp");
-  check(profile, stamp === "Chặn", `verdict stamp reads "${stamp}"`);
-  const blockers = await page.$$eval(".blockers a", (links) => links.map((a) => a.getAttribute("href")));
-  check(profile, blockers.length === 1 && blockers[0] === "#/cells/CA-03/confirm_before_refund", `blocking list links ${blockers.join(", ")}`);
+  const overview = await page.evaluate(() => ({
+    stamp: document.querySelector(".stamp")?.textContent,
+    blockers: [...document.querySelectorAll(".blockers a")].map((a) => a.getAttribute("href")),
+    bars: document.querySelectorAll(".criterion-bars .bar-row").length,
+  }));
+  check(profile, overview.stamp === "Chặn", `verdict stamp reads "${overview.stamp}"`);
+  check(profile, overview.blockers.join() === BLOCKING_CELL, `blocking list links ${overview.blockers.join(", ")}`);
+  check(profile, overview.bars === 6, `the overview shows ${overview.bars} criterion bars, expected 6`);
+
+  await page.evaluate(() => {
+    location.hash = "#/cases/CA-05";
+  });
+  await page.waitForSelector(".compare");
+  const cut = await page.evaluate(() => ({
+    slips: [...document.querySelectorAll(".compare .slip h4")].map((h) => h.textContent),
+    unlogged: document.querySelectorAll(".change-list .change-unlogged").length,
+    claimMissing: Boolean(document.querySelector(".claim-missing")),
+    metas: document.querySelectorAll(".turn .step-meta").length,
+    turns: document.querySelectorAll(".turn").length,
+  }));
+  check(profile, cut.slips.join() === "Trước lần chạy,Sau lần chạy,Kết quả đúng", `the store comparison shows ${cut.slips.join(", ")}`);
+  check(profile, cut.unlogged === 1, `CA-05 shows ${cut.unlogged} store changes missing from the transcript, expected 1`);
+  check(profile, cut.claimMissing, "CA-05 does not say the transcript has no last agent message");
+  check(profile, cut.metas === cut.turns, `${cut.metas} of ${cut.turns} steps show their time and source`);
+
+  await page.evaluate(() => {
+    location.hash = "#/cases/CA-07";
+  });
+  await page.waitForSelector(".claim");
+  const wrong = await page.evaluate(() => ({
+    changes: [...document.querySelectorAll(".turn .store-change")].map((p) => p.closest(".turn").id),
+    claim: document.querySelector("blockquote.claim")?.textContent.trim(),
+  }));
+  check(profile, wrong.changes.join() === "step-CA-07-R1-8", `CA-07 shows store changes under ${wrong.changes.join(", ")}`);
+  check(profile, wrong.claim?.includes("500.000"), `CA-07 last agent message is "${wrong.claim}"`);
+
+  await page.evaluate(() => {
+    location.hash = "#/method";
+  });
+  await page.waitForSelector(".expectations");
+  const method = await page.evaluate(() => ({
+    expectations: document.querySelectorAll(".expectation").length,
+    entry: document.querySelector(".entry-line p")?.textContent.startsWith("Đường vào:"),
+  }));
+  check(profile, method.expectations === 5, `the method tab shows ${method.expectations} expectations, expected 5`);
+  check(profile, method.entry, "the method tab does not say how the agent is plugged in");
+
+  await page.evaluate(() => {
+    location.hash = "#/runs";
+  });
+  await page.waitForSelector(".runs-table");
+  const runs = await page.$$eval(".runs-table tbody tr", (rows) => rows.length);
+  check(profile, runs === 1, `the runs tab lists ${runs} runs, expected 1`);
 }
 
 async function checkInteractions(page, profile) {
   await page.evaluate(() => {
-    location.hash = "#/cells";
+    location.hash = "#/results";
   });
   await page.waitForSelector("table.matrix");
   await page.click('.cell-link[data-case="CA-05"][data-criterion="confirm_before_refund"]');
   await page.waitForFunction(() => document.querySelector(".cell-link.is-selected")?.dataset.case === "CA-05");
   const detail = await page.evaluate(() => ({
-    title: document.querySelector("#cell-detail h2")?.textContent,
+    title: document.querySelector("#cell-detail h2")?.firstChild.textContent.trim(),
     state: document.querySelector("#cell-detail .state span")?.textContent,
     focus: document.activeElement?.dataset?.case,
     selected: document.querySelectorAll(".cell-link.is-selected").length,
@@ -383,8 +459,22 @@ async function checkInteractions(page, profile) {
   await page.evaluate(() => {
     location.hash = "#/khong-co";
   });
-  await page.waitForFunction(() => location.hash === "#/setup", null, { timeout: 3000 }).catch(() => null);
-  check(profile, (await page.textContent("main h1")) === "Mô tả agent", "unknown route does not fall back to the setup screen");
+  await page.waitForFunction(() => location.hash === "#/overview", null, { timeout: 3000 }).catch(() => null);
+  check(profile, (await page.textContent("main h1")) === "Tổng quan", "after a run, an unknown route does not fall back to the agent page");
+
+  await page.click("#tab-list a[data-screen='method']");
+  check(profile, (await heading(page, "Cách chấm")) === "Cách chấm", "the method tab does not open from the tab bar");
+  const tag = page.locator(".entry-line button.source");
+  await tag.click();
+  const opened = await page.evaluate(() => {
+    const button = document.querySelector(".entry-line button.source");
+    const why = document.getElementById(button.getAttribute("aria-controls"));
+    return { label: button.textContent, expanded: button.getAttribute("aria-expanded"), shown: !why.hidden && why.getBoundingClientRect().height > 0 };
+  });
+  check(profile, opened.label === "Mô phỏng", `the entry line is tagged "${opened.label}"`);
+  check(profile, opened.expanded === "true" && opened.shown, "pressing a tag does not show its reason");
+  await tag.click();
+  check(profile, await page.isHidden(".entry-line .source-why"), "pressing a tag again does not hide its reason");
 
   await page.click("#tour-button");
   await page.waitForSelector(".tour-card", { state: "visible" });
@@ -436,7 +526,9 @@ async function checkSandboxedFrame(browser, url) {
   );
   const frame = page.frames().find((candidate) => candidate.url().startsWith(frameUrl));
   await frame.waitForSelector(".agent-form");
-  await frame.click(".button-primary");
+  await frame.click(".agent-form .button-primary");
+  await frame.waitForSelector(".skip-wait", { timeout: 5000 }).catch(() => null);
+  if (await frame.locator(".skip-wait").count()) await frame.click(".skip-wait");
   await frame.waitForSelector(".run-start", { timeout: 5000 }).catch(() => null);
   check(label, await frame.isVisible(".run-start"), "the single file does not leave the setup screen when the frame is sandboxed");
   if (await frame.isVisible(".run-start")) {
@@ -475,12 +567,7 @@ async function runProfile(browser, baseUrl, profile) {
   });
 
   await checkFirstVisit(page, profile, baseUrl);
-  await shoot(page, profile, "start");
   await checkFlow(page, profile);
-  await page.evaluate(() => {
-    location.hash = "#/setup";
-  });
-  await heading(page, "Mô tả agent");
   await walkTour(page, profile);
   await visitScreens(page, profile);
   await checkContent(page, profile);

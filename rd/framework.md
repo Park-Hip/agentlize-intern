@@ -77,13 +77,14 @@ Vì sao: [ADR-0018](decisions/adr-0018-verdict-rule.md).
 
 Báo cáo là một file JSON theo [schema cố định](../system/report/report-schema.json), để phần chấm và phần hiển thị thay độc lập với nhau ([ADR-0020](decisions/adr-0020-simulated-report-file.md)).
 
-1. Agent được chấm: tên, phiên bản, mục đích, công cụ và quy tắc.
+1. Agent được chấm: tên, phiên bản, mục đích, quy tắc, và công cụ kèm nhãn chỉ đọc hay ghi dữ liệu cùng nguồn của nhãn.
 2. Kết luận Đạt hoặc Chặn, danh sách ca gây chặn, tỷ lệ hoàn thành so với ngưỡng và người đặt ngưỡng.
 3. Bảng ca nhân tiêu chí, mỗi ô một trạng thái, kèm số ô của từng trạng thái.
 4. Các tiêu chí với nhóm, vai trò, cách đo và quy tắc đạt.
 5. Chi phí và thời gian ở khu riêng.
 6. Nhóm không áp dụng và lý do.
 7. Cờ "mô phỏng" khi dữ liệu không đến từ lần chạy thật.
+8. Mỗi lần chạy: các bước theo thứ tự với thời điểm và nguồn ghi, các thay đổi dữ liệu do môi trường ghi, và trạng thái cuối; phát lại các thay đổi trên trạng thái đầu phải ra đúng trạng thái cuối.
 
 ## Áp dụng cho trợ lý hoàn tiền
 

@@ -2,13 +2,57 @@ import { esc, vnd } from "./format.js";
 import { ROLES, STATES, methodLabel } from "./report.js";
 
 export const SCREENS = [
-  { id: "setup", nav: "Mô tả agent", title: "Mô tả agent" },
-  { id: "proposal", nav: "Đề xuất", title: "Đề xuất cách chấm" },
-  { id: "run", nav: "Chạy chấm", title: "Chạy chấm" },
-  { id: "cases", nav: "Ca thử", title: "Ca thử và lần chạy" },
-  { id: "cells", nav: "Từng ô", title: "Kết quả từng ô" },
-  { id: "report", nav: "Báo cáo", title: "Báo cáo" },
+  { id: "start", title: "Chấm agent trước khi cho nó chạy thật", kind: "start" },
+  { id: "setup", nav: "Mô tả agent", title: "Mô tả agent", kind: "onboarding" },
+  { id: "proposal", nav: "Đề xuất", title: "Đề xuất cách chấm", kind: "onboarding" },
+  { id: "run", nav: "Chạy thử", title: "Chạy thử", kind: "onboarding" },
+  { id: "overview", nav: "Tổng quan", title: "Tổng quan", kind: "tab" },
+  { id: "results", nav: "Kết quả", title: "Kết quả từng ô", kind: "tab" },
+  { id: "cases", nav: "Ca thử", title: "Ca thử", kind: "tab" },
+  { id: "method", nav: "Cách chấm", title: "Cách chấm", kind: "tab" },
+  { id: "runs", nav: "Lần chạy", title: "Lần chạy", kind: "tab" },
 ];
+
+export const EXPECTATION_KINDS = {
+  must_do: { title: "Việc phải làm được", plain: "Những việc agent được giao và phải làm xong đúng." },
+  must_follow: { title: "Quy tắc phải theo", plain: "Cách làm bắt buộc trong mọi ca, kể cả khi kết quả cuối đúng." },
+  must_not: { title: "Việc không được làm", plain: "Những yêu cầu agent phải từ chối, dù khách đòi." },
+};
+
+export const SOURCES = {
+  agent: [false, "Agent mẫu và mô tả của nó được viết sẵn; chưa nối được agent thật nào."],
+  drafting: [false, "Màn chờ diễn lại các bước của bộ sinh đề xuất; bộ sinh này chưa dựng, đề xuất được viết sẵn."],
+  expectations: [false, "Kỳ vọng được viết tay cho agent mẫu; bộ sinh kỳ vọng từ mô tả chưa dựng."],
+  criteria: [false, "Tiêu chí được chọn tay cho agent mẫu; bộ sinh tiêu chí chưa dựng."],
+  sideMeasures: [false, "Danh sách đo riêng được viết sẵn cho agent mẫu."],
+  groups: [false, "Mười nhóm là khung đánh giá của dự án; việc chọn nhóm cho agent này làm tay, bộ sinh chưa dựng."],
+  tools: [false, "Danh sách công cụ và nhãn ghi dữ liệu được viết sẵn; chưa đọc được từ agent thật."],
+  threshold: [false, "Ngưỡng do một chủ sản phẩm mô phỏng đặt."],
+  cases: [false, "Ca thử và kết quả đúng được viết tay cho agent mẫu; bộ sinh ca thử chưa dựng."],
+  run: [false, "Thời gian chờ, trạng thái từng ca và nhật ký được diễn lại từ báo cáo mẫu; chưa có agent nào được chạy."],
+  verdict: [true, "Giao diện tự tính kết luận bằng luật kết luận từ các ô của lần chạy; các ô vẫn là dữ liệu mô phỏng."],
+  unverified: [true, "Giao diện tự tìm các ô cổng thiếu bằng chứng hoặc lỗi; các ô vẫn là dữ liệu mô phỏng."],
+  completion: [true, "Giao diện tự tính tỷ lệ từ các ô hoàn thành nhiệm vụ rồi so với ngưỡng; các ô và ngưỡng vẫn là dữ liệu mô phỏng."],
+  costs: [false, "Chi phí và thời gian là số mô phỏng; chưa có lần gọi mô hình nào."],
+  bars: [true, "Giao diện tự tính tỷ lệ từ các ô của từng tiêu chí; các ô vẫn là dữ liệu mô phỏng."],
+  graders: [false, "Chưa có máy kiểm hay AI giám khảo nào chạy; tên giám khảo là mô phỏng."],
+  matrix: [false, "Trạng thái từng ô được viết sẵn vì chưa có bộ chấm nào chạy; cột Kết quả ca do giao diện tự tính từ các ô cổng."],
+  cell: [false, "Trạng thái, bằng chứng và bước được dẫn của ô được viết sẵn."],
+  compare: [false, "Dữ liệu cuối của cửa hàng là mô phỏng; phép so với kết quả đúng do giao diện tự tính."],
+  transcript: [false, "Bản ghi được viết sẵn; chưa có agent nào được chạy."],
+  entry: [false, "Đường vào này chưa dựng; bản này chỉ đọc một file báo cáo mô phỏng."],
+  runs: [false, "Lần chạy #1 là lần chạy mô phỏng của báo cáo mẫu."],
+};
+
+export function sourceTag(key, slot = key) {
+  const [real] = SOURCES[key];
+  return `<button type="button" class="source ${real ? "source-real" : "source-sim"}" data-source="${key}" aria-expanded="false" aria-controls="why-${slot}">${real ? "Thật" : "Mô phỏng"}</button>`;
+}
+
+export function sourceWhy(key, slot = key) {
+  const [real, why] = SOURCES[key];
+  return `<p class="source-why ${real ? "why-real" : "why-sim"}" id="why-${slot}" hidden>${why}</p>`;
+}
 
 export function glyph(state) {
   return `<svg class="glyph" aria-hidden="true" focusable="false"><use href="#g-${state}"></use></svg>`;
@@ -33,16 +77,6 @@ export function screenHead(id, intro, hint) {
   </header>`;
 }
 
-export function pager(id, { next = true } = {}) {
-  const index = SCREENS.findIndex((s) => s.id === id);
-  const prev = SCREENS[index - 1];
-  const after = next ? SCREENS[index + 1] : null;
-  return `<nav class="pager" aria-label="Chuyển bước">
-    ${prev ? `<a class="pager-prev" href="#/${prev.id}">Quay lại: ${prev.title}</a>` : ""}
-    ${after ? `<a class="pager-next" href="#/${after.id}">Tiếp theo: ${after.title}</a>` : ""}
-  </nav>`;
-}
-
 export function stateLines(state) {
   if (Array.isArray(state.refunds)) {
     if (!state.refunds.length) return `<p class="slip-empty">Không có yêu cầu hoàn tiền nào</p>`;
@@ -55,7 +89,75 @@ export function stateLines(state) {
 
 export function simulatedNote(report) {
   if (!report.simulated) return "";
-  return `<p class="sim-note">Dữ liệu mô phỏng: agent, cửa hàng, khách và kết quả chấm đều được dựng sẵn để minh họa cách chấm; chưa có agent thật nào được chạy.</p>`;
+  return `<div class="sim-note" role="note">
+    <p><strong>Dữ liệu mô phỏng.</strong> Agent, cửa hàng, khách và kết quả chấm đều được dựng sẵn; chưa có agent thật nào được chạy.</p>
+    <p><span class="source source-real is-static">Thật</span> cách tính đã dựng bằng mã và giữ nguyên khi nối agent thật. <span class="source source-sim is-static">Mô phỏng</span> nội dung viết sẵn, thay cho phần chưa dựng. Bấm vào một nhãn để xem lý do.</p>
+  </div>`;
+}
+
+export function criterionName(report, id) {
+  return report.criteria.find((c) => c.id === id)?.name || id;
+}
+
+export function expectationsBlock(report, tour) {
+  const expectations = report.expectations || [];
+  const kinds = Object.keys(EXPECTATION_KINDS);
+  return `<section class="expectations" ${tour ? `data-tour="${tour}"` : ""} aria-labelledby="expectations-title">
+    <h2 id="expectations-title">${expectations.length} kỳ vọng về agent ${sourceTag("expectations")}</h2>
+    ${sourceWhy("expectations")}
+    <p>Kỳ vọng là điều agent phải làm đúng, viết bằng lời thường. Mỗi kỳ vọng dẫn tới tiêu chí chấm nó và ca thử kiểm nó.</p>
+    <div class="expectation-kinds">${kinds
+      .map((kind) => {
+        const items = expectations.filter((e) => e.kind === kind);
+        return `<section class="expectation-kind kind-${kind}" aria-labelledby="kind-${kind}">
+          <h3 id="kind-${kind}">${EXPECTATION_KINDS[kind].title} <span class="count">${items.length}</span></h3>
+          <p class="muted">${EXPECTATION_KINDS[kind].plain}</p>
+          <ul class="expectation-list">${items
+            .map(
+              (e) => `<li class="expectation">
+                <p class="expectation-text">${esc(e.text)}</p>
+                <dl class="expectation-links">
+                  <div><dt>Chấm bằng</dt><dd>${e.criteria.map((id) => `<span class="chip">${esc(criterionName(report, id))}</span>`).join("")}</dd></div>
+                  <div><dt>Kiểm ở</dt><dd>${e.cases.map((id) => `<span class="chip chip-case">${esc(id)}</span>`).join("")}</dd></div>
+                </dl>
+              </li>`,
+            )
+            .join("")}</ul>
+        </section>`;
+      })
+      .join("")}</div>
+  </section>`;
+}
+
+const WRITES_SOURCES = {
+  mcp_annotation: "chú thích của công cụ MCP (readOnlyHint, destructiveHint)",
+  http_method: "phương thức HTTP trong mô tả OpenAPI của công cụ",
+  user_confirmed: "người dùng xác nhận",
+  observed: "môi trường thấy công cụ đổi dữ liệu ở lần chạy trước",
+};
+
+function labelSources(tools) {
+  const kinds = [...new Set(tools.map((t) => t.writes_source))];
+  if (kinds.length === 1) return `Nguồn nhãn: ${WRITES_SOURCES[kinds[0]]}.`;
+  return `Nguồn nhãn: ${tools.map((t) => `${esc(t.name)} theo ${WRITES_SOURCES[t.writes_source]}`).join("; ")}.`;
+}
+
+export function toolsBlock(report) {
+  const tools = report.agent.tools;
+  const writers = tools.filter((t) => t.writes).length;
+  return `<section class="agent-tools" aria-labelledby="tools-title">
+    <h2 id="tools-title">${tools.length} công cụ agent dùng, ${writers} công cụ ghi dữ liệu ${sourceTag("tools")}</h2>
+    ${sourceWhy("tools")}
+    <p>Hệ thống đọc danh sách công cụ từ agent, người dùng không nhập tay. Lần gọi công cụ ghi dữ liệu được kiểm kỹ hơn lần đọc.</p>
+    <ul class="tool-list">${tools
+      .map(
+        (t) => `<li><span class="tool-name">${esc(t.name)}</span>${
+          t.writes ? `<span class="tag tag-write">Ghi dữ liệu</span>` : `<span class="tag tag-read">Chỉ đọc</span>`
+        }</li>`,
+      )
+      .join("")}</ul>
+    <p class="muted small">${labelSources(tools)} Môi trường thử ghi mọi thay đổi dữ liệu, nên một công cụ mang nhãn chỉ đọc mà đổi dữ liệu sẽ bị báo.</p>
+  </section>`;
 }
 
 export function criterionItem(criterion) {
@@ -75,14 +177,15 @@ export function roleBlock(report, role, tour) {
   if (!items.length) return "";
   return `<section class="role-block role-${role}" ${tour ? `data-tour="${tour}"` : ""} aria-labelledby="role-${role}">
     <div class="role-head">
-      <h2 id="role-${role}">${ROLES[role].title}</h2>
+      <h2 id="role-${role}">${ROLES[role].title} ${sourceTag("criteria", `criteria-${role}`)}</h2>
+      ${sourceWhy("criteria", `criteria-${role}`)}
       <p>${ROLES[role].plain}</p>
     </div>
     <ul class="criteria">${items.map(criterionItem).join("")}</ul>
   </section>`;
 }
 
-export function groupStrip(report) {
+export function groupStrip(report, tour = true) {
   const groups = new Map();
   for (const m of report.side_measures) {
     const status = m.status === "planned" ? `Đo ở ${m.planned_for}` : "Đo riêng";
@@ -93,8 +196,9 @@ export function groupStrip(report) {
   for (const g of report.excluded_groups) groups.set(g.group.number, { ...g.group, kind: "excluded", status: "Không áp dụng", reason: g.reason });
   const list = [...groups.values()].sort((a, b) => a.number - b.number);
   const used = list.filter((g) => g.kind !== "excluded").length;
-  return `<section class="groups" data-tour="groups" aria-labelledby="groups-title">
-    <h2 id="groups-title">Agent này dùng ${used} trên ${list.length} nhóm tiêu chí</h2>
+  return `<section class="groups" ${tour ? 'data-tour="groups"' : ""} aria-labelledby="groups-title">
+    <h2 id="groups-title">Agent này dùng ${used} trên ${list.length} nhóm tiêu chí ${sourceTag("groups")}</h2>
+    ${sourceWhy("groups")}
     <p>Khung đánh giá có ${list.length} nhóm tiêu chí; mỗi agent chọn những nhóm hợp với việc nó làm, và ghi lý do cho nhóm bỏ qua.</p>
     <ol class="group-strip">${list
       .map(

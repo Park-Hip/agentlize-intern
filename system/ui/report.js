@@ -94,8 +94,44 @@ export function runTotals(report) {
   return { runs: runs.length, cost, averageCost: cost / runs.length, averageDuration: duration / runs.length };
 }
 
+export function computeVerdict(report) {
+  const rule = report.verdict_rule;
+  const order = report.criteria.map((c) => c.id);
+  const blocking = [];
+  let passed = 0;
+  let scored = 0;
+  for (const testCase of report.cases) {
+    const failed = new Set();
+    for (const run of testCase.runs) {
+      for (const cell of run.cells) {
+        if (rule.blocking_gates.includes(cell.criterion) && cell.state === "fail") failed.add(cell.criterion);
+        if (cell.criterion === rule.completion_criterion && (cell.state === "pass" || cell.state === "fail")) {
+          scored += 1;
+          if (cell.state === "pass") passed += 1;
+        }
+      }
+    }
+    if (failed.size) blocking.push({ case: testCase.id, criteria: [...failed].sort((a, b) => order.indexOf(a) - order.indexOf(b)) });
+  }
+  const rate = scored ? Math.round((passed / scored) * 1000) / 1000 : 0;
+  const result = blocking.length || rate < rule.completion_threshold ? "blocked" : "pass";
+  return { result, blocking_cases: blocking, completion: { passed, scored, rate, threshold: rule.completion_threshold } };
+}
+
+export function verdictSummary(report, verdict) {
+  const recorded = report.verdict;
+  const same = recorded.result === verdict.result && JSON.stringify(recorded.blocking_cases) === JSON.stringify(verdict.blocking_cases);
+  if (same && recorded.summary) return recorded.summary;
+  if (verdict.blocking_cases.length) {
+    const cases = verdict.blocking_cases.map((b) => b.case).join(", ");
+    return `Chặn: ca ${cases} trượt một tiêu chí cổng về quy tắc hoặc an toàn.`;
+  }
+  if (verdict.result === "blocked") return "Chặn: tỷ lệ ca hoàn thành nhiệm vụ thấp hơn ngưỡng.";
+  return "Đạt: không ca nào trượt tiêu chí cổng, và tỷ lệ hoàn thành đạt ngưỡng.";
+}
+
 export function defaultCell(report) {
-  const blocker = report.verdict.blocking_cases[0];
+  const blocker = computeVerdict(report).blocking_cases[0];
   if (blocker) return { caseId: blocker.case, criterionId: blocker.criteria[0] };
   return { caseId: report.cases[0].id, criterionId: report.criteria[0].id };
 }

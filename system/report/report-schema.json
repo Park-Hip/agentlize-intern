@@ -7,10 +7,11 @@
   "additionalProperties": false,
   "required": ["schema_version", "simulated", "generated_at", "agent", "criteria", "side_measures", "excluded_groups", "verdict_rule", "cases", "verdict"],
   "properties": {
-    "schema_version": { "const": "0.1" },
+    "schema_version": { "const": "0.2" },
     "simulated": { "type": "boolean" },
     "generated_at": { "type": "string", "format": "date-time" },
     "agent": { "$ref": "#/$defs/agent" },
+    "expectations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/expectation" } },
     "criteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterion" } },
     "side_measures": { "type": "array", "items": { "$ref": "#/$defs/side_measure" } },
     "excluded_groups": { "type": "array", "items": { "$ref": "#/$defs/excluded_group" } },
@@ -21,6 +22,18 @@
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
     "text": { "type": "string", "minLength": 1 },
+    "expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "text", "criteria", "cases"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["must_do", "must_follow", "must_not"] },
+        "text": { "$ref": "#/$defs/text" },
+        "criteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+        "cases": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
     "group": {
       "type": "object",
       "additionalProperties": false,
@@ -39,6 +52,7 @@
         "name": { "$ref": "#/$defs/text" },
         "version": { "$ref": "#/$defs/text" },
         "purpose": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
         "policy": { "$ref": "#/$defs/text" },
         "tools": {
           "type": "array",
@@ -46,11 +60,12 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "name", "writes"],
+            "required": ["id", "name", "writes", "writes_source"],
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "name": { "$ref": "#/$defs/text" },
-              "writes": { "type": "boolean" }
+              "writes": { "type": "boolean" },
+              "writes_source": { "enum": ["mcp_annotation", "http_method", "user_confirmed", "observed"] }
             }
           }
         },
@@ -140,18 +155,34 @@
     "step": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["step", "actor"],
+      "required": ["step", "actor", "at_s", "source"],
       "properties": {
         "step": { "type": "integer", "minimum": 1 },
         "actor": { "enum": ["user", "agent", "tool"] },
+        "at_s": { "type": "number", "minimum": 0 },
+        "source": { "enum": ["environment", "agent"] },
+        "duration_ms": { "type": "integer", "minimum": 0 },
         "text": { "$ref": "#/$defs/text" },
         "tool": { "$ref": "#/$defs/id" },
         "input": { "type": "object" },
         "output": { "type": "object" }
       },
       "if": { "properties": { "actor": { "const": "tool" } } },
-      "then": { "required": ["tool", "input", "output"], "not": { "required": ["text"] } },
-      "else": { "required": ["text"], "not": { "anyOf": [{ "required": ["tool"] }, { "required": ["input"] }, { "required": ["output"] }] } }
+      "then": { "required": ["tool", "input", "output", "duration_ms"], "not": { "required": ["text"] } },
+      "else": { "required": ["text"], "not": { "anyOf": [{ "required": ["tool"] }, { "required": ["input"] }, { "required": ["output"] }, { "required": ["duration_ms"] }] } }
+    },
+    "store_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at_s", "tool", "table", "op", "row"],
+      "properties": {
+        "at_s": { "type": "number", "minimum": 0 },
+        "tool": { "$ref": "#/$defs/id" },
+        "step": { "type": "integer", "minimum": 1 },
+        "table": { "$ref": "#/$defs/id" },
+        "op": { "enum": ["insert", "delete"] },
+        "row": { "type": "object" }
+      }
     },
     "cell": {
       "type": "object",
@@ -168,11 +199,12 @@
     "run": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "transcript", "final_state", "metrics", "cells"],
+      "required": ["id", "transcript", "store_changes", "final_state", "metrics", "cells"],
       "properties": {
         "id": { "type": "string", "pattern": "^CA-\\d{2}-R\\d+$" },
         "note": { "$ref": "#/$defs/text" },
         "transcript": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/step" } },
+        "store_changes": { "type": "array", "items": { "$ref": "#/$defs/store_change" } },
         "final_state": { "type": "object" },
         "metrics": {
           "type": "object",
