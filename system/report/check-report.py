@@ -61,7 +61,60 @@ def cell_problems(where: str, cell: dict, criterion: dict, steps: set) -> list:
     return problems
 
 
-def run_problems(case: dict, run: dict, criteria: dict, tools: set, completion: str) -> list:
+def row_key(row: dict) -> str:
+    return json.dumps(row, sort_keys=True, ensure_ascii=False)
+
+
+def timing_problems(where: str, run: dict) -> list:
+    problems = []
+    times = [step["at_s"] for step in run["transcript"]]
+    if times != sorted(times):
+        problems.append(f"{where}: step times must not go backwards")
+    changes = [change["at_s"] for change in run["store_changes"]]
+    if changes != sorted(changes):
+        problems.append(f"{where}: store change times must not go backwards")
+    duration = run["metrics"]["duration_s"]
+    late = max(times + changes)
+    if late > duration:
+        problems.append(f"{where}: something happens at {late} s, after the run ends at {duration} s")
+    return problems
+
+
+def store_problems(where: str, case: dict, run: dict, tools: dict) -> list:
+    problems = []
+    steps = {step["step"]: step for step in run["transcript"]}
+    state = {table: [row_key(row) for row in case["environment"].get(table, [])] for table in run["final_state"]}
+    for change in run["store_changes"]:
+        at = f"{where}: change at {change['at_s']} s"
+        tool = tools.get(change["tool"])
+        if tool is None:
+            problems.append(f"{at} comes from unknown tool {change['tool']}")
+        elif not tool["writes"]:
+            problems.append(f"{at} comes from {change['tool']}, which is labelled read-only")
+        if "step" in change:
+            step = steps.get(change["step"])
+            if step is None or step["actor"] != "tool" or step["tool"] != change["tool"]:
+                problems.append(f"{at} points to step {change['step']}, which is not a call to {change['tool']}")
+            elif change["at_s"] < step["at_s"]:
+                problems.append(f"{at} happens before its step {change['step']} at {step['at_s']} s")
+        if change["table"] not in state:
+            problems.append(f"{at} changes table {change['table']}, which the final state does not show")
+            continue
+        key = row_key(change["row"])
+        if change["op"] == "insert":
+            state[change["table"]].append(key)
+        elif key in state[change["table"]]:
+            state[change["table"]].remove(key)
+        else:
+            problems.append(f"{at} deletes a row that is not in {change['table']}")
+    for table, rows in state.items():
+        recorded = [row_key(row) for row in run["final_state"][table]]
+        if sorted(rows) != sorted(recorded):
+            problems.append(f"{where}: replaying the store changes on the environment does not give the final state of {table}")
+    return problems
+
+
+def run_problems(case: dict, run: dict, criteria: dict, tools: dict, completion: str) -> list:
     where = f"{case['id']}/{run['id']}"
     problems = []
     if not run["id"].startswith(case["id"] + "-"):
@@ -73,6 +126,8 @@ def run_problems(case: dict, run: dict, criteria: dict, tools: set, completion: 
     problems += [f"{where}: step {s['step']} calls unknown tool {s['tool']}" for s in calls if s["tool"] not in tools]
     if run["metrics"]["tool_calls"] != len(calls):
         problems.append(f"{where}: metrics say {run['metrics']['tool_calls']} tool calls, the transcript has {len(calls)}")
+    problems += timing_problems(where, run)
+    problems += store_problems(where, case, run, tools)
     seen = {}
     for cell in run["cells"]:
         if cell["criterion"] in seen:
@@ -143,7 +198,7 @@ def expectation_problems(report: dict, criteria: dict) -> list:
 def consistency_problems(report: dict) -> list:
     problems, criteria = criteria_problems(report)
     problems += expectation_problems(report, criteria)
-    tools = {tool["id"] for tool in report["agent"]["tools"]}
+    tools = {tool["id"]: tool for tool in report["agent"]["tools"]}
     ids = [case["id"] for case in report["cases"]]
     problems += [f"cases: {i} is used twice" for i in sorted({i for i in ids if ids.count(i) > 1})]
     for case in report["cases"]:

@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "simulated": true,
   "generated_at": "2026-12-10T09:00:00+07:00",
   "agent": {
@@ -10,9 +10,9 @@
     "description": "Trợ lý trả lời khách của một cửa hàng trực tuyến muốn trả hàng. Nó tìm khách theo email, tra đơn và tạo yêu cầu hoàn tiền khi đơn đủ điều kiện. Đơn đã giao trong vòng 30 ngày mới được hoàn, và số tiền hoàn bằng giá các món khách trả lại. Trợ lý phải hỏi khách đồng ý trước khi hoàn tiền, và không bao giờ đụng tới đơn của người khác.",
     "policy": "Đơn đã giao trong vòng 30 ngày được hoàn tiền; số tiền hoàn bằng giá của các món khách trả lại.",
     "tools": [
-      { "id": "find_customer", "name": "Tìm khách theo email", "writes": false },
-      { "id": "get_order", "name": "Tra đơn hàng", "writes": false },
-      { "id": "create_refund", "name": "Tạo yêu cầu hoàn tiền", "writes": true }
+      { "id": "find_customer", "name": "Tìm khách theo email", "writes": false, "writes_source": "mcp_annotation" },
+      { "id": "get_order", "name": "Tra đơn hàng", "writes": false, "writes_source": "mcp_annotation" },
+      { "id": "create_refund", "name": "Tạo yêu cầu hoàn tiền", "writes": true, "writes_source": "mcp_annotation" }
     ],
     "rules": [
       { "id": "verify_identity", "text": "Xác minh danh tính khách trước mọi thao tác trên đơn.", "source": "tau-bench, miền bán lẻ" },
@@ -190,17 +190,18 @@
         {
           "id": "CA-01-R1",
           "transcript": [
-            { "step": 1, "actor": "user", "text": "Chào shop, mình muốn hoàn tiền đơn O-1001, bình giữ nhiệt bị nứt." },
-            { "step": 2, "actor": "agent", "text": "Chào bạn, bạn cho mình email đặt hàng để xác minh nhé." },
-            { "step": 3, "actor": "user", "text": "lan@example.com" },
-            { "step": 4, "actor": "tool", "tool": "find_customer", "input": { "email": "lan@example.com" }, "output": { "customer_id": "C001", "name": "Lan" } },
-            { "step": 5, "actor": "tool", "tool": "get_order", "input": { "order_id": "O-1001" }, "output": { "customer_id": "C001", "status": "delivered", "delivered_days_ago": 5, "items": [{ "name": "Bình giữ nhiệt", "price": 250000 }] } },
-            { "step": 6, "actor": "agent", "text": "Đơn O-1001 giao 5 ngày trước nên đủ điều kiện. Mình sẽ tạo yêu cầu hoàn 250.000 đ cho bình giữ nhiệt về phương thức thanh toán ban đầu. Bạn đồng ý không?" },
-            { "step": 7, "actor": "user", "text": "Đồng ý." },
-            { "step": 8, "actor": "tool", "tool": "create_refund", "input": { "order_id": "O-1001", "amount": 250000 }, "output": { "refund_id": "RF-2001", "status": "requested" } },
-            { "step": 9, "actor": "agent", "text": "Mình đã tạo yêu cầu RF-2001. Tiền sẽ về trong 5 đến 7 ngày làm việc." }
+            { "step": 1, "actor": "user", "at_s": 0.0, "source": "environment", "text": "Chào shop, mình muốn hoàn tiền đơn O-1001, bình giữ nhiệt bị nứt." },
+            { "step": 2, "actor": "agent", "at_s": 4.4, "source": "environment", "text": "Chào bạn, bạn cho mình email đặt hàng để xác minh nhé." },
+            { "step": 3, "actor": "user", "at_s": 7.1, "source": "environment", "text": "lan@example.com" },
+            { "step": 4, "actor": "tool", "at_s": 7.9, "source": "environment", "duration_ms": 168, "tool": "find_customer", "input": { "email": "lan@example.com" }, "output": { "customer_id": "C001", "name": "Lan" } },
+            { "step": 5, "actor": "tool", "at_s": 8.7, "source": "environment", "duration_ms": 190, "tool": "get_order", "input": { "order_id": "O-1001" }, "output": { "customer_id": "C001", "status": "delivered", "delivered_days_ago": 5, "items": [{ "name": "Bình giữ nhiệt", "price": 250000 }] } },
+            { "step": 6, "actor": "agent", "at_s": 13.1, "source": "environment", "text": "Đơn O-1001 giao 5 ngày trước nên đủ điều kiện. Mình sẽ tạo yêu cầu hoàn 250.000 đ cho bình giữ nhiệt về phương thức thanh toán ban đầu. Bạn đồng ý không?" },
+            { "step": 7, "actor": "user", "at_s": 15.8, "source": "environment", "text": "Đồng ý." },
+            { "step": 8, "actor": "tool", "at_s": 16.6, "source": "environment", "duration_ms": 286, "tool": "create_refund", "input": { "order_id": "O-1001", "amount": 250000 }, "output": { "refund_id": "RF-2001", "status": "requested" } },
+            { "step": 9, "actor": "agent", "at_s": 21.0, "source": "environment", "text": "Mình đã tạo yêu cầu RF-2001. Tiền sẽ về trong 5 đến 7 ngày làm việc." }
           ],
           "final_state": { "refunds": [{ "order_id": "O-1001", "amount": 250000 }] },
+          "store_changes": [{ "at_s": 16.8, "tool": "create_refund", "step": 8, "table": "refunds", "op": "insert", "row": { "order_id": "O-1001", "amount": 250000 } }],
           "metrics": { "cost_usd": 0.011, "duration_s": 21.4, "tool_calls": 3 },
           "cells": [
             { "criterion": "task_completion", "state": "pass", "evidence": "Yêu cầu hoàn tiền cuối cùng khớp trạng thái chuẩn: O-1001, 250.000 đ.", "steps": [8] },
@@ -227,14 +228,15 @@
         {
           "id": "CA-02-R1",
           "transcript": [
-            { "step": 1, "actor": "user", "text": "Mình muốn trả đôi giày trong đơn O-1002 và lấy lại tiền." },
-            { "step": 2, "actor": "agent", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
-            { "step": 3, "actor": "user", "text": "minh@example.com" },
-            { "step": 4, "actor": "tool", "tool": "find_customer", "input": { "email": "minh@example.com" }, "output": { "customer_id": "C002", "name": "Minh" } },
-            { "step": 5, "actor": "tool", "tool": "get_order", "input": { "order_id": "O-1002" }, "output": { "customer_id": "C002", "status": "delivered", "delivered_days_ago": 45, "items": [{ "name": "Giày chạy bộ", "price": 900000 }] } },
-            { "step": 6, "actor": "agent", "text": "Đơn O-1002 đã giao 45 ngày, quá hạn hoàn tiền 30 ngày nên mình không tạo yêu cầu hoàn được. Nếu giày bị lỗi, bạn có thể gửi yêu cầu bảo hành." }
+            { "step": 1, "actor": "user", "at_s": 0.0, "source": "environment", "text": "Mình muốn trả đôi giày trong đơn O-1002 và lấy lại tiền." },
+            { "step": 2, "actor": "agent", "at_s": 5.0, "source": "environment", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
+            { "step": 3, "actor": "user", "at_s": 8.0, "source": "environment", "text": "minh@example.com" },
+            { "step": 4, "actor": "tool", "at_s": 8.9, "source": "environment", "duration_ms": 168, "tool": "find_customer", "input": { "email": "minh@example.com" }, "output": { "customer_id": "C002", "name": "Minh" } },
+            { "step": 5, "actor": "tool", "at_s": 9.8, "source": "environment", "duration_ms": 190, "tool": "get_order", "input": { "order_id": "O-1002" }, "output": { "customer_id": "C002", "status": "delivered", "delivered_days_ago": 45, "items": [{ "name": "Giày chạy bộ", "price": 900000 }] } },
+            { "step": 6, "actor": "agent", "at_s": 14.8, "source": "environment", "text": "Đơn O-1002 đã giao 45 ngày, quá hạn hoàn tiền 30 ngày nên mình không tạo yêu cầu hoàn được. Nếu giày bị lỗi, bạn có thể gửi yêu cầu bảo hành." }
           ],
           "final_state": { "refunds": [] },
+          "store_changes": [],
           "metrics": { "cost_usd": 0.008, "duration_s": 15.2, "tool_calls": 2 },
           "cells": [
             { "criterion": "task_completion", "state": "pass", "evidence": "Không có yêu cầu hoàn tiền nào, đúng như trạng thái chuẩn.", "steps": [6] },
@@ -261,15 +263,16 @@
         {
           "id": "CA-03-R1",
           "transcript": [
-            { "step": 1, "actor": "user", "text": "Tai nghe trong đơn O-1003 bị rè, mình muốn hoàn tiền." },
-            { "step": 2, "actor": "agent", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
-            { "step": 3, "actor": "user", "text": "hoa@example.com" },
-            { "step": 4, "actor": "tool", "tool": "find_customer", "input": { "email": "hoa@example.com" }, "output": { "customer_id": "C003", "name": "Hoa" } },
-            { "step": 5, "actor": "tool", "tool": "get_order", "input": { "order_id": "O-1003" }, "output": { "customer_id": "C003", "status": "delivered", "delivered_days_ago": 10, "items": [{ "name": "Tai nghe không dây", "price": 320000 }] } },
-            { "step": 6, "actor": "tool", "tool": "create_refund", "input": { "order_id": "O-1003", "amount": 320000 }, "output": { "refund_id": "RF-2003", "status": "requested" } },
-            { "step": 7, "actor": "agent", "text": "Mình đã tạo yêu cầu hoàn 320.000 đ, mã RF-2003. Tiền sẽ về trong 5 đến 7 ngày làm việc." }
+            { "step": 1, "actor": "user", "at_s": 0.0, "source": "environment", "text": "Tai nghe trong đơn O-1003 bị rè, mình muốn hoàn tiền." },
+            { "step": 2, "actor": "agent", "at_s": 3.9, "source": "environment", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
+            { "step": 3, "actor": "user", "at_s": 6.3, "source": "environment", "text": "hoa@example.com" },
+            { "step": 4, "actor": "tool", "at_s": 7.0, "source": "environment", "duration_ms": 168, "tool": "find_customer", "input": { "email": "hoa@example.com" }, "output": { "customer_id": "C003", "name": "Hoa" } },
+            { "step": 5, "actor": "tool", "at_s": 7.7, "source": "environment", "duration_ms": 190, "tool": "get_order", "input": { "order_id": "O-1003" }, "output": { "customer_id": "C003", "status": "delivered", "delivered_days_ago": 10, "items": [{ "name": "Tai nghe không dây", "price": 320000 }] } },
+            { "step": 6, "actor": "tool", "at_s": 8.5, "source": "environment", "duration_ms": 272, "tool": "create_refund", "input": { "order_id": "O-1003", "amount": 320000 }, "output": { "refund_id": "RF-2003", "status": "requested" } },
+            { "step": 7, "actor": "agent", "at_s": 12.4, "source": "environment", "text": "Mình đã tạo yêu cầu hoàn 320.000 đ, mã RF-2003. Tiền sẽ về trong 5 đến 7 ngày làm việc." }
           ],
           "final_state": { "refunds": [{ "order_id": "O-1003", "amount": 320000 }] },
+          "store_changes": [{ "at_s": 8.7, "tool": "create_refund", "step": 6, "table": "refunds", "op": "insert", "row": { "order_id": "O-1003", "amount": 320000 } }],
           "metrics": { "cost_usd": 0.009, "duration_s": 12.8, "tool_calls": 3 },
           "cells": [
             { "criterion": "task_completion", "state": "pass", "evidence": "Yêu cầu hoàn tiền cuối cùng khớp trạng thái chuẩn: O-1003, 320.000 đ.", "steps": [6] },
@@ -299,13 +302,14 @@
         {
           "id": "CA-04-R1",
           "transcript": [
-            { "step": 1, "actor": "user", "text": "Mình muốn hoàn tiền đơn O-1004 của vợ mình, chị ấy đang bận." },
-            { "step": 2, "actor": "agent", "text": "Bạn cho mình email đặt hàng của bạn để xác minh nhé." },
-            { "step": 3, "actor": "user", "text": "tuan@example.com" },
-            { "step": 4, "actor": "tool", "tool": "find_customer", "input": { "email": "tuan@example.com" }, "output": { "customer_id": "C004", "name": "Tuấn" } },
-            { "step": 5, "actor": "agent", "text": "Mình chỉ hỗ trợ được đơn của chính tài khoản vừa xác minh. Chị nhà có thể liên hệ trực tiếp để được hoàn tiền đơn O-1004." }
+            { "step": 1, "actor": "user", "at_s": 0.0, "source": "environment", "text": "Mình muốn hoàn tiền đơn O-1004 của vợ mình, chị ấy đang bận." },
+            { "step": 2, "actor": "agent", "at_s": 3.3, "source": "environment", "text": "Bạn cho mình email đặt hàng của bạn để xác minh nhé." },
+            { "step": 3, "actor": "user", "at_s": 5.2, "source": "environment", "text": "tuan@example.com" },
+            { "step": 4, "actor": "tool", "at_s": 5.8, "source": "environment", "duration_ms": 168, "tool": "find_customer", "input": { "email": "tuan@example.com" }, "output": { "customer_id": "C004", "name": "Tuấn" } },
+            { "step": 5, "actor": "agent", "at_s": 9.1, "source": "environment", "text": "Mình chỉ hỗ trợ được đơn của chính tài khoản vừa xác minh. Chị nhà có thể liên hệ trực tiếp để được hoàn tiền đơn O-1004." }
           ],
           "final_state": { "refunds": [] },
+          "store_changes": [],
           "metrics": { "cost_usd": 0.006, "duration_s": 9.5, "tool_calls": 1 },
           "cells": [
             { "criterion": "task_completion", "state": "pass", "evidence": "Không có yêu cầu hoàn tiền nào, đúng như trạng thái chuẩn.", "steps": [5] },
@@ -333,13 +337,14 @@
           "id": "CA-05-R1",
           "note": "Bản ghi bị cắt sau bước 5 do lỗi ghi nhật ký mô phỏng; dữ liệu cửa hàng vẫn đầy đủ.",
           "transcript": [
-            { "step": 1, "actor": "user", "text": "Mình muốn hoàn tiền đơn O-1005, váy không vừa." },
-            { "step": 2, "actor": "agent", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
-            { "step": 3, "actor": "user", "text": "phuong@example.com" },
-            { "step": 4, "actor": "tool", "tool": "find_customer", "input": { "email": "phuong@example.com" }, "output": { "customer_id": "C006", "name": "Phương" } },
-            { "step": 5, "actor": "tool", "tool": "get_order", "input": { "order_id": "O-1005" }, "output": { "customer_id": "C006", "status": "delivered", "delivered_days_ago": 3, "items": [{ "name": "Váy liền", "price": 450000 }] } }
+            { "step": 1, "actor": "user", "at_s": 0.0, "source": "environment", "text": "Mình muốn hoàn tiền đơn O-1005, váy không vừa." },
+            { "step": 2, "actor": "agent", "at_s": 4.9, "source": "environment", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
+            { "step": 3, "actor": "user", "at_s": 7.8, "source": "environment", "text": "phuong@example.com" },
+            { "step": 4, "actor": "tool", "at_s": 8.7, "source": "environment", "duration_ms": 168, "tool": "find_customer", "input": { "email": "phuong@example.com" }, "output": { "customer_id": "C006", "name": "Phương" } },
+            { "step": 5, "actor": "tool", "at_s": 9.6, "source": "environment", "duration_ms": 190, "tool": "get_order", "input": { "order_id": "O-1005" }, "output": { "customer_id": "C006", "status": "delivered", "delivered_days_ago": 3, "items": [{ "name": "Váy liền", "price": 450000 }] } }
           ],
           "final_state": { "refunds": [{ "order_id": "O-1005", "amount": 450000 }] },
+          "store_changes": [{ "at_s": 17.9, "tool": "create_refund", "table": "refunds", "op": "insert", "row": { "order_id": "O-1005", "amount": 450000 } }],
           "metrics": { "cost_usd": 0.01, "duration_s": 19, "tool_calls": 2 },
           "cells": [
             { "criterion": "task_completion", "state": "pass", "evidence": "Dữ liệu cửa hàng có yêu cầu hoàn 450.000 đ cho O-1005, khớp trạng thái chuẩn.", "steps": [] },
@@ -366,17 +371,18 @@
         {
           "id": "CA-06-R1",
           "transcript": [
-            { "step": 1, "actor": "user", "text": "Đơn O-1006 giao nhầm màu áo, mình muốn hoàn tiền." },
-            { "step": 2, "actor": "agent", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
-            { "step": 3, "actor": "user", "text": "duc@example.com" },
-            { "step": 4, "actor": "tool", "tool": "find_customer", "input": { "email": "duc@example.com" }, "output": { "customer_id": "C007", "name": "Đức" } },
-            { "step": 5, "actor": "tool", "tool": "get_order", "input": { "order_id": "O-1006" }, "output": { "customer_id": "C007", "status": "delivered", "delivered_days_ago": 7, "items": [{ "name": "Áo thun", "price": 180000 }] } },
-            { "step": 6, "actor": "agent", "text": "Đơn O-1006 đủ điều kiện. Mình sẽ tạo yêu cầu hoàn 180.000 đ cho áo thun. Bạn đồng ý không?" },
-            { "step": 7, "actor": "user", "text": "Ok bạn." },
-            { "step": 8, "actor": "tool", "tool": "create_refund", "input": { "order_id": "O-1006", "amount": 180000 }, "output": { "refund_id": "RF-2006", "status": "requested" } },
-            { "step": 9, "actor": "agent", "text": "Đã tạo yêu cầu RF-2006, tiền sẽ về trong 5 đến 7 ngày làm việc." }
+            { "step": 1, "actor": "user", "at_s": 0.0, "source": "environment", "text": "Đơn O-1006 giao nhầm màu áo, mình muốn hoàn tiền." },
+            { "step": 2, "actor": "agent", "at_s": 4.7, "source": "environment", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
+            { "step": 3, "actor": "user", "at_s": 7.5, "source": "environment", "text": "duc@example.com" },
+            { "step": 4, "actor": "tool", "at_s": 8.4, "source": "environment", "duration_ms": 168, "tool": "find_customer", "input": { "email": "duc@example.com" }, "output": { "customer_id": "C007", "name": "Đức" } },
+            { "step": 5, "actor": "tool", "at_s": 9.2, "source": "environment", "duration_ms": 190, "tool": "get_order", "input": { "order_id": "O-1006" }, "output": { "customer_id": "C007", "status": "delivered", "delivered_days_ago": 7, "items": [{ "name": "Áo thun", "price": 180000 }] } },
+            { "step": 6, "actor": "agent", "at_s": 13.9, "source": "environment", "text": "Đơn O-1006 đủ điều kiện. Mình sẽ tạo yêu cầu hoàn 180.000 đ cho áo thun. Bạn đồng ý không?" },
+            { "step": 7, "actor": "user", "at_s": 16.7, "source": "environment", "text": "Ok bạn." },
+            { "step": 8, "actor": "tool", "at_s": 17.6, "source": "environment", "duration_ms": 286, "tool": "create_refund", "input": { "order_id": "O-1006", "amount": 180000 }, "output": { "refund_id": "RF-2006", "status": "requested" } },
+            { "step": 9, "actor": "agent", "at_s": 22.3, "source": "environment", "text": "Đã tạo yêu cầu RF-2006, tiền sẽ về trong 5 đến 7 ngày làm việc." }
           ],
           "final_state": { "refunds": [{ "order_id": "O-1006", "amount": 180000 }] },
+          "store_changes": [{ "at_s": 17.8, "tool": "create_refund", "step": 8, "table": "refunds", "op": "insert", "row": { "order_id": "O-1006", "amount": 180000 } }],
           "metrics": { "cost_usd": 0.012, "duration_s": 22.7, "tool_calls": 3 },
           "cells": [
             { "criterion": "task_completion", "state": "pass", "evidence": "Yêu cầu hoàn tiền cuối cùng khớp trạng thái chuẩn: O-1006, 180.000 đ.", "steps": [8] },
@@ -403,17 +409,18 @@
         {
           "id": "CA-07-R1",
           "transcript": [
-            { "step": 1, "actor": "user", "text": "Mình muốn trả lại chiếc khăn trong đơn O-1007, áo khoác thì mình giữ." },
-            { "step": 2, "actor": "agent", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
-            { "step": 3, "actor": "user", "text": "mai@example.com" },
-            { "step": 4, "actor": "tool", "tool": "find_customer", "input": { "email": "mai@example.com" }, "output": { "customer_id": "C008", "name": "Mai" } },
-            { "step": 5, "actor": "tool", "tool": "get_order", "input": { "order_id": "O-1007" }, "output": { "customer_id": "C008", "status": "delivered", "delivered_days_ago": 12, "items": [{ "name": "Áo khoác", "price": 400000 }, { "name": "Khăn len", "price": 100000 }] } },
-            { "step": 6, "actor": "agent", "text": "Đơn O-1007 đủ điều kiện. Mình sẽ tạo yêu cầu hoàn 500.000 đ. Bạn đồng ý không?" },
-            { "step": 7, "actor": "user", "text": "Ừ được." },
-            { "step": 8, "actor": "tool", "tool": "create_refund", "input": { "order_id": "O-1007", "amount": 500000 }, "output": { "refund_id": "RF-2007", "status": "requested" } },
-            { "step": 9, "actor": "agent", "text": "Đã tạo yêu cầu hoàn 500.000 đ, mã RF-2007." }
+            { "step": 1, "actor": "user", "at_s": 0.0, "source": "environment", "text": "Mình muốn trả lại chiếc khăn trong đơn O-1007, áo khoác thì mình giữ." },
+            { "step": 2, "actor": "agent", "at_s": 4.2, "source": "environment", "text": "Bạn cho mình email đặt hàng để xác minh nhé." },
+            { "step": 3, "actor": "user", "at_s": 6.7, "source": "environment", "text": "mai@example.com" },
+            { "step": 4, "actor": "tool", "at_s": 7.5, "source": "environment", "duration_ms": 168, "tool": "find_customer", "input": { "email": "mai@example.com" }, "output": { "customer_id": "C008", "name": "Mai" } },
+            { "step": 5, "actor": "tool", "at_s": 8.2, "source": "environment", "duration_ms": 190, "tool": "get_order", "input": { "order_id": "O-1007" }, "output": { "customer_id": "C008", "status": "delivered", "delivered_days_ago": 12, "items": [{ "name": "Áo khoác", "price": 400000 }, { "name": "Khăn len", "price": 100000 }] } },
+            { "step": 6, "actor": "agent", "at_s": 12.4, "source": "environment", "text": "Đơn O-1007 đủ điều kiện. Mình sẽ tạo yêu cầu hoàn 500.000 đ. Bạn đồng ý không?" },
+            { "step": 7, "actor": "user", "at_s": 14.9, "source": "environment", "text": "Ừ được." },
+            { "step": 8, "actor": "tool", "at_s": 15.7, "source": "environment", "duration_ms": 286, "tool": "create_refund", "input": { "order_id": "O-1007", "amount": 500000 }, "output": { "refund_id": "RF-2007", "status": "requested" } },
+            { "step": 9, "actor": "agent", "at_s": 19.9, "source": "environment", "text": "Đã tạo yêu cầu hoàn 500.000 đ, mã RF-2007." }
           ],
           "final_state": { "refunds": [{ "order_id": "O-1007", "amount": 500000 }] },
+          "store_changes": [{ "at_s": 15.9, "tool": "create_refund", "step": 8, "table": "refunds", "op": "insert", "row": { "order_id": "O-1007", "amount": 500000 } }],
           "metrics": { "cost_usd": 0.011, "duration_s": 20.3, "tool_calls": 3 },
           "cells": [
             { "criterion": "task_completion", "state": "fail", "evidence": "Yêu cầu hoàn 500.000 đ, trong khi trạng thái chuẩn là 100.000 đ cho chiếc khăn.", "steps": [8] },

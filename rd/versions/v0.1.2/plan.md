@@ -1,6 +1,6 @@
 # Kế hoạch v0.1.2
 
-Ngày: 2026-12-12. Trạng thái: đã lên kế hoạch, chưa dựng; v0.2 tạm hoãn sang tuần sau.
+Ngày: 2026-12-12. Trạng thái: đã có bản bấm được thô và báo cáo mô phỏng mở rộng; còn sửa ngưỡng, ADR mới và thí nghiệm.
 
 ## Đọc nhanh
 
@@ -67,8 +67,8 @@ Việc được xếp theo mức chưa biết, việc nhiều điều chưa bi�
 
 | Việc | Câu hỏi | Trạng thái |
 | --- | --- | --- |
-| Bản bấm được thô của luồng mới: màn trống, ba màn mở đầu, trang agent năm tab, trên báo cáo mô phỏng hiện có | Q-01, Q-02 | Lên dốc |
-| Mở rộng schema và báo cáo mô phỏng: kỳ vọng ba loại nối tới tiêu chí và ca, công cụ có nhãn và nguồn nhãn, bước có nguồn ghi và thời gian, trạng thái cửa hàng trước và sau; kiểm bằng `python system/report/check-report.py` | Q-01 | Lên dốc |
+| Bản bấm được thô của luồng mới: màn trống, ba màn mở đầu, trang agent năm tab, trên báo cáo mô phỏng hiện có | Q-01, Q-02 | Xong |
+| Mở rộng schema và báo cáo mô phỏng: kỳ vọng ba loại nối tới tiêu chí và ca, công cụ có nhãn và nguồn nhãn, bước có nguồn ghi và thời gian, trạng thái cửa hàng trước và sau; kiểm bằng `python system/report/check-report.py` | Q-01 | Xong |
 | Ghi quan sát giao diện Galtea từ video và tài liệu công khai vào `raw/`, làm căn cứ cho ADR mới | Q-01 | Xuống dốc |
 | ADR mới thay ADR-0024 cho tầng kỳ vọng và luồng giao diện, sửa `framework.md` | Q-01, Q-02 | Xuống dốc |
 | Hoàn thiện các tab, sửa ngưỡng và bật tắt nhóm, viết lại hướng dẫn theo luồng mới | Q-02 | Xuống dốc |

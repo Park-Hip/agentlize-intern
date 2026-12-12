@@ -26,6 +26,11 @@ export function seconds(value) {
   return `${decimal(value, 1)} giây`;
 }
 
+export function clock(value) {
+  const whole = Math.floor(value);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
 export function joinWords(items) {
   if (items.length < 2) return items.join("");
   return `${items.slice(0, -1).join(", ")} và ${items[items.length - 1]}`;

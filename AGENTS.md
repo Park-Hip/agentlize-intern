@@ -35,6 +35,7 @@ The program document is `docs/program/Appota_AgentLize_Next_Gen_AI_RnD_8_Tuan_20
 python tools/check-docs.py    # before every commit: links, em dash, file names, metadata line, R&D loop rules
 python tools/check-merge.py   # before opening a PR and after every rebase: conflicts with main and open PRs
 python system/report/check-report.py   # after changing a report or its schema: schema and verdict rule
+python system/report/test-check-report.py   # after changing the report checker
 npm run check-ui --prefix system       # after changing the UI or a report: six-step flow, tour, phone and dark mode
 ```
 

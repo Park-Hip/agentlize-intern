@@ -129,6 +129,19 @@ export function expectationsBlock(report, tour) {
   </section>`;
 }
 
+const WRITES_SOURCES = {
+  mcp_annotation: "chú thích của công cụ MCP (readOnlyHint, destructiveHint)",
+  http_method: "phương thức HTTP trong mô tả OpenAPI của công cụ",
+  user_confirmed: "người dùng xác nhận",
+  observed: "môi trường thấy công cụ đổi dữ liệu ở lần chạy trước",
+};
+
+function labelSources(tools) {
+  const kinds = [...new Set(tools.map((t) => t.writes_source))];
+  if (kinds.length === 1) return `Nguồn nhãn: ${WRITES_SOURCES[kinds[0]]}.`;
+  return `Nguồn nhãn: ${tools.map((t) => `${esc(t.name)} theo ${WRITES_SOURCES[t.writes_source]}`).join("; ")}.`;
+}
+
 export function toolsBlock(report) {
   const tools = report.agent.tools;
   const writers = tools.filter((t) => t.writes).length;
@@ -143,7 +156,7 @@ export function toolsBlock(report) {
         }</li>`,
       )
       .join("")}</ul>
-    <p class="muted small">Nguồn nhãn: khai báo của công cụ, ở bản này là dữ liệu mô phỏng.</p>
+    <p class="muted small">${labelSources(tools)} Môi trường thử ghi mọi thay đổi dữ liệu, nên một công cụ mang nhãn chỉ đọc mà đổi dữ liệu sẽ bị báo.</p>
   </section>`;
 }
 

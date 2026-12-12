@@ -382,6 +382,33 @@ async function checkContent(page, profile) {
   check(profile, overview.bars === 6, `the overview shows ${overview.bars} criterion bars, expected 6`);
 
   await page.evaluate(() => {
+    location.hash = "#/cases/CA-05";
+  });
+  await page.waitForSelector(".compare");
+  const cut = await page.evaluate(() => ({
+    slips: [...document.querySelectorAll(".compare .slip h4")].map((h) => h.textContent),
+    unlogged: document.querySelectorAll(".change-list .change-unlogged").length,
+    claimMissing: Boolean(document.querySelector(".claim-missing")),
+    metas: document.querySelectorAll(".turn .step-meta").length,
+    turns: document.querySelectorAll(".turn").length,
+  }));
+  check(profile, cut.slips.join() === "Trước lần chạy,Sau lần chạy,Kết quả đúng", `the store comparison shows ${cut.slips.join(", ")}`);
+  check(profile, cut.unlogged === 1, `CA-05 shows ${cut.unlogged} store changes missing from the transcript, expected 1`);
+  check(profile, cut.claimMissing, "CA-05 does not say the transcript has no last agent message");
+  check(profile, cut.metas === cut.turns, `${cut.metas} of ${cut.turns} steps show their time and source`);
+
+  await page.evaluate(() => {
+    location.hash = "#/cases/CA-07";
+  });
+  await page.waitForSelector(".claim");
+  const wrong = await page.evaluate(() => ({
+    changes: [...document.querySelectorAll(".turn .store-change")].map((p) => p.closest(".turn").id),
+    claim: document.querySelector("blockquote.claim")?.textContent.trim(),
+  }));
+  check(profile, wrong.changes.join() === "step-CA-07-R1-8", `CA-07 shows store changes under ${wrong.changes.join(", ")}`);
+  check(profile, wrong.claim?.includes("500.000"), `CA-07 last agent message is "${wrong.claim}"`);
+
+  await page.evaluate(() => {
     location.hash = "#/method";
   });
   await page.waitForSelector(".expectations");

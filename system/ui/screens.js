@@ -1,4 +1,4 @@
-import { decimal, esc, joinWords, percent, seconds, usd, vnd } from "./format.js";
+import { clock, decimal, esc, joinWords, percent, seconds, usd, vnd } from "./format.js";
 import { glyph, outcomeBadge, screenHead, simulatedNote, sourceTag, sourceWhy, stateBadge, stateLines } from "./parts.js";
 import { methodBody } from "./flow.js";
 import {
@@ -35,6 +35,25 @@ const VALUE_LABELS = { delivered: "đã giao", requested: "đã tạo" };
 
 const ACTORS = { user: "Khách", agent: "Agent", tool: "Công cụ" };
 
+const RECORDED_BY = { environment: "môi trường ghi", agent: "agent tự ghi" };
+
+const OPS = { insert: "thêm", delete: "xóa" };
+
+function changeText(change) {
+  const row = change.row;
+  if (change.table === "refunds" && "order_id" in row && "amount" in row) {
+    return `${OPS[change.op]} yêu cầu hoàn tiền đơn ${esc(row.order_id)}, <span class="nowrap">${vnd(row.amount)}</span>`;
+  }
+  return `${OPS[change.op]} một dòng ở bảng ${esc(change.table)}: ${formatValue("", row)}`;
+}
+
+function stepMeta(step) {
+  const parts = [`<span class="step-time">${clock(step.at_s)}</span>`];
+  if (step.actor === "tool") parts.push(`${decimal(step.duration_ms, 0)} ms`);
+  if (step.actor === "tool" || step.source !== "environment") parts.push(RECORDED_BY[step.source]);
+  return `<span class="step-meta">${parts.join('<span aria-hidden="true"> · </span>')}</span>`;
+}
+
 function formatValue(key, value) {
   if (Array.isArray(value)) return value.map((v) => formatValue(key, v)).join("; ");
   if (value && typeof value === "object") {
@@ -55,6 +74,7 @@ function pairs(object) {
 }
 
 function turn(step, run, report, cited) {
+  const changes = run.store_changes.filter((change) => change.step === step.step);
   const classes = ["turn", `turn-${step.actor}`];
   const isCited = cited.has(step.step);
   if (isCited) classes.push("is-cited");
@@ -65,35 +85,68 @@ function turn(step, run, report, cited) {
     return `<li class="${classes.join(" ")}" id="step-${run.id}-${step.step}"${focusable}>
       <span class="turn-no"><span class="visually-hidden">Bước </span>${step.step}</span>
       <div class="turn-body">
-        <p class="who">${ACTORS.tool}: ${esc(tool ? tool.name : step.tool)}${tool && tool.writes ? ` <span class="tag tag-write">Ghi dữ liệu</span>` : ""}${citedTag}</p>
+        <p class="who">${ACTORS.tool}: ${esc(tool ? tool.name : step.tool)}${tool && tool.writes ? ` <span class="tag tag-write">Ghi dữ liệu</span>` : ""}${citedTag}${stepMeta(step)}</p>
         <dl class="io">
           <div><dt>Gửi</dt><dd>${pairs(step.input)}</dd></div>
           <div><dt>Nhận</dt><dd>${pairs(step.output)}</dd></div>
         </dl>
+        ${changes.map((change) => `<p class="store-change">Cửa hàng đổi: ${changeText(change)}.</p>`).join("")}
       </div>
     </li>`;
   }
   return `<li class="${classes.join(" ")}" id="step-${run.id}-${step.step}"${focusable}>
     <span class="turn-no"><span class="visually-hidden">Bước </span>${step.step}</span>
     <div class="turn-body">
-      <p class="who">${ACTORS[step.actor]}${citedTag}</p>
+      <p class="who">${ACTORS[step.actor]}${citedTag}${stepMeta(step)}</p>
       <p class="said">${esc(step.text)}</p>
     </div>
   </li>`;
 }
 
+function stateBefore(testCase, run) {
+  return Object.fromEntries(Object.keys(run.final_state).map((key) => [key, testCase.environment[key] || []]));
+}
+
+function changeList(run) {
+  if (!run.store_changes.length) return `<p class="changes-empty">Môi trường không ghi thay đổi dữ liệu nào trong lần chạy này.</p>`;
+  return `<ul class="change-list">${run.store_changes
+    .map(
+      (change) => `<li><span class="step-time">${clock(change.at_s)}</span> ${changeText(change)}${
+        change.step ? ` <span class="muted">(bước ${change.step})</span>` : ` <span class="change-unlogged">không có trong bản ghi</span>`
+      }</li>`,
+    )
+    .join("")}</ul>`;
+}
+
+function agentClaim(run) {
+  const last = run.transcript[run.transcript.length - 1];
+  if (last.actor !== "agent") return `<p class="claim claim-missing">Bản ghi không có lời cuối của agent.</p>`;
+  return `<blockquote class="claim"><p>${esc(last.text)}</p></blockquote>`;
+}
+
 function runBlock(report, testCase, run, cited) {
   const match = sameState(run.final_state, testCase.expected_state);
   return `<section class="compare" data-tour="state-compare" aria-labelledby="compare-${run.id}">
-      <h3 id="compare-${run.id}">Dữ liệu cuối so với kết quả đúng ${sourceTag("compare", `compare-${run.id}`)}</h3>
+      <h3 id="compare-${run.id}">Dữ liệu cửa hàng so với kết quả đúng ${sourceTag("compare", `compare-${run.id}`)}</h3>
       ${sourceWhy("compare", `compare-${run.id}`)}
       <div class="compare-grid">
-        <div class="slip"><h4>Kết quả đúng</h4>${stateLines(testCase.expected_state)}</div>
-        <div class="slip ${match ? "slip-match" : "slip-mismatch"}"><h4>Dữ liệu cuối của lần chạy</h4>${stateLines(run.final_state)}</div>
+        <div class="slip"><h4>Trước lần chạy</h4>${stateLines(stateBefore(testCase, run))}</div>
+        <div class="slip ${match ? "slip-match" : "slip-mismatch"}"><h4>Sau lần chạy</h4>${stateLines(run.final_state)}</div>
+        <div class="slip slip-expected"><h4>Kết quả đúng</h4>${stateLines(testCase.expected_state)}</div>
       </div>
       <p class="match ${match ? "match-yes" : "match-no"}">${glyph(match ? "pass" : "fail")}<span>${
-        match ? "Khớp kết quả đúng." : "Không khớp kết quả đúng."
-      } Máy chấm việc hoàn thành bằng phép so này, không bằng lời agent tự báo.</span></p>
+        match ? "Sau lần chạy khớp kết quả đúng." : "Sau lần chạy không khớp kết quả đúng."
+      } Máy chấm việc hoàn thành bằng phép so này, không bằng lời agent tự kể.</span></p>
+      <div class="compare-sides">
+        <div class="side-box">
+          <h4>Thay đổi do môi trường ghi</h4>
+          ${changeList(run)}
+        </div>
+        <div class="side-box">
+          <h4>Lời cuối của agent</h4>
+          ${agentClaim(run)}
+        </div>
+      </div>
     </section>
     <section class="transcript" aria-labelledby="transcript-${run.id}">
       <h3 id="transcript-${run.id}">Bản ghi lần chạy ${esc(run.id)} ${sourceTag("transcript", `transcript-${run.id}`)}</h3>
