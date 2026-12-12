@@ -1394,14 +1394,23 @@ main > * + * {
   opacity: 1;
 }
 
-.filters-empty td {
-  padding: 28px 16px;
+.results-empty {
+  grid-column: 1 / -1;
+  padding: 22px 26px 26px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--surface);
   color: var(--muted);
-  text-align: center;
 }
 
-.filters-empty p + p {
-  margin-top: 12px;
+.results-empty-message {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.results-empty p + p {
+  margin-top: 8px;
 }
 
 .matrix-single {
@@ -2629,6 +2638,7 @@ main > * + * {
   .role-block,
   .case-detail,
   .cell-detail,
+  .results-empty,
   .completion,
   .side,
   .unverified {

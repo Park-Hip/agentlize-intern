@@ -182,6 +182,7 @@ function updateCellSelection(route) {
     else link.removeAttribute("aria-current");
   }
   const detail = document.getElementById("cell-detail");
+  if (!detail || !selected) return;
   detail.innerHTML = cellDetailContent(report, selected, ctx.settings);
   if (tourActive()) return;
   const rect = detail.getBoundingClientRect();

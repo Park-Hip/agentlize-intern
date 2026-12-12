@@ -344,11 +344,6 @@ export function selectedCell(report, route, settings) {
 }
 
 export function cellDetailContent(report, selected, settings) {
-  if (!selected) {
-    return `<h2 id="cell-detail-title">Không có ô nào khớp bộ lọc.</h2>
-    <p>Chưa có ô nào khớp bộ lọc đang chọn ở bảng trên.</p>
-    <p><button type="button" class="button-secondary clear-filters" data-clear-filters>Bỏ lọc</button></p>`;
-  }
   const testCase = findCase(report, selected.caseId);
   const criterion = findCriterion(report, selected.criterionId);
   if (isCriterionOff(criterion, settings)) {
@@ -384,33 +379,18 @@ export function resultsScreen(report, route, settings) {
   const shown = shownCriteria(criteria, filters);
   const rows = report.cases.filter((testCase) => caseMatchesFilters(testCase, shown, filters));
   const selected = effectiveSelectedCell(report, route, settings, filters);
-  const body = rows.length
-    ? rows
-        .map(
-          (c) => `<tr>
+  const body = rows
+    .map(
+      (c) => `<tr>
               <th scope="row" class="case-cell"><a href="#/cases/${c.id}"><span class="case-id">${c.id}</span><span class="case-title">${esc(c.title)}</span></a></th>
               ${shown.map((k) => cellLink(c, k, selected, filters)).join("")}
               <td class="outcome-col">${outcomeBadge(caseOutcome(report, c))}</td>
             </tr>`,
-        )
-        .join("")
-    : `<tr class="filters-empty"><td colspan="${shown.length + 2}"><p>Không có ô nào khớp bộ lọc.</p><p><button type="button" class="button-secondary clear-filters" data-clear-filters>Bỏ lọc</button></p></td></tr>`;
-  return `${screenHead(
-    "results",
-    "Mỗi ô là kết quả của một tiêu chí trên một ca.",
-    "Bấm vào một ô để xem vì sao nó đạt hay trượt; ô có viền đậm là ô đang xem.",
-  )}
-  <ul class="legend" data-tour="legend" aria-label="Năm trạng thái của một ô">${Object.entries(STATES)
-    .map(([key, s]) => `<li class="state-${key}">${glyph(key)}<span><strong>${s.label}.</strong> ${s.plain}</span></li>`)
-    .join("")}</ul>
-  <div class="block-head">
-    <h2 id="matrix-title">${report.cases.length} ca nhân ${criteria.length} tiêu chí ${sourceTag("matrix")}</h2>
-    ${sourceWhy("matrix")}
-  </div>
-  ${resultsFilterBar(criteria, filters)}
-  <p class="results-filter-count" aria-live="polite">Đang hiện ${rows.length} trên ${report.cases.length} ca.</p>
-  <div class="cells-layout">
-    <p class="scroll-hint">Bảng rộng hơn màn hình: vuốt ngang trong bảng để xem đủ ${shown.length} tiêu chí và kết quả ca.</p>
+    )
+    .join("");
+  const layout = rows.length
+    ? `<div class="cells-layout">
+    ${shown.length > 1 ? `<p class="scroll-hint">Bảng rộng hơn màn hình: vuốt ngang trong bảng để xem đủ ${shown.length} tiêu chí và kết quả ca.</p>` : ""}
     <div class="matrix-wrap" data-tour="matrix" role="region" aria-label="Bảng ca nhân tiêu chí" tabindex="0">
       <table class="matrix${shown.length === 1 ? " matrix-single" : ""}">
         <thead>
@@ -429,7 +409,28 @@ export function resultsScreen(report, route, settings) {
     <aside class="cell-detail" id="cell-detail" data-tour="cell-detail" aria-live="polite" aria-labelledby="cell-detail-title">
       ${cellDetailContent(report, selected, settings)}
     </aside>
+  </div>`
+    : `<div class="cells-layout">
+    <div class="results-empty">
+      <p class="results-empty-message">Không có ô nào khớp bộ lọc.</p>
+      <p>Bấm Bỏ lọc để xem lại cả bảng.</p>
+    </div>
+  </div>`;
+  return `${screenHead(
+    "results",
+    "Mỗi ô là kết quả của một tiêu chí trên một ca.",
+    "Bấm vào một ô để xem vì sao nó đạt hay trượt; ô có viền đậm là ô đang xem.",
+  )}
+  <ul class="legend" data-tour="legend" aria-label="Năm trạng thái của một ô">${Object.entries(STATES)
+    .map(([key, s]) => `<li class="state-${key}">${glyph(key)}<span><strong>${s.label}.</strong> ${s.plain}</span></li>`)
+    .join("")}</ul>
+  <div class="block-head">
+    <h2 id="matrix-title">${report.cases.length} ca nhân ${criteria.length} tiêu chí ${sourceTag("matrix")}</h2>
+    ${sourceWhy("matrix")}
   </div>
+  ${resultsFilterBar(criteria, filters)}
+  <p class="results-filter-count" aria-live="polite">Đang hiện ${rows.length} trên ${report.cases.length} ca.</p>
+  ${layout}
 `;
 }
 

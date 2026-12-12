@@ -146,7 +146,7 @@ Nó bấm nút dùng lại cách chấm đã duyệt để kiểm ngưỡng về
 Ở khung máy tính và điện thoại 360 điểm ảnh chế độ tối, nó bấm lọc ô Trượt ở tab Kết quả để còn hai ca CA-03 và CA-07, rồi chọn tiêu chí Dùng công cụ để còn một ca và một cột.
 Nó bấm ô Dùng công cụ của ca CA-07 để chắc chi tiết ô vẫn mở và đường dẫn giữ cả hai bộ lọc, rồi tải lại trang để chắc bộ lọc còn nguyên.
 Nó bấm "Bỏ lọc" để chắc bảng về bảy ca và sáu cột mà đường dẫn không còn dấu hỏi.
-Nó lọc trạng thái Lỗi với tiêu chí Xác minh danh tính để chắc trang báo "Không có ô nào khớp bộ lọc." và bấm "Bỏ lọc" trong thông báo đó để về bảng đầy đủ.
+Nó lọc trạng thái Lỗi với tiêu chí Xác minh danh tính để chắc trang chỉ còn một khối báo "Không có ô nào khớp bộ lọc.", không còn bảng hay chi tiết ô và chỉ còn một nút "Bỏ lọc" trên thanh lọc để quay về bảng đầy đủ.
 Ở mọi khung, nó mở thẳng một đường dẫn Kết quả đã lọc để chắc trang không tràn ngang khi có bộ lọc.
 Cuối cùng nó dựng bản một file rồi nhúng vào một khung chỉ cho chạy script, giống cách nền tảng xem trước file HTML, để chắc luồng thêm agent vẫn đi tới hết lần chạy.
 Nó cũng đổi ngưỡng trong khung bị chặn đó để chắc trang không lỗi khi bộ nhớ cục bộ không dùng được.

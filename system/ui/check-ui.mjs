@@ -461,7 +461,10 @@ async function checkResultsFilters(page, profile) {
       pressed: document.querySelector('[data-state-filter="fail"]')?.getAttribute("aria-pressed"),
       criterion: document.querySelector("#results-criterion-filter")?.value,
       detail: document.querySelector("#cell-detail h2")?.firstChild?.textContent?.trim(),
-      empty: document.querySelector(".filters-empty")?.textContent.includes("Không có ô nào khớp bộ lọc."),
+      empty: document.querySelector(".results-empty")?.textContent,
+      clearCount: document.querySelectorAll("[data-clear-filters]").length,
+      hasTable: Boolean(document.querySelector("table.matrix")),
+      hasDetail: Boolean(document.querySelector("#cell-detail")),
     }));
 
   await page.evaluate(() => {
@@ -518,15 +521,21 @@ async function checkResultsFilters(page, profile) {
 
   await page.click('[data-state-filter="error"]');
   await page.selectOption("#results-criterion-filter", "verify_identity");
-  await page.waitForSelector(".filters-empty", { timeout: 5000 }).catch(() => null);
+  await page.waitForSelector(".results-empty", { timeout: 5000 }).catch(() => null);
   const empty = await resultsState();
-  check(profile, Boolean(empty.empty), "state Lỗi with criterion verify_identity does not show the empty message");
+  check(
+    profile,
+    Boolean(empty.empty?.includes("Không có ô nào khớp bộ lọc.")) && await page.isVisible(".results-empty"),
+    "state Lỗi with criterion verify_identity does not show the empty message",
+  );
+  check(profile, empty.clearCount === 1, `the empty filter shows ${empty.clearCount} clear buttons, expected exactly 1`);
+  check(profile, !empty.hasTable && !empty.hasDetail, `the empty filter still shows a table ${empty.hasTable} or a cell detail ${empty.hasDetail}`);
   check(profile, empty.rows.length === 0, `the empty filter shows ${empty.rows.length} case rows, expected 0`);
   check(profile, empty.live === "Đang hiện 0 trên 7 ca.", `the empty filter live line reads "${empty.live}"`);
   check(profile, await noHorizontalOverflow(page), "the empty filter: page scrolls sideways");
   await shoot(page, profile, "results-filter-empty");
 
-  await page.click(".filters-empty [data-clear-filters]");
+  await page.click(".results-filters [data-clear-filters]");
   await page.waitForFunction(() => document.querySelectorAll("table.matrix tbody tr").length === 7, null, { timeout: 5000 }).catch(() => null);
   const restored = await resultsState();
   check(profile, restored.rows.length === 7 && !restored.hash.includes("?"), `clearing the empty filter gives ${restored.rows.length} rows and hash ${restored.hash}`);
