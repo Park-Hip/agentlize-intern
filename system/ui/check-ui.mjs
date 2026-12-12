@@ -164,7 +164,7 @@ async function checkFirstVisit(page, profile, baseUrl) {
   await settle(page);
   check(profile, (await page.$(".tour-card")) === null, "tour opens by itself on a deep link");
   await page.evaluate(() => localStorage.clear());
-  await page.goto(baseUrl);
+  await page.goto(`${baseUrl}?lan-dau=1`);
   check(profile, (await heading(page, "Mô tả agent")) === "Mô tả agent", "the first visit does not open the setup screen");
   await settle(page);
   const first = await page.evaluate(() => ({
@@ -176,12 +176,21 @@ async function checkFirstVisit(page, profile, baseUrl) {
     hint: document.querySelector(".step-hint")?.textContent.trim(),
   }));
   check(profile, first.hash === "#/setup", `the first visit lands on ${first.hash}`);
-  check(profile, !first.tour, "tour opens by itself on the first visit");
+  check(profile, first.tour, "the guide does not open by itself on the first visit");
   check(profile, first.name === "Trợ lý hoàn tiền", `the form starts with the name "${first.name}"`);
   check(profile, first.tools === 3, `the form starts with ${first.tools} tools, expected 3`);
   check(profile, first.verdict, "the verdict shows in the stepper before any run");
   check(profile, first.hint?.startsWith("Việc của bạn:"), "setup screen has no step hint");
   check(profile, await noHorizontalOverflow(page), "setup: page scrolls sideways");
+  await shoot(page, profile, "setup-first-visit");
+  await page.click(".tour-skip");
+  await page.waitForFunction(() => !document.querySelector(".tour-card"), null, { timeout: 5000 }).catch(() => null);
+  check(profile, (await page.$(".tour-card")) === null, "the guide does not close from its skip button");
+  check(profile, await page.evaluate(() => document.querySelectorAll("[inert]").length === 0), "page stays inert after the guide closes");
+  await page.goto(`${baseUrl}?mo-lai=1`);
+  await page.waitForSelector(".agent-form");
+  await settle(page);
+  check(profile, (await page.$(".tour-card")) === null, "the guide reopens on a later visit");
 }
 
 async function checkValidation(page, profile) {
