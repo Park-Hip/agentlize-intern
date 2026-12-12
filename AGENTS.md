@@ -66,6 +66,7 @@ scratch/        working files and raw captures, git-ignored
 - A new topic folder needs at least two files.
 - File names are lowercase kebab-case English slugs, with no number, step or version marker (`v2`, `final`). A replaced document is deleted; git keeps the history.
   The only version marker is a folder `rd/versions/vX.Y/`, which holds the plan, experiments and review of that iteration; each finished version gets the git tag `vX.Y`.
+  An upgrade of a closed version that opens no new research question is a folder `rd/versions/vX.Y.Z/` with the same files and the tag `vX.Y.Z`.
 - A decision that changes how agents are scored, or is hard to reverse, is an ADR in `rd/decisions/`, named `adr-NNNN-<slug>.md` and numbered after ADR-0013.
   Smaller choices are one line in the version plan or `system/README.md`. A replaced ADR is deleted and its number kept in the "Đã xóa" table.
   A PR that changes the evaluation framework also updates `rd/framework.md`.

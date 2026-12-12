@@ -48,7 +48,7 @@ REASONING = "Suy luận của ta"
 CONSTRAINT = "Ràng buộc:"
 FINDING_LINK = re.compile(
     r"\]\(((?:\.\./)*(?:case-studies/[a-z0-9-]+\.md#f\d+"
-    r"|versions/v\d+\.\d+/experiments/[a-z0-9-]+\.md#thẻ-học"
+    r"|versions/v\d+\.\d+(?:\.\d+)?/experiments/[a-z0-9-]+\.md#thẻ-học"
     r"|raw/[a-z0-9-]+\.md#[^)\s]+))\)"
 )
 FINDING_HEAD = re.compile(r"^###\s+(F\d+)\s*$")
@@ -62,7 +62,7 @@ SPIKE_LINES = (
     ("Hạn giờ:", SPIKE_HOURS, "'Hạn giờ: <N> giờ'"),
     ("Điều kiện dừng:", re.compile(r"\S"), "'Điều kiện dừng: <khi nào câu trả lời đủ để quyết>'"),
 )
-LEARNING_LINK = re.compile(r"\]\((?:\.\./)*versions/v\d+\.\d+/experiments/[a-z0-9-]+\.md#thẻ-học\)")
+LEARNING_LINK = re.compile(r"\]\((?:\.\./)*versions/v\d+\.\d+(?:\.\d+)?/experiments/[a-z0-9-]+\.md#thẻ-học\)")
 ANSWER_LINES = ("Trả lời:", "Trạng thái:", "Đã tìm hiểu:", "Còn mở:", "Trong khung:")
 ANSWER_SECTION = re.compile(r"^## Q-(\d{2})\b")
 REVIEW_SECTIONS = ("Đọc nhanh", "Quyết định đã đổi", "Đã làm và đã đo", "Chuyển sang vòng sau", "Sửa vòng R&D")
@@ -160,7 +160,7 @@ def evidence_strength(target: str, claims: dict):
     m = re.search(r"(?:^|/)answers\.md#(.+)$", target)
     if m:
         return claims.get(m.group(1))
-    if re.search(r"(?:^|/)versions/v\d+\.\d+/experiments/[a-z0-9-]+\.md#thẻ-học$", target):
+    if re.search(r"(?:^|/)versions/v\d+\.\d+(?:\.\d+)?/experiments/[a-z0-9-]+\.md#thẻ-học$", target):
         return STRENGTH["cao"]
     if re.search(r"(?:^|/)case-studies/[a-z0-9-]+\.md#f\d+$", target):
         return STRENGTH["thấp"]
