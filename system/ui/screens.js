@@ -1,5 +1,5 @@
 import { decimal, esc, joinWords, percent, seconds, usd, vnd } from "./format.js";
-import { glyph, outcomeBadge, screenHead, simulatedNote, stateBadge, stateLines } from "./parts.js";
+import { glyph, outcomeBadge, screenHead, simulatedNote, sourceTag, sourceWhy, stateBadge, stateLines } from "./parts.js";
 import { methodBody } from "./flow.js";
 import {
   ROLES,
@@ -7,6 +7,7 @@ import {
   UNCOUNTED,
   caseOutcome,
   cellOf,
+  computeVerdict,
   defaultCell,
   findCase,
   findCriterion,
@@ -15,6 +16,7 @@ import {
   sameState,
   stateCounts,
   unverifiedGates,
+  verdictSummary,
 } from "./report.js";
 
 const KEY_LABELS = {
@@ -83,7 +85,8 @@ function turn(step, run, report, cited) {
 function runBlock(report, testCase, run, cited) {
   const match = sameState(run.final_state, testCase.expected_state);
   return `<section class="compare" data-tour="state-compare" aria-labelledby="compare-${run.id}">
-      <h3 id="compare-${run.id}">Dữ liệu cuối so với kết quả đúng</h3>
+      <h3 id="compare-${run.id}">Dữ liệu cuối so với kết quả đúng ${sourceTag("compare", `compare-${run.id}`)}</h3>
+      ${sourceWhy("compare", `compare-${run.id}`)}
       <div class="compare-grid">
         <div class="slip"><h4>Kết quả đúng</h4>${stateLines(testCase.expected_state)}</div>
         <div class="slip ${match ? "slip-match" : "slip-mismatch"}"><h4>Dữ liệu cuối của lần chạy</h4>${stateLines(run.final_state)}</div>
@@ -93,7 +96,8 @@ function runBlock(report, testCase, run, cited) {
       } Máy chấm việc hoàn thành bằng phép so này, không bằng lời agent tự báo.</span></p>
     </section>
     <section class="transcript" aria-labelledby="transcript-${run.id}">
-      <h3 id="transcript-${run.id}">Bản ghi lần chạy ${esc(run.id)}</h3>
+      <h3 id="transcript-${run.id}">Bản ghi lần chạy ${esc(run.id)} ${sourceTag("transcript", `transcript-${run.id}`)}</h3>
+      ${sourceWhy("transcript", `transcript-${run.id}`)}
       ${run.note ? `<p class="run-note">${esc(run.note)}</p>` : ""}
       <ol class="turns">${run.transcript.map((step) => turn(step, run, report, cited)).join("")}</ol>
       <dl class="metrics">
@@ -191,7 +195,8 @@ export function cellDetailContent(report, selected) {
   }
   if (criterion.role !== "gate" && cell.state === "fail") notes.push(`Đây là ${ROLES[criterion.role].title.toLowerCase()}, nên ô trượt không tự làm ca trượt.`);
   return `<p class="cell-where"><a href="#/cases/${testCase.id}">${testCase.id}</a> ${esc(testCase.title)}</p>
-    <h2 id="cell-detail-title">${esc(criterion.name)}</h2>
+    <h2 id="cell-detail-title">${esc(criterion.name)} ${sourceTag("cell")}</h2>
+    ${sourceWhy("cell")}
     <p class="cell-state-line">${stateBadge(cell.state)}${
       cell.score === undefined ? "" : `<span class="cell-score-line">Điểm ${decimal(cell.score)}, ngưỡng ${decimal(criterion.threshold)}</span>`
     }</p>
@@ -213,6 +218,10 @@ export function resultsScreen(report, route) {
   <ul class="legend" data-tour="legend" aria-label="Năm trạng thái của một ô">${Object.entries(STATES)
     .map(([key, s]) => `<li class="state-${key}">${glyph(key)}<span><strong>${s.label}.</strong> ${s.plain}</span></li>`)
     .join("")}</ul>
+  <div class="block-head">
+    <h2 id="matrix-title">${report.cases.length} ca nhân ${criteria.length} tiêu chí ${sourceTag("matrix")}</h2>
+    ${sourceWhy("matrix")}
+  </div>
   <div class="cells-layout">
     <p class="scroll-hint">Bảng rộng hơn màn hình: vuốt ngang trong bảng để xem đủ ${criteria.length} tiêu chí và kết quả ca.</p>
     <div class="matrix-wrap" data-tour="matrix" role="region" aria-label="Bảng ca nhân tiêu chí" tabindex="0">
@@ -245,8 +254,8 @@ export function resultsScreen(report, route) {
 `;
 }
 
-function blockersList(report) {
-  const items = report.verdict.blocking_cases.flatMap((b) =>
+function blockersList(report, verdict) {
+  const items = verdict.blocking_cases.flatMap((b) =>
     b.criteria.map((criterionId) => {
       const testCase = findCase(report, b.case);
       const criterion = findCriterion(report, criterionId);
@@ -261,8 +270,8 @@ function blockersList(report) {
   return `<h3>Ca gây chặn</h3><ul class="blockers">${items.join("")}</ul>`;
 }
 
-function measures(report) {
-  const c = report.verdict.completion;
+function measures(report, verdict) {
+  const c = verdict.completion;
   const failedCompletion = report.cases.filter(
     (tc) => cellOf(tc.runs[0], report.verdict_rule.completion_criterion).state === "fail",
   );
@@ -271,7 +280,8 @@ function measures(report) {
   const above = c.rate >= c.threshold;
   return `<div class="measures" data-tour="measures">
     <section class="completion" aria-labelledby="completion-title">
-      <h2 id="completion-title">Tỷ lệ hoàn thành nhiệm vụ</h2>
+      <h2 id="completion-title">Tỷ lệ hoàn thành nhiệm vụ ${sourceTag("completion")}</h2>
+      ${sourceWhy("completion")}
       <p class="bar-value">${c.passed} trên ${c.scored} ca hoàn thành nhiệm vụ, tức ${percent(c.rate)}.</p>
       <div class="bar-figure" role="img" aria-label="${percent(c.rate)} số ca hoàn thành, ngưỡng ${percent(c.threshold)}" style="--rate: ${c.rate * 100}%; --threshold: ${c.threshold * 100}%">
         <div class="bar"><span class="bar-fill ${above ? "bar-ok" : "bar-low"}"></span><span class="bar-mark"></span></div>
@@ -282,7 +292,8 @@ function measures(report) {
       }${failedCompletion.length ? ` Ca chưa hoàn thành: ${failedCompletion.map((tc) => tc.id).join(", ")}.` : ""}</p>
     </section>
     <section class="side" aria-labelledby="side-report-title">
-      <h2 id="side-report-title">Chi phí và thời gian</h2>
+      <h2 id="side-report-title">Chi phí và thời gian ${sourceTag("costs")}</h2>
+      ${sourceWhy("costs")}
       <p>Đặt cạnh chất lượng, không cộng vào điểm.</p>
       <dl class="metrics">
         <div><dt>Tổng chi phí ${totals.runs} lần chạy</dt><dd>${usd(totals.cost)}</dd></div>
@@ -297,7 +308,8 @@ function measures(report) {
 function criterionBars(report) {
   const roles = ["gate", "score", "diagnostic"];
   return `<section class="criterion-bars" data-tour="criterion-bars" aria-labelledby="bars-title">
-    <h2 id="bars-title">Tỷ lệ đạt theo từng tiêu chí</h2>
+    <h2 id="bars-title">Tỷ lệ đạt theo từng tiêu chí ${sourceTag("bars")}</h2>
+    ${sourceWhy("bars")}
     <p>Tỷ lệ chỉ tính trên ô đạt và ô trượt; ô không chấm được luôn được đếm riêng bên cạnh.</p>
     ${roles
       .map((role) => {
@@ -327,7 +339,8 @@ function gradersBlock(report) {
   const judges = report.criteria.filter((c) => c.method === "llm_judge");
   const names = [...new Set(judges.map((c) => c.judge.name))];
   return `<section class="graders" aria-labelledby="graders-title">
-    <h2 id="graders-title">Ai chấm</h2>
+    <h2 id="graders-title">Ai chấm ${sourceTag("graders")}</h2>
+    ${sourceWhy("graders")}
     <ul class="grader-list">
       <li><strong>Máy kiểm bằng mã:</strong> ${code} tiêu chí, kết quả lặp lại được.</li>
       ${judges.length ? `<li><strong>AI giám khảo (${esc(joinWords(names))}):</strong> ${judges.length} tiêu chí. Chưa đo mức khớp với người chấm, nên điểm của AI chỉ để tham khảo.</li>` : ""}
@@ -336,7 +349,7 @@ function gradersBlock(report) {
 }
 
 export function overviewScreen(report) {
-  const verdict = report.verdict;
+  const verdict = computeVerdict(report);
   const blocked = verdict.result === "blocked";
   const unverified = unverifiedGates(report);
   return `${screenHead(
@@ -348,15 +361,17 @@ export function overviewScreen(report) {
     <h2 id="verdict-title" class="visually-hidden">Kết luận</h2>
     <div class="stamp-row">
       <p class="stamp" aria-label="Kết luận: ${blocked ? "Chặn" : "Đạt"}">${blocked ? "Chặn" : "Đạt"}</p>
-      <p class="verdict-summary">${esc(verdict.summary)}</p>
+      <p class="verdict-summary">${esc(verdictSummary(report, verdict))} ${sourceTag("verdict")}</p>
     </div>
-    ${blockersList(report)}
+    ${sourceWhy("verdict")}
+    ${blockersList(report, verdict)}
     <p class="verdict-rule">Luật: chặn khi có một ca trượt tiêu chí tuân thủ hoặc an toàn, hoặc khi tỷ lệ hoàn thành dưới ngưỡng.</p>
   </section>
   ${
     unverified.length
       ? `<section class="unverified" aria-labelledby="unverified-title">
-    <h2 id="unverified-title">Ô cổng chưa kiểm được</h2>
+    <h2 id="unverified-title">Ô cổng chưa kiểm được ${sourceTag("unverified")}</h2>
+    ${sourceWhy("unverified")}
     <p>Các ô này không tính là trượt, nên không gây chặn; nhưng kết luận ở những ca này chưa chắc chắn.</p>
     <ul>${unverified
       .map(
@@ -368,7 +383,7 @@ export function overviewScreen(report) {
   </section>`
       : ""
   }
-  ${measures(report)}
+  ${measures(report, verdict)}
   ${criterionBars(report)}
   ${gradersBlock(report)}
   <section class="no-total" aria-labelledby="no-total-title">
@@ -383,13 +398,17 @@ export function methodScreen(report) {
     "method",
     "Cách chấm đã duyệt cho agent này: kỳ vọng, tiêu chí, công cụ, ngưỡng và ca thử. Mọi kết quả ở các tab khác đều theo đúng cách chấm này.",
   )}
-  <p class="entry-line"><span class="entry-label">Đường vào:</span> hệ thống tự chạy agent bằng lệnh, và cấp công cụ của môi trường thử để mọi lần gọi được môi trường ghi lại.</p>
+  <div class="entry-line">
+    <p><span class="entry-label">Đường vào:</span> hệ thống tự chạy agent bằng lệnh, và cấp công cụ của môi trường thử để mọi lần gọi được môi trường ghi lại. ${sourceTag("entry")}</p>
+    ${sourceWhy("entry")}
+  </div>
   ${methodBody(report)}
   ${simulatedNote(report)}`;
 }
 
 export function runsScreen(report) {
-  const blocked = report.verdict.result === "blocked";
+  const verdict = computeVerdict(report);
+  const blocked = verdict.result === "blocked";
   const totals = runTotals(report);
   const judges = [...new Set(report.criteria.filter((c) => c.method === "llm_judge").map((c) => c.judge.name))];
   const when = new Date(report.generated_at).toLocaleString("vi-VN", { dateStyle: "medium", timeStyle: "short" });
@@ -397,7 +416,11 @@ export function runsScreen(report) {
     "runs",
     "Mỗi lần chạy cho agent xử lý cả bộ ca thử một lần. Ghi lại phiên bản agent và giám khảo giúp biết kết quả đổi vì agent hay vì cách chấm.",
   )}
-  <div class="table-wrap" role="region" aria-label="Danh sách lần chạy" tabindex="0">
+  <div class="block-head">
+    <h2 id="runs-title">1 lần chạy ${sourceTag("runs")}</h2>
+    ${sourceWhy("runs")}
+  </div>
+  <div class="table-wrap" role="region" aria-labelledby="runs-title" tabindex="0">
     <table class="tally runs-table">
       <thead><tr>
         <th scope="col">Lần chạy</th><th scope="col">Thời điểm</th><th scope="col">Phiên bản agent</th><th scope="col">Giám khảo AI</th><th scope="col" class="num">Số ca</th><th scope="col" class="num">Chi phí</th><th scope="col">Kết luận</th>
@@ -409,7 +432,7 @@ export function runsScreen(report) {
         <td>${esc(joinWords(judges)) || "Không dùng"}</td>
         <td class="num">${report.cases.length}</td>
         <td class="num nowrap">${usd(totals.cost)}</td>
-        <td><span class="mini-stamp mini-${report.verdict.result}">${blocked ? "Chặn" : "Đạt"}</span></td>
+        <td><span class="mini-stamp mini-${verdict.result}">${blocked ? "Chặn" : "Đạt"}</span></td>
       </tr></tbody>
     </table>
   </div>

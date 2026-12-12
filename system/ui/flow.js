@@ -1,6 +1,6 @@
 import { esc, joinWords, percent, seconds, vnd } from "./format.js";
-import { EXPECTATION_KINDS, expectationsBlock, glyph, groupStrip, outcomeBadge, roleBlock, screenHead, simulatedNote, toolsBlock } from "./parts.js";
-import { STATES, caseOutcome } from "./report.js";
+import { EXPECTATION_KINDS, expectationsBlock, glyph, groupStrip, outcomeBadge, roleBlock, screenHead, simulatedNote, sourceTag, sourceWhy, toolsBlock } from "./parts.js";
+import { STATES, caseOutcome, computeVerdict } from "./report.js";
 
 const STAGE_TIMES = [900, 1100, 1000, 1200];
 const AGENT_TIME = 650;
@@ -30,7 +30,8 @@ export function setupScreen(report) {
   <div class="setup-layout">
     <form class="sheet agent-form" data-tour="agent-form" novalidate aria-label="Mô tả agent">
       <fieldset class="field choice-field">
-        <legend>Agent cần chấm</legend>
+        <legend>Agent cần chấm ${sourceTag("agent")}</legend>
+        ${sourceWhy("agent")}
         <div class="choices">
           <label class="choice">
             <input type="radio" name="agent" value="sample" checked>
@@ -114,12 +115,13 @@ function stageItem(stage, index) {
   </li>`;
 }
 
-function workingPanel({ title, live, items, skip, extra = "" }) {
+function workingPanel({ title, live, items, skip, source, extra = "" }) {
   return `<section class="sheet working" aria-labelledby="working-title" aria-busy="true">
     <div class="working-head">
       <span class="spinner" aria-hidden="true"></span>
-      <h2 id="working-title">${title}</h2>
+      <h2 id="working-title">${title} ${sourceTag(source)}</h2>
     </div>
+    ${sourceWhy(source)}
     <div class="progress" role="progressbar" aria-labelledby="working-title" aria-valuemin="0" aria-valuemax="${items}" aria-valuenow="0">
       <span class="progress-fill"></span>
     </div>
@@ -143,7 +145,8 @@ function proposedCase(testCase) {
 
 function sideMeasures(report) {
   return `<section class="side-measures" aria-labelledby="side-title">
-    <h2 id="side-title">Đo riêng, không cộng vào điểm</h2>
+    <h2 id="side-title">Đo riêng, không cộng vào điểm ${sourceTag("sideMeasures")}</h2>
+    ${sourceWhy("sideMeasures")}
     <ul class="side-list">${report.side_measures
       .map(
         (m) => `<li><h3>${esc(m.name)}</h3>${m.plain_explanation ? `<p>${esc(m.plain_explanation)}</p>` : ""}${
@@ -157,7 +160,8 @@ function sideMeasures(report) {
 function thresholdBlock(report) {
   const rule = report.verdict_rule;
   return `<section class="threshold" aria-labelledby="threshold-title">
-    <h2 id="threshold-title">Ngưỡng hoàn thành ${percent(rule.completion_threshold)}</h2>
+    <h2 id="threshold-title">Ngưỡng hoàn thành ${percent(rule.completion_threshold)} ${sourceTag("threshold")}</h2>
+    ${sourceWhy("threshold")}
     <p>Nếu tỷ lệ ca hoàn thành nhiệm vụ thấp hơn ngưỡng này, kết luận là Chặn. Ngưỡng do ${esc(rule.threshold_set_by.toLowerCase())} đặt.</p>
   </section>`;
 }
@@ -174,7 +178,8 @@ export function methodBody(report, { tours = false } = {}) {
   ${toolsBlock(report)}
   ${thresholdBlock(report)}
   <section class="proposed-cases" aria-labelledby="cases-title">
-    <h2 id="cases-title">${report.cases.length} ca thử</h2>
+    <h2 id="cases-title">${report.cases.length} ca thử ${sourceTag("cases")}</h2>
+    ${sourceWhy("cases")}
     <p>Mỗi ca là một tình huống có sẵn kết quả đúng, để máy so với dữ liệu cuối của lần chạy.</p>
     <ol class="case-proposals">${report.cases.map(proposedCase).join("")}</ol>
   </section>`;
@@ -208,6 +213,7 @@ export function proposalScreen(report, ctx) {
   )}
   ${workingPanel({
     title: "Đang đề xuất cách chấm",
+    source: "drafting",
     live: "Bắt đầu viết kỳ vọng.",
     items: stages.length,
     skip: "Bỏ qua chờ",
@@ -313,10 +319,12 @@ function runRow(report, testCase, done) {
 
 function runSummary(report) {
   const failed = report.cases.filter((c) => caseOutcome(report, c) === "fail").length;
-  const blocked = report.verdict.result === "blocked";
+  const verdict = computeVerdict(report);
+  const blocked = verdict.result === "blocked";
   return `<section class="run-done" aria-labelledby="done-title">
-    <h2 id="done-title" tabindex="-1">Đã chấm xong ${report.cases.length} ca</h2>
-    <p>${report.cases.length - failed} ca đạt, ${failed} ca trượt. Kết luận của báo cáo: <span class="mini-stamp mini-${report.verdict.result}">${blocked ? "Chặn" : "Đạt"}</span></p>
+    <h2 id="done-title" tabindex="-1">Đã chấm xong ${report.cases.length} ca ${sourceTag("verdict", "verdict-run")}</h2>
+    ${sourceWhy("verdict", "verdict-run")}
+    <p>${report.cases.length - failed} ca đạt, ${failed} ca trượt. Kết luận của báo cáo: <span class="mini-stamp mini-${verdict.result}">${blocked ? "Chặn" : "Đạt"}</span></p>
     <div class="done-actions">
       <a class="button-primary" href="#/overview">Mở trang agent</a>
       <a class="button-secondary" href="#/cases">Xem từng ca thử</a>
@@ -334,13 +342,14 @@ export function runScreen(report, ctx) {
   );
   const rows = `<ol class="run-rows">${report.cases.map((c) => runRow(report, c, !running)).join("")}</ol>`;
   const log = `<section class="run-log" aria-labelledby="log-title">
-    <h2 id="log-title">Nhật ký</h2>
+    <h2 id="log-title">Nhật ký ${sourceTag("run", "run-log")}</h2>
+    ${sourceWhy("run", "run-log")}
     <ol class="log-lines">${running ? "" : report.cases.flatMap((c) => logLines(report, c)).map((l) => `<li>${esc(l)}</li>`).join("")}</ol>
   </section>`;
   if (running) {
     return `${head}
     <div class="run-layout" data-tour="run">
-      ${workingPanel({ title: `Lần chạy #1: đang chạy ${total} ca`, live: `Đã xong 0 trên ${total} ca.`, items: total, skip: "Bỏ qua chờ", extra: rows })}
+      ${workingPanel({ title: `Lần chạy #1: đang chạy ${total} ca`, live: `Đã xong 0 trên ${total} ca.`, items: total, skip: "Bỏ qua chờ", source: "run", extra: rows })}
       ${log}
     </div>
     ${simulatedNote(report)}`;
@@ -351,8 +360,9 @@ export function runScreen(report, ctx) {
     <section class="sheet working is-finished" aria-labelledby="working-title">
       <div class="working-head">
         <span class="finished-mark" aria-hidden="true">${glyph("pass")}</span>
-        <h2 id="working-title">Lần chạy #1: hoàn tất ${total} ca</h2>
+        <h2 id="working-title">Lần chạy #1: hoàn tất ${total} ca ${sourceTag("run")}</h2>
       </div>
+      ${sourceWhy("run")}
       <div class="progress" role="progressbar" aria-labelledby="working-title" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${total}">
         <span class="progress-fill" style="width: 100%"></span>
       </div>

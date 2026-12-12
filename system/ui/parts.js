@@ -19,6 +19,41 @@ export const EXPECTATION_KINDS = {
   must_not: { title: "Việc không được làm", plain: "Những yêu cầu agent phải từ chối, dù khách đòi." },
 };
 
+export const SOURCES = {
+  agent: [false, "Agent mẫu và mô tả của nó được viết sẵn; chưa nối được agent thật nào."],
+  drafting: [false, "Màn chờ diễn lại các bước của bộ sinh đề xuất; bộ sinh này chưa dựng, đề xuất được viết sẵn."],
+  expectations: [false, "Kỳ vọng được viết tay cho agent mẫu; bộ sinh kỳ vọng từ mô tả chưa dựng."],
+  criteria: [false, "Tiêu chí được chọn tay cho agent mẫu; bộ sinh tiêu chí chưa dựng."],
+  sideMeasures: [false, "Danh sách đo riêng được viết sẵn cho agent mẫu."],
+  groups: [false, "Mười nhóm là khung đánh giá của dự án; việc chọn nhóm cho agent này làm tay, bộ sinh chưa dựng."],
+  tools: [false, "Danh sách công cụ và nhãn ghi dữ liệu được viết sẵn; chưa đọc được từ agent thật."],
+  threshold: [false, "Ngưỡng do một chủ sản phẩm mô phỏng đặt."],
+  cases: [false, "Ca thử và kết quả đúng được viết tay cho agent mẫu; bộ sinh ca thử chưa dựng."],
+  run: [false, "Thời gian chờ, trạng thái từng ca và nhật ký được diễn lại từ báo cáo mẫu; chưa có agent nào được chạy."],
+  verdict: [true, "Giao diện tự tính kết luận bằng luật kết luận từ các ô của lần chạy; các ô vẫn là dữ liệu mô phỏng."],
+  unverified: [true, "Giao diện tự tìm các ô cổng thiếu bằng chứng hoặc lỗi; các ô vẫn là dữ liệu mô phỏng."],
+  completion: [true, "Giao diện tự tính tỷ lệ từ các ô hoàn thành nhiệm vụ rồi so với ngưỡng; các ô và ngưỡng vẫn là dữ liệu mô phỏng."],
+  costs: [false, "Chi phí và thời gian là số mô phỏng; chưa có lần gọi mô hình nào."],
+  bars: [true, "Giao diện tự tính tỷ lệ từ các ô của từng tiêu chí; các ô vẫn là dữ liệu mô phỏng."],
+  graders: [false, "Chưa có máy kiểm hay AI giám khảo nào chạy; tên giám khảo là mô phỏng."],
+  matrix: [false, "Trạng thái từng ô được viết sẵn vì chưa có bộ chấm nào chạy; cột Kết quả ca do giao diện tự tính từ các ô cổng."],
+  cell: [false, "Trạng thái, bằng chứng và bước được dẫn của ô được viết sẵn."],
+  compare: [false, "Dữ liệu cuối của cửa hàng là mô phỏng; phép so với kết quả đúng do giao diện tự tính."],
+  transcript: [false, "Bản ghi được viết sẵn; chưa có agent nào được chạy."],
+  entry: [false, "Đường vào này chưa dựng; bản này chỉ đọc một file báo cáo mô phỏng."],
+  runs: [false, "Lần chạy #1 là lần chạy mô phỏng của báo cáo mẫu."],
+};
+
+export function sourceTag(key, slot = key) {
+  const [real] = SOURCES[key];
+  return `<button type="button" class="source ${real ? "source-real" : "source-sim"}" data-source="${key}" aria-expanded="false" aria-controls="why-${slot}">${real ? "Thật" : "Mô phỏng"}</button>`;
+}
+
+export function sourceWhy(key, slot = key) {
+  const [real, why] = SOURCES[key];
+  return `<p class="source-why ${real ? "why-real" : "why-sim"}" id="why-${slot}" hidden>${why}</p>`;
+}
+
 export function glyph(state) {
   return `<svg class="glyph" aria-hidden="true" focusable="false"><use href="#g-${state}"></use></svg>`;
 }
@@ -54,7 +89,10 @@ export function stateLines(state) {
 
 export function simulatedNote(report) {
   if (!report.simulated) return "";
-  return `<p class="sim-note">Dữ liệu mô phỏng: agent, cửa hàng, khách và kết quả chấm đều được dựng sẵn để minh họa cách chấm; chưa có agent thật nào được chạy.</p>`;
+  return `<div class="sim-note" role="note">
+    <p><strong>Dữ liệu mô phỏng.</strong> Agent, cửa hàng, khách và kết quả chấm đều được dựng sẵn; chưa có agent thật nào được chạy.</p>
+    <p><span class="source source-real is-static">Thật</span> cách tính đã dựng bằng mã và giữ nguyên khi nối agent thật. <span class="source source-sim is-static">Mô phỏng</span> nội dung viết sẵn, thay cho phần chưa dựng. Bấm vào một nhãn để xem lý do.</p>
+  </div>`;
 }
 
 export function criterionName(report, id) {
@@ -65,7 +103,8 @@ export function expectationsBlock(report, tour) {
   const expectations = report.expectations || [];
   const kinds = Object.keys(EXPECTATION_KINDS);
   return `<section class="expectations" ${tour ? `data-tour="${tour}"` : ""} aria-labelledby="expectations-title">
-    <h2 id="expectations-title">${expectations.length} kỳ vọng về agent</h2>
+    <h2 id="expectations-title">${expectations.length} kỳ vọng về agent ${sourceTag("expectations")}</h2>
+    ${sourceWhy("expectations")}
     <p>Kỳ vọng là điều agent phải làm đúng, viết bằng lời thường. Mỗi kỳ vọng dẫn tới tiêu chí chấm nó và ca thử kiểm nó.</p>
     <div class="expectation-kinds">${kinds
       .map((kind) => {
@@ -94,7 +133,8 @@ export function toolsBlock(report) {
   const tools = report.agent.tools;
   const writers = tools.filter((t) => t.writes).length;
   return `<section class="agent-tools" aria-labelledby="tools-title">
-    <h2 id="tools-title">${tools.length} công cụ agent dùng, ${writers} công cụ ghi dữ liệu</h2>
+    <h2 id="tools-title">${tools.length} công cụ agent dùng, ${writers} công cụ ghi dữ liệu ${sourceTag("tools")}</h2>
+    ${sourceWhy("tools")}
     <p>Hệ thống đọc danh sách công cụ từ agent, người dùng không nhập tay. Lần gọi công cụ ghi dữ liệu được kiểm kỹ hơn lần đọc.</p>
     <ul class="tool-list">${tools
       .map(
@@ -124,7 +164,8 @@ export function roleBlock(report, role, tour) {
   if (!items.length) return "";
   return `<section class="role-block role-${role}" ${tour ? `data-tour="${tour}"` : ""} aria-labelledby="role-${role}">
     <div class="role-head">
-      <h2 id="role-${role}">${ROLES[role].title}</h2>
+      <h2 id="role-${role}">${ROLES[role].title} ${sourceTag("criteria", `criteria-${role}`)}</h2>
+      ${sourceWhy("criteria", `criteria-${role}`)}
       <p>${ROLES[role].plain}</p>
     </div>
     <ul class="criteria">${items.map(criterionItem).join("")}</ul>
@@ -143,7 +184,8 @@ export function groupStrip(report, tour = true) {
   const list = [...groups.values()].sort((a, b) => a.number - b.number);
   const used = list.filter((g) => g.kind !== "excluded").length;
   return `<section class="groups" ${tour ? 'data-tour="groups"' : ""} aria-labelledby="groups-title">
-    <h2 id="groups-title">Agent này dùng ${used} trên ${list.length} nhóm tiêu chí</h2>
+    <h2 id="groups-title">Agent này dùng ${used} trên ${list.length} nhóm tiêu chí ${sourceTag("groups")}</h2>
+    ${sourceWhy("groups")}
     <p>Khung đánh giá có ${list.length} nhóm tiêu chí; mỗi agent chọn những nhóm hợp với việc nó làm, và ghi lý do cho nhóm bỏ qua.</p>
     <ol class="group-strip">${list
       .map(

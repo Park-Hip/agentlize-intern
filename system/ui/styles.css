@@ -3080,6 +3080,10 @@ body:not([data-mode="onboarding"]) .frame {
   background: var(--surface);
 }
 
+.entry-line p {
+  margin: 0;
+}
+
 .entry-label {
   font-weight: 600;
 }
@@ -3155,4 +3159,71 @@ body:not([data-mode="onboarding"]) .frame {
   .choices {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.source {
+  display: inline-block;
+  margin: 0 0 0 4px;
+  padding: 1px 8px 2px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  vertical-align: 0.2em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.source-sim {
+  border-style: dashed;
+  border-color: var(--rule-strong);
+  color: var(--muted);
+}
+
+button.source:hover,
+button.source[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+button.source:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.source.is-static {
+  margin: 0 2px 0 0;
+  vertical-align: 0.05em;
+  cursor: default;
+}
+
+.source-why {
+  max-width: 72ch;
+  margin: 8px 0 4px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--ink);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+p.source-why.why-sim {
+  border-left-style: dashed;
+  border-left-color: var(--rule-strong);
+}
+
+.sim-note p {
+  margin: 0;
+}
+
+.sim-note p + p {
+  margin-top: 6px;
+}
+
+main > .block-head + * {
+  margin-top: 14px;
 }

@@ -60,6 +60,20 @@ Mỗi ca được chọn để giao diện cho thấy một điều về cách c
 Ba bước đầu có thanh bước bên trái; năm tab có thanh tên agent và thanh tab ở trên.
 Đường dẫn lạ đưa về màn bắt đầu, hoặc về tab tổng quan khi trình duyệt đã nhớ một lần chạy xong.
 
+## Nhãn Thật và Mô phỏng
+
+Mỗi phần có dữ liệu trên giao diện mang một nhãn; bấm vào nhãn để đọc một câu lý do, lấy từ `SOURCES` trong [ui/parts.js](ui/parts.js).
+Nhãn Thật nghĩa là cách tính đã dựng bằng mã và giữ nguyên khi nối agent thật; dữ liệu đầu vào vẫn là mô phỏng.
+Nhãn Mô phỏng nghĩa là nội dung được viết sẵn, thay cho một phần chưa dựng như bộ sinh đề xuất, agent, cửa hàng hay bộ chấm.
+
+| Nhãn | Phần |
+| --- | --- |
+| Thật | Kết luận Chặn hay Đạt, danh sách ô cổng chưa kiểm được, tỷ lệ hoàn thành so với ngưỡng, thanh tỷ lệ đạt từng tiêu chí |
+| Mô phỏng | Agent mẫu, màn chờ đề xuất, kỳ vọng, tiêu chí, đo riêng, nhóm, công cụ, ngưỡng, ca thử, lần chạy và nhật ký, chi phí và thời gian, người chấm, bảng ô, chi tiết ô, dữ liệu cuối, bản ghi, đường vào, danh sách lần chạy |
+
+Giao diện tự tính kết luận bằng `computeVerdict` trong [ui/report.js](ui/report.js), theo cùng luật mà `check-report.py` dùng để kiểm file báo cáo.
+`check-ui` báo lỗi khi một phần có dữ liệu không mang nhãn; chỉ màn bắt đầu, khung "sau khi bấm", thanh chạy thử và mục "Vì sao không có điểm tổng" được miễn, vì chúng không chứa dữ liệu.
+
 ## Đường vào của agent
 
 Giao diện chỉ hiện một dòng về đường vào: hệ thống tự chạy agent bằng lệnh, và cấp công cụ của môi trường thử.
@@ -113,7 +127,7 @@ Nó chạy ở năm khung: máy tính, máy tính nhỏ ở chế độ tối, m
 Ở lần xem đầu, nó kiểm trang mở ở màn bắt đầu, hướng dẫn tự mở, bấm "Bỏ qua hướng dẫn" và tải lại để chắc hướng dẫn không tự mở lần nữa.
 Ở mỗi khung, nó bấm "Thêm agent", kiểm form chỉ đọc, đi qua màn hình chờ của đề xuất và của lần chạy, rồi mở trang agent và tải lại để chắc trang mở thẳng tab tổng quan.
 Khung máy tính chờ đủ thời gian thật; các khung khác bấm "Bỏ qua chờ".
-Sau đó nó mở hướng dẫn bằng nút, đi hết mười bước, mở thẳng cả chín màn và kiểm thanh bước, thanh tab, tab đang xem không bị cuộn khuất, trang không tràn ngang, console không có lỗi.
-Nó cũng bấm thử một ô, đi tới bước được dẫn làm bằng chứng, mở một tab từ thanh tab, dùng bàn phím trong hướng dẫn và mở trang khi thiếu file báo cáo.
+Sau đó nó mở hướng dẫn bằng nút, đi hết mười bước, mở thẳng cả chín màn và kiểm thanh bước, thanh tab, nhãn Thật hay Mô phỏng của mọi phần có dữ liệu, tab đang xem không bị cuộn khuất, trang không tràn ngang, console không có lỗi.
+Nó cũng bấm thử một ô, đi tới bước được dẫn làm bằng chứng, mở một tab từ thanh tab, bấm mở và đóng lý do của một nhãn, dùng bàn phím trong hướng dẫn và mở trang khi thiếu file báo cáo.
 Cuối cùng nó dựng bản một file rồi nhúng vào một khung chỉ cho chạy script, giống cách nền tảng xem trước file HTML, để chắc luồng thêm agent vẫn đi tới hết lần chạy.
 Ảnh chụp nằm ở `scratch/ui-checks/`, để người duyệt xem lại bằng mắt.

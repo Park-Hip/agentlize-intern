@@ -3,7 +3,7 @@ export const tourSteps = [
     route: "start",
     target: "[data-tour='start']",
     title: "Bắt đầu từ một agent",
-    body: "Trang này chấm một agent trước khi nó được chạy thật. Mọi lần chấm bắt đầu bằng nút \"Thêm agent\". Ở bản này, mọi dữ liệu đều là mô phỏng.",
+    body: "Trang này chấm một agent trước khi nó được chạy thật. Mọi lần chấm bắt đầu bằng nút \"Thêm agent\". Ở bản này, mọi dữ liệu đều là mô phỏng; mỗi phần mang nhãn Thật hoặc Mô phỏng, bấm vào nhãn để xem vì sao.",
   },
   {
     route: "setup",

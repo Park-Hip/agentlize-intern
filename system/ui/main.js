@@ -1,6 +1,7 @@
 import { esc } from "./format.js";
 import { mountProposal, mountRun, mountSetup, proposalScreen, runScreen, setupScreen, startScreen } from "./flow.js";
 import { SCREENS } from "./parts.js";
+import { computeVerdict } from "./report.js";
 import { casesScreen, cellDetailContent, methodScreen, overviewScreen, resultsScreen, runsScreen, selectedCell } from "./screens.js";
 import { createTour } from "./tour.js";
 import { tourSteps } from "./tour-steps.js";
@@ -82,7 +83,8 @@ function navItem(screen, index, numbered) {
 
 function buildChrome() {
   const agent = report.agent;
-  const blocked = report.verdict.result === "blocked";
+  const verdict = computeVerdict(report);
+  const blocked = verdict.result === "blocked";
   document.getElementById("subject").textContent = agent.name;
   document.getElementById("sim-badge").hidden = !report.simulated;
   document.getElementById("tour-button").hidden = false;
@@ -93,7 +95,7 @@ function buildChrome() {
     .map((s, i) => navItem(s, i, false))
     .join("");
   document.getElementById("agent-name").textContent = agent.name;
-  document.getElementById("agent-meta").innerHTML = `Lần chạy #1, ${report.cases.length} ca thử. Kết luận <a class="mini-stamp mini-${report.verdict.result}" href="#/overview">${blocked ? "Chặn" : "Đạt"}</a>`;
+  document.getElementById("agent-meta").innerHTML = `Lần chạy #1, ${report.cases.length} ca thử. Kết luận <a class="mini-stamp mini-${verdict.result}" href="#/overview">${blocked ? "Chặn" : "Đạt"}</a>`;
 }
 
 function setMode(kind) {
@@ -243,6 +245,14 @@ async function start() {
     onEnd: () => remember(GUIDE_KEY),
   });
   document.getElementById("tour-button").addEventListener("click", () => tour.start());
+  main.addEventListener("click", (event) => {
+    const tag = event.target.closest("button.source");
+    if (!tag) return;
+    const why = document.getElementById(tag.getAttribute("aria-controls"));
+    const open = tag.getAttribute("aria-expanded") !== "true";
+    tag.setAttribute("aria-expanded", String(open));
+    why.hidden = !open;
+  });
   document.querySelector("[data-skip]").addEventListener("click", (event) => {
     event.preventDefault();
     main.querySelector("h1").focus();

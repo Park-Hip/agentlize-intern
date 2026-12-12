@@ -23,6 +23,7 @@ const SCREENS = [
 const START_H1 = SCREENS[0].h1;
 const BLOCKING_CELL = "#/results/CA-03/confirm_before_refund";
 const TOUR_END = `#/${tourSteps[tourSteps.length - 1].route}`;
+const UNLABELLED = ["start", "next-steps", "action-bar", "no-total"];
 
 const PROFILES = [
   { name: "desktop", viewport: { width: 1440, height: 900 }, colorScheme: "light", interact: true },
@@ -312,9 +313,18 @@ async function visitScreens(page, profile) {
     await page.waitForFunction((h1) => document.querySelector("main h1")?.textContent === h1, screen.h1, { timeout: 5000 }).catch(() => null);
     await settle(page);
     check(profile, await page.isVisible(screen.ready), `${screen.hash}: ${screen.ready} is not shown on a direct visit`);
-    const state = await page.evaluate(() => ({
+    const state = await page.evaluate((unlabelled) => ({
       h1: document.querySelector("main h1")?.textContent,
       title: document.title,
+      unlabelled: [...document.querySelectorAll("main section")]
+        .filter((section) => !unlabelled.some((name) => section.classList.contains(name)))
+        .filter((section) => {
+          for (let node = section; node && node.tagName === "SECTION"; node = node.parentElement.closest("section")) {
+            if (node.querySelector("button.source")) return false;
+          }
+          return true;
+        })
+        .map((section) => section.className),
       tabInView: (() => {
         const tabs = document.querySelector(".tabs");
         const active = document.querySelector("#tab-list a[aria-current]");
@@ -323,7 +333,7 @@ async function visitScreens(page, profile) {
         const inner = active.getBoundingClientRect();
         return inner.left >= outer.left - 0.5 && inner.right <= outer.right + 0.5;
       })(),
-    }));
+    }), UNLABELLED);
     const nav = await chrome(page);
     const name = screen.hash.split("/")[1];
     check(profile, state.h1 === screen.h1, `${screen.hash}: heading is "${state.h1}"`);
@@ -332,6 +342,7 @@ async function visitScreens(page, profile) {
     check(profile, nav.agentBar === (screen.kind === "tab"), `${screen.hash}: agent bar shown is ${nav.agentBar}`);
     if (screen.kind === "onboarding") check(profile, nav.step === `#/${name}`, `${screen.hash}: stepper marks ${nav.step}`);
     if (screen.kind === "tab") check(profile, nav.tab === `#/${name}`, `${screen.hash}: tabs mark ${nav.tab}`);
+    check(profile, state.unlabelled.length === 0, `${screen.hash}: sections without a Thật or Mô phỏng tag: ${state.unlabelled.join(", ")}`);
     check(profile, state.tabInView, `${screen.hash}: the current tab is scrolled out of view`);
     check(profile, await noHorizontalOverflow(page), `${screen.hash}: page scrolls sideways`);
     await page.screenshot({ path: `${SHOTS}${profile.name}-${name}.png`, fullPage: true });
@@ -376,7 +387,7 @@ async function checkContent(page, profile) {
   await page.waitForSelector(".expectations");
   const method = await page.evaluate(() => ({
     expectations: document.querySelectorAll(".expectation").length,
-    entry: document.querySelector(".entry-line")?.textContent.startsWith("Đường vào:"),
+    entry: document.querySelector(".entry-line p")?.textContent.startsWith("Đường vào:"),
   }));
   check(profile, method.expectations === 5, `the method tab shows ${method.expectations} expectations, expected 5`);
   check(profile, method.entry, "the method tab does not say how the agent is plugged in");
@@ -397,7 +408,7 @@ async function checkInteractions(page, profile) {
   await page.click('.cell-link[data-case="CA-05"][data-criterion="confirm_before_refund"]');
   await page.waitForFunction(() => document.querySelector(".cell-link.is-selected")?.dataset.case === "CA-05");
   const detail = await page.evaluate(() => ({
-    title: document.querySelector("#cell-detail h2")?.textContent,
+    title: document.querySelector("#cell-detail h2")?.firstChild.textContent.trim(),
     state: document.querySelector("#cell-detail .state span")?.textContent,
     focus: document.activeElement?.dataset?.case,
     selected: document.querySelectorAll(".cell-link.is-selected").length,
@@ -426,6 +437,17 @@ async function checkInteractions(page, profile) {
 
   await page.click("#tab-list a[data-screen='method']");
   check(profile, (await heading(page, "Cách chấm")) === "Cách chấm", "the method tab does not open from the tab bar");
+  const tag = page.locator(".entry-line button.source");
+  await tag.click();
+  const opened = await page.evaluate(() => {
+    const button = document.querySelector(".entry-line button.source");
+    const why = document.getElementById(button.getAttribute("aria-controls"));
+    return { label: button.textContent, expanded: button.getAttribute("aria-expanded"), shown: !why.hidden && why.getBoundingClientRect().height > 0 };
+  });
+  check(profile, opened.label === "Mô phỏng", `the entry line is tagged "${opened.label}"`);
+  check(profile, opened.expanded === "true" && opened.shown, "pressing a tag does not show its reason");
+  await tag.click();
+  check(profile, await page.isHidden(".entry-line .source-why"), "pressing a tag again does not hide its reason");
 
   await page.click("#tour-button");
   await page.waitForSelector(".tour-card", { state: "visible" });
