@@ -1,6 +1,6 @@
 # Kế hoạch v0.1.2
 
-Ngày: 2026-12-12. Trạng thái: đã có bản bấm được trên Pages và thẻ thử; còn bộ lọc tab Kết quả, ADR mới và chạy thí nghiệm.
+Ngày: 2026-12-12. Trạng thái: đã có bản bấm được trên Pages với bộ lọc tab Kết quả, thẻ thử, quan sát giao diện Galtea và ADR-0031 ở dạng đề xuất; còn chạy thí nghiệm và tổng kết vòng.
 
 ## Đọc nhanh
 
@@ -33,9 +33,9 @@ Các lựa chọn dưới đây đã chốt với người làm R&D ngày 2026-1
 | Người dùng sửa được | Ngưỡng hoàn thành và bật tắt nhóm không phải cổng, kết luận tính lại ngay; không sửa tiêu chí cổng |
 | Công cụ của agent | Không nhập tay; màn đề xuất hiện danh sách chỉ đọc, mỗi công cụ ghi "chỉ đọc" hoặc "ghi dữ liệu" kèm nguồn của nhãn |
 | Con số chính | Kết luận Chặn hoặc Đạt theo [luật kết luận](../../framework.md#luật-kết-luận); thanh tỷ lệ đạt theo từng tiêu chí; không điểm trung bình |
-| Luồng giao diện | Một ADR mới thay [ADR-0024](../../decisions/adr-0024-guided-evaluation-flow.md), gộp tầng kỳ vọng và luồng; chỉ chấp nhận sau thí nghiệm người không chuyên |
+| Luồng giao diện | [ADR-0031](../../decisions/adr-0031-agent-page-from-expectations.md) thay [ADR-0024](../../decisions/adr-0024-guided-evaluation-flow.md), gộp tầng kỳ vọng, luồng và định dạng báo cáo 0.2; chỉ chấp nhận sau thí nghiệm người không chuyên |
 
-Galtea chỉ là tham khảo về cách trình bày: màn trống một nút, đặc tả chia loại, trang sản phẩm chia tab, bảng kết quả có cột lý do, chi tiết có hội thoại và các lần gọi công cụ.
+Galtea chỉ là tham khảo về cách trình bày, theo [quan sát giao diện của Galtea](../../raw/evaluation-workspace-ui.md): màn trống một nút, đặc tả chia loại, trang sản phẩm chia tab, bảng kết quả có cột lý do, chi tiết có hội thoại và các lần gọi công cụ.
 Ta không lấy điểm trung bình và biểu đồ radar làm phần chính, vì chúng che cổng; Galtea cũng không có phần đặt trạng thái cửa hàng cạnh lời agent tự kể.
 
 ## Màn và tab
@@ -69,8 +69,8 @@ Việc được xếp theo mức chưa biết, việc nhiều điều chưa bi�
 | --- | --- | --- |
 | Bản bấm được thô của luồng mới: màn trống, ba màn mở đầu, trang agent năm tab, trên báo cáo mô phỏng hiện có | Q-01, Q-02 | Xong |
 | Mở rộng schema và báo cáo mô phỏng: kỳ vọng ba loại nối tới tiêu chí và ca, công cụ có nhãn và nguồn nhãn, bước có nguồn ghi và thời gian, trạng thái cửa hàng trước và sau; kiểm bằng `python system/report/check-report.py` | Q-01 | Xong |
-| Ghi quan sát giao diện Galtea từ video và tài liệu công khai vào `raw/`, làm căn cứ cho ADR mới | Q-01 | Xuống dốc |
-| ADR mới thay ADR-0024 cho tầng kỳ vọng và luồng giao diện, sửa `framework.md` | Q-01, Q-02 | Xuống dốc |
+| Ghi quan sát giao diện Galtea từ video và tài liệu công khai vào `raw/`, làm căn cứ cho ADR mới | Q-01 | Xong |
+| ADR mới thay ADR-0024 cho tầng kỳ vọng và luồng giao diện, sửa `framework.md` | Q-01, Q-02 | Xong ở dạng đề xuất |
 | Hoàn thiện các tab, sửa ngưỡng và bật tắt nhóm, viết lại hướng dẫn theo luồng mới | Q-02 | Xong |
 | Kiểm năm khung máy, điện thoại và chế độ tối bằng `npm run check-ui --prefix system`, rồi đưa lên GitHub Pages; Pages tự triển khai sau mỗi lần merge vào `main` | Không | Xong |
 | Thí nghiệm người không chuyên trên luồng mới, hai đến ba người, [thẻ thử](experiments/non-expert-walkthrough.md) viết lại từ [thí nghiệm của v0.1](../v0.1/experiments/non-expert-walkthrough.md) | Q-01, Q-02 | Lên dốc |

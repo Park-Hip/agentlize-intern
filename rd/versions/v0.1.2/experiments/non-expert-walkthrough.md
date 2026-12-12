@@ -7,7 +7,7 @@ Ngày: 2026-12-12. Trạng thái: đã viết thẻ thử trên bản demo có l
 - Vòng này thêm tầng kỳ vọng giữa mô tả agent và tiêu chí, và đặt kết luận Chặn hoặc Đạt làm phần chính thay cho một điểm tổng.
 - Cả hai chỉ đáng giữ nếu người không làm kỹ thuật tự hiểu được mà không ai giảng.
 - Thí nghiệm cho hai đến ba người tự đi hết bản demo, rồi trả lời năm câu hỏi về agent mẫu.
-- Kết quả quyết định có chấp nhận ADR mới thay ADR-0024 hay không, theo [kế hoạch v0.1.2](../plan.md).
+- Kết quả quyết định có chấp nhận [ADR-0031](../../../decisions/adr-0031-agent-page-from-expectations.md), bản thay ADR-0024, hay không, theo [kế hoạch v0.1.2](../plan.md).
 
 ## Thẻ thử
 
@@ -49,4 +49,4 @@ Người tham gia được ghi bằng mã P1, P2, P3; không ghi tên, chức da
 | P2 | | | | | | | | | |
 | P3 | | | | | | | | | |
 
-Sau buổi thử, thẻ học được viết ngay dưới bảng này, và trỏ tới ADR mới thay ADR-0024.
+Sau buổi thử, thẻ học được viết ngay dưới bảng này, và trỏ tới [ADR-0031](../../../decisions/adr-0031-agent-page-from-expectations.md).

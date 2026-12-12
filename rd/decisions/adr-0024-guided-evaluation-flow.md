@@ -1,6 +1,6 @@
 # ADR-0024: Giao diện đi như một lần chấm thật, từ lúc người dùng tự nhập agent
 
-Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; thay ADR-0016 và ADR-0019, nay đã xóa; việc người dùng tự đi hết luồng có dễ hiểu hơn xem dữ liệu dựng sẵn hay không là chưa đo.
+Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; thay ADR-0016 và ADR-0019, nay đã xóa; việc người dùng tự đi hết luồng có dễ hiểu hơn xem dữ liệu dựng sẵn hay không là chưa đo; [ADR-0031](adr-0031-agent-page-from-expectations.md) đề xuất thay nó, chờ thí nghiệm của v0.1.2.
 
 ## Đọc nhanh
 
