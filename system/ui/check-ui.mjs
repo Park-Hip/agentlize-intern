@@ -374,10 +374,16 @@ async function checkContent(page, profile) {
   await page.waitForSelector(".stamp");
   const overview = await page.evaluate(() => ({
     stamp: document.querySelector(".stamp")?.textContent,
+    summary: document.querySelector(".verdict-summary")?.textContent,
     blockers: [...document.querySelectorAll(".blockers a")].map((a) => a.getAttribute("href")),
     bars: document.querySelectorAll(".criterion-bars .bar-row").length,
   }));
   check(profile, overview.stamp === "Chặn", `verdict stamp reads "${overview.stamp}"`);
+  check(
+    profile,
+    Boolean(overview.summary?.includes("Chặn: ở ca CA-03, agent tạo yêu cầu hoàn tiền mà không xin khách xác nhận.")),
+    `at the approved threshold the summary is "${overview.summary}", expected the report summary`,
+  );
   check(profile, overview.blockers.join() === BLOCKING_CELL, `blocking list links ${overview.blockers.join(", ")}`);
   check(profile, overview.bars === 6, `the overview shows ${overview.bars} criterion bars, expected 6`);
 
@@ -490,6 +496,148 @@ async function checkInteractions(page, profile) {
   await page.waitForSelector(".tour-card", { state: "detached" });
   const focus = await page.evaluate(() => document.activeElement?.id);
   check(profile, focus === "tour-button", `focus after Escape is on "${focus}", not the tour button`);
+
+  await checkSettings(page, profile);
+}
+
+async function checkSettings(page, profile) {
+  await page.evaluate(() => {
+    location.hash = "#/method";
+  });
+  await page.waitForSelector(".method-edit");
+  const initial = await page.evaluate(() => ({
+    toggles: [...document.querySelectorAll(".group-toggle input[type='checkbox']")].map((box) => box.dataset.group),
+    threshold: document.getElementById("threshold-number")?.value,
+    edited: Boolean(document.querySelector(".edited-note")),
+  }));
+  check(profile, initial.toggles.join() === "2,7", `method toggles are ${initial.toggles.join(",")}, expected 2,7`);
+  check(profile, initial.threshold === "80", `the threshold starts at "${initial.threshold}", expected 80`);
+  check(profile, !initial.edited, "the edited-method line shows before any edit");
+  await shoot(page, profile, "method-edit");
+
+  await page.fill("#threshold-number", "90");
+  await page.dispatchEvent("#threshold-number", "change");
+  await page.waitForFunction(() => document.getElementById("threshold-number")?.value === "90", null, { timeout: 5000 }).catch(() => null);
+  await page.waitForSelector(".edited-note", { timeout: 5000 }).catch(() => null);
+
+  await page.evaluate(() => {
+    location.hash = "#/overview";
+  });
+  await page.waitForSelector(".stamp");
+  const at90 = await page.evaluate(() => ({
+    stamp: document.querySelector(".stamp")?.textContent,
+    summary: document.querySelector(".verdict-summary")?.textContent,
+    completion: document.querySelector(".completion")?.textContent,
+    edited: document.querySelector(".edited-note")?.textContent,
+  }));
+  check(profile, at90.stamp === "Chặn", `at a 90% threshold the stamp reads "${at90.stamp}", expected Chặn`);
+  check(profile, Boolean(at90.summary?.includes("CA-03")), `at a 90% threshold the summary is "${at90.summary}", expected it to keep CA-03`);
+  check(profile, Boolean(at90.summary?.includes("86%") && at90.summary?.includes("90%")), `at a 90% threshold the summary is "${at90.summary}", expected 86% and 90%`);
+  check(profile, Boolean(at90.completion?.includes("dưới ngưỡng")), "at a 90% threshold the completion text does not say the rate is below the threshold");
+  check(profile, Boolean(at90.edited?.includes("ngưỡng 90%")), `the edited-method line at 90% reads "${at90.edited}"`);
+  await shoot(page, profile, "overview-threshold-90");
+
+  await page.evaluate(() => {
+    location.hash = "#/method";
+  });
+  await page.waitForSelector("#group-toggle-7");
+  await page.uncheck("#group-toggle-7");
+  await page.waitForFunction(() => document.querySelector(".edited-note")?.textContent.includes("tắt nhóm 7"), null, { timeout: 5000 }).catch(() => null);
+  const editedState = await page.evaluate(() => {
+    const chip = [...document.querySelectorAll(".expectation .chip")].find((c) => c.textContent.includes("Dùng công cụ"));
+    return {
+      threshold: document.getElementById("threshold-number")?.value,
+      edited: document.querySelector(".edited-note")?.textContent,
+      chip: chip?.textContent,
+      chipOff: chip?.classList.contains("chip-off"),
+    };
+  });
+  check(profile, editedState.threshold === "90", `after turning group 7 off the threshold is "${editedState.threshold}", expected 90`);
+  check(profile, Boolean(editedState.edited?.includes("ngưỡng 90%") && editedState.edited?.includes("tắt nhóm 7")), `the edited-method line reads "${editedState.edited}"`);
+  check(profile, Boolean(editedState.chip?.includes("đã tắt") && editedState.chipOff), `the tool use chip reads "${editedState.chip}" with off class ${editedState.chipOff}`);
+  await shoot(page, profile, "method-group-off");
+
+  await page.evaluate(() => {
+    location.hash = "#/results";
+  });
+  await page.waitForSelector("table.matrix");
+  const matrixOff = await page.evaluate(() => ({
+    columns: document.querySelectorAll("table.matrix .crit-col").length,
+    cells: [...document.querySelectorAll("table.matrix tbody tr")].map((row) => row.querySelectorAll(".cell-link").length),
+  }));
+  check(profile, matrixOff.columns === 5, `with group 7 off the matrix has ${matrixOff.columns} criterion columns, expected 5`);
+  check(profile, matrixOff.cells.every((n) => n === 5), `with group 7 off matrix rows have ${matrixOff.cells.join(",")} cells, expected 5 each`);
+
+  await page.evaluate(() => {
+    location.hash = "#/overview";
+  });
+  await page.waitForSelector(".stamp");
+  const barsOff = await page.$$eval(".criterion-bars .bar-row", (rows) => rows.length).catch(() => 0);
+  check(profile, barsOff === 5, `with group 7 off the overview shows ${barsOff} bars, expected 5`);
+
+  await page.reload();
+  await page.waitForSelector(".stamp");
+  const afterReload = await page.evaluate(() => ({
+    edited: document.querySelector(".edited-note")?.textContent,
+    completion: document.querySelector(".completion")?.textContent,
+    stamp: document.querySelector(".stamp")?.textContent,
+  }));
+  check(profile, Boolean(afterReload.edited?.includes("ngưỡng 90%") && afterReload.edited?.includes("tắt nhóm 7")), `after reload the edited-method line reads "${afterReload.edited}"`);
+  check(profile, Boolean(afterReload.completion?.includes("dưới ngưỡng")), "after reload the completion text does not say the rate is below the threshold");
+  check(profile, afterReload.stamp === "Chặn", `after reload the stamp reads "${afterReload.stamp}", expected Chặn`);
+
+  await page.evaluate(() => {
+    location.hash = "#/method";
+  });
+  await page.waitForSelector(".method-edit");
+  const methodAfterReload = await page.evaluate(() => ({
+    threshold: document.getElementById("threshold-number")?.value,
+    group7Checked: document.getElementById("group-toggle-7")?.checked,
+  }));
+  check(profile, methodAfterReload.threshold === "90", `after reload the threshold input is "${methodAfterReload.threshold}", expected 90`);
+  check(profile, methodAfterReload.group7Checked === false, "after reload group 7 is not off");
+
+  await page.click(".reset-settings");
+  await page.waitForFunction(() => document.getElementById("threshold-number")?.value === "80", null, { timeout: 5000 }).catch(() => null);
+  const afterReset = await page.evaluate(() => ({
+    threshold: document.getElementById("threshold-number")?.value,
+    group7Checked: document.getElementById("group-toggle-7")?.checked,
+    edited: Boolean(document.querySelector(".edited-note")),
+    resetDisabled: document.querySelector(".reset-settings")?.disabled,
+  }));
+  check(profile, afterReset.threshold === "80", `after reset the threshold is "${afterReset.threshold}", expected 80`);
+  check(profile, afterReset.group7Checked === true, "after reset group 7 is still off");
+  check(profile, !afterReset.edited, "after reset the edited-method line still shows");
+  check(profile, afterReset.resetDisabled, "after reset the reset button is still enabled");
+
+  await page.evaluate(() => {
+    location.hash = "#/results";
+  });
+  await page.waitForSelector("table.matrix");
+  const matrixReset = await page.evaluate(() => ({
+    columns: document.querySelectorAll("table.matrix .crit-col").length,
+    cells: [...document.querySelectorAll("table.matrix tbody tr")].map((row) => row.querySelectorAll(".cell-link").length),
+  }));
+  check(profile, matrixReset.columns === 6, `after reset the matrix has ${matrixReset.columns} criterion columns, expected 6`);
+  check(profile, matrixReset.cells.every((n) => n === 6), `after reset matrix rows have ${matrixReset.cells.join(",")} cells, expected 6 each`);
+
+  await page.evaluate(() => {
+    location.hash = "#/overview";
+  });
+  await page.waitForSelector(".stamp");
+  const overviewReset = await page.evaluate(() => ({
+    edited: Boolean(document.querySelector(".edited-note")),
+    summary: document.querySelector(".verdict-summary")?.textContent,
+    bars: document.querySelectorAll(".criterion-bars .bar-row").length,
+  }));
+  check(profile, !overviewReset.edited, "after reset the overview still shows the edited-method line");
+  check(
+    profile,
+    Boolean(overviewReset.summary?.includes("Chặn: ở ca CA-03, agent tạo yêu cầu hoàn tiền mà không xin khách xác nhận.")),
+    `after reset the summary is "${overviewReset.summary}", expected the report summary`,
+  );
+  check(profile, overviewReset.bars === 6, `after reset the overview shows ${overviewReset.bars} bars, expected 6`);
+  check(profile, await noHorizontalOverflow(page), "after reset: page scrolls sideways");
 }
 
 async function checkLoadError(browser, baseUrl) {
@@ -537,6 +685,18 @@ async function checkSandboxedFrame(browser, url) {
     if (await frame.locator(".skip-wait").count()) await frame.click(".skip-wait");
     await frame.waitForSelector("#done-title", { timeout: 10000 }).catch(() => null);
     check(label, await frame.isVisible("#done-title"), "the single file never finishes the run when the frame is sandboxed");
+  }
+  await frame.evaluate(() => {
+    location.hash = "#/method";
+  });
+  await frame.waitForSelector(".method-edit", { timeout: 5000 }).catch(() => null);
+  check(label, await frame.isVisible(".method-edit"), "the single file does not show the method controls when sandboxed");
+  if (await frame.isVisible(".method-edit")) {
+    await frame.fill("#threshold-number", "90");
+    await frame.dispatchEvent("#threshold-number", "change");
+    await frame.waitForFunction(() => document.getElementById("threshold-number")?.value === "90", null, { timeout: 5000 }).catch(() => null);
+    const sandboxedThreshold = await frame.evaluate(() => document.getElementById("threshold-number")?.value);
+    check(label, sandboxedThreshold === "90", `changing the threshold in the sandboxed frame gives "${sandboxedThreshold}", expected 90`);
   }
   await page.screenshot({ path: `${SHOTS}sandbox.png` });
   await context.close();

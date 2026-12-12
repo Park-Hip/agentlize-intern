@@ -1,22 +1,30 @@
 import { clock, decimal, esc, joinWords, percent, seconds, usd, vnd } from "./format.js";
-import { glyph, outcomeBadge, screenHead, simulatedNote, sourceTag, sourceWhy, stateBadge, stateLines } from "./parts.js";
+import { editedMethodLine, glyph, outcomeBadge, screenHead, simulatedNote, sourceTag, sourceWhy, stateBadge, stateLines } from "./parts.js";
 import { methodBody } from "./flow.js";
 import {
   ROLES,
   STATES,
   UNCOUNTED,
+  approvedThreshold,
   caseOutcome,
   cellOf,
   computeVerdict,
   defaultCell,
+  defaultSettings,
   findCase,
   findCriterion,
+  gateGroupNumbers,
+  isCriterionOff,
   passRate,
   runTotals,
   sameState,
+  settingsEdited,
+  snapThresholdPercent,
   stateCounts,
+  toggleableGroupNumbers,
   unverifiedGates,
   verdictSummary,
+  visibleCriteria,
 } from "./report.js";
 
 const KEY_LABELS = {
@@ -161,7 +169,7 @@ function runBlock(report, testCase, run, cited) {
     </section>`;
 }
 
-export function casesScreen(report, route) {
+export function casesScreen(report, route, settings) {
   const testCase = findCase(report, route.args[0]) || report.cases[0];
   const cited = new Set(
     (route.params.get("steps") || "")
@@ -169,7 +177,11 @@ export function casesScreen(report, route) {
       .filter(Boolean)
       .map(Number),
   );
-  const firstCell = testCase.runs[0].cells.find((c) => c.state === "fail") || testCase.runs[0].cells[0];
+  const visibleIds = new Set(visibleCriteria(report, settings).map((c) => c.id));
+  const firstCell =
+    testCase.runs[0].cells.find((c) => visibleIds.has(c.criterion) && c.state === "fail") ||
+    testCase.runs[0].cells.find((c) => visibleIds.has(c.criterion)) ||
+    testCase.runs[0].cells[0];
   return `${screenHead(
     "cases",
     "Ca thử (test case) là một tình huống dựng sẵn có kết quả đúng. Lần chạy (run) là một lần agent xử lý tình huống đó, và bản ghi (transcript) lưu lại từng bước.",
@@ -230,15 +242,22 @@ function stepsLink(testCase, cell) {
   return `<p><a href="#/cases/${testCase.id}?steps=${cell.steps.join(",")}">Xem bước ${words} trong bản ghi</a></p>`;
 }
 
-export function selectedCell(report, route) {
+export function selectedCell(report, route, settings) {
   const requested = { caseId: route.args[0], criterionId: route.args[1] };
-  const valid = findCase(report, requested.caseId) && findCriterion(report, requested.criterionId);
-  return valid ? requested : defaultCell(report);
+  const found = findCriterion(report, requested.criterionId);
+  const valid = findCase(report, requested.caseId) && found && !isCriterionOff(found, settings);
+  return valid ? requested : defaultCell(report, settings);
 }
 
-export function cellDetailContent(report, selected) {
+export function cellDetailContent(report, selected, settings) {
   const testCase = findCase(report, selected.caseId);
   const criterion = findCriterion(report, selected.criterionId);
+  if (isCriterionOff(criterion, settings)) {
+    return `<h2 id="cell-detail-title">${esc(criterion.name)} ${sourceTag("cell")}</h2>
+    ${sourceWhy("cell")}
+    <p>Tiêu chí này đã tắt trong cách chấm đang xem, nên ô của nó không hiện ở bảng Kết quả.</p>
+    <p><a href="#/method">Sửa cách chấm</a></p>`;
+  }
   const cell = cellOf(testCase.runs[0], criterion.id);
   const notes = [];
   if (criterion.role === "gate" && cell.state === "fail") notes.push("Đây là tiêu chí cổng, nên cả ca trượt.");
@@ -260,9 +279,9 @@ export function cellDetailContent(report, selected) {
     ${notes.map((n) => `<p class="cell-note">${n}</p>`).join("")}`;
 }
 
-export function resultsScreen(report, route) {
-  const selected = selectedCell(report, route);
-  const criteria = report.criteria;
+export function resultsScreen(report, route, settings) {
+  const selected = selectedCell(report, route, settings);
+  const criteria = visibleCriteria(report, settings);
   return `${screenHead(
     "results",
     "Mỗi ô là kết quả của một tiêu chí trên một ca.",
@@ -301,7 +320,7 @@ export function resultsScreen(report, route) {
       </table>
     </div>
     <aside class="cell-detail" id="cell-detail" data-tour="cell-detail" aria-live="polite" aria-labelledby="cell-detail-title">
-      ${cellDetailContent(report, selected)}
+      ${cellDetailContent(report, selected, settings)}
     </aside>
   </div>
 `;
@@ -331,6 +350,7 @@ function measures(report, verdict) {
   const totals = runTotals(report);
   const stability = report.side_measures.find((m) => m.status === "planned");
   const above = c.rate >= c.threshold;
+  const thresholdEdited = c.threshold !== approvedThreshold(report);
   return `<div class="measures" data-tour="measures">
     <section class="completion" aria-labelledby="completion-title">
       <h2 id="completion-title">Tỷ lệ hoàn thành nhiệm vụ ${sourceTag("completion")}</h2>
@@ -340,7 +360,7 @@ function measures(report, verdict) {
         <div class="bar"><span class="bar-fill ${above ? "bar-ok" : "bar-low"}"></span><span class="bar-mark"></span></div>
         <div class="bar-scale" aria-hidden="true"><span class="bar-mark-label">Ngưỡng ${percent(c.threshold)}</span></div>
       </div>
-      <p>Ngưỡng do ${esc(report.verdict_rule.threshold_set_by.toLowerCase())} đặt. ${
+      <p>${thresholdEdited ? `Ngưỡng đang xem ${percent(c.threshold)} là ngưỡng bạn đã sửa.` : `Ngưỡng do ${esc(report.verdict_rule.threshold_set_by.toLowerCase())} đặt.`} ${
         above ? "Tỷ lệ trên ngưỡng, nên việc hoàn thành không gây chặn." : "Tỷ lệ dưới ngưỡng, nên báo cáo bị chặn."
       }${failedCompletion.length ? ` Ca chưa hoàn thành: ${failedCompletion.map((tc) => tc.id).join(", ")}.` : ""}</p>
     </section>
@@ -358,15 +378,16 @@ function measures(report, verdict) {
   </div>`;
 }
 
-function criterionBars(report) {
+function criterionBars(report, settings) {
   const roles = ["gate", "score", "diagnostic"];
+  const visible = visibleCriteria(report, settings);
   return `<section class="criterion-bars" data-tour="criterion-bars" aria-labelledby="bars-title">
     <h2 id="bars-title">Tỷ lệ đạt theo từng tiêu chí ${sourceTag("bars")}</h2>
     ${sourceWhy("bars")}
     <p>Tỷ lệ chỉ tính trên ô đạt và ô trượt; ô không chấm được luôn được đếm riêng bên cạnh.</p>
     ${roles
       .map((role) => {
-        const items = report.criteria.filter((c) => c.role === role);
+        const items = visible.filter((c) => c.role === role);
         if (!items.length) return "";
         return `<h3 class="bars-role">${ROLES[role].title}</h3>
         <ul class="bar-list">${items
@@ -387,9 +408,10 @@ function criterionBars(report) {
   </section>`;
 }
 
-function gradersBlock(report) {
-  const code = report.criteria.filter((c) => c.method === "code").length;
-  const judges = report.criteria.filter((c) => c.method === "llm_judge");
+function gradersBlock(report, settings) {
+  const visible = visibleCriteria(report, settings);
+  const code = visible.filter((c) => c.method === "code").length;
+  const judges = visible.filter((c) => c.method === "llm_judge");
   const names = [...new Set(judges.map((c) => c.judge.name))];
   return `<section class="graders" aria-labelledby="graders-title">
     <h2 id="graders-title">Ai chấm ${sourceTag("graders")}</h2>
@@ -401,8 +423,8 @@ function gradersBlock(report) {
   </section>`;
 }
 
-export function overviewScreen(report) {
-  const verdict = computeVerdict(report);
+export function overviewScreen(report, settings) {
+  const verdict = computeVerdict(report, settings?.threshold);
   const blocked = verdict.result === "blocked";
   const unverified = unverifiedGates(report);
   return `${screenHead(
@@ -410,6 +432,7 @@ export function overviewScreen(report) {
     "Trang này trả lời một câu trước: có nên cho agent chạy thật chưa. Phần dưới cho biết vì sao, để người đọc tự kiểm lại.",
     "Đọc kết luận trước, rồi bấm vào ca gây chặn để xem đúng ô và đúng bước trong bản ghi.",
   )}
+  ${editedMethodLine(report, settings)}
   <section class="verdict verdict-${verdict.result}" data-tour="verdict" aria-labelledby="verdict-title">
     <h2 id="verdict-title" class="visually-hidden">Kết luận</h2>
     <div class="stamp-row">
@@ -437,8 +460,8 @@ export function overviewScreen(report) {
       : ""
   }
   ${measures(report, verdict)}
-  ${criterionBars(report)}
-  ${gradersBlock(report)}
+  ${criterionBars(report, settings)}
+  ${gradersBlock(report, settings)}
   <section class="no-total" aria-labelledby="no-total-title">
     <h2 id="no-total-title">Vì sao không có điểm tổng</h2>
     <p>Chưa có bộ trọng số nào được dùng chung cho các tiêu chí, nên báo cáo không gộp tất cả thành một con số. Bảng ca nhân tiêu chí ở tab <a href="#/results">Kết quả</a> và tỷ lệ đạt từng tiêu chí ở trên là phần chính của báo cáo.</p>
@@ -446,21 +469,106 @@ export function overviewScreen(report) {
   ${simulatedNote(report)}`;
 }
 
-export function methodScreen(report) {
+function methodEditSection(report, settings) {
+  const approved = approvedThreshold(report);
+  const percentValue = Math.round((settings?.threshold ?? approved) * 100);
+  const disabled = new Set(settings?.disabledGroups || []);
+  const toggleable = toggleableGroupNumbers(report);
+  const gateGroups = gateGroupNumbers(report);
+  const edited = settingsEdited(report, settings);
+  return `<section class="method-edit" aria-labelledby="method-edit-title">
+    <h2 id="method-edit-title">Sửa cách chấm đang xem ${sourceTag("editedMethod")}</h2>
+    ${sourceWhy("editedMethod")}
+    <p>Đổi ngưỡng hoàn thành hoặc tắt một nhóm không phải cổng. Kết luận và các màn khác tính lại ngay từ các ô đã chấm.</p>
+    <div class="edit-field">
+      <label for="threshold-number">Ngưỡng hoàn thành</label>
+      <div class="threshold-controls">
+        <input id="threshold-range" class="threshold-range" type="range" min="50" max="100" step="5" value="${percentValue}" aria-label="Ngưỡng hoàn thành (thanh trượt)" aria-describedby="threshold-help">
+        <span class="threshold-number-wrap"><input id="threshold-number" type="number" min="50" max="100" step="5" value="${percentValue}" inputmode="numeric" aria-describedby="threshold-help">%</span>
+      </div>
+      <p class="field-help" id="threshold-help">Chọn từ 50% đến 100%, mỗi bước 5%. Ngưỡng đã duyệt là ${percent(approved)}.</p>
+    </div>
+    <fieldset class="group-toggles">
+      <legend>Nhóm không phải cổng</legend>
+      <p class="muted small">Tắt một nhóm sẽ ẩn tiêu chí của nhóm đó khỏi bảng Kết quả, thanh tỷ lệ ở Tổng quan và mục Ai chấm.</p>
+      ${toggleable
+        .map((number) => {
+          const members = report.criteria.filter((c) => c.group.number === number);
+          const group = members[0].group;
+          const names = members.map((c) => c.name).join(", ");
+          const roles = joinWords([...new Set(members.map((c) => ROLES[c.role].title.toLowerCase()))]);
+          return `<label class="group-toggle">
+            <input type="checkbox" id="group-toggle-${number}" data-group="${number}"${disabled.has(number) ? "" : " checked"}>
+            <span class="group-toggle-text"><span class="group-toggle-title">Nhóm ${number}. ${esc(group.name)}</span><span class="group-toggle-note">${esc(names)} · ${esc(roles)}</span></span>
+          </label>`;
+        })
+        .join("")}
+      <p class="muted small">Nhóm ${gateGroups.join(", ")} có tiêu chí cổng nên luôn bật; bạn không sửa được tiêu chí cổng.</p>
+    </fieldset>
+    <div class="edit-actions">
+      <button type="button" class="button-secondary reset-settings"${edited ? "" : " disabled"}>Dùng lại cách chấm đã duyệt</button>
+    </div>
+  </section>`;
+}
+
+export function methodScreen(report, settings) {
   return `${screenHead(
     "method",
-    "Cách chấm đã duyệt cho agent này: kỳ vọng, tiêu chí, công cụ, ngưỡng và ca thử. Mọi kết quả ở các tab khác đều theo đúng cách chấm này.",
+    "Cách chấm đã duyệt cho agent này: kỳ vọng, tiêu chí, công cụ, ngưỡng và ca thử. Mọi kết quả ở các tab khác đều theo đúng cách chấm đang xem.",
   )}
+  ${editedMethodLine(report, settings)}
   <div class="entry-line">
     <p><span class="entry-label">Đường vào:</span> hệ thống tự chạy agent bằng lệnh, và cấp công cụ của môi trường thử để mọi lần gọi được môi trường ghi lại. ${sourceTag("entry")}</p>
     ${sourceWhy("entry")}
   </div>
-  ${methodBody(report)}
+  ${methodEditSection(report, settings)}
+  ${methodBody(report, { settings })}
   ${simulatedNote(report)}`;
 }
 
-export function runsScreen(report) {
-  const verdict = computeVerdict(report);
+export function mountMethod(root, report, ctx) {
+  const settings = ctx.settings;
+  const range = root.querySelector("#threshold-range");
+  const number = root.querySelector("#threshold-number");
+  if (!settings || !range || !number) return null;
+  const applyThreshold = (value, source) => {
+    const snapped = snapThresholdPercent(value, Math.round(settings.threshold * 100));
+    settings.threshold = snapped / 100;
+    ctx.saveSettings();
+    ctx.refreshSettings({ focus: `#${source.id}` });
+  };
+  range.addEventListener("input", () => {
+    number.value = range.value;
+  });
+  range.addEventListener("change", () => applyThreshold(range.value, range));
+  number.addEventListener("input", () => {
+    if (number.value !== "") range.value = String(snapThresholdPercent(number.value, Math.round(settings.threshold * 100)));
+  });
+  number.addEventListener("change", () => applyThreshold(number.value, number));
+  for (const box of root.querySelectorAll(".group-toggle input[type='checkbox']")) {
+    box.addEventListener("change", () => {
+      const group = Number(box.dataset.group);
+      const next = new Set(settings.disabledGroups);
+      if (box.checked) next.delete(group);
+      else next.add(group);
+      settings.disabledGroups = [...next].sort((a, b) => a - b);
+      ctx.saveSettings();
+      ctx.refreshSettings({ focus: `#group-toggle-${group}` });
+    });
+  }
+  const reset = root.querySelector(".reset-settings");
+  if (reset) {
+    reset.addEventListener("click", () => {
+      Object.assign(settings, defaultSettings(report));
+      ctx.saveSettings();
+      ctx.refreshSettings({ focus: "#threshold-number" });
+    });
+  }
+  return null;
+}
+
+export function runsScreen(report, settings) {
+  const verdict = computeVerdict(report, settings?.threshold);
   const blocked = verdict.result === "blocked";
   const totals = runTotals(report);
   const judges = [...new Set(report.criteria.filter((c) => c.method === "llm_judge").map((c) => c.judge.name))];

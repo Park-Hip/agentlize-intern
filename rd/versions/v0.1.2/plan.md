@@ -1,6 +1,6 @@
 # Kế hoạch v0.1.2
 
-Ngày: 2026-12-12. Trạng thái: đã có bản bấm được thô và báo cáo mô phỏng mở rộng; còn sửa ngưỡng, ADR mới và thí nghiệm.
+Ngày: 2026-12-12. Trạng thái: đã có bản bấm được, báo cáo mô phỏng mở rộng và phần sửa ngưỡng với bật tắt nhóm; còn ADR mới và thí nghiệm.
 
 ## Đọc nhanh
 
@@ -56,7 +56,7 @@ Trang agent, sau lần chạy đầu:
 | Tổng quan | Kết luận trong một câu thường và ca gây chặn; tỷ lệ hoàn thành so với ngưỡng; thanh tỷ lệ đạt theo tiêu chí, xếp theo vai trò; chi phí và thời gian ở khu riêng; tên giám khảo và dòng "chưa đo mức khớp với người" | [Luật kết luận](../../framework.md#luật-kết-luận), [ADR-0018](../../decisions/adr-0018-verdict-rule.md) |
 | Kết quả | Bảng ca nhân tiêu chí với năm trạng thái ô, lọc theo trạng thái và tiêu chí; bấm ô mở lý do, bước làm bằng chứng và giám khảo | [Trạng thái của một ô](../../framework.md#trạng-thái-của-một-ô), [ADR-0017](../../decisions/adr-0017-cell-states.md) |
 | Ca thử | Tình huống và trạng thái chuẩn; hội thoại từng lượt; các lần gọi công cụ với đầu vào, kết quả, thời gian và nguồn ghi; trạng thái cửa hàng trước và sau đặt cạnh lời agent tự kể | [Áp dụng cho trợ lý hoàn tiền](../../framework.md#áp-dụng-cho-trợ-lý-hoàn-tiền) |
-| Cách chấm | Bản đề xuất đã duyệt ở dạng chỉ đọc, và dòng "Đường vào: lệnh chạy, công cụ do môi trường thử cấp" | [Mười nhóm tiêu chí](../../framework.md#mười-nhóm-tiêu-chí) |
+| Cách chấm | Bản đề xuất đã duyệt, phần sửa ngưỡng hoàn thành và bật tắt nhóm không phải cổng, và dòng "Đường vào: lệnh chạy, công cụ do môi trường thử cấp" | [Mười nhóm tiêu chí](../../framework.md#mười-nhóm-tiêu-chí) |
 | Lần chạy | Danh sách lần chạy với ngày, mô hình agent, giám khảo, số ca và kết luận | [Báo cáo gồm gì](../../framework.md#báo-cáo-gồm-gì) |
 
 Nút "Xem hướng dẫn" ở thanh trên mở lại hướng dẫn bất cứ lúc nào.
@@ -71,7 +71,7 @@ Việc được xếp theo mức chưa biết, việc nhiều điều chưa bi�
 | Mở rộng schema và báo cáo mô phỏng: kỳ vọng ba loại nối tới tiêu chí và ca, công cụ có nhãn và nguồn nhãn, bước có nguồn ghi và thời gian, trạng thái cửa hàng trước và sau; kiểm bằng `python system/report/check-report.py` | Q-01 | Xong |
 | Ghi quan sát giao diện Galtea từ video và tài liệu công khai vào `raw/`, làm căn cứ cho ADR mới | Q-01 | Xuống dốc |
 | ADR mới thay ADR-0024 cho tầng kỳ vọng và luồng giao diện, sửa `framework.md` | Q-01, Q-02 | Xuống dốc |
-| Hoàn thiện các tab, sửa ngưỡng và bật tắt nhóm, viết lại hướng dẫn theo luồng mới | Q-02 | Xuống dốc |
+| Hoàn thiện các tab, sửa ngưỡng và bật tắt nhóm, viết lại hướng dẫn theo luồng mới | Q-02 | Xong |
 | Kiểm năm khung máy, điện thoại và chế độ tối bằng `npm run check-ui --prefix system`, rồi đưa lên GitHub Pages | Không | Xuống dốc |
 | Thí nghiệm người không chuyên trên luồng mới, hai đến ba người, thẻ thử viết lại từ [thí nghiệm của v0.1](../v0.1/experiments/non-expert-walkthrough.md) | Q-01 | Lên dốc |
 

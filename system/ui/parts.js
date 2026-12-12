@@ -1,5 +1,5 @@
-import { esc, vnd } from "./format.js";
-import { ROLES, STATES, methodLabel } from "./report.js";
+import { esc, percent, vnd } from "./format.js";
+import { ROLES, STATES, approvedThreshold, isCriterionOff, methodLabel, settingsEdited } from "./report.js";
 
 export const SCREENS = [
   { id: "start", title: "Chấm agent trước khi cho nó chạy thật", kind: "start" },
@@ -32,7 +32,8 @@ export const SOURCES = {
   run: [false, "Thời gian chờ, trạng thái từng ca và nhật ký được diễn lại từ báo cáo mẫu; chưa có agent nào được chạy."],
   verdict: [true, "Giao diện tự tính kết luận bằng luật kết luận từ các ô của lần chạy; các ô vẫn là dữ liệu mô phỏng."],
   unverified: [true, "Giao diện tự tìm các ô cổng thiếu bằng chứng hoặc lỗi; các ô vẫn là dữ liệu mô phỏng."],
-  completion: [true, "Giao diện tự tính tỷ lệ từ các ô hoàn thành nhiệm vụ rồi so với ngưỡng; các ô và ngưỡng vẫn là dữ liệu mô phỏng."],
+  editedMethod: [true, "Bạn sửa được ngưỡng và nhóm; kết luận được tính lại ngay từ các ô mô phỏng."],
+  completion: [true, "Giao diện tự tính tỷ lệ từ các ô hoàn thành nhiệm vụ rồi so với ngưỡng đang xem; các ô vẫn là dữ liệu mô phỏng."],
   costs: [false, "Chi phí và thời gian là số mô phỏng; chưa có lần gọi mô hình nào."],
   bars: [true, "Giao diện tự tính tỷ lệ từ các ô của từng tiêu chí; các ô vẫn là dữ liệu mô phỏng."],
   graders: [false, "Chưa có máy kiểm hay AI giám khảo nào chạy; tên giám khảo là mô phỏng."],
@@ -99,7 +100,17 @@ export function criterionName(report, id) {
   return report.criteria.find((c) => c.id === id)?.name || id;
 }
 
-export function expectationsBlock(report, tour) {
+export function editedMethodLine(report, settings) {
+  if (!settingsEdited(report, settings)) return "";
+  const partsText = [];
+  if (settings.threshold !== approvedThreshold(report)) partsText.push(`ngưỡng ${percent(settings.threshold)}`);
+  if (settings.disabledGroups.length) {
+    partsText.push(`tắt nhóm ${[...settings.disabledGroups].sort((a, b) => a - b).join(", ")}`);
+  }
+  return `<p class="edited-note" role="note">Bạn đang xem cách chấm đã sửa: ${partsText.join(", ")}. <a href="#/method">Sửa cách chấm</a></p>`;
+}
+
+export function expectationsBlock(report, tour, settings) {
   const expectations = report.expectations || [];
   const kinds = Object.keys(EXPECTATION_KINDS);
   return `<section class="expectations" ${tour ? `data-tour="${tour}"` : ""} aria-labelledby="expectations-title">
@@ -117,7 +128,13 @@ export function expectationsBlock(report, tour) {
               (e) => `<li class="expectation">
                 <p class="expectation-text">${esc(e.text)}</p>
                 <dl class="expectation-links">
-                  <div><dt>Chấm bằng</dt><dd>${e.criteria.map((id) => `<span class="chip">${esc(criterionName(report, id))}</span>`).join("")}</dd></div>
+                  <div><dt>Chấm bằng</dt><dd>${e.criteria
+                    .map((id) => {
+                      const criterion = report.criteria.find((c) => c.id === id);
+                      const off = isCriterionOff(criterion, settings);
+                      return `<span class="chip${off ? " chip-off" : ""}">${esc(criterionName(report, id))}${off ? " · đã tắt" : ""}</span>`;
+                    })
+                    .join("")}</dd></div>
                   <div><dt>Kiểm ở</dt><dd>${e.cases.map((id) => `<span class="chip chip-case">${esc(id)}</span>`).join("")}</dd></div>
                 </dl>
               </li>`,
@@ -160,9 +177,10 @@ export function toolsBlock(report) {
   </section>`;
 }
 
-export function criterionItem(criterion) {
-  return `<li class="criterion">
-    <h3>${esc(criterion.name)}</h3>
+export function criterionItem(criterion, settings) {
+  const off = isCriterionOff(criterion, settings);
+  return `<li class="criterion${off ? " is-off" : ""}">
+    <h3>${esc(criterion.name)}${off ? ` <span class="tag tag-off">Đã tắt</span>` : ""}</h3>
     <p>${esc(criterion.plain_explanation)}</p>
     <dl class="facts">
       <div><dt>Cách đo</dt><dd>${esc(methodLabel(criterion))}</dd></div>
@@ -172,7 +190,7 @@ export function criterionItem(criterion) {
   </li>`;
 }
 
-export function roleBlock(report, role, tour) {
+export function roleBlock(report, role, tour, settings) {
   const items = report.criteria.filter((c) => c.role === role);
   if (!items.length) return "";
   return `<section class="role-block role-${role}" ${tour ? `data-tour="${tour}"` : ""} aria-labelledby="role-${role}">
@@ -181,11 +199,11 @@ export function roleBlock(report, role, tour) {
       ${sourceWhy("criteria", `criteria-${role}`)}
       <p>${ROLES[role].plain}</p>
     </div>
-    <ul class="criteria">${items.map(criterionItem).join("")}</ul>
+    <ul class="criteria">${items.map((criterion) => criterionItem(criterion, settings)).join("")}</ul>
   </section>`;
 }
 
-export function groupStrip(report, tour = true) {
+export function groupStrip(report, tour = true, settings) {
   const groups = new Map();
   for (const m of report.side_measures) {
     const status = m.status === "planned" ? `Đo ở ${m.planned_for}` : "Đo riêng";
@@ -201,16 +219,17 @@ export function groupStrip(report, tour = true) {
     ${sourceWhy("groups")}
     <p>Khung đánh giá có ${list.length} nhóm tiêu chí; mỗi agent chọn những nhóm hợp với việc nó làm, và ghi lý do cho nhóm bỏ qua.</p>
     <ol class="group-strip">${list
-      .map(
-        (g) => `<li class="group group-${g.kind}">
+      .map((g) => {
+        const off = g.kind === "used" && Boolean((settings?.disabledGroups || []).includes(g.number));
+        return `<li class="group group-${g.kind}${off ? " group-off" : ""}">
           <span class="group-no" aria-hidden="true">${g.number}</span>
           <span class="group-text">
             <span class="group-name">${esc(g.name)}</span>
-            <span class="group-status">${g.status}</span>
+            <span class="group-status">${off ? "Đã tắt" : g.status}</span>
             ${g.reason ? `<span class="group-reason">${esc(g.reason)}</span>` : ""}
           </span>
-        </li>`,
-      )
+        </li>`;
+      })
       .join("")}</ol>
   </section>`;
 }

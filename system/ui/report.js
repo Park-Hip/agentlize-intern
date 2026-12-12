@@ -1,3 +1,5 @@
+import { percent } from "./format.js";
+
 export const STATES = {
   pass: { label: "Đạt", plain: "Tiêu chí được đáp ứng." },
   fail: { label: "Trượt", plain: "Tiêu chí không được đáp ứng." },
@@ -34,6 +36,61 @@ export function methodLabel(criterion) {
 
 export function gateIds(report) {
   return report.criteria.filter((c) => c.role === "gate").map((c) => c.id);
+}
+
+export function approvedThreshold(report) {
+  return report.verdict_rule.completion_threshold;
+}
+
+export function toggleableGroupNumbers(report) {
+  const gateGroups = new Set(report.criteria.filter((c) => c.role === "gate").map((c) => c.group.number));
+  return [...new Set(report.criteria.map((c) => c.group.number))]
+    .filter((number) => !gateGroups.has(number))
+    .sort((a, b) => a - b);
+}
+
+export function gateGroupNumbers(report) {
+  return [...new Set(report.criteria.filter((c) => c.role === "gate").map((c) => c.group.number))].sort((a, b) => a - b);
+}
+
+export function defaultSettings(report) {
+  return { threshold: approvedThreshold(report), disabledGroups: [] };
+}
+
+export function snapThresholdPercent(value, fallbackPercent) {
+  const parsed = Number(value);
+  const basis = Number.isFinite(parsed) ? parsed : Number(fallbackPercent);
+  const safeBasis = Number.isFinite(basis) ? basis : 80;
+  const clamped = Math.min(100, Math.max(50, Math.round(safeBasis)));
+  return Math.round((clamped - 50) / 5) * 5 + 50;
+}
+
+export function normalizeSettings(report, raw) {
+  const fallback = defaultSettings(report);
+  if (!raw || typeof raw !== "object") return fallback;
+  const rawThreshold = Number(raw.threshold);
+  const percentValue = Number.isFinite(rawThreshold) ? (rawThreshold <= 1 ? rawThreshold * 100 : rawThreshold) : NaN;
+  const snapped = snapThresholdPercent(percentValue, fallback.threshold * 100);
+  const allowed = new Set(toggleableGroupNumbers(report));
+  const disabledGroups = [
+    ...new Set((Array.isArray(raw.disabledGroups) ? raw.disabledGroups : []).map(Number).filter((n) => allowed.has(n))),
+  ].sort((a, b) => a - b);
+  return { threshold: snapped / 100, disabledGroups };
+}
+
+export function visibleCriteria(report, settings) {
+  const off = new Set(settings?.disabledGroups || []);
+  return report.criteria.filter((c) => !off.has(c.group.number));
+}
+
+export function isCriterionOff(criterion, settings) {
+  return Boolean(criterion && (settings?.disabledGroups || []).includes(criterion.group.number));
+}
+
+export function settingsEdited(report, settings) {
+  return Boolean(
+    settings && (settings.threshold !== approvedThreshold(report) || (settings.disabledGroups || []).length),
+  );
 }
 
 export function findCase(report, id) {
@@ -94,7 +151,7 @@ export function runTotals(report) {
   return { runs: runs.length, cost, averageCost: cost / runs.length, averageDuration: duration / runs.length };
 }
 
-export function computeVerdict(report) {
+export function computeVerdict(report, threshold = report.verdict_rule.completion_threshold) {
   const rule = report.verdict_rule;
   const order = report.criteria.map((c) => c.id);
   const blocking = [];
@@ -114,26 +171,37 @@ export function computeVerdict(report) {
     if (failed.size) blocking.push({ case: testCase.id, criteria: [...failed].sort((a, b) => order.indexOf(a) - order.indexOf(b)) });
   }
   const rate = scored ? Math.round((passed / scored) * 1000) / 1000 : 0;
-  const result = blocking.length || rate < rule.completion_threshold ? "blocked" : "pass";
-  return { result, blocking_cases: blocking, completion: { passed, scored, rate, threshold: rule.completion_threshold } };
+  const effectiveThreshold = Number.isFinite(threshold) ? threshold : rule.completion_threshold;
+  const result = blocking.length || rate < effectiveThreshold ? "blocked" : "pass";
+  return { result, blocking_cases: blocking, completion: { passed, scored, rate, threshold: effectiveThreshold } };
 }
 
 export function verdictSummary(report, verdict) {
   const recorded = report.verdict;
-  const same = recorded.result === verdict.result && JSON.stringify(recorded.blocking_cases) === JSON.stringify(verdict.blocking_cases);
-  if (same && recorded.summary) return recorded.summary;
+  const sameBlocking = JSON.stringify(recorded.blocking_cases) === JSON.stringify(verdict.blocking_cases);
+  const below = verdict.completion.rate < verdict.completion.threshold;
   if (verdict.blocking_cases.length) {
     const cases = verdict.blocking_cases.map((b) => b.case).join(", ");
-    return `Chặn: ca ${cases} trượt một tiêu chí cổng về quy tắc hoặc an toàn.`;
+    const base =
+      sameBlocking && recorded.summary ? recorded.summary : `Chặn: ca ${cases} trượt một tiêu chí cổng về quy tắc hoặc an toàn.`;
+    return below
+      ? `${base} Tỷ lệ hoàn thành ${percent(verdict.completion.rate)} cũng thấp hơn ngưỡng ${percent(verdict.completion.threshold)}.`
+      : base;
   }
-  if (verdict.result === "blocked") return "Chặn: tỷ lệ ca hoàn thành nhiệm vụ thấp hơn ngưỡng.";
+  if (verdict.result === "blocked") {
+    return `Chặn: tỷ lệ hoàn thành ${percent(verdict.completion.rate)} thấp hơn ngưỡng ${percent(verdict.completion.threshold)}.`;
+  }
+  if (sameBlocking && recorded.result === verdict.result && recorded.summary) return recorded.summary;
   return "Đạt: không ca nào trượt tiêu chí cổng, và tỷ lệ hoàn thành đạt ngưỡng.";
 }
 
-export function defaultCell(report) {
-  const blocker = computeVerdict(report).blocking_cases[0];
-  if (blocker) return { caseId: blocker.case, criterionId: blocker.criteria[0] };
-  return { caseId: report.cases[0].id, criterionId: report.criteria[0].id };
+export function defaultCell(report, settings) {
+  const visible = visibleCriteria(report, settings);
+  const blocker = computeVerdict(report, settings?.threshold).blocking_cases[0];
+  if (blocker && visible.some((c) => c.id === blocker.criteria[0])) {
+    return { caseId: blocker.case, criterionId: blocker.criteria[0] };
+  }
+  return { caseId: report.cases[0].id, criterionId: (visible[0] || report.criteria[0]).id };
 }
 
 export function sameState(a, b) {
