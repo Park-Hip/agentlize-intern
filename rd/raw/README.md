@@ -37,7 +37,7 @@ Khi nghiên cứu tiếp cùng câu hỏi trong hạn giờ, cập nhật file h
 | [Tiêu chí chất lượng của agent](agent-quality-criteria.md) | Spike cho [ADR-0015](../decisions/adr-0015-criteria-and-roles.md) | Lượt đầu tiên theo câu hỏi: Q-01 (tiêu chí chất lượng), cắt lại bốn lượt trước theo tiêu chí, hai bài tổng quan học thuật, ISO/IEC 25059, NIST AI RMF và bảng mười nhóm tiêu chí |
 | [Cách đo và gộp kết quả](agent-quality-measurement.md) | Spike cho [ADR-0018](../decisions/adr-0018-verdict-rule.md), [ADR-0021](../decisions/adr-0021-measurement-method.md) | Lượt theo câu hỏi Q-02 (cách đo và trọng số): ba cách đo, cách đo của mười nhóm tiêu chí, bảy cách gộp, ô không có điểm; đọc thêm Anthropic, Kapoor, MT-Bench và Rabanser |
 | [Nghiệp vụ của agent mẫu](sample-agent-domain.md) | Spike cho [ADR-0014](../decisions/adr-0014-sample-refund-agent.md) | Lượt hai giờ cho Q-01 (tiêu chí chất lượng): miền bán lẻ và cách chấm của tau-bench, kiểm xem nghiệp vụ hoàn tiền có nguồn ngoài nào đã dùng |
-| [Luồng bắt đầu đánh giá](evaluation-onboarding-flow.md) | Spike cho [ADR-0024](../decisions/adr-0024-guided-evaluation-flow.md) | Lượt một giờ cho Q-01 (tiêu chí chất lượng): Galtea đưa người dùng từ mô tả agent tới đề xuất cách chấm, lần chạy và kết quả |
+| [Luồng bắt đầu đánh giá](evaluation-onboarding-flow.md) | Spike cho [ADR-0024 (đã thay bởi ADR-0031)](../decisions/adr-0031-expectation-led-agent-page.md) | Lượt một giờ cho Q-01 (tiêu chí chất lượng): Galtea đưa người dùng từ mô tả agent tới đề xuất cách chấm, lần chạy và kết quả |
 
 Hồ sơ theo từng case được tổ chức riêng tại [case-studies/](../case-studies/README.md).
 

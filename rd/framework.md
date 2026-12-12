@@ -1,6 +1,6 @@
 # Khung đánh giá agent
 
-Ngày: 2026-12-11. Trạng thái: khung hiện hành sau v0.1, có căn cứ từ nguồn ngoài, chưa đo trên agent thật.
+Ngày: 2026-12-12. Trạng thái: khung hiện hành sau v0.1, có căn cứ từ nguồn ngoài, chưa đo trên agent thật.
 
 ## Đọc nhanh
 
@@ -12,16 +12,21 @@ Ngày: 2026-12-11. Trạng thái: khung hiện hành sau v0.1, có căn cứ t�
 
 ## Một lượt đánh giá
 
-Một lượt đánh giá đi qua sáu bước, đúng như [bản demo](../system/README.md#mở-giao-diện) cho người dùng tự bấm:
+Một lượt đánh giá đi qua sáu bước nghiệp vụ; [bản demo](../system/README.md#mở-giao-diện) gom các bước này thành phần mở đầu và trang kết quả:
 
 1. Mô tả agent: mục đích, công cụ và quy tắc nó phải theo.
-2. Chọn tiêu chí: hệ thống đề xuất nhóm áp dụng và vai trò của từng nhóm, người dùng duyệt.
+2. Viết kỳ vọng, rồi chọn tiêu chí: kỳ vọng là điều người dùng muốn agent làm được, phải tuân theo hoặc phải tránh.
+   Mỗi kỳ vọng nối tới tiêu chí và ca thử kiểm nó; hệ thống đề xuất nhóm áp dụng và vai trò của từng nhóm, người dùng duyệt.
 3. Chạy ca thử: agent làm từng ca trong môi trường giả lập có trạng thái kiểm được.
 4. Chấm từng ô: một ô là kết quả của một tiêu chí trên một ca.
 5. Ra kết luận theo luật bên dưới.
 6. Đọc báo cáo.
 
-Vì sao chuỗi này: [ADR-0024](decisions/adr-0024-guided-evaluation-flow.md) và [đánh giá đi từ kỳ vọng tới kết luận](answers.md#đánh-giá-đi-từ-kỳ-vọng-tới-kết-luận).
+Vì sao chuỗi này: [ADR-0031](decisions/adr-0031-expectation-led-agent-page.md) và [đánh giá đi từ kỳ vọng tới kết luận](answers.md#đánh-giá-đi-từ-kỳ-vọng-tới-kết-luận).
+Trong bản thử v0.1.2, kỳ vọng và đề xuất đều viết sẵn cho trợ lý hoàn tiền; người dùng chỉ sửa ngưỡng hoàn thành và bật tắt nhóm không phải cổng.
+Trang agent có năm tab Tổng quan, Kết quả, Ca thử, Cách chấm và Lần chạy theo ADR-0031.
+Thí nghiệm người không chuyên đã bỏ khỏi v0.1.2 theo yêu cầu ngày 2026-12-12; mức dễ hiểu của luồng chưa được đo.
+Bước tiếp theo là chạy agent thật và đo mức khớp với người chấm trong v0.2.
 
 ## Mười nhóm tiêu chí
 
