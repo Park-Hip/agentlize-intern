@@ -9,7 +9,7 @@ Ngày: 2026-12-12. Trạng thái: giao diện v0.1.2 bấm được, gồm luồ
 - Báo cáo mẫu chấm một trợ lý hoàn tiền mô phỏng qua bảy ca, và ra kết luận Chặn vì một ca quên xin khách xác nhận.
 - Giao diện ở `ui/` cho người dùng thêm agent qua ba bước, rồi đọc kết quả ở trang agent có năm tab, theo [kế hoạch v0.1.2](../rd/versions/v0.1.2/plan.md).
 - Người dùng sửa được ngưỡng hoàn thành và bật tắt nhóm không phải cổng ở tab Cách chấm, và kết luận tính lại ngay.
-- Bước tiếp theo là cho người không chuyên đi thử luồng mới.
+- Bước tiếp theo là dựng máy chấm thật ở v0.2; mức dễ hiểu của luồng hiện tại chưa được đo.
 
 ## Thành phần
 

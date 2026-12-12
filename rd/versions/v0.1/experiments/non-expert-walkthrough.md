@@ -6,7 +6,7 @@ Ngày: 2026-12-10. Trạng thái: đã viết thẻ thử theo luồng sáu bư�
 
 - Hai quyết định của v0.1 dựa vào cùng một suy luận chưa đo: người không chuyên sẽ hiểu cách chấm qua giao diện.
 - Thí nghiệm này cho hai đến ba người không làm kỹ thuật tự đi hết luồng, từ nhập agent tới báo cáo, rồi giải thích lại cách agent mẫu được chấm.
-- Kết quả sẽ chấp nhận hoặc bác các suy luận đó ở [ADR-0014](../../../decisions/adr-0014-sample-refund-agent.md) và [ADR-0024](../../../decisions/adr-0024-guided-evaluation-flow.md).
+- Kết quả sẽ chấp nhận hoặc bác các suy luận đó ở [ADR-0014](../../../decisions/adr-0014-sample-refund-agent.md) và [ADR-0024 (đã thay bởi ADR-0031)](../../../decisions/adr-0031-expectation-led-agent-page.md).
 
 ## Thẻ thử
 

@@ -22,7 +22,7 @@ Ngày: 2026-12-11. Trạng thái: chỉ giữ quyết định đổi cách chấ
 | [ADR-0020](adr-0020-simulated-report-file.md) | Giao diện đọc kết quả từ một file báo cáo JSON | Thấp | Đã chấp nhận |
 | [ADR-0021](adr-0021-measurement-method.md) | Chọn cách đo của từng tiêu chí theo bằng chứng | Vừa | Đã chấp nhận |
 | [ADR-0023](adr-0023-sample-agent-criteria.md) | Bảy nhóm tiêu chí áp dụng cho trợ lý hoàn tiền | Thấp | Đã chấp nhận |
-| [ADR-0024](adr-0024-guided-evaluation-flow.md) | Giao diện đi như một lần chấm thật, từ lúc người dùng tự nhập agent | Thấp | Đã chấp nhận |
+| [ADR-0031](adr-0031-expectation-led-agent-page.md) | Kỳ vọng nối tới tiêu chí và ca thử trên trang agent năm tab | Thấp | Đã chấp nhận |
 | [ADR-0025](adr-0025-answers-before-process.md) | Trình bày câu trả lời trước quy trình, và chỉ ghi ADR cho quyết định lớn | Thấp | Đã chấp nhận |
 
 ADR-0001 đến ADR-0013 thuộc giai đoạn trước và nằm ở `archive/product/docs/adr/`.
@@ -34,8 +34,9 @@ Số của nó được giữ ở bảng dưới và không dùng lại; nội d
 
 | Mã | Quyết định | Vì sao xóa |
 | --- | --- | --- |
-| ADR-0016 | Năm màn hình theo thứ tự chấm | Bị thay bởi [ADR-0024](adr-0024-guided-evaluation-flow.md) |
-| ADR-0019 | Hướng dẫn từng bước làm nổi từng vùng của giao diện | Bị thay bởi [ADR-0024](adr-0024-guided-evaluation-flow.md) |
+| ADR-0016 | Năm màn hình theo thứ tự chấm | Bị thay bởi [ADR-0024 (đã thay bởi ADR-0031)](adr-0031-expectation-led-agent-page.md) |
+| ADR-0019 | Hướng dẫn từng bước làm nổi từng vùng của giao diện | Bị thay bởi [ADR-0024 (đã thay bởi ADR-0031)](adr-0031-expectation-led-agent-page.md) |
+| ADR-0024 | Luồng sáu màn của v0.1 | Bị thay bởi [ADR-0031](adr-0031-expectation-led-agent-page.md) |
 | ADR-0022 | Giao diện v0.1 là một trang web tĩnh không cần bước build | Lựa chọn kỹ thuật dễ đảo ngược, nay là một dòng trong [system/README.md](../../system/README.md#thành-phần) |
 
 ## Trạng thái

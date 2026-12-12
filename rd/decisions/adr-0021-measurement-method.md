@@ -40,7 +40,7 @@ Tiêu chí dùng AI giám khảo ghi tên giám khảo; mỗi chiều được c
 
 ## 5. Hệ quả
 
-Màn đề xuất cách chấm của [ADR-0024](adr-0024-guided-evaluation-flow.md) hiện cách đo của từng tiêu chí.
+Màn đề xuất cách chấm của [ADR-0024 (đã thay bởi ADR-0031)](adr-0031-expectation-led-agent-page.md) hiện cách đo của từng tiêu chí.
 Mức khớp giữa AI giám khảo và người được đo ở Q-06 (độ tin cậy của hệ thống chấm).
 
 ## 6. Xem lại khi

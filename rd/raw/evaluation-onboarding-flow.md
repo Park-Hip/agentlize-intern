@@ -13,7 +13,7 @@ Bước tiếp theo là quyết định luồng của giao diện ở ADR-0024.
 ## Câu hỏi, hình dạng câu trả lời và điều kiện dừng
 
 Câu hỏi: Q-01 (tiêu chí chất lượng), một sản phẩm đánh giá agent đưa người dùng từ mô tả agent tới bộ tiêu chí và kết quả chấm qua những bước nào?
-Quyết định mở khóa: [ADR-0024](../decisions/adr-0024-guided-evaluation-flow.md).
+Quyết định mở khóa: [ADR-0024 (đã thay bởi ADR-0031)](../decisions/adr-0031-expectation-led-agent-page.md).
 Hạn giờ: 1 giờ.
 Điều kiện dừng: biết người dùng nhập gì, hệ thống sinh gì, người dùng sửa được gì và lần chạy báo trạng thái ra sao, trong ít nhất một sản phẩm có tài liệu công khai, hoặc hết giờ.
 

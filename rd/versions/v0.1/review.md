@@ -27,7 +27,7 @@ Ba ADR đã xóa không còn file; nội dung cũ xem trong lịch sử git, the
 | [ADR-0021](../../decisions/adr-0021-measurement-method.md) | Mới | Đã chấp nhận | Mã khi kiểm được, AI khi câu trả lời mở, người để hiệu chỉnh; mức khớp của AI giám khảo đo ở Q-06 |
 | ADR-0022 | Mới | Đã chấp nhận, rồi xóa | Lựa chọn kỹ thuật dễ đảo ngược; nay là một dòng trong `system/README.md` |
 | [ADR-0023](../../decisions/adr-0023-sample-agent-criteria.md) | Mới | Đã chấp nhận | Ba cổng theo tau-bench; việc loại ba nhóm là suy luận chưa đo |
-| [ADR-0024](../../decisions/adr-0024-guided-evaluation-flow.md) | Mới | Đã chấp nhận | Thay ADR-0016 và ADR-0019; độ dễ hiểu so với cách cũ chưa đo |
+| [ADR-0024 (đã thay bởi ADR-0031)](../../decisions/adr-0031-expectation-led-agent-page.md) | Mới | Đã chấp nhận | Thay ADR-0016 và ADR-0019; độ dễ hiểu so với cách cũ chưa đo |
 | [ADR-0025](../../decisions/adr-0025-answers-before-process.md) | Mới | Đã chấp nhận | Câu trả lời trước quy trình; chỉ ghi ADR cho quyết định lớn; dễ đọc hơn hay không chưa đo |
 
 Không quyết định nào được chấp nhận nhờ số đo của ta, vì vòng không chạy thí nghiệm.
