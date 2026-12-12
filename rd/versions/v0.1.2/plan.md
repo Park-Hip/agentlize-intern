@@ -1,6 +1,6 @@
 # Kế hoạch v0.1.2
 
-Ngày: 2026-12-12. Trạng thái: đã có bản bấm được, báo cáo mô phỏng mở rộng và phần sửa ngưỡng với bật tắt nhóm; còn ADR mới và thí nghiệm.
+Ngày: 2026-12-12. Trạng thái: đã có bản bấm được trên Pages và thẻ thử; còn bộ lọc tab Kết quả, ADR mới và chạy thí nghiệm.
 
 ## Đọc nhanh
 
@@ -72,8 +72,8 @@ Việc được xếp theo mức chưa biết, việc nhiều điều chưa bi�
 | Ghi quan sát giao diện Galtea từ video và tài liệu công khai vào `raw/`, làm căn cứ cho ADR mới | Q-01 | Xuống dốc |
 | ADR mới thay ADR-0024 cho tầng kỳ vọng và luồng giao diện, sửa `framework.md` | Q-01, Q-02 | Xuống dốc |
 | Hoàn thiện các tab, sửa ngưỡng và bật tắt nhóm, viết lại hướng dẫn theo luồng mới | Q-02 | Xong |
-| Kiểm năm khung máy, điện thoại và chế độ tối bằng `npm run check-ui --prefix system`, rồi đưa lên GitHub Pages | Không | Xuống dốc |
-| Thí nghiệm người không chuyên trên luồng mới, hai đến ba người, thẻ thử viết lại từ [thí nghiệm của v0.1](../v0.1/experiments/non-expert-walkthrough.md) | Q-01 | Lên dốc |
+| Kiểm năm khung máy, điện thoại và chế độ tối bằng `npm run check-ui --prefix system`, rồi đưa lên GitHub Pages; Pages tự triển khai sau mỗi lần merge vào `main` | Không | Xong |
+| Thí nghiệm người không chuyên trên luồng mới, hai đến ba người, [thẻ thử](experiments/non-expert-walkthrough.md) viết lại từ [thí nghiệm của v0.1](../v0.1/experiments/non-expert-walkthrough.md) | Q-01, Q-02 | Lên dốc |
 
 Ngoài phạm vi: chạy agent thật, chế độ chạy tại máy, bộ sinh đề xuất tự động, điểm trung bình, đề xuất cải thiện, chế độ vận hành, so sánh hai lần chạy, người chấm và agent khác ngoài trợ lý hoàn tiền.
 Phạm vi co giãn theo hạn: nếu thiếu giờ, cắt bật tắt nhóm và tab Lần chạy trước; luôn giữ thí nghiệm người không chuyên, vì ADR mới cần nó.
