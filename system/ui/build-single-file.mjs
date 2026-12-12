@@ -45,7 +45,7 @@ export async function singleFileHtml() {
     throw new Error("index.html không còn chỗ để nhúng CSS hoặc JavaScript");
   }
 
-  return source.replace(cssSlots, cssTag).replace(jsSlots, "").replace("</body>", `  ${jsTag}</body>`);
+  return source.replace(cssSlots, () => cssTag).replace(jsSlots, "").replace("</body>", () => `  ${jsTag}</body>`);
 }
 
 export async function writeSingleFile(outPath = defaultOutPath) {
