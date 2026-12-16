@@ -233,7 +233,7 @@ Khi thêm luật mới, ghi rõ nó thuộc lõi hay thuộc phần riêng.
 - Ghi chú theo khái niệm để hiểu biết dồn lại: [Andy Matuschak](https://notes.andymatuschak.org/Evergreen_notes_should_be_concept-oriented).
 - Thời gian cố định, phạm vi co giãn, làm phần chưa biết trước: [Shape Up, Set Boundaries](https://basecamp.com/shapeup/1.2-chapter-03), [Shape Up, Show Progress](https://basecamp.com/shapeup/3.4-chapter-13).
 - Lối vào nhỏ, mở chi tiết qua đường dẫn khi cần: [Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents).
-- Cách trình bày câu trả lời trước quy trình: [ADR-0025](decisions/adr-0025-answers-before-process.md).
+- Cách trình bày câu trả lời trước quy trình ghi ở [mục Cách viết của quyết định](decisions/README.md#cách-viết).
 - Đặt tiêu chí trước khi thu và báo rõ đã đủ để chốt hay chưa: suy luận của ta từ [tổng kết câu chọn nền máy chấm](versions/v0.2/research-retrospective.md), chưa đo.
 
 Kết quả tải thô của lượt đọc này nằm ở `scratch/rd-loop-research/`.

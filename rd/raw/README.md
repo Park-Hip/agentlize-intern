@@ -39,7 +39,7 @@ Người đọc chỉ mở ghi chú khi cần kiểm bằng chứng hoặc tiế
 | [Microsoft AgentEval và cách Amazon triển khai](agenteval-amazon-evaluation.md) | Đóng băng | Cơ chế chấm, kiểm chứng bộ chấm và đề xuất thí nghiệm |
 | [Tiêu chí chất lượng của agent](agent-quality-criteria.md) | Nguồn của [ADR-0015](../decisions/adr-0015-criteria-and-roles.md) | Nguồn cho mười nhóm tiêu chí |
 | [Cách đo và gộp kết quả](agent-quality-measurement.md) | Nguồn của [ADR-0018](../decisions/adr-0018-verdict-rule.md), [ADR-0021](../decisions/adr-0021-measurement-method.md) | Cách đo, cách gộp và ô không có điểm |
-| [Nghiệp vụ của agent mẫu](sample-agent-domain.md) | Nguồn của [ADR-0014](../decisions/adr-0014-sample-refund-agent.md) | Miền bán lẻ của tau-bench và bằng chứng kiểm trạng thái |
+| [Nghiệp vụ của agent mẫu](sample-agent-domain.md) | Nguồn của ADR-0014 | Miền bán lẻ của tau-bench và bằng chứng kiểm trạng thái |
 | [Luồng bắt đầu đánh giá](evaluation-onboarding-flow.md) | Nguồn của [ADR-0024 (đã thay bởi ADR-0031)](../decisions/adr-0031-expectation-led-agent-page.md) | Mô tả agent, đề xuất cách chấm, lần chạy và kết quả |
 | [Chọn nền cho hệ thống chấm](evaluation-engine-selection.md) | Nguồn và báo cáo của [ADR-0026](../decisions/adr-0026-evaluation-engine.md) | Phương án, phép đối chứng và lý do chọn Inspect |
 | [Cách đưa agent vào hệ thống chấm](agent-input-format.md) | Đề xuất chưa chốt | Nguồn, phép thử nhỏ và đề xuất định dạng bản ghi |

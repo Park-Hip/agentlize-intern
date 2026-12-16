@@ -14,14 +14,11 @@ Khung hiện hành nằm ở [framework.md](../framework.md); ADR giải thích 
 
 | Mã | Quyết định |
 | --- | --- |
-| [ADR-0014](adr-0014-sample-refund-agent.md) | Agent mẫu là trợ lý hoàn tiền mô phỏng |
 | [ADR-0015](adr-0015-criteria-and-roles.md) | Mười nhóm tiêu chí, mỗi nhóm một vai trò, ba nhóm là cổng |
 | [ADR-0017](adr-0017-cell-states.md) | Mỗi ô có một trong năm trạng thái |
 | [ADR-0018](adr-0018-verdict-rule.md) | Kết luận theo cổng, không có trọng số mặc định |
 | [ADR-0020](adr-0020-simulated-report-file.md) | Giao diện đọc kết quả từ một file báo cáo JSON |
 | [ADR-0021](adr-0021-measurement-method.md) | Chọn cách đo của từng tiêu chí theo bằng chứng |
-| [ADR-0023](adr-0023-sample-agent-criteria.md) | Bảy nhóm tiêu chí áp dụng cho trợ lý hoàn tiền |
-| [ADR-0025](adr-0025-answers-before-process.md) | Trình bày câu trả lời trước quy trình, và chỉ ghi ADR cho quyết định lớn |
 | [ADR-0031](adr-0031-expectation-led-agent-page.md) | Kỳ vọng nối tới tiêu chí và ca thử trên trang agent năm tab |
 | [ADR-0026](adr-0026-evaluation-engine.md) | Dùng Inspect AI làm bộ chạy, giữ luật nghiệp vụ và báo cáo riêng |
 
@@ -35,10 +32,13 @@ Các bản đề xuất chuyển về ghi chú vẫn chờ người làm R&D ch�
 
 | Mã | Quyết định hoặc đề xuất | Vì sao xóa |
 | --- | --- | --- |
+| ADR-0014 | Agent mẫu là trợ lý hoàn tiền mô phỏng | Không đạt bar ADR của Matt Pocock: lựa chọn agent mẫu dễ đảo ngược khi đổi mẫu; lý do chọn chuyển về [framework.md](../framework.md#áp-dụng-cho-trợ-lý-hoàn-tiền) |
 | ADR-0016 | Năm màn hình theo thứ tự chấm | Bị thay bởi [ADR-0024 (đã thay bởi ADR-0031)](adr-0031-expectation-led-agent-page.md) |
 | ADR-0019 | Hướng dẫn từng bước làm nổi từng vùng của giao diện | Bị thay bởi [ADR-0024 (đã thay bởi ADR-0031)](adr-0031-expectation-led-agent-page.md) |
 | ADR-0024 | Luồng sáu màn của v0.1 | Bị thay bởi [ADR-0031](adr-0031-expectation-led-agent-page.md) |
 | ADR-0022 | Giao diện v0.1 là trang web tĩnh không cần bước build | Lựa chọn dễ đảo ngược, ghi trong [system/README.md](../../system/README.md#thành-phần) |
+| ADR-0023 | Bảy nhóm tiêu chí áp dụng cho trợ lý hoàn tiền | Không đạt bar ADR của Matt Pocock: tập con theo agent mẫu dễ đảo ngược khi đổi mẫu; lý do loại nhóm chuyển về [framework.md](../framework.md#áp-dụng-cho-trợ-lý-hoàn-tiền) |
+| ADR-0025 | Trình bày câu trả lời trước quy trình, và chỉ ghi ADR cho quyết định lớn | Quyết định meta về quy trình trình bày không đạt bar ADR của Matt Pocock; lý do chuyển về [mục Cách viết](#cách-viết) của file này và [rd/README.md](../README.md) |
 | ADR-0027 | Đề xuất định dạng đầu vào agent | Chưa chốt; giữ [đề xuất và bằng chứng](../raw/agent-input-format.md#báo-cáo) |
 | ADR-0028 | Đề xuất cách đo khớp với người | Chưa chốt; giữ [đề xuất và bằng chứng](../raw/human-agreement-method.md#báo-cáo) |
 | ADR-0029 | Đề xuất nguồn ca thử | Chưa chốt; giữ [đề xuất và bằng chứng](../raw/test-case-source.md#báo-cáo) |
@@ -49,6 +49,8 @@ Các bản đề xuất chuyển về ghi chú vẫn chờ người làm R&D ch�
 Khuôn dựa trên [ADR của Matt Pocock](https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/ADR-FORMAT.md).
 Chỉ ghi ADR khi lựa chọn khó đảo ngược, cần bối cảnh để người sau hiểu và đã cân nhắc những phương án thật sự khác nhau.
 Lựa chọn nhỏ ghi một dòng trong kế hoạch hoặc `system/README.md`.
+Các tầng tài liệu sau tóm ý và link tới bằng chứng thay vì chép lại, để một ý chỉ có một chỗ cần sửa.
+Thêm một trang tóm tắt riêng bị loại vì làm nội dung lặp thêm và dễ lệch với các trang gốc.
 
 Tên file là `adr-NNNN-<slug>.md`; lấy số lớn nhất trong danh mục và bảng đã xóa, rồi tăng một.
 Tiêu đề nói điều đã chọn, thay vì đặt câu hỏi.
