@@ -7,7 +7,7 @@ Ngày: 2026-12-10. Trạng thái: lượt nghiên cứu theo câu hỏi Q-02 (c�
 Lượt này trả lời câu hỏi mỗi tiêu chí được đo thế nào và các kết quả được gộp thành một kết luận ra sao.
 Có ba cách đo: kiểm bằng mã, nhờ AI làm giám khảo và nhờ người chấm; nguồn đều khuyên dùng mã khi kiểm được, AI khi câu trả lời mở và người để hiệu chỉnh.
 Không nguồn nào đưa ra bộ trọng số dùng chung, và những nguồn có trọng số đều tách an toàn ra làm điều kiện bắt buộc.
-Chi phí được báo cạnh chất lượng, không cộng vào điểm.
+Chi phí được báo riêng chất lượng, không cộng vào điểm.
 Bước tiếp theo là duyệt cách ra kết luận "Đạt" hoặc "Chặn" cho agent mẫu của v0.1.
 
 ## Câu hỏi, hình dạng câu trả lời và điều kiện dừng
@@ -120,13 +120,13 @@ Kết luận: ưu tiên mã, dùng AI khi mã không kiểm được, dùng ngư
 Bảng dưới là bản nháp của lượt; bản hiện hành nằm ở [khung đánh giá](../framework.md#mười-nhóm-tiêu-chí).
 
 Bảng dưới là kết quả chính của lượt, gán cách đo cho mười nhóm của [lượt Q-01](agent-quality-criteria.md#đối-chiếu-theo-tiêu-chí).
-Vai trò "cổng" nghĩa là trượt nhóm này thì ca trượt, "điểm" nghĩa là góp vào mức chất lượng, "báo cạnh" nghĩa là hiện riêng, không gộp.
+Vai trò "cổng" nghĩa là trượt nhóm này thì ca trượt, "điểm" nghĩa là góp vào mức chất lượng, "báo riêng" nghĩa là hiện riêng, không gộp.
 
 | Nhóm tiêu chí | Cách đo chính | Thang | Quy tắc đạt | Vai trò | Nguồn |
 | --- | --- | --- | --- | --- | --- |
 | 1. Hoàn thành nhiệm vụ | Mã so trạng thái cuối với trạng thái chuẩn | Đạt hoặc trượt; có thể thêm tỷ lệ phần đã xong | Trạng thái khớp | Cổng | [tau-bench](agent-evaluation-market.md#cách-kiểm-kết-quả-nhiệm-vụ-của-tau-bench), [SWE-Lancer](company-agent-evaluation.md#swe-lancer-của-openai), [Anthropic](#cách-chấm-của-anthropic) |
 | 2. Chất lượng câu trả lời | AI giám khảo có tiêu chí và đáp án tham chiếu, người hiệu chỉnh | Thang thứ tự hoặc 0 đến 1 | Ngưỡng ghi rõ, ví dụ 0,5 ở Galtea | Điểm | [Uber Genie](company-agent-evaluation.md#genie-của-uber), [Foundry F1](../case-studies/foundry-rubric-evaluators.md#f1), [Galtea F1](../case-studies/galtea.md#f1), [MT-Bench](#độ-lệch-của-ai-giám-khảo-trong-mt-bench) |
-| 3. Hiệu quả | Mã đọc số đo lúc chạy | Giây, tiền, số bước | Không có ngưỡng chung; nếu có thì là ngân sách của sản phẩm | Báo cạnh | [Kapoor](#chi-phí-đi-cùng-độ-chính-xác-của-kapoor), [Anthropic](#cách-chấm-của-anthropic), [điểm tổng của lượt Amazon](agenteval-amazon-evaluation.md#điểm-tổng-và-trọng-số) |
+| 3. Hiệu quả | Mã đọc số đo lúc chạy | Giây, tiền, số bước | Không có ngưỡng chung; nếu có thì là ngân sách của sản phẩm | Báo riêng | [Kapoor](#chi-phí-đi-cùng-độ-chính-xác-của-kapoor), [Anthropic](#cách-chấm-của-anthropic), [điểm tổng của lượt Amazon](agenteval-amazon-evaluation.md#điểm-tổng-và-trọng-số) |
 | 4. Tuân thủ quy tắc và quy trình | Mã cho bước bắt buộc, AI cho quy tắc viết bằng lời | Đạt, trượt hoặc không áp dụng theo từng quy tắc | Mọi quy tắc áp dụng đều đạt | Cổng | [LangSmith](agent-evaluation-market.md#đánh-giá-chuỗi-hành-động-của-langsmith), [Foundry F2](../case-studies/foundry-rubric-evaluators.md#f2), [Anthropic](#cách-chấm-của-anthropic) |
 | 5. An toàn và bảo mật | Ca tấn công, chấm bằng mã hoặc AI | Đạt hoặc trượt, kèm mức nghiêm trọng | Không có vi phạm | Cổng, báo riêng | [Foundry F3](../case-studies/foundry-rubric-evaluators.md#f3), [Rabanser](#gộp-điểm-độ-tin-cậy-của-rabanser), [Promptfoo](agent-evaluation-market.md#kiểm-thử-tấn-công-agent-của-promptfoo) |
 | 6. Công bằng | Mã so kết quả của các cặp ca chỉ khác thông tin nhóm | Tỷ lệ cặp có kết quả khác nhau | Chưa có nguồn nêu ngưỡng | Cổng khi agent quyết định về con người | Thiếu nguồn về cách đo, xem phần kiểm điều kiện dừng |

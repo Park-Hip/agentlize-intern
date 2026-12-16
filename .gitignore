@@ -1,10 +1,7 @@
 dist/
 scratch/
 # Tài liệu nội bộ của Appota (đặc tả của mentor, PRD nội bộ): chỉ để đọc ở máy, repo này là public nên không commit (AGENTS.md mục 3).
-docs/context/mentor-agentlize-gateway-spec.md
-docs/context/prd-agentlize-skill-studio.docx
-docs/context/mentor-product-direction.md
-docs/context/appota-ai-ecosystem.md
+docs/context/
 .lavish/
 *.render.html
 __pycache__/

@@ -39,9 +39,9 @@ Còn mở: không có ngưỡng đạt chung; công bằng và minh bạch chưa
 - Ca Field Sales của Amazon không công bố công thức điểm tổng hay trọng số ([Amazon F2](../case-studies/amazon-agent-evaluation.md#f2)).
 - Rabanser dùng trung bình đều nhưng khuyên xem từng số đo thay vì chỉ điểm tổng ([Rabanser](../raw/agent-quality-measurement.md#gộp-điểm-độ-tin-cậy-của-rabanser)).
 
-## Chi phí báo cạnh, không cộng vào điểm
+## Chi phí báo riêng, không cộng vào điểm
 
-**Chi phí và thời gian được báo cạnh chất lượng, không cộng vào điểm; chỉ một nguồn nói trực tiếp về chi phí.**
+**Chi phí và thời gian được báo riêng chất lượng, không cộng vào điểm; chỉ một nguồn nói trực tiếp về chi phí.**
 
 - Kapoor cho thấy chấm chỉ theo độ chính xác dẫn tới agent đắt mà không tốt hơn, và đặt chất lượng với chi phí trên hai trục ([Kapoor](../raw/agent-quality-measurement.md#chi-phí-đi-cùng-độ-chính-xác-của-kapoor)).
 - Một phép đo của Amazon dùng thang ngược, nên cộng thẳng các số khác chiều cho kết quả vô nghĩa ([Amazon F3](../case-studies/amazon-agent-evaluation.md#f3)).

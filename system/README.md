@@ -19,7 +19,7 @@ Dữ liệu cửa hàng, luật chấm và bộ chuyển sang báo cáo hiện c
 | Đường dẫn | Là gì |
 | --- | --- |
 | [report/report-schema.json](report/report-schema.json) | JSON Schema của file báo cáo: agent, kỳ vọng, tiêu chí, ca, lần chạy, ô và kết luận; bản 0.2 thêm nguồn nhãn công cụ, thời điểm và nguồn ghi của từng bước, và thay đổi dữ liệu do môi trường ghi |
-| [report/sample-refund-report.json](report/sample-refund-report.json) | Báo cáo mô phỏng cho trợ lý hoàn tiền của ADR-0014, với tiêu chí của ADR-0023 |
+| [report/sample-refund-report.json](report/sample-refund-report.json) | Báo cáo mô phỏng cho trợ lý hoàn tiền, với tiêu chí trong [khung đánh giá](../rd/framework.md#áp-dụng-cho-trợ-lý-hoàn-tiền) |
 | [report/check-report.py](report/check-report.py) | Kiểm file báo cáo theo schema, rồi kiểm số liệu không tự mâu thuẫn, mọi tiêu chí có kỳ vọng dẫn tới, thay đổi dữ liệu phát lại ra đúng trạng thái cuối, công cụ chỉ đọc không đổi dữ liệu, và kết luận khớp luật của [ADR-0018](../rd/decisions/adr-0018-verdict-rule.md) |
 | [report/test-check-report.py](report/test-check-report.py) | Kiểm script kiểm báo cáo: mỗi phép thử làm hỏng một chỗ của báo cáo mẫu và đòi đúng một lỗi |
 | [requirements.txt](requirements.txt) | Phụ thuộc Python của script kiểm |
