@@ -3,7 +3,7 @@
 Ngày: 2026-12-10. Trạng thái: đã chấp nhận ngày 2026-12-10; chưa đo trên agent thật.
 
 Hệ thống cần một danh mục dùng được cho nhiều agent mà không biến mọi tiêu chí thành điều kiện bắt buộc.
-Ta dùng [mười nhóm tiêu chí](../answers/quality-criteria.md#mười-nhóm-tiêu-chí-trong-năm-lớp), chọn nhóm áp dụng cho từng agent và gán mỗi nhóm một vai trò: cổng, điểm, chẩn đoán hoặc báo cạnh.
+Ta dùng [mười nhóm tiêu chí](../answers/quality-criteria.md#mười-nhóm-tiêu-chí-trong-năm-lớp), chọn nhóm áp dụng cho từng agent và gán mỗi nhóm một vai trò: cổng, điểm, chẩn đoán hoặc báo riêng.
 Hoàn thành nhiệm vụ, tuân thủ và an toàn là ba nhóm cổng, vì [kết quả và ràng buộc quyết định đạt, còn quá trình để chẩn đoán](../answers/quality-criteria.md#kết-quả-và-ràng-buộc-quyết-định-đạt-quá-trình-để-chẩn-đoán).
 
 ## Phương án đã xét

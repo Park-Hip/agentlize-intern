@@ -19,8 +19,8 @@ Khung hiện hành nằm ở [framework.md](../framework.md); ADR giải thích 
 | [ADR-0018](adr-0018-verdict-rule.md) | Kết luận theo cổng, không có trọng số mặc định |
 | [ADR-0020](adr-0020-simulated-report-file.md) | Giao diện đọc kết quả từ một file báo cáo JSON |
 | [ADR-0021](adr-0021-measurement-method.md) | Chọn cách đo của từng tiêu chí theo bằng chứng |
-| [ADR-0031](adr-0031-expectation-led-agent-page.md) | Kỳ vọng nối tới tiêu chí và ca thử trên trang agent năm tab |
 | [ADR-0026](adr-0026-evaluation-engine.md) | Dùng Inspect AI làm bộ chạy, giữ luật nghiệp vụ và báo cáo riêng |
+| [ADR-0031](adr-0031-expectation-led-agent-page.md) | Kỳ vọng nối tới tiêu chí và ca thử trên trang agent năm tab |
 
 ADR-0001 đến ADR-0013 thuộc giai đoạn trước và nằm ở `archive/product/docs/adr/`, giữ nguyên vì giai đoạn đó đã đóng băng.
 
@@ -33,8 +33,8 @@ Các bản đề xuất chuyển về ghi chú vẫn chờ người làm R&D ch�
 | Mã | Quyết định hoặc đề xuất | Vì sao xóa |
 | --- | --- | --- |
 | ADR-0014 | Agent mẫu là trợ lý hoàn tiền mô phỏng | Không đạt bar ADR của Matt Pocock: lựa chọn agent mẫu dễ đảo ngược khi đổi mẫu; lý do chọn chuyển về [framework.md](../framework.md#áp-dụng-cho-trợ-lý-hoàn-tiền) |
-| ADR-0016 | Năm màn hình theo thứ tự chấm | Bị thay bởi [ADR-0024 (đã thay bởi ADR-0031)](adr-0031-expectation-led-agent-page.md) |
-| ADR-0019 | Hướng dẫn từng bước làm nổi từng vùng của giao diện | Bị thay bởi [ADR-0024 (đã thay bởi ADR-0031)](adr-0031-expectation-led-agent-page.md) |
+| ADR-0016 | Năm màn hình theo thứ tự chấm | Bị thay bởi [ADR-0031](adr-0031-expectation-led-agent-page.md) |
+| ADR-0019 | Hướng dẫn từng bước làm nổi từng vùng của giao diện | Bị thay bởi [ADR-0031](adr-0031-expectation-led-agent-page.md) |
 | ADR-0024 | Luồng sáu màn của v0.1 | Bị thay bởi [ADR-0031](adr-0031-expectation-led-agent-page.md) |
 | ADR-0022 | Giao diện v0.1 là trang web tĩnh không cần bước build | Lựa chọn dễ đảo ngược, ghi trong [system/README.md](../../system/README.md#thành-phần) |
 | ADR-0023 | Bảy nhóm tiêu chí áp dụng cho trợ lý hoàn tiền | Không đạt bar ADR của Matt Pocock: tập con theo agent mẫu dễ đảo ngược khi đổi mẫu; lý do loại nhóm chuyển về [framework.md](../framework.md#áp-dụng-cho-trợ-lý-hoàn-tiền) |
