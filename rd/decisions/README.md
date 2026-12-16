@@ -1,120 +1,79 @@
 # Quyết định
 
-Ngày: 2026-12-11. Trạng thái: chỉ giữ quyết định đổi cách chấm hoặc khó đảo ngược; nhiều kết luận còn dựa vào suy luận chưa đo, xem cột "Căn cứ yếu nhất".
+Ngày: 2026-12-12. Trạng thái: mọi ADR đang dùng đã chuyển sang khuôn ngắn; các đề xuất chưa chốt nằm trong ghi chú nghiên cứu.
 
 ## Đọc nhanh
 
-- Mỗi quyết định lớn của dự án là một file ADR (bản ghi quyết định, architecture decision record) trong thư mục này.
-- Quyết định lớn là quyết định đổi cách chấm agent hoặc khó đảo ngược; lựa chọn nhỏ hơn chỉ là một dòng trong `plan.md` hoặc `system/README.md`.
-- Quyết định đi từ đề xuất sang đã chấp nhận khi được duyệt; nếu vòng có thí nghiệm, kèm số đo của ta.
-- Mỗi ADR có bảng căn cứ: mỗi lý do trỏ tới bằng chứng, một ràng buộc của dự án, hoặc ghi thẳng là suy luận của ta.
-- Cột "Căn cứ yếu nhất" cho biết lý do yếu nhất mà kết luận của ADR dựa vào, để thấy ngay quyết định nào còn đứng trên suy luận.
-- ADR giữ lý do; khung đánh giá hiện hành nằm ở [framework.md](../framework.md).
+File ghi quyết định (ADR, architecture decision record) lưu điều hai bên đã chốt và lý do cần nhớ.
+Nghiên cứu và làm rõ diễn ra trong phiên làm việc; khi người làm R&D chốt một quyết định quan trọng, agent xuất ADR ngay.
+Mỗi ADR mở bằng một đoạn từ một đến ba câu; phương án và hệ quả chỉ thêm khi cần.
+Các đề xuất chưa được chấp nhận được giữ trong [ghi chú nghiên cứu](../raw/README.md), không nằm trong danh mục quyết định.
+Khung hiện hành nằm ở [framework.md](../framework.md); ADR giải thích vì sao chọn cách đó.
 
 ## Danh mục
 
-| Mã | Quyết định | Căn cứ yếu nhất | Trạng thái |
-| --- | --- | --- | --- |
-| [ADR-0014](adr-0014-sample-refund-agent.md) | Agent mẫu là trợ lý hoàn tiền mô phỏng | Thấp | Đã chấp nhận |
-| [ADR-0015](adr-0015-criteria-and-roles.md) | Mười nhóm tiêu chí, mỗi nhóm một vai trò, ba nhóm là cổng | Vừa | Đã chấp nhận |
-| [ADR-0017](adr-0017-cell-states.md) | Mỗi ô có một trong năm trạng thái | Vừa | Đã chấp nhận |
-| [ADR-0018](adr-0018-verdict-rule.md) | Kết luận theo cổng, không có trọng số mặc định | Thấp | Đã chấp nhận |
-| [ADR-0020](adr-0020-simulated-report-file.md) | Giao diện đọc kết quả từ một file báo cáo JSON | Thấp | Đã chấp nhận |
-| [ADR-0021](adr-0021-measurement-method.md) | Chọn cách đo của từng tiêu chí theo bằng chứng | Vừa | Đã chấp nhận |
-| [ADR-0023](adr-0023-sample-agent-criteria.md) | Bảy nhóm tiêu chí áp dụng cho trợ lý hoàn tiền | Thấp | Đã chấp nhận |
-| [ADR-0031](adr-0031-expectation-led-agent-page.md) | Kỳ vọng nối tới tiêu chí và ca thử trên trang agent năm tab | Thấp | Đã chấp nhận |
-| [ADR-0025](adr-0025-answers-before-process.md) | Trình bày câu trả lời trước quy trình, và chỉ ghi ADR cho quyết định lớn | Thấp | Đã chấp nhận |
+| Mã | Quyết định |
+| --- | --- |
+| [ADR-0014](adr-0014-sample-refund-agent.md) | Agent mẫu là trợ lý hoàn tiền mô phỏng |
+| [ADR-0015](adr-0015-criteria-and-roles.md) | Mười nhóm tiêu chí, mỗi nhóm một vai trò, ba nhóm là cổng |
+| [ADR-0017](adr-0017-cell-states.md) | Mỗi ô có một trong năm trạng thái |
+| [ADR-0018](adr-0018-verdict-rule.md) | Kết luận theo cổng, không có trọng số mặc định |
+| [ADR-0020](adr-0020-simulated-report-file.md) | Giao diện đọc kết quả từ một file báo cáo JSON |
+| [ADR-0021](adr-0021-measurement-method.md) | Chọn cách đo của từng tiêu chí theo bằng chứng |
+| [ADR-0023](adr-0023-sample-agent-criteria.md) | Bảy nhóm tiêu chí áp dụng cho trợ lý hoàn tiền |
+| [ADR-0025](adr-0025-answers-before-process.md) | Trình bày câu trả lời trước quy trình, và chỉ ghi ADR cho quyết định lớn |
+| [ADR-0031](adr-0031-expectation-led-agent-page.md) | Kỳ vọng nối tới tiêu chí và ca thử trên trang agent năm tab |
+| [ADR-0026](adr-0026-evaluation-engine.md) | Dùng Inspect AI làm bộ chạy, giữ luật nghiệp vụ và báo cáo riêng |
 
-ADR-0001 đến ADR-0013 thuộc giai đoạn trước và nằm ở `archive/product/docs/adr/`.
+ADR-0001 đến ADR-0013 thuộc giai đoạn trước và nằm ở `archive/product/docs/adr/`, giữ nguyên vì giai đoạn đó đã đóng băng.
 
 ## Đã xóa
 
-ADR bị thay hoặc không còn là quyết định lớn thì được xóa, theo [ADR-0025](adr-0025-answers-before-process.md).
-Số của nó được giữ ở bảng dưới và không dùng lại; nội dung cũ xem bằng `git log --all -- rd/decisions/<tên file>`.
+Số đã cấp không dùng lại, kể cả số từng cấp cho bản đề xuất chưa chốt.
+ADR bị thay được xóa sau khi ghi lý do trong quyết định mới; Git giữ lịch sử.
+Các bản đề xuất chuyển về ghi chú vẫn chờ người làm R&D chọn, không tự trở thành quyết định bị bác.
 
-| Mã | Quyết định | Vì sao xóa |
+| Mã | Quyết định hoặc đề xuất | Vì sao xóa |
 | --- | --- | --- |
 | ADR-0016 | Năm màn hình theo thứ tự chấm | Bị thay bởi [ADR-0024 (đã thay bởi ADR-0031)](adr-0031-expectation-led-agent-page.md) |
 | ADR-0019 | Hướng dẫn từng bước làm nổi từng vùng của giao diện | Bị thay bởi [ADR-0024 (đã thay bởi ADR-0031)](adr-0031-expectation-led-agent-page.md) |
 | ADR-0024 | Luồng sáu màn của v0.1 | Bị thay bởi [ADR-0031](adr-0031-expectation-led-agent-page.md) |
-| ADR-0022 | Giao diện v0.1 là một trang web tĩnh không cần bước build | Lựa chọn kỹ thuật dễ đảo ngược, nay là một dòng trong [system/README.md](../../system/README.md#thành-phần) |
-
-## Trạng thái
-
-| Trạng thái | Nghĩa |
-| --- | --- |
-| Đề xuất | Có căn cứ từ nguồn hoặc suy luận, chưa được duyệt |
-| Đã chấp nhận | Người làm R&D đã duyệt; ghi ngày, lý do, và số đo nếu có, ở dòng trạng thái |
-
-Dòng trạng thái của file và cột trạng thái ở bảng trên phải khớp nhau.
-
-## Căn cứ
-
-Mỗi dòng của bảng căn cứ có mã `C1`, `C2`..., một điều ta dựa vào, bằng chứng và độ tin.
-Cột bằng chứng là một trong ba loại:
-
-| Loại | Cột bằng chứng ghi | Độ tin |
-| --- | --- | --- |
-| Bằng chứng | Link tới một ý trong [answers.md](../answers.md), phát hiện `### FN` của hồ sơ case, mục nguồn có dòng `Nguồn:` trong `raw/`, hoặc thẻ học | Không cao hơn độ tin của bằng chứng: vừa với một ý, cao với thẻ học hoặc ý có thẻ học, thấp với một phát hiện đơn lẻ |
-| Ràng buộc | `Ràng buộc:` kèm link tới yêu cầu của dự án, kế hoạch vòng, câu hỏi hoặc ADR khác | Ràng buộc |
-| Suy luận | `Suy luận của ta` | Thấp |
-
-Bảng tổng hợp hay đề xuất của ta trong `raw/` không phải bằng chứng; cần ý nào thì link tới mục nguồn hoặc ý trong `answers.md` chứa ý đó.
-Ô "Được" của phương án chọn và ô "Mất" của mỗi phương án bị loại nêu lý do bằng mã C.
-Dòng "Kết luận" nêu các mã C mà lựa chọn dựa vào; căn cứ yếu nhất trong các mã đó là giá trị của cột "Căn cứ yếu nhất".
-Thứ tự từ mạnh tới yếu là ràng buộc, cao, vừa, thấp.
-Một ADR có kết luận dựa vào suy luận vẫn được duyệt, nhưng dòng trạng thái ghi rõ "chưa đo".
+| ADR-0022 | Giao diện v0.1 là trang web tĩnh không cần bước build | Lựa chọn dễ đảo ngược, ghi trong [system/README.md](../../system/README.md#thành-phần) |
+| ADR-0027 | Đề xuất định dạng đầu vào agent | Chưa chốt; giữ [đề xuất và bằng chứng](../raw/agent-input-format.md#báo-cáo) |
+| ADR-0028 | Đề xuất cách đo khớp với người | Chưa chốt; giữ [đề xuất và bằng chứng](../raw/human-agreement-method.md#báo-cáo) |
+| ADR-0029 | Đề xuất nguồn ca thử | Chưa chốt; giữ [đề xuất và bằng chứng](../raw/test-case-source.md#báo-cáo) |
+| ADR-0030 | Đề xuất điểm tổng và cải thiện | Chưa chốt; giữ [đề xuất và bằng chứng](../raw/overall-score-and-suggestions.md#báo-cáo) |
 
 ## Cách viết
 
-Tên file là `adr-NNNN-<slug>.md`, số tăng dần và không dùng lại.
-Mỗi file theo khung:
+Khuôn dựa trên [ADR của Matt Pocock](https://github.com/mattpocock/skills/blob/main/skills/engineering/domain-modeling/ADR-FORMAT.md).
+Chỉ ghi ADR khi lựa chọn khó đảo ngược, cần bối cảnh để người sau hiểu và đã cân nhắc những phương án thật sự khác nhau.
+Lựa chọn nhỏ ghi một dòng trong kế hoạch hoặc `system/README.md`.
+
+Tên file là `adr-NNNN-<slug>.md`; lấy số lớn nhất trong danh mục và bảng đã xóa, rồi tăng một.
+Tiêu đề nói điều đã chọn, thay vì đặt câu hỏi.
+Giữ ngày chấp nhận gốc khi chỉ rút gọn một ADR cũ, vì đổi cách viết không phải quyết định mới.
+Khuôn tối thiểu:
 
 ```markdown
-# ADR-NNNN: <Quyết định trong một câu>
+# ADR-NNNN: <Điều đã chọn>
 
-Ngày: YYYY-MM-DD. Trạng thái: đề xuất; <đang chờ gì>.
+Ngày: YYYY-MM-DD. Trạng thái: đã chấp nhận ngày YYYY-MM-DD.
 
-## Đọc nhanh
-
-- Vấn đề, quyết định, hệ quả và việc tiếp theo, mỗi ý một câu.
-- Căn cứ: <độ mạnh của các lý do trong một câu, nói rõ ý nào là suy luận>.
-
-## 1. Bối cảnh
-
-Quyết định này phục vụ Q-NN (tên ngắn).
-<Vấn đề trong vài câu; lý do đặt ở bảng căn cứ, không viết lại ở đây.>
-
-## 2. Căn cứ
-
-| Mã | Điều ta dựa vào | Bằng chứng | Độ tin |
-| --- | --- | --- | --- |
-| C1 | <một ý> | [<tên ý>](../answers.md#<tên-ý>) | Vừa |
-| C2 | <một ý> | Ràng buộc: <link> | Ràng buộc |
-| C3 | <một ý> | Suy luận của ta | Thấp |
-
-## 3. Phương án đã xét
-
-| Phương án | Được | Mất | Kết quả |
-| --- | --- | --- | --- |
-| A. <...> | <...> (C1) | <...> (C3) | **Chọn** |
-| B. <...> | <...> | <...> (C2) | Loại |
-
-**Kết luận:** chọn A vì <...> (C1, C3).
-
-## 4. Quyết định
-
-Ta sẽ <...>.
-
-## 5. Hệ quả
-
-<Cả hệ quả tốt lẫn xấu; hệ quả thường là bối cảnh của ADR sau.>
-
-## 6. Xem lại khi
-
-<Điều kiện làm quyết định này cần xem lại.>
+<Bối cảnh khiến ta phải chọn.>
+<Ta chọn gì và vì sao, kèm link tới bằng chứng cần giữ.>
+<Câu thứ ba chỉ thêm khi cần làm rõ lý do.>
 ```
 
-Khi một quyết định được duyệt, sửa dòng trạng thái thành `Trạng thái: đã chấp nhận ngày YYYY-MM-DD; <lý do, kèm số đo nếu vòng có thí nghiệm>.` và sửa cột ở bảng trên; nếu kết luận dựa vào suy luận, dòng trạng thái ghi thêm "chưa đo".
-Khi một quyết định bị thay, ADR mới ghi trong phần bối cảnh nó thay ADR nào; ADR cũ được xóa và thêm vào bảng "Đã xóa".
-PR nào đổi khung đánh giá thì sửa cả [framework.md](../framework.md).
+Các câu nằm trong cùng một đoạn, mỗi câu một dòng.
+Bằng chứng có thể là nguồn gốc, một ý đã rút ra hoặc phép thử chạy lại được; không bắt buộc tạo hồ sơ trung gian.
+Nếu chưa có số đo, nói rõ giới hạn đó trong lý do.
+Chỉ thêm `## Phương án đã xét` khi cách bị bỏ đáng nhớ, và `## Hệ quả` khi có tác động người sau khó tự suy ra.
+Ví dụ đang dùng là [lựa chọn Inspect AI](adr-0026-evaluation-engine.md).
+
+## Khi quyết định thay đổi
+
+Mã nguồn và [khung đánh giá](../framework.md) cho biết hệ thống hiện làm gì; ADR giữ lý do.
+Khi người làm R&D đổi lựa chọn, viết ADR mới, nêu cách cũ và vì sao bỏ trong mục phương án đã xét, rồi xóa ADR bị thay và giữ số trong bảng trên.
+Sau khi đã chốt trong phiên, agent ghi ADR và cập nhật các tài liệu liên quan, không xin chấp nhận lại cùng quyết định.
+PR đổi khung đánh giá sửa cả `framework.md`.

@@ -38,7 +38,7 @@ Nhật ký phiên, báo cáo công cụ và kết quả kiểm nguồn được 
 
 Mỗi hồ sơ có một mục `## Phát hiện`, trong đó mỗi phát hiện là một mục `### F1`, `### F2`...
 Một phát hiện là một điều quan sát được từ nguồn, viết trong một hai câu, kèm ít nhất một link tới nguồn gốc hoặc tới mục tương ứng trong `raw/`.
-Các ý trong [answers.md](../answers.md) link thẳng tới phát hiện, ví dụ `case-studies/galtea.md#f2`.
+Các ý trong [answers/](../answers/README.md) link thẳng tới phát hiện, ví dụ `case-studies/galtea.md#f2`.
 Nguồn thuộc một case chỉ có phát hiện trong hồ sơ đó, để mỗi điều chỉ được viết một lần.
 Số phát hiện không đổi khi đã có ý link tới; phát hiện bị bác bỏ thì sửa nội dung và ghi lý do.
 

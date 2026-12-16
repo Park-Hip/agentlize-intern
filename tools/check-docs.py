@@ -35,17 +35,10 @@ DECISIONS = RD / "decisions"
 ADR_CODE = re.compile(r"\bADR-(\d{4})\b")
 ADR_NAME = re.compile(r"^adr-(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 ADR_LINK = re.compile(r"\]\((?:\.\./)*(?:decisions/)?adr-\d{4}-[a-z0-9-]+\.md(?:#[^)\s]*)?\)")
-ADR_ROW = re.compile(r"^\|\s*\[ADR-(\d{4})\]\(([^)\s]+)\)\s*\|[^|]*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$")
+ADR_ROW = re.compile(r"^\|\s*\[ADR-(\d{4})\]\(([^)\s]+)\)\s*\|[^|]*\|\s*$")
 ADR_STATE = re.compile(r"^Ngày: \S+ Trạng thái: (đề xuất|đã chấp nhận)\b(.*)$")
 DELETED_ROW = re.compile(r"^\|\s*ADR-(\d{4})\s*\|")
-ADR_SECTIONS = ("Đọc nhanh", "Bối cảnh", "Căn cứ", "Phương án đã xét", "Quyết định", "Hệ quả", "Xem lại khi")
-ADR_HEAD = re.compile(r"^## (?:\d+\. )?(.+?)\s*$")
-GROUND_ROW = re.compile(r"^\|\s*C(\d+)\s*\|[^|]*\|([^|]*)\|\s*([^|]+?)\s*\|$")
-GROUND_CODE = re.compile(r"\bC(\d+)\b")
-OPTION_ROW = re.compile(r"^\|\s*[A-Z]\.[^|]*\|([^|]*)\|([^|]*)\|\s*([^|]+?)\s*\|$")
 STRENGTH = {"thấp": 0, "vừa": 1, "cao": 2, "ràng buộc": 3}
-REASONING = "Suy luận của ta"
-CONSTRAINT = "Ràng buộc:"
 FINDING_LINK = re.compile(
     r"\]\(((?:\.\./)*(?:case-studies/[a-z0-9-]+\.md#f\d+"
     r"|versions/v\d+\.\d+(?:\.\d+)?/experiments/[a-z0-9-]+\.md#thẻ-học"
@@ -53,18 +46,11 @@ FINDING_LINK = re.compile(
 )
 FINDING_HEAD = re.compile(r"^###\s+(F\d+)\s*$")
 SECTION_HEAD = re.compile(r"^#{1,3}\s")
-MIN_FINDINGS_PER_CLAIM = 2
-FROZEN = re.compile(r"^Ngày: \S+ Trạng thái: đóng băng\b")
-SPIKE_HOURS = re.compile(r"\b\d+ giờ\b")
-SPIKE_LINES = (
-    ("Câu hỏi:", QUESTION_CODE, "'Câu hỏi: Q-NN (tên ngắn) <câu hỏi của lượt>'"),
-    ("Quyết định mở khóa:", ADR_LINK, "'Quyết định mở khóa: [ADR-NNNN](../decisions/adr-nnnn-<slug>.md)'"),
-    ("Hạn giờ:", SPIKE_HOURS, "'Hạn giờ: <N> giờ'"),
-    ("Điều kiện dừng:", re.compile(r"\S"), "'Điều kiện dừng: <khi nào câu trả lời đủ để quyết>'"),
-)
 LEARNING_LINK = re.compile(r"\]\((?:\.\./)*versions/v\d+\.\d+(?:\.\d+)?/experiments/[a-z0-9-]+\.md#thẻ-học\)")
-ANSWER_LINES = ("Trả lời:", "Trạng thái:", "Đã tìm hiểu:", "Còn mở:", "Trong khung:")
-ANSWER_SECTION = re.compile(r"^## Q-(\d{2})\b")
+ANSWERS = RD / "answers"
+ANSWER_LINES = ("Trả lời:", "Còn mở:")
+ANSWER_TITLE = re.compile(r"^# Q-(\d{2})\b")
+ANSWER_NOT_CLAIMS = {"Đọc nhanh", "Đã tìm hiểu"}
 REVIEW_SECTIONS = ("Đọc nhanh", "Quyết định đã đổi", "Đã làm và đã đo", "Chuyển sang vòng sau", "Sửa vòng R&D")
 TEST_CARD = ("Ta tin rằng:", "Ta kiểm bằng:", "Ta đo:", "Đúng nếu:")
 LEARNING_CARD = ("Ta đã thấy:", "Ta học được:", "Vì vậy ta sẽ:")
@@ -155,11 +141,11 @@ def source_sections(path: Path) -> set:
 
 def evidence_strength(target: str, claims: dict):
     """The strongest confidence a link can back, or None when it does not point to evidence:
-    a claim of answers.md gives medium (high with a learning card), a learning card gives high,
+    a claim of an answer gives the strength its findings support, a learning card gives high,
     a single finding gives low."""
-    m = re.search(r"(?:^|/)answers\.md#(.+)$", target)
+    m = re.search(r"(?:^|/)answers/([a-z0-9-]+\.md)#(.+)$", target)
     if m:
-        return claims.get(m.group(1))
+        return claims.get(f"{m.group(1)}#{m.group(2)}")
     if re.search(r"(?:^|/)versions/v\d+\.\d+(?:\.\d+)?/experiments/[a-z0-9-]+\.md#thẻ-học$", target):
         return STRENGTH["cao"]
     if re.search(r"(?:^|/)case-studies/[a-z0-9-]+\.md#f\d+$", target):
@@ -172,87 +158,28 @@ def evidence_strength(target: str, claims: dict):
     return None
 
 
-def check_grounds(rel: str, sections: dict, claims: dict) -> tuple:
-    """The evidence table of an ADR: every reason is evidence, a project constraint or our reasoning,
-    with a confidence its evidence supports; every reason is used, and the chosen option, each rejected
-    option and the conclusion name their reasons. Returns the problems, the weakest reason the
-    conclusion rests on, and whether the conclusion rests on our reasoning."""
-    problems, grounds, reasoning = [], {}, set()
-    if "Căn cứ" not in sections:
-        return problems, None, False
-    for n, line in sections["Căn cứ"]:
-        row = GROUND_ROW.match(line)
-        if not row:
-            continue
-        code, evidence, level = row.group(1), row.group(2).strip(), row.group(3).strip().lower()
-        if code in grounds:
-            problems.append(f"{rel}:{n}: C{code} is used twice in the evidence table")
-        grounds[code] = level
-        if evidence.startswith(REASONING):
-            reasoning.add(code)
-            if level != "thấp":
-                problems.append(f"{rel}:{n}: C{code} is our reasoning, so its confidence is 'Thấp'")
-        elif evidence.startswith(CONSTRAINT):
-            if not LINK.search(evidence):
-                problems.append(f"{rel}:{n}: C{code} needs a link to the requirement after 'Ràng buộc:'")
-            if level != "ràng buộc":
-                problems.append(f"{rel}:{n}: C{code} is a constraint, so its confidence is 'Ràng buộc'")
-        else:
-            targets = LINK.findall(evidence)
-            if not targets:
-                problems.append(f"{rel}:{n}: C{code} needs evidence links, 'Ràng buộc: <link>' or 'Suy luận của ta'")
-            ceiling = None
-            for target in targets:
-                strength = evidence_strength(target, claims)
-                if strength is None:
-                    problems.append(
-                        f"{rel}:{n}: C{code} links {target}, which is not evidence; link a claim of answers.md, a case finding, "
-                        f"a raw section with a 'Nguồn:' line or a learning card"
-                    )
-                else:
-                    ceiling = max(strength, ceiling or 0)
-            if level not in ("cao", "vừa", "thấp"):
-                problems.append(f"{rel}:{n}: C{code} confidence is 'Cao', 'Vừa' or 'Thấp'")
-            elif ceiling is not None and STRENGTH[level] > ceiling:
-                allowed = next(k for k, v in STRENGTH.items() if v == ceiling)
-                problems.append(f"{rel}:{n}: C{code} says '{level}' but its evidence supports at most '{allowed}'")
-    if not grounds:
-        problems.append(f"{rel}: the '## Căn cứ' section needs a table row per reason: | C1 | <ý> | <bằng chứng> | <độ tin> |")
-    cited = set()
-    for name, rows in sections.items():
-        if name == "Căn cứ":
-            continue
-        for n, line in rows:
-            for code in GROUND_CODE.findall(line):
-                cited.add(code)
-                if code not in grounds:
-                    problems.append(f"{rel}:{n}: C{code} is not in the evidence table")
-    problems += [f"{rel}: C{code} is never used as a reason" for code in grounds if code not in cited]
-    if not any(line.startswith("- Căn cứ:") for _, line in sections.get("Đọc nhanh", [])):
-        problems.append(f"{rel}: 'Đọc nhanh' needs a line '- Căn cứ: <độ mạnh của các lý do>'")
-    options = sections.get("Phương án đã xét", [])
-    for n, line in options:
-        option = OPTION_ROW.match(line)
-        if not option:
-            continue
-        gains, losses, verdict = option.groups()
-        if "Chọn" in verdict and not GROUND_CODE.search(gains):
-            problems.append(f"{rel}:{n}: the chosen option names its reasons in 'Được', e.g. (C1)")
-        if "Loại" in verdict and not GROUND_CODE.search(losses):
-            problems.append(f"{rel}:{n}: a rejected option names the reason it lost in 'Mất', e.g. (C2)")
-    conclusion = next((line for _, line in options if line.startswith("**Kết luận:**")), "")
-    reasons = set(GROUND_CODE.findall(conclusion)) & set(grounds)
-    if not reasons:
-        problems.append(f"{rel}: needs a '**Kết luận:**' line naming the reasons it rests on, e.g. (C1, C2)")
-    levels = [grounds[c] for c in reasons if grounds[c] in STRENGTH]
-    weakest = min(levels, key=STRENGTH.get) if levels else None
-    return problems, weakest, bool(reasons & reasoning)
+def check_short_decision(rel: str, text: str) -> list:
+    lines = [line for _, line in prose_lines(text)]
+    problems = []
+    state = next((m for m in (ADR_STATE.match(line) for line in lines[:META_WINDOW]) if m), None)
+    if not state or state.group(1) != "đã chấp nhận":
+        problems.append(f"{rel}: a short ADR records an accepted decision; keep open research in rd/raw/")
+    body = []
+    for line in lines[3:]:
+        if line.startswith("## "):
+            break
+        body.append(line)
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", "\n".join(body).strip()) if p.strip()]
+    summary = " ".join(paragraphs)
+    summary = LINK.sub("source", summary)
+    summary = re.sub(r"`[^`]*`", "value", summary)
+    sentences = [s for s in re.split(r"[.!?]+(?:\s+|$)", summary) if s.strip()]
+    if len(paragraphs) != 1 or not 1 <= len(sentences) <= 3:
+        problems.append(f"{rel}: open directly with one paragraph of 1-3 sentences: context, decision and why")
+    return problems
 
 
-def check_decisions(published: set, claims: dict) -> tuple:
-    """Every ADR in rd/decisions/ is named and titled by its number, has the ADR sections and an evidence
-    table, a known state and weakest reason that match the index in decisions/README.md; a deleted ADR
-    keeps its number in the 'Đã xóa' table and has no file."""
+def check_decisions(published: set) -> tuple:
     problems, codes, rows, deleted = [], set(), {}, {}
     index = DECISIONS / "README.md"
     if index.is_file():
@@ -262,7 +189,10 @@ def check_decisions(published: set, claims: dict) -> tuple:
                 section = line[3:].strip()
             row = ADR_ROW.match(line)
             if row:
-                rows[row.group(1)] = (n, row.group(2), row.group(3).lower(), row.group(4).lower())
+                code, target = row.groups()
+                if code in rows:
+                    problems.append(f"rd/decisions/README.md:{n}: ADR-{code} is indexed twice")
+                rows[code] = (n, target)
             gone = DELETED_ROW.match(line)
             if gone and section == "Đã xóa":
                 deleted[gone.group(1)] = n
@@ -280,55 +210,37 @@ def check_decisions(published: set, claims: dict) -> tuple:
             problems.append(f"{rel}: a decision file is named adr-NNNN-<slug>.md")
             continue
         code = name.group(1)
+        if code in codes:
+            problems.append(f"{rel}: ADR-{code} is used by more than one file")
         codes.add(code)
-        lines = path.read_text(encoding="utf-8").splitlines()
+        text = path.read_text(encoding="utf-8")
+        lines = text.splitlines()
         if not lines or not lines[0].startswith(f"# ADR-{code}: "):
             problems.append(f"{rel}:1: title must start with '# ADR-{code}: '")
-        state = next((m for m in (ADR_STATE.match(l) for l in lines[:META_WINDOW]) if m), None)
-        if not state:
-            problems.append(f"{rel}: status must start with 'đề xuất' or 'đã chấp nhận'; a replaced ADR is deleted")
-        sections, current = {}, None
-        for n, line in prose_lines("\n".join(lines)):
-            head = ADR_HEAD.match(line)
-            if head:
-                current = head.group(1)
-                sections.setdefault(current, [])
-            elif current:
-                sections[current].append((n, line))
-        problems += [f"{rel}: needs a '## {s}' section" for s in ADR_SECTIONS if s not in sections]
-        found, weakest, on_reasoning = check_grounds(rel, sections, claims)
-        problems += found
-        if state and state.group(1) == "đã chấp nhận" and on_reasoning and "chưa đo" not in state.group(2):
-            problems.append(f"{rel}: an accepted ADR whose conclusion rests on our reasoning says 'chưa đo' in its status")
+        problems += check_short_decision(rel, text)
         if code not in rows:
             problems.append(f"{rel}: has no row in rd/decisions/README.md")
         else:
-            n, target, row_weakest, row_state = rows[code]
+            n, target = rows[code]
             if target != path.name:
                 problems.append(f"rd/decisions/README.md:{n}: ADR-{code} links {target}, expected {path.name}")
-            if weakest and row_weakest != weakest:
-                problems.append(f"rd/decisions/README.md:{n}: ADR-{code} index says weakest '{row_weakest}' but its conclusion rests on '{weakest}'")
-            if state and row_state != state.group(1):
-                problems.append(f"rd/decisions/README.md:{n}: ADR-{code} index says '{row_state}' but the file says '{state.group(1)}'")
-    for code, (n, _, _, _) in rows.items():
+    for code, (n, _) in rows.items():
         if code not in codes:
             problems.append(f"rd/decisions/README.md:{n}: ADR-{code} has no file")
     archived = {m.group(1) for p in ROOT.glob("archive/**/adr-*.md") for m in [ADR_NAME.match(p.name)] if m}
     return problems, codes | archived | set(deleted)
 
 
-def check_spike(path: Path) -> list:
-    """A research pass that is not frozen opens with its question, the decision it unlocks,
-    its time box and its stop condition."""
-    lines = path.read_text(encoding="utf-8").splitlines()
-    if any(FROZEN.match(line) for line in lines[:META_WINDOW]):
-        return []
-    rel = path.relative_to(ROOT).as_posix()
-    return [
-        f"{rel}: a research pass needs {example}, or a frozen status"
-        for prefix, pattern, example in SPIKE_LINES
-        if not any(line.startswith(prefix) and pattern.search(line[len(prefix):]) for line in lines)
-    ]
+def sections_of(lines: list) -> dict:
+    """Lines under each '## ' heading, keyed by the heading text."""
+    out, current = {}, None
+    for line in lines:
+        if line.startswith("## "):
+            current = line[3:].strip()
+            out.setdefault(current, [])
+        elif current:
+            out[current].append(line)
+    return out
 
 
 def check_case_study(path: Path) -> list:
@@ -354,62 +266,66 @@ def check_review(path: Path) -> list:
     return problems + [f"{rel}: needs a '## {s}' section" for s in REVIEW_SECTIONS if f"## {s}" not in lines]
 
 
-def check_answers(path: Path, questions: set) -> tuple:
-    """Every question has a '## Q-NN' section in answers.md that opens with the answer lines, and every
-    claim under it is a '###' section with at least two findings. Returns the problems, the strength each
-    claim anchor can back, and the findings the claims cite."""
-    problems, claims, cited_all, sections = [], {}, set(), {}
-    current, claim = None, None
-
-    def close(claim):
-        if not claim:
-            return
-        where = f"rd/answers.md:{claim['line']}: claim '{claim['title']}'"
-        if len(claim["cited"]) < MIN_FINDINGS_PER_CLAIM:
-            problems.append(
-                f"{where} needs links to at least {MIN_FINDINGS_PER_CLAIM} findings "
-                f"(raw/<file>.md#<source section>, case-studies/<file>.md#fN or versions/vX.Y/experiments/<file>.md#thẻ-học), "
-                f"found {len(claim['cited'])}"
-            )
-        if claim["anchor"] in claims:
-            problems.append(f"{where} has the same heading as another claim")
-        claims[claim["anchor"]] = STRENGTH["cao"] if claim["learned"] else STRENGTH["vừa"]
-        cited_all.update(claim["cited"])
-
-    for n, line in list(prose_lines(path.read_text(encoding="utf-8"))) + [(0, "## ")]:
-        if line.startswith("#"):
-            close(claim)
-            claim = None
-            if line.startswith("## "):
-                head = ANSWER_SECTION.match(line)
-                current = head.group(1) if head else None
-                if current in sections:
-                    problems.append(f"rd/answers.md:{n}: Q-{current} has two sections")
-                if current:
-                    sections[current] = {"line": n, "lines": set()}
-            elif line.startswith("### ") and current:
-                title = line[4:].strip()
-                claim = {"title": title, "anchor": slug(title), "line": n, "cited": set(), "learned": False}
+def check_answers(questions: set, published: set) -> tuple:
+    """Every question has a file in rd/answers/ titled by its code, with an answer and what is still open,
+    and every claim under it links at least one finding. Returns the problems, the strength each claim can
+    back, and the findings the claims cite."""
+    problems, claims, cited_all, seen = [], {}, set(), {}
+    for path in sorted(ANSWERS.glob("*.md")):
+        if path.name == "README.md" or path.resolve() not in published:
             continue
-        if claim:
-            for target in FINDING_LINK.findall(line):
-                if evidence_strength(target, {}) is not None:
-                    claim["cited"].add(re.sub(r"^(?:\.\./)*", "", target))
-                elif line.startswith("- "):
-                    problems.append(f"rd/answers.md:{n}: {target} is our own synthesis; a finding links a raw section with a 'Nguồn:' line")
-            claim["learned"] |= bool(LEARNING_LINK.search(line))
-        elif current:
-            sections[current]["lines"].update(p for p in ANSWER_LINES if line.startswith(p))
-    for code, s in sections.items():
+        rel = path.relative_to(ROOT).as_posix()
+        lines = [line for _, line in prose_lines(path.read_text(encoding="utf-8"))]
+        title = ANSWER_TITLE.match(lines[0]) if lines else None
+        if not title:
+            problems.append(f"{rel}:1: title must be '# Q-NN (tên ngắn)'")
+            continue
+        code = title.group(1)
+        if code in seen:
+            problems.append(f"{rel}: Q-{code} already has an answer in {seen[code]}")
+        seen[code] = rel
         if code not in questions:
-            problems.append(f"rd/answers.md:{s['line']}: Q-{code} has no row in rd/questions.md")
-        problems += [f"rd/answers.md:{s['line']}: Q-{code} needs a line starting with '{p}'" for p in ANSWER_LINES if p not in s["lines"]]
-    problems += [f"rd/questions.md: Q-{code} has no '## Q-{code}' section in rd/answers.md" for code in sorted(questions - set(sections))]
+            problems.append(f"{rel}: Q-{code} has no row in rd/questions.md")
+        sections = sections_of(lines)
+        problems += [f"{rel}: 'Đọc nhanh' needs a line starting with '{p}'" for p in ANSWER_LINES
+                     if not any(line.startswith(p) for line in sections.get("Đọc nhanh", []))]
+        for name, body in sections.items():
+            if name in ANSWER_NOT_CLAIMS:
+                continue
+            cited = {re.sub(r"^(?:\.\./)*", "", target) for line in body for target in FINDING_LINK.findall(line)
+                     if evidence_strength(target, {}) is not None}
+            if not cited:
+                problems.append(f"{rel}: claim '{name}' needs a link to a finding (raw section with a 'Nguồn:' line, case finding or learning card)")
+            key = f"{path.name}#{slug(name)}"
+            if key in claims:
+                problems.append(f"{rel}: claim '{name}' has the same heading as another claim")
+            learned = any(LEARNING_LINK.search(line) for line in body)
+            claims[key] = STRENGTH["cao"] if learned else STRENGTH["vừa"] if len(cited) >= 2 else STRENGTH["thấp"]
+            cited_all.update(cited)
+    problems += [f"rd/questions.md: Q-{code} has no file in rd/answers/" for code in sorted(questions - set(seen))]
     return problems, claims, cited_all
 
 
 def funnel(published: set, cited: set, claims: dict, decisions: int) -> str:
-    """How much of the research reaches the framework: findings recorded, findings cited by answers, claims, decisions."""
+    """How much of the research reaches the framework: findings recorded, findings cited by answers or by the
+    reports of decisions, claims, decisions."""
+    reported = set()
+    reports = list(DECISIONS.glob("adr-*.md")) + list((RD / "raw").glob("*.md"))
+    for p in sorted(reports):
+        if p.resolve() in published:
+            section = sections_of([line for _, line in prose_lines(p.read_text(encoding="utf-8"))]).get("Báo cáo", [])
+            for line in section:
+                for target in LINK.findall(line):
+                    part, _, anchor = target.partition("#")
+                    if not anchor or re.match(r"^[a-z]+:", target):
+                        continue
+                    destination = (p.parent / unquote(part)).resolve() if part else p.resolve()
+                    try:
+                        normalized = destination.relative_to(RD).as_posix() + "#" + anchor
+                    except ValueError:
+                        continue
+                    if FINDING_LINK.search(f"[finding]({normalized})"):
+                        reported.add(normalized)
     findings = 0
     for p in sorted((RD / "raw").glob("*.md")):
         if p.name != "README.md" and p.resolve() in published:
@@ -417,7 +333,8 @@ def funnel(published: set, cited: set, claims: dict, decisions: int) -> str:
     for p in sorted((RD / "case-studies").glob("*.md")):
         if p.name != "README.md" and p.resolve() in published:
             findings += sum(1 for _, line in prose_lines(p.read_text(encoding="utf-8")) if FINDING_HEAD.match(line))
-    return f"R&D funnel: {findings} findings recorded, {len(cited)} cited in answers, {len(claims)} claims, {decisions} ADRs"
+    return (f"R&D funnel: {findings} findings recorded, {len(cited)} cited in answers, {len(reported)} cited in research reports, "
+            f"{len(claims)} claims, {decisions} ADRs")
 
 
 def check_experiment(path: Path) -> list:
@@ -428,19 +345,15 @@ def check_experiment(path: Path) -> list:
     problems = []
     if "## Thẻ thử" not in lines:
         problems.append(f"{rel}: an experiment needs a '## Thẻ thử' section")
-    problems += [f"{rel}: test card needs a '{f}' line" for f in TEST_CARD if not any(l.startswith(f) for l in lines)]
+    problems += [f"{rel}: test card needs a '{f}' line" for f in TEST_CARD if not any(line.startswith(f) for line in lines)]
     if "## Thẻ học" in lines:
-        problems += [f"{rel}: learning card needs a '{f}' line" for f in LEARNING_CARD if not any(l.startswith(f) for l in lines)]
-        if not any(l.startswith("Vì vậy ta sẽ:") and ADR_LINK.search(l) for l in lines):
+        problems += [f"{rel}: learning card needs a '{f}' line" for f in LEARNING_CARD if not any(line.startswith(f) for line in lines)]
+        if not any(line.startswith("Vì vậy ta sẽ:") and ADR_LINK.search(line) for line in lines):
             problems.append(f"{rel}: 'Vì vậy ta sẽ:' needs a link to an ADR in rd/decisions/")
     return problems
 
 
 def check_rd_loop(published: set) -> list:
-    """The R&D loop in rd/README.md: every question has an answer whose claims rest on findings,
-    decisions are well-formed and their reasons trace to evidence, research passes are spikes,
-    experiments carry test and learning cards, case studies end in findings, reviews follow the template,
-    every Q and ADR code exists, and entry files stay short. Prints how much research reaches the framework."""
     problems = []
     if not RD.is_dir():
         return problems
@@ -451,17 +364,10 @@ def check_rd_loop(published: set) -> list:
     if questions.is_file():
         known = {m.group(1) for _, line in prose_lines(questions.read_text(encoding="utf-8"))
                  if line.startswith("| Q-") for m in [QUESTION_CODE.search(line)] if m}
-    answers = RD / "answers.md"
-    claims, cited = {}, set()
-    if answers.is_file() and answers.resolve() in published:
-        found, claims, cited = check_answers(answers, known)
-        problems += found
-    elif known:
-        problems.append("rd/answers.md: every question in rd/questions.md needs an answer section here")
-    found, known_decisions = check_decisions(published, claims)
+    found, claims, cited = check_answers(known, published)
     problems += found
-    for path in mine("raw/*.md"):
-        problems += check_spike(path)
+    found, known_decisions = check_decisions(published)
+    problems += found
     for path in mine("versions/*/experiments/*.md"):
         problems += check_experiment(path)
     for path in mine("versions/*/review.md"):
