@@ -402,7 +402,7 @@ Kiểm tra tiếp: đọc lại các trang Learn về rubric evaluators tổng q
 
 ## Phát hiện
 
-Mỗi phát hiện là một điều nguồn gốc nói, được các ý trong [answers.md](../answers.md) link tới bằng anchor `#fN`.
+Mỗi phát hiện là một điều nguồn gốc nói, được các ý trong [answers/](../answers/README.md) link tới bằng anchor `#fN`.
 Số phát hiện giữ nguyên khi đã có nhận định link tới.
 
 ### F1

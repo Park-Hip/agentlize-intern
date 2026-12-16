@@ -64,7 +64,7 @@ Cách mở giao diện nằm ở [system/README.md](../../../system/README.md#m�
 - Dòng trạng thái của các file lối vào chép số đếm từ bảng, nên đã cũ ngay trong vòng: `rd/README.md` còn ghi tám quyết định đề xuất.
   Đã sửa các dòng đó và thêm luật vào [README](../../README.md#lối-vào): dòng trạng thái nói vòng đang ở đâu, không chép số đếm đã có trong bảng.
 - Hai quyết định về luồng giao diện được chấp nhận trước khi có bản bấm được, rồi bị thay khi dựng.
-  Đã thêm luật vào [README](../../README.md#quyết-định-là-adr): quyết định về cách người dùng đi qua giao diện chỉ được chấp nhận sau khi có bản bấm được, dù thô.
+  Đã thêm luật vào [README](../../README.md#câu-hỏi-để-chọn): quyết định về cách người dùng đi qua giao diện chỉ được chấp nhận sau khi có bản bấm được, dù thô.
 - Danh sách việc con của issue #268 chép lại kế hoạch rồi lệch với nó: vẫn ghi năm màn và bỏ trống các việc đã xong.
   Đã thêm luật vào [README](../../README.md#lối-vào) và sửa mẫu issue tính năng: trạng thái việc chỉ ghi trong `plan.md`, issue của vòng link tới đó.
 - Milestone của tuần hết hạn trước hạn của vòng, nên issue nằm sai tuần.
@@ -72,7 +72,7 @@ Cách mở giao diện nằm ở [system/README.md](../../../system/README.md#m�
 - Khung đánh giá không có chỗ nào đọc trọn: danh sách mười nhóm và cách đo nằm trong bảng tổng hợp ở `raw/`, còn ADR chỉ giữ từng mảnh.
   Đã thêm [framework.md](../../framework.md) làm khung hiện hành, theo [ADR-0025](../../decisions/adr-0025-answers-before-process.md).
 - Từ một câu hỏi, người đọc phải đi qua khoảng sáu file để ghép câu trả lời, và bốn câu hỏi không có đường đọc nào.
-  Đã thay `insights.md` bằng [answers.md](../../answers.md): mỗi câu hỏi có trả lời, đã tìm hiểu gì, các ý rút ra kèm nguồn và còn mở gì; `questions.md` có câu trả lời hiện tại trong một câu.
+  Đã thay `insights.md` bằng `answers.md`, nay là [answers/](../../answers/README.md): mỗi câu hỏi có trả lời, đã tìm hiểu gì, các ý rút ra kèm nguồn và còn mở gì; `questions.md` có câu trả lời hiện tại trong một câu.
 - Một ý được viết ba lần, và cột độ tin của nhận định gần như luôn là "vừa".
   Nhận định thành các ý của câu trả lời, bỏ mã, bảng danh mục và cột độ tin; ADR chỉ link tới ý.
 - Ba trên mười một ADR là lựa chọn giao diện hoặc kỹ thuật dễ đảo ngược.

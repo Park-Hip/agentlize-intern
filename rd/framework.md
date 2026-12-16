@@ -22,7 +22,7 @@ Một lượt đánh giá đi qua sáu bước nghiệp vụ; [bản demo](../sy
 5. Ra kết luận theo luật bên dưới.
 6. Đọc báo cáo.
 
-Vì sao chuỗi này: [ADR-0031](decisions/adr-0031-expectation-led-agent-page.md) và [đánh giá đi từ kỳ vọng tới kết luận](answers.md#đánh-giá-đi-từ-kỳ-vọng-tới-kết-luận).
+Vì sao chuỗi này: [ADR-0031](decisions/adr-0031-expectation-led-agent-page.md) và [đánh giá đi từ kỳ vọng tới kết luận](answers/measurement-and-weighting.md#đánh-giá-đi-từ-kỳ-vọng-tới-kết-luận).
 Trong bản thử v0.1.2, kỳ vọng và đề xuất đều viết sẵn cho trợ lý hoàn tiền; người dùng chỉ sửa ngưỡng hoàn thành và bật tắt nhóm không phải cổng.
 Trang agent có năm tab Tổng quan, Kết quả, Ca thử, Cách chấm và Lần chạy theo ADR-0031.
 Thí nghiệm người không chuyên đã bỏ khỏi v0.1.2 theo yêu cầu ngày 2026-12-12; mức dễ hiểu của luồng chưa được đo.
@@ -53,7 +53,7 @@ Bốn vai trò:
 Mỗi agent chọn nhóm áp dụng; nhóm bị loại được ghi lý do trong báo cáo.
 Cách đo ưu tiên mã khi kiểm được, AI giám khảo khi câu trả lời mở, và người chấm để đo độ khớp của AI.
 Tiêu chí dùng AI ghi tên giám khảo; mỗi chiều có một giám khảo riêng, được trả "Unknown" khi thiếu thông tin.
-Vì sao: [ADR-0015](decisions/adr-0015-criteria-and-roles.md), [ADR-0021](decisions/adr-0021-measurement-method.md), câu trả lời của [Q-01 (tiêu chí chất lượng)](answers.md#q-01-tiêu-chí-chất-lượng) và [Q-02 (cách đo và trọng số)](answers.md#q-02-cách-đo-và-trọng-số).
+Vì sao: [ADR-0015](decisions/adr-0015-criteria-and-roles.md), [ADR-0021](decisions/adr-0021-measurement-method.md), câu trả lời của [Q-01 (tiêu chí chất lượng)](answers/quality-criteria.md) và [Q-02 (cách đo và trọng số)](answers/measurement-and-weighting.md).
 
 ## Trạng thái của một ô
 
@@ -113,11 +113,14 @@ Vì sao: [ADR-0023](decisions/adr-0023-sample-agent-criteria.md).
 ## Còn mở
 
 - Chưa đo mức khớp giữa máy chấm và người chấm, và chưa đo tỷ lệ trượt oan ở cổng; đây là việc của v0.2.
-- Khi chấm thật cần ghi cả phiên bản giám khảo, vì [đổi giám khảo làm đổi kết luận](answers.md#đổi-giám-khảo-làm-đổi-kết-luận).
+- Khi chấm thật cần ghi cả phiên bản giám khảo, vì [đổi giám khảo làm đổi kết luận](answers/grader-reliability.md#đổi-giám-khảo-làm-đổi-kết-luận).
 - Công bằng và minh bạch chưa có cách đo có nguồn; cách đo trong bảng là đề xuất.
 - Chưa có ngưỡng đạt chung; mọi ngưỡng là lựa chọn của sản phẩm và ghi người đặt.
 - Báo cáo chưa có phần điểm mạnh, điểm hạn chế và đề xuất cải thiện.
 - Cách hiện điểm tổng cần thống nhất với người đặt yêu cầu.
-- Khung mới áp cho một loại agent; khác biệt theo loại agent là câu hỏi của [Q-03 (khác biệt theo loại agent)](answers.md#q-03-khác-biệt-theo-loại-agent).
+- Khung mới áp cho một loại agent; khác biệt theo loại agent là câu hỏi của [Q-03 (khác biệt theo loại agent)](answers/agent-type-differences.md).
 
-Bước tiếp theo là chấm thật trợ lý hoàn tiền và đo mức khớp với người chấm.
+Phép đối chứng Inspect và Promptfoo đã kiểm đường chạy thật và giữ đủ kết quả qua hai adapter; chưa đo mức khớp với người ([thẻ học](versions/v0.2/experiments/engine-comparison.md#thẻ-học)).
+Dùng Inspect AI làm nền điều phối và chấm của v0.2 theo [ADR-0026](decisions/adr-0026-evaluation-engine.md) đã chấp nhận; dữ liệu nghiệp vụ, luật chấm và bộ chuyển báo cáo nằm trong mã dự án.
+Đường thuê bao Command Code DeepSeek cũng giữ đủ 24 ô trên cùng bốn trace; bằng chứng này kiểm khả năng tách thu dữ liệu khỏi chấm, chưa đổi luật chấm hoặc xác nhận độ chính xác ([thẻ học trace](versions/v0.2/experiments/commandcode-trace.md#thẻ-học)).
+Bước tiếp theo là chốt đầu vào agent, dựng bộ ca của vòng và đo mức khớp với người chấm.

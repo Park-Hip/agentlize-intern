@@ -13,6 +13,8 @@ Ngày: 2026-12-12. Trạng thái: giao diện v0.1.2 bấm được, gồm luồ
 
 ## Thành phần
 
+Nền máy chấm v0.2 là Inspect AI theo [ADR-0026](../rd/decisions/adr-0026-evaluation-engine.md) đã chấp nhận.
+Dữ liệu cửa hàng, luật chấm và bộ chuyển sang báo cáo hiện có nằm trong mã dự án; Promptfoo được giữ để đối chứng.
 
 | Đường dẫn | Là gì |
 | --- | --- |
@@ -21,6 +23,7 @@ Ngày: 2026-12-12. Trạng thái: giao diện v0.1.2 bấm được, gồm luồ
 | [report/check-report.py](report/check-report.py) | Kiểm file báo cáo theo schema, rồi kiểm số liệu không tự mâu thuẫn, mọi tiêu chí có kỳ vọng dẫn tới, thay đổi dữ liệu phát lại ra đúng trạng thái cuối, công cụ chỉ đọc không đổi dữ liệu, và kết luận khớp luật của [ADR-0018](../rd/decisions/adr-0018-verdict-rule.md) |
 | [report/test-check-report.py](report/test-check-report.py) | Kiểm script kiểm báo cáo: mỗi phép thử làm hỏng một chỗ của báo cáo mẫu và đòi đúng một lỗi |
 | [requirements.txt](requirements.txt) | Phụ thuộc Python của script kiểm |
+| [comparison/README.md](comparison/README.md) | Thu trace agent hoàn tiền bằng thuê bao Command Code DeepSeek, rồi Inspect và Promptfoo chấm cùng nguồn và xuất báo cáo |
 | [ui/index.html](ui/index.html) | Trang giao diện tĩnh bằng HTML, CSS và JavaScript thuần, không có bước build, mở bằng bất kỳ máy chủ tĩnh nào |
 | [ui/flow.js](ui/flow.js) | Màn bắt đầu và ba bước thêm agent: mô tả agent, đề xuất cách chấm và chạy thử, kèm màn hình chờ; cùng phần thân của tab "Cách chấm" |
 | [ui/screens.js](ui/screens.js) | Năm tab của trang agent: tổng quan, kết quả, ca thử, cách chấm và lần chạy; tab cách chấm có phần sửa ngưỡng và bật tắt nhóm không phải cổng |
