@@ -144,6 +144,15 @@ class CheckDocsTest(unittest.TestCase):
         self.write(f"rd/decisions/{ADR_NAME}", SHORT_ADR)
         self.assert_rejects("has no row")
 
+    def test_accepts_glossary_filename(self):
+        self.write("GLOSSARY.md", "# Glossary: đánh giá agent\n\nThuật ngữ chuẩn.\n")
+        self.write("GLOSSARY-MAP.md", "# Glossary Map\n\nChưa có bối cảnh nào.\n")
+        self.assert_passes()
+
+    def test_rejects_other_uppercase_filenames(self):
+        self.write("GLOSSARY-NOTES.md", "# Ghi chú thuật ngữ\n\nChưa chốt.\n")
+        self.assert_rejects("lowercase ASCII kebab-case")
+
     def test_counts_self_relative_report_evidence_once(self):
         self.write("rd/raw/run-record.md", NOTE +
                    "\n## Báo cáo\n\n"

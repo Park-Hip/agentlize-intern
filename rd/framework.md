@@ -12,7 +12,8 @@ Ngày: 2026-12-12. Trạng thái: khung hiện hành sau v0.1, có căn cứ t�
 
 ## Một lượt đánh giá
 
-Một lượt đánh giá đi qua sáu bước nghiệp vụ; [bản demo](../system/README.md#mở-giao-diện) gom các bước này thành phần mở đầu và trang kết quả:
+Một lượt đánh giá đi qua sáu bước nghiệp vụ; [bản demo](../system/README.md#mở-giao-diện) gom các bước này thành phần mở đầu và trang kết quả.
+Tên gọi chuẩn của các thuật ngữ trong trang này nằm ở [GLOSSARY.md](../GLOSSARY.md).
 
 1. Mô tả agent: mục đích, công cụ và quy tắc nó phải theo.
 2. Viết kỳ vọng, rồi chọn tiêu chí: kỳ vọng là điều người dùng muốn agent làm được, phải tuân theo hoặc phải tránh.

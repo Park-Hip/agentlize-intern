@@ -6,7 +6,9 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Before exploring, read these
 
-- **`rd/framework.md`**: the current evaluation framework and the vocabulary it defines.
+- **`GLOSSARY.md`** at the repo root: the canonical vocabulary.
+  Use these terms exactly and follow the `_Avoid_` lists.
+- **`rd/framework.md`**: the current evaluation framework and its operating rules.
 - **`rd/decisions/`**: read the ADRs that touch the area you are about to work in.
 
 If any of these files do not exist, proceed silently.
@@ -19,6 +21,7 @@ Single-context repo:
 
 ```
 / 
+├── GLOSSARY.md
 ├── AGENTS.md
 ├── rd/
 │   ├── framework.md
@@ -26,12 +29,13 @@ Single-context repo:
 └── system/
 ```
 
-## Use the framework's vocabulary
+## Use the glossary's vocabulary
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `rd/framework.md`.
-Do not drift to synonyms the framework explicitly avoids.
+When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`.
+Do not drift to synonyms the glossary lists under `_Avoid_`.
+Operating rules (how criteria are measured, thresholds, the verdict rule) live in `rd/framework.md`, not in the glossary.
 
-If the concept you need is not in the framework yet, that is a signal: either you are inventing language the project does not use (reconsider) or there is a real gap (note it for `/domain-modeling`).
+If the concept you need is not in the glossary yet, that is a signal: either you are inventing language the project does not use (reconsider) or there is a real gap (note it for `/domain-modeling`).
 
 ## Flag ADR conflicts
 
