@@ -59,6 +59,7 @@ Docs are in Vietnamese and have two readers: engineers and non-technical manager
 ## 6. Layout and naming
 
 ```
+GLOSSARY.md     canonical terms for agent evaluation; framework.md holds the operating rules
 .github/        issue forms and the pull request template
 docs/program/   the official program document, read only
 docs/context/   internal company context, git-ignored

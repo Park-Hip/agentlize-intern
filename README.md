@@ -6,6 +6,7 @@ Program rules and how to work in this repo are in [AGENTS.md](AGENTS.md).
 
 ## Where things are
 
+- [GLOSSARY.md](GLOSSARY.md): canonical terms for agent evaluation and the synonyms to avoid.
 - [rd](rd/README.md): the R&D loop, with the current [evaluation framework](rd/framework.md), the [questions](rd/questions.md) and their [answers](rd/answers/README.md).
 - [system](system/README.md): code of the evaluation system; v0.1 holds the report contract, a simulated report and a guided web UI over it.
 
