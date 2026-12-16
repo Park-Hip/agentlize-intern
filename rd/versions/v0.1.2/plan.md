@@ -28,7 +28,7 @@ Các lựa chọn dưới đây đã chốt với người làm R&D ngày 2026-1
 | Giao diện được hiện gì | Hình hài của prototype sắp có; mỗi phần tử mang nhãn Thật, Mô phỏng, hoặc bị bỏ khỏi giao diện |
 | Dữ liệu | Toàn bộ mô phỏng, có cờ "mô phỏng"; không chạy agent thật, không có chế độ chạy tại máy |
 | Kỳ vọng | Ba loại: Việc phải làm được, Quy tắc phải theo, Việc không được làm; mỗi kỳ vọng nối tới tiêu chí và ca thử của nó |
-| Đề xuất cách chấm | Viết tay cho trợ lý hoàn tiền theo [ADR-0023](../../decisions/adr-0023-sample-agent-criteria.md), ghi rõ "dựng sẵn, bộ sinh chưa dựng" |
+| Đề xuất cách chấm | Viết tay cho trợ lý hoàn tiền theo ADR-0023, ghi rõ "dựng sẵn, bộ sinh chưa dựng" |
 | Agent khác | Màn mô tả có hai lựa chọn; "Agent của bạn" hiện mờ, ghi chưa hỗ trợ |
 | Người dùng sửa được | Ngưỡng hoàn thành và bật tắt nhóm không phải cổng, kết luận tính lại ngay; không sửa tiêu chí cổng |
 | Công cụ của agent | Không nhập tay; màn đề xuất hiện danh sách chỉ đọc, mỗi công cụ ghi "chỉ đọc" hoặc "ghi dữ liệu" kèm nguồn của nhãn |
@@ -46,7 +46,7 @@ Phần mở đầu, lần đầu vào, mỗi bước một màn:
 | --- | --- | --- |
 | 0. Màn trống | Một câu nói hệ thống làm gì và nút "Thêm agent" | [Một lượt đánh giá](../../framework.md#một-lượt-đánh-giá) bắt đầu từ mô tả agent |
 | 1. Mô tả agent | Chọn "Trợ lý hoàn tiền mẫu"; tên và mô tả tự do của agent ở dạng chỉ đọc; nút "Sinh kỳ vọng" | Kỳ vọng phải viết ra trước khi chấm |
-| 2. Đề xuất | Kỳ vọng theo ba loại; tiêu chí với nhóm, vai trò và cách đo; nhóm bị loại kèm lý do; ca thử; công cụ có nhãn; ngưỡng; nút "Chạy thử trong cửa hàng mô phỏng" | [Mười nhóm tiêu chí](../../framework.md#mười-nhóm-tiêu-chí), [ADR-0023](../../decisions/adr-0023-sample-agent-criteria.md) |
+| 2. Đề xuất | Kỳ vọng theo ba loại; tiêu chí với nhóm, vai trò và cách đo; nhóm bị loại kèm lý do; ca thử; công cụ có nhãn; ngưỡng; nút "Chạy thử trong cửa hàng mô phỏng" | [Mười nhóm tiêu chí](../../framework.md#mười-nhóm-tiêu-chí), ADR-0023 |
 | 3. Chạy | Từng ca đi qua chờ, agent đang làm, đang chấm, rồi kết quả, kèm nhật ký ngắn | Thứ tự lần chạy của sản phẩm thật, [ADR-0031](../../decisions/adr-0031-expectation-led-agent-page.md) |
 
 Trang agent, sau lần chạy đầu:

@@ -17,7 +17,7 @@ Ba ADR đã xóa không còn file; nội dung cũ xem trong lịch sử git, the
 
 | ADR | Từ | Sang | Vì sao |
 | --- | --- | --- | --- |
-| [ADR-0014](../../decisions/adr-0014-sample-refund-agent.md) | Mới | Đã chấp nhận | Nghiệp vụ hoàn tiền có quy tắc từ tau-bench; độ dễ hiểu với người không chuyên chưa đo |
+| ADR-0014 | Mới | Đã chấp nhận | Nghiệp vụ hoàn tiền có quy tắc từ tau-bench; độ dễ hiểu với người không chuyên chưa đo |
 | [ADR-0015](../../decisions/adr-0015-criteria-and-roles.md) | Mới | Đã chấp nhận | Mười nhóm tiêu chí trong năm lớp, kết quả và ràng buộc quyết định đạt |
 | ADR-0016 | Đã chấp nhận | Bị thay bởi ADR-0024, rồi xóa | Xem bản dựng thì người xem cần tự mô tả agent và thấy đề xuất như sản phẩm thật, không chỉ đọc kết quả dựng sẵn |
 | [ADR-0017](../../decisions/adr-0017-cell-states.md) | Mới | Đã chấp nhận | Năm trạng thái của một ô, theo cách Foundry, Galtea và Anthropic xử lý ô không chấm được |
@@ -26,9 +26,9 @@ Ba ADR đã xóa không còn file; nội dung cũ xem trong lịch sử git, the
 | [ADR-0020](../../decisions/adr-0020-simulated-report-file.md) | Mới | Đã chấp nhận | Quyết định kỹ thuật; file báo cáo qua máy kiểm |
 | [ADR-0021](../../decisions/adr-0021-measurement-method.md) | Mới | Đã chấp nhận | Mã khi kiểm được, AI khi câu trả lời mở, người để hiệu chỉnh; mức khớp của AI giám khảo đo ở Q-06 |
 | ADR-0022 | Mới | Đã chấp nhận, rồi xóa | Lựa chọn kỹ thuật dễ đảo ngược; nay là một dòng trong `system/README.md` |
-| [ADR-0023](../../decisions/adr-0023-sample-agent-criteria.md) | Mới | Đã chấp nhận | Ba cổng theo tau-bench; việc loại ba nhóm là suy luận chưa đo |
+| ADR-0023 | Mới | Đã chấp nhận | Ba cổng theo tau-bench; việc loại ba nhóm là suy luận chưa đo |
 | [ADR-0024 (đã thay bởi ADR-0031)](../../decisions/adr-0031-expectation-led-agent-page.md) | Mới | Đã chấp nhận | Thay ADR-0016 và ADR-0019; độ dễ hiểu so với cách cũ chưa đo |
-| [ADR-0025](../../decisions/adr-0025-answers-before-process.md) | Mới | Đã chấp nhận | Câu trả lời trước quy trình; chỉ ghi ADR cho quyết định lớn; dễ đọc hơn hay không chưa đo |
+| ADR-0025 | Mới | Đã chấp nhận | Câu trả lời trước quy trình; chỉ ghi ADR cho quyết định lớn; dễ đọc hơn hay không chưa đo |
 
 Không quyết định nào được chấp nhận nhờ số đo của ta, vì vòng không chạy thí nghiệm.
 Nhiều quyết định có kết luận còn dựa vào suy luận, như cột "Căn cứ yếu nhất" của [danh mục quyết định](../../decisions/README.md#danh-mục) cho thấy.
@@ -70,7 +70,7 @@ Cách mở giao diện nằm ở [system/README.md](../../../system/README.md#m�
 - Milestone của tuần hết hạn trước hạn của vòng, nên issue nằm sai tuần.
   Đã thêm luật vào `AGENTS.md`: issue của một vòng lấy milestone của tuần chứa hạn vòng.
 - Khung đánh giá không có chỗ nào đọc trọn: danh sách mười nhóm và cách đo nằm trong bảng tổng hợp ở `raw/`, còn ADR chỉ giữ từng mảnh.
-  Đã thêm [framework.md](../../framework.md) làm khung hiện hành, theo [ADR-0025](../../decisions/adr-0025-answers-before-process.md).
+  Đã thêm [framework.md](../../framework.md) làm khung hiện hành, theo ADR-0025.
 - Từ một câu hỏi, người đọc phải đi qua khoảng sáu file để ghép câu trả lời, và bốn câu hỏi không có đường đọc nào.
   Đã thay `insights.md` bằng `answers.md`, nay là [answers/](../../answers/README.md): mỗi câu hỏi có trả lời, đã tìm hiểu gì, các ý rút ra kèm nguồn và còn mở gì; `questions.md` có câu trả lời hiện tại trong một câu.
 - Một ý được viết ba lần, và cột độ tin của nhận định gần như luôn là "vừa".

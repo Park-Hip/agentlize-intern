@@ -15,4 +15,4 @@ Danh mục giữ cổng ngắn và vẫn có thông tin chẩn đoán, theo [lý
 
 Một bước quá trình chỉ thành cổng khi chính nó là quy tắc bắt buộc, như xác minh danh tính trước khi hoàn tiền.
 Độ ổn định cần nhiều lần chạy và được đo ở v0.2; công bằng và minh bạch còn là cách đo đề xuất chưa có căn cứ đủ.
-Nhóm áp dụng cho trợ lý hoàn tiền nằm ở [ADR-0023](adr-0023-sample-agent-criteria.md), cách đo hiện hành nằm trong [khung đánh giá](../framework.md#mười-nhóm-tiêu-chí).
+Nhóm áp dụng cho trợ lý hoàn tiền nằm ở [mục áp dụng trong khung đánh giá](../framework.md#áp-dụng-cho-trợ-lý-hoàn-tiền), cách đo hiện hành nằm trong [khung đánh giá](../framework.md#mười-nhóm-tiêu-chí).

@@ -15,7 +15,7 @@ Trang năm tab cho phép mở lại kết luận, bảng ô và bằng chứng m
 ## Hệ quả
 
 Kỳ vọng chia thành việc phải làm được, quy tắc phải theo và việc không được làm; mỗi kỳ vọng nối tới tiêu chí và ca thử kiểm nó.
-Năm tab là Tổng quan, Kết quả, Ca thử, Cách chấm và Lần chạy; kết luận theo cổng vẫn là phần chính.
+Kết luận theo cổng vẫn là phần chính của trang agent.
 Mô tả agent mẫu chỉ đọc vì chưa có bộ sinh đề xuất; ngưỡng hoàn thành và nhóm không phải cổng được sửa và kết luận tính lại ngay.
 Đề xuất, lần chạy và số đo đều ghi rõ mô phỏng; bằng chứng có nguồn ghi và trạng thái cửa hàng trước sau.
 Kiểm tự động đạt năm cấu hình theo [tổng kết](../versions/v0.1.2/review.md), nhưng không đo mức dễ hiểu với người dùng.

@@ -13,7 +13,7 @@ Bước tiếp theo là cập nhật căn cứ của ADR-0014.
 ## Câu hỏi, hình dạng câu trả lời và điều kiện dừng
 
 Câu hỏi: Q-01 (tiêu chí chất lượng), nghiệp vụ nào cho agent mẫu cho thấy được việc chấm từ đầu đến cuối bằng bằng chứng kiểm được?
-Quyết định mở khóa: [ADR-0014](../decisions/adr-0014-sample-refund-agent.md).
+Quyết định mở khóa: ADR-0014.
 Hạn giờ: 2 giờ.
 Điều kiện dừng: có ít nhất hai nguồn ngoài độc lập dùng một nghiệp vụ có trạng thái kiểm được và quy tắc bắt buộc để chấm agent, hoặc hết giờ.
 
