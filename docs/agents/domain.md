@@ -10,6 +10,8 @@ How the engineering skills should consume this repo's domain documentation when 
   Use these terms exactly and follow the `_Avoid_` lists.
 - **`rd/framework.md`**: the current evaluation framework and its operating rules.
 - **`rd/decisions/`**: read the ADRs that touch the area you are about to work in.
+  ADRs for this repo live in `rd/decisions/` only.
+  Do not create `docs/adr/`.
 
 If any of these files do not exist, proceed silently.
 Do not flag their absence and do not suggest creating them upfront.

@@ -63,6 +63,7 @@ GLOSSARY.md     canonical terms for agent evaluation; framework.md holds the ope
 .github/        issue forms and the pull request template
 docs/program/   the official program document, read only
 docs/context/   internal company context, git-ignored
+docs/agents/    agent skill configuration: issue tracker, triage labels, domain docs
 rd/             the R&D loop: framework, questions, answers, decisions, raw, case studies, versions
 system/         code of the evaluation system, created when building starts
 archive/        closed phases, frozen

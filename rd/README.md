@@ -30,6 +30,7 @@ Chỉ khi cần biết vì sao mới mở [quyết định](decisions/README.md)
 
 | Nơi | Giữ gì |
 | --- | --- |
+| [GLOSSARY.md](../GLOSSARY.md) | Tên gọi chuẩn và từ cấm dùng cho các khái niệm đánh giá; luật vận hành nằm ở framework |
 | [framework.md](framework.md) | Khung đánh giá hiện hành; mỗi phần link tới ADR nói vì sao |
 | [questions.md](questions.md) | Mỗi câu hỏi để hiểu một dòng: phiên bản, trạng thái, câu trả lời hiện tại trong một câu |
 | [answers/](answers/README.md) | Mỗi câu hỏi để hiểu một file: trả lời, các ý rút ra kèm nguồn, còn mở gì |
